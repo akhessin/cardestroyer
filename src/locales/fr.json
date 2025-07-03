@@ -330,13 +330,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -393,32 +386,6 @@
       "name": "Destructeur Nucléaire",
       "description": "Dégâts d'explosion massive"
     }
-  },
-  "accessibility": {
-    "title": "Accessibilité",
-    "description": "Personnalisez votre expérience pour une meilleure accessibilité",
-    "tooltipText": "Personnalisez les paramètres d'accessibilité pour une meilleure expérience utilisateur",
-    "shortcut": {
-      "skipToMain": "Aller au contenu principal"
-    },
-    "motionTitle": "Mouvement et Animations",
-    "motionDescription": "Contrôlez les animations et les effets de mouvement",
-    "reduceMotion": "Réduire les Mouvements",
-    "reduceMotionDesc": "Minimise les animations et les transitions",
-    "visualTitle": "Paramètres Visuels",
-    "visualDescription": "Ajustez les éléments visuels pour une meilleure visibilité",
-    "highContrast": "Contraste Élevé",
-    "highContrastDesc": "Augmente le contraste pour une meilleure lisibilité",
-    "largeText": "Texte Large",
-    "largeTextDesc": "Augmente la taille du texte dans toute l'application",
-    "colorBlindSupport": "Support Daltonisme",
-    "colorBlindSupportDesc": "Optimise les couleurs pour le daltonisme",
-    "navigationTitle": "Navigation et Contrôle",
-    "navigationDescription": "Options de clavier et de navigation",
-    "keyboardNavigation": "Navigation Clavier Avancée",
-    "keyboardNavigationDesc": "Naviguez dans l'app avec des raccourcis clavier",
-    "focusIndicators": "Indicateurs de Focus",
-    "focusIndicatorsDesc": "Mettez en évidence les éléments focalisés"
   },
   "accessories": {
     "hat": "Chapeau",

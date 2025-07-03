@@ -35,12 +35,6 @@ const LoadingFallback = ({ type = 'default', size = 'medium' }) => {
 };
 
 // Lazy load components with error boundaries
-const LazyAudioManager = lazy(() => 
-  import('../audio/AudioManager.js').catch(err => {
-    console.warn('Failed to load AudioManager:', err);
-    return { default: () => null };
-  })
-);
 
 const LazyUIComponents = lazy(() => 
   import('./UIComponents.jsx').catch(err => {
@@ -407,18 +401,6 @@ export const OptimizedParticles = React.memo(({
   );
 });
 
-// Lazy audio wrapper
-export const LazyAudioWrapper = ({ children, enabled = true }) => {
-  if (!enabled) return children;
-
-  return (
-    <Suspense fallback={<LoadingFallback type="audio" />}>
-      <LazyAudioManager>
-        {children}
-      </LazyAudioManager>
-    </Suspense>
-  );
-};
 
 // Lazy UI wrapper
 export const LazyUIWrapper = ({ children }) => {
@@ -439,7 +421,6 @@ export default {
   MemoizedComponent,
   CodeSplitWrapper,
   OptimizedParticles,
-  LazyAudioWrapper,
   LazyUIWrapper,
   LoadingFallback
 }; 

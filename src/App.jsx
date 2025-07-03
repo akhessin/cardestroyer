@@ -1,14 +1,12 @@
 import './safari-polyfill';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Accessibility, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock } from 'lucide-react';
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
 import { Button3D, GlassCard, AnimatedModal, ProgressBar, Badge, FloatingButton, Tooltip, Tabs, Skeleton, Toast, Confetti, ResponsiveGrid, Container, ResponsiveText, DeviceAdaptive, AdvancedParticles, SparkleField, AuroraBackground, PremiumButton, HolographicCard, FloatingOrb, EnergyTrail, LoadingShimmer, PremiumScreenWrapper } from './components/UIComponents';
 import performanceMonitor, { memoryManager, OptimizationUtils } from './utils/performance';
 import { LazyWrapper, VirtualizedList, ProgressiveImage, OptimizedParticles } from './components/LazyComponents';
-import accessibilityManager from './utils/accessibility';
-import { AccessibilitySettings, SkipLink, ScreenReaderOnly } from './components/AccessibilityComponents';
 import { gameAnalytics, qualityAssurance } from './utils/finalPolish';
 import { EnhancedTooltip, HelpSystem } from './components/PolishComponents';
 import IntroAnimation from './components/IntroAnimation';
@@ -6924,9 +6922,6 @@ const App = () => {
   const [isLowEndDevice] = useState(OptimizationUtils.isLowEndDevice());
   const [optimalSettings] = useState(OptimizationUtils.getOptimalSettings());
   
-  // Accessibility State
-  const [showAccessibilitySettings, setShowAccessibilitySettings] = useState(false);
-  const [accessibilityPreferences, setAccessibilityPreferences] = useState(accessibilityManager.getPreferences());
   
   // Polish Features State
   const [showHelpSystem, setShowHelpSystem] = useState(false);
@@ -6966,48 +6961,6 @@ const App = () => {
       memoryManager.destroy();
     };
   }, []);
-  
-  // Accessibility setup
-  useEffect(() => {
-    const handleAccessibilityChange = (event, data) => {
-      if (event === 'preferences-updated') {
-        setAccessibilityPreferences(data);
-      }
-    };
-
-    accessibilityManager.addObserver(handleAccessibilityChange);
-
-    // Add skip link
-    let skipLink = document.querySelector('.skip-link');
-    if (!skipLink) {
-      const link = document.createElement('a');
-      link.href = '#main-content';
-      link.className = 'skip-link';
-      link.textContent = t ? t('accessibility.shortcut.skipToMain') : 'Skip to main content';
-      link.setAttribute('aria-label', t ? t('accessibility.shortcut.skipToMain') : 'Skip to main content');
-      
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const mainContent = document.getElementById('main-content');
-        if (mainContent) {
-          mainContent.focus();
-          mainContent.scrollIntoView({ behavior: 'smooth' });
-          accessibilityManager.announce('Skipped to main content', 'polite');
-        }
-      });
-      
-      document.body.insertBefore(link, document.body.firstChild);
-      skipLink = link;
-    } else if (t) {
-      // Update text if translation is available
-      skipLink.textContent = t('accessibility.shortcut.skipToMain');
-      skipLink.setAttribute('aria-label', t('accessibility.shortcut.skipToMain'));
-    }
-
-    return () => {
-      accessibilityManager.removeObserver(handleAccessibilityChange);
-    };
-  }, [t]);
   
   // Polish features setup
   useEffect(() => {
@@ -9015,21 +8968,6 @@ const App = () => {
             {/* Account upgrade removed - guest-only mode */}
               <div className="flex flex-col items-center space-y-2 mt-6">
 
-                
-                <EnhancedTooltip
-                  content={t ? t('accessibility.tooltipText') : 'Customize accessibility settings for better user experience'}
-                  position="top"
-                >
-                  <button 
-                    onClick={() => setShowAccessibilitySettings(true)}
-                    className="text-sm text-gray-400 hover:text-blue-400 flex items-center transition-colors"
-                    aria-label={t ? t('accessibility.title') : 'Accessibility Settings'}
-                  >
-                    <Accessibility className="w-4 h-4 mr-1" /> 
-                    {t ? t('accessibility.title') : 'Accessibility'}
-                  </button>
-                </EnhancedTooltip>
-                
                 <button 
                   onClick={handleRequestResetOptions} 
                   className="text-sm text-gray-400 hover:text-red-500 flex items-center transition-colors"
@@ -9618,12 +9556,6 @@ const App = () => {
 
         </>
       )}
-      {/* Accessibility Settings Modal */}
-      <AccessibilitySettings 
-        isOpen={showAccessibilitySettings}
-        onClose={() => setShowAccessibilitySettings(false)}
-        t={t}
-      />
       
       {/* Help System Modal */}
       <HelpSystem 
@@ -9648,13 +9580,6 @@ const App = () => {
           />
         ))}
       </div>
-      
-      {/* Screen Reader Announcements */}
-      <ScreenReaderOnly>
-        <div aria-live="polite" aria-atomic="true">
-          {t ? t('game.title') : 'Car Destroyer'} - {currentScreen}
-        </div>
-      </ScreenReaderOnly>
     </div>
   );
 };

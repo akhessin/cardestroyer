@@ -311,13 +311,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -374,32 +367,6 @@
       "name": "Πυρηνικός Καταστροφέας",
       "description": "Μαζική ζημιά έκρηξης"
     }
-  },
-  "accessibility": {
-    "title": "Προσβασιμότητα",
-    "description": "Προσαρμόστε την εμπειρία σας για καλύτερη προσβασιμότητα",
-    "shortcut": {
-      "skipToMain": "Μετάβαση στο κύριο περιεχόμενο"
-    },
-    "tooltipText": "Προσαρμόστε τις ρυθμίσεις προσβασιμότητας για καλύτερη εμπειρία χρήστη",
-    "motionTitle": "Κίνηση και Κινούμενα Σχέδια",
-    "motionDescription": "Ελέγξτε κινούμενα σχέδια και εφέ κίνησης",
-    "reduceMotion": "Μείωση Κίνησης",
-    "reduceMotionDesc": "Ελαχιστοποιεί κινούμενα σχέδια και μεταβάσεις",
-    "visualTitle": "Οπτικές Ρυθμίσεις",
-    "visualDescription": "Προσαρμόστε οπτικά στοιχεία για καλύτερη ορατότητα",
-    "highContrast": "Υψηλή Αντίθεση",
-    "highContrastDesc": "Αυξάνει την αντίθεση για καλύτερη αναγνωσιμότητα",
-    "largeText": "Μεγάλο Κείμενο",
-    "largeTextDesc": "Αυξάνει το μέγεθος κειμένου σε όλη την εφαρμογή",
-    "colorBlindSupport": "Υποστήριξη Αχρωματοψίας",
-    "colorBlindSupportDesc": "Βελτιστοποιεί χρώματα για αχρωματοψία",
-    "navigationTitle": "Πλοήγηση και Έλεγχος",
-    "navigationDescription": "Επιλογές πληκτρολογίου και πλοήγησης",
-    "keyboardNavigation": "Προχωρημένη Πλοήγηση Πληκτρολογίου",
-    "keyboardNavigationDesc": "Πλοηγηθείτε στην εφαρμογή με συντομεύσεις πληκτρολογίου",
-    "focusIndicators": "Δείκτες Εστίασης",
-    "focusIndicatorsDesc": "Επισημάνετε καθαρά τα στοιχεία που έχουν εστίαση"
   },
   "accessories": {
     "hat": "Καπέλο",

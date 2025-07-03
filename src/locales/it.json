@@ -311,13 +311,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -374,32 +367,6 @@
       "name": "Distruttore Nucleare",
       "description": "Danni da esplosione massiva"
     }
-  },
-  "accessibility": {
-    "title": "Accessibilità",
-    "description": "Personalizza la tua esperienza per una migliore accessibilità",
-    "shortcut": {
-      "skipToMain": "Vai al contenuto principale"
-    },
-    "tooltipText": "Personalizza le impostazioni di accessibilità per una migliore esperienza utente",
-    "motionTitle": "Movimento e Animazioni",
-    "motionDescription": "Controlla animazioni ed effetti di movimento",
-    "reduceMotion": "Riduci Movimento",
-    "reduceMotionDesc": "Minimizza animazioni e transizioni",
-    "visualTitle": "Impostazioni Visive",
-    "visualDescription": "Regola elementi visivi per migliore visibilità",
-    "highContrast": "Alto Contrasto",
-    "highContrastDesc": "Aumenta il contrasto per migliore leggibilità",
-    "largeText": "Testo Grande",
-    "largeTextDesc": "Aumenta la dimensione del testo nell'intera app",
-    "colorBlindSupport": "Supporto Daltonismo",
-    "colorBlindSupportDesc": "Ottimizza i colori per il daltonismo",
-    "navigationTitle": "Navigazione e Controllo",
-    "navigationDescription": "Opzioni tastiera e navigazione",
-    "keyboardNavigation": "Navigazione Avanzata da Tastiera",
-    "keyboardNavigationDesc": "Naviga l'app con scorciatoie da tastiera",
-    "focusIndicators": "Indicatori di Focus",
-    "focusIndicatorsDesc": "Evidenzia chiaramente gli elementi focalizzati"
   },
   "accessories": {
     "hat": "Cappello",

@@ -311,13 +311,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -374,32 +367,6 @@
       "name": "ニュークリアデストロイヤー",
       "description": "大規模爆発ダメージ"
     }
-  },
-  "accessibility": {
-    "title": "アクセシビリティ",
-    "description": "より良いアクセシビリティのために体験をカスタマイズ",
-    "shortcut": {
-      "skipToMain": "メインコンテンツにスキップ"
-    },
-    "tooltipText": "より良いユーザー体験のためにアクセシビリティ設定をカスタマイズ",
-    "motionTitle": "モーションとアニメーション",
-    "motionDescription": "アニメーションとモーション効果を制御",
-    "reduceMotion": "モーションを減らす",
-    "reduceMotionDesc": "アニメーションと遷移を最小限に抑える",
-    "visualTitle": "視覚設定",
-    "visualDescription": "より良い視認性のために視覚要素を調整",
-    "highContrast": "ハイコントラスト",
-    "highContrastDesc": "より良い読みやすさのためにコントラストを上げる",
-    "largeText": "大きなテキスト",
-    "largeTextDesc": "アプリ全体でテキストサイズを大きくする",
-    "colorBlindSupport": "色覚サポート",
-    "colorBlindSupportDesc": "色覚異常のために色を最適化",
-    "navigationTitle": "ナビゲーションと制御",
-    "navigationDescription": "キーボードとナビゲーションオプション",
-    "keyboardNavigation": "高度なキーボードナビゲーション",
-    "keyboardNavigationDesc": "キーボードショートカットでアプリをナビゲート",
-    "focusIndicators": "フォーカスインジケーター",
-    "focusIndicatorsDesc": "フォーカスされた要素を明確にハイライト"
   },
   "accessories": {
     "hat": "帽子",

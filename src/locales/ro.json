@@ -311,13 +311,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -374,32 +367,6 @@
       "name": "Distrugător Nuclear",
       "description": "Daune de explozie masivă"
     }
-  },
-  "accessibility": {
-    "title": "Accesibilitate",
-    "description": "Personalizează experiența pentru o mai bună accesibilitate",
-    "shortcut": {
-      "skipToMain": "Sări la conținutul principal"
-    },
-    "tooltipText": "Personalizați setările de accesibilitate pentru o experiență mai bună a utilizatorului",
-    "motionTitle": "Mișcare și Animații",
-    "motionDescription": "Controlează animațiile și efectele de mișcare",
-    "reduceMotion": "Reduce Mișcarea",
-    "reduceMotionDesc": "Minimizează animațiile și tranzițiile",
-    "visualTitle": "Setări Vizuale",
-    "visualDescription": "Ajustează elementele vizuale pentru vizibilitate mai bună",
-    "highContrast": "Contrast Înalt",
-    "highContrastDesc": "Crește contrastul pentru lizibilitate mai bună",
-    "largeText": "Text Mare",
-    "largeTextDesc": "Crește dimensiunea textului în toată aplicația",
-    "colorBlindSupport": "Suport Daltonism",
-    "colorBlindSupportDesc": "Optimizează culorile pentru daltonism",
-    "navigationTitle": "Navigare și Control",
-    "navigationDescription": "Opțiuni tastatură și navigare",
-    "keyboardNavigation": "Navigare Avansată cu Tastatura",
-    "keyboardNavigationDesc": "Navighează aplicația cu scurtături de tastatură",
-    "focusIndicators": "Indicatori Focus",
-    "focusIndicatorsDesc": "Evidențiază clar elementele focalizate"
   },
   "accessories": {
     "hat": "Pălărie",

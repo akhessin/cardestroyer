@@ -311,13 +311,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -374,32 +367,6 @@
       "name": "核毁灭者",
       "description": "大规模爆炸伤害"
     }
-  },
-  "accessibility": {
-    "title": "无障碍功能",
-    "description": "自定义您的体验以获得更好的无障碍访问",
-    "shortcut": {
-      "skipToMain": "跳转到主要内容"
-    },
-    "tooltipText": "自定义无障碍设置以获得更好的用户体验",
-    "motionTitle": "动作和动画",
-    "motionDescription": "控制动画和动作效果",
-    "reduceMotion": "减少动作",
-    "reduceMotionDesc": "最小化动画和过渡效果",
-    "visualTitle": "视觉设置",
-    "visualDescription": "调整视觉元素以获得更好的可见性",
-    "highContrast": "高对比度",
-    "highContrastDesc": "增加对比度以获得更好的可读性",
-    "largeText": "大文本",
-    "largeTextDesc": "增加整个应用中的文本大小",
-    "colorBlindSupport": "色盲支持",
-    "colorBlindSupportDesc": "为色盲优化颜色",
-    "navigationTitle": "导航和控制",
-    "navigationDescription": "键盘和导航选项",
-    "keyboardNavigation": "高级键盘导航",
-    "keyboardNavigationDesc": "使用键盘快捷键导航应用",
-    "focusIndicators": "焦点指示器",
-    "focusIndicatorsDesc": "清楚地突出显示聚焦的元素"
   },
   "accessories": {
     "hat": "帽子",

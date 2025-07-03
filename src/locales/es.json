@@ -330,13 +330,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -393,32 +386,6 @@
       "name": "Destructor Nuclear",
       "description": "Daño de explosión masiva"
     }
-  },
-  "accessibility": {
-    "title": "Accesibilidad",
-    "description": "Personaliza tu experiencia para una mejor accesibilidad",
-    "shortcut": {
-      "skipToMain": "Saltar al contenido principal"
-    },
-    "tooltipText": "Personaliza la configuración de accesibilidad para una mejor experiencia de usuario",
-    "motionTitle": "Movimiento y Animaciones",
-    "motionDescription": "Controla animaciones y efectos de movimiento",
-    "reduceMotion": "Reducir Movimiento",
-    "reduceMotionDesc": "Minimiza las animaciones y transiciones",
-    "visualTitle": "Configuración Visual",
-    "visualDescription": "Ajusta elementos visuales para mejor visibilidad",
-    "highContrast": "Alto Contraste",
-    "highContrastDesc": "Aumenta el contraste para mejor legibilidad",
-    "largeText": "Texto Grande",
-    "largeTextDesc": "Aumenta el tamaño del texto en toda la aplicación",
-    "colorBlindSupport": "Soporte Daltonismo",
-    "colorBlindSupportDesc": "Optimiza colores para daltonismo",
-    "navigationTitle": "Navegación y Control",
-    "navigationDescription": "Opciones de teclado y navegación",
-    "keyboardNavigation": "Navegación Avanzada por Teclado",
-    "keyboardNavigationDesc": "Navega la app con atajos de teclado",
-    "focusIndicators": "Indicadores de Foco",
-    "focusIndicatorsDesc": "Resalta elementos enfocados claramente"
   },
   "accessories": {
     "hat": "Sombrero",

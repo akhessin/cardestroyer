@@ -18,8 +18,6 @@ export default defineConfig({
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           'vendor-ui': ['lucide-react'],
           
-          // Audio system chunk (large component)
-          'audio-system': ['./src/audio/AudioManager.js'],
           
           // UI components chunk
           'ui-components': ['./src/components/UIComponents.jsx'],

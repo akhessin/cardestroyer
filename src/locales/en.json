@@ -216,13 +216,6 @@
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
   },
-  "audio": {
-    "title": "Audio Settings",
-    "masterVolume": "Master Volume",
-    "soundEffects": "Sound Effects",
-    "backgroundMusic": "Background Music",
-    "unmuteAudio": "Unmute Audio"
-  },
   "achievements": {
     "title": "Achievement Unlocked!"
   },
@@ -333,34 +326,6 @@
     "megaton": {
       "name": "Megaton Blast",
       "description": "Nuclear explosion clears screen"
-    }
-  },
-  "accessibility": {
-    "title": "Accessibility Settings",
-    "description": "Customize the game to meet your accessibility needs",
-    "close": "Close",
-    "tooltipText": "Customize accessibility settings for better user experience",
-    "settingsOpened": "Accessibility settings opened",
-    "motionTitle": "Motion & Animation",
-    "motionDescription": "Control animations and motion effects",
-    "reduceMotion": "Reduce Motion",
-    "reduceMotionDesc": "Reduces or disables animations and transitions",
-    "visualTitle": "Visual",
-    "visualDescription": "Adjust visual appearance and contrast",
-    "highContrast": "High Contrast",
-    "highContrastDesc": "Increases contrast for better visibility",
-    "largeText": "Large Text",
-    "largeTextDesc": "Increases text size throughout the game",
-    "colorBlindSupport": "Color Blind Support",
-    "colorBlindSupportDesc": "Adjusts colors for better distinction",
-    "navigationTitle": "Navigation",
-    "navigationDescription": "Control how you interact with the game",
-    "keyboardNavigation": "Keyboard Navigation",
-    "keyboardNavigationDesc": "Enhanced keyboard support and shortcuts",
-    "focusIndicators": "Focus Indicators",
-    "focusIndicatorsDesc": "Shows visible focus outlines for keyboard navigation",
-    "shortcut": {
-      "skipToMain": "Skip to main content"
     }
   },
   "system": {

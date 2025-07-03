@@ -216,13 +216,6 @@
       "weeklyLeaderboards": "Tritt in wöchentlichen Bestenlisten an"
     }
   },
-  "audio": {
-    "title": "Audio-Einstellungen",
-    "masterVolume": "Hauptlautstärke",
-    "soundEffects": "Soundeffekte",
-    "backgroundMusic": "Hintergrundmusik",
-    "unmuteAudio": "Audio aktivieren"
-  },
   "achievements": {
     "title": "Erfolg freigeschaltet!"
   },
@@ -334,33 +327,6 @@
       "name": "Megatonnen-Explosion",
       "description": "Nuklearexplosion räumt den Bildschirm"
     }
-  },
-  "accessibility": {
-    "title": "Barrierefreiheit",
-    "description": "Passe deine Erfahrung für bessere Zugänglichkeit an",
-    "close": "Schließen",
-    "tooltipText": "Passe die Barrierefreiheitseinstellungen für eine bessere Benutzererfahrung an",
-    "shortcut": {
-      "skipToMain": "Zum Hauptinhalt springen"
-    },
-    "motionTitle": "Bewegung & Animationen",
-    "motionDescription": "Steuere Animationen und Bewegungseffekte",
-    "reduceMotion": "Bewegung reduzieren",
-    "reduceMotionDesc": "Minimiere Animationen und Übergänge",
-    "visualTitle": "Visuelle Einstellungen",
-    "visualDescription": "Passe visuelle Elemente für bessere Sichtbarkeit an",
-    "highContrast": "Hoher Kontrast",
-    "highContrastDesc": "Erhöhe den Kontrast für bessere Lesbarkeit",
-    "largeText": "Große Schrift",
-    "largeTextDesc": "Erhöhe die Textgröße in der gesamten App",
-    "colorBlindSupport": "Farbenblindheit-Unterstützung",
-    "colorBlindSupportDesc": "Optimiere Farben für Farbenblindheit",
-    "navigationTitle": "Navigation & Steuerung",
-    "navigationDescription": "Tastatur- und Navigationsoptionen",
-    "keyboardNavigation": "Erweiterte Tastaturnavigation",
-    "keyboardNavigationDesc": "Navigiere die App mit Tastaturkürzeln",
-    "focusIndicators": "Fokus-Indikatoren anzeigen",
-    "focusIndicatorsDesc": "Hebe fokussierte Elemente deutlich hervor"
   },
   "system": {
     "noLivesMessage": "Du hast keine Leben mehr. Gehe zum Hauptmenü, um ein neues Spiel zu starten.",
