@@ -1,0 +1,418 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Έκδοση {version}",
+    "target": "Στόχος: {target}",
+    "score": "Βαθμολογία: {score}",
+    "time": "Χρόνος: {time}δ",
+    "lives": "Ζωές: {lives}",
+    "levelComplete": "Επίπεδο {level} ολοκληρώθηκε!",
+    "levelFailed": "Αποτυχία επιπέδου!",
+    "retry": "Επανάληψη",
+    "playLevel": "Παίξτε το επίπεδο {level}",
+    "won": "ΚΕΡΔΙΣΑΤΕ!",
+    "lost": "ΧΑΣΑΤΕ!",
+    "backToMenu": "Πίσω στο μενού",
+    "gameOver": "Τέλος παιχνιδιού!",
+    "noLivesLeft": "Δεν απομένουν ζωές!",
+    "versionMismatch": {
+      "title": "Διαθέσιμη ενημέρωση",
+      "description": "Μια νέα έκδοση του παιχνιδιού είναι διαθέσιμη ({version}). Ανανεώστε τη σελίδα για να λάβετε τις πιο πρόσφατες λειτουργίες.",
+      "reload": "Ανανέωση τώρα",
+      "later": "Αργότερα",
+      "currentVersion": "Χρησιμοποιείτε την έκδοση {version}",
+      "newFeatures": "Νέες λειτουργίες"
+    },
+    "exitGame": "Έξοδος"
+  },
+  "intro": {
+    "pressToStart": "Πατήστε οποιοδήποτε πλήκτρο για να ξεκινήσετε"
+  },
+  "menu": {
+    "guest": "Επισκέπτης",
+    "weeklyScore": "Εβδομαδιαία βαθμολογία",
+    "playButton": "Παίξε",
+    "shopButton": "Κατάστημα",
+    "leaderboardButton": "Κατάταξη",
+    "instructionsButton": "Πώς να παίξετε",
+    "changeAccountButton": "Αλλαγή λογαριασμού",
+    "highScore": "Καλύτερο Σκορ:",
+    "levelsUnlocked": "Επίπεδα:",
+    "destroyers": "Καταστροφείς:",
+    "weekScore": "Βαθμοί Εβδομάδας"
+  },
+  "levelSelect": {
+    "title": "Επιλογή επιπέδου",
+    "locked": "Κλειδωμένο",
+    "lockedMessage": "Το επίπεδο {level} δεν έχει ξεκλειδωθεί ακόμη.",
+    "target": "Στόχος",
+    "selectedDestroyer": "Επιλεγμένος καταστροφέας",
+    "progress": "Πρόοδος",
+    "yourProgress": "Η Πρόοδός Σας",
+    "progressDesc": "Ξεκλειδώστε νέα επίπεδα και συλλέξτε νομίσματα!",
+    "levelsCompleted": "επίπεδα ολοκληρώθηκαν",
+    "currentlyUsing": "Χρησιμοποιείται τώρα:",
+    "changeDestroyer": "Αλλαγή",
+    "destroyTargets": "Καταστροφή",
+    "cars": "αυτοκίνητα",
+    "levelsComplete": "ολοκληρώθηκαν"
+  },
+  "shop": {
+    "title": "Κατάστημα",
+    "selected": "Επιλεγμένο",
+    "buy": "Αγορά",
+    "select": "Επιλογή",
+    "superSkillPurchased": "Σούπερ ικανότητα {skill} αγοράστηκε!",
+    "fireRate": "Ρυθμός βολής",
+    "damage": "Ζημιά",
+    "special": "Ειδικό",
+    "superSkill": "Σούπερ ικανότητα",
+    "activatesAfter": "Ενεργοποιείται μετά από {hits} χτυπήματα",
+    "availableDestroyers": "Διαθέσιμοι καταστροφείς",
+    "yourCollection": "Η συλλογή σας",
+    "new": "ΝΕΟ!",
+    "buyAction": "ΑΓΟΡΑ",
+    "fireRateMegaFast": "Μέγα γρήγορο!",
+    "fireRateFast": "Γρήγορο",
+    "fireRateNormal": "Κανονικό",
+    "fireRateSlow": "Αργό",
+    "damageBrutal": "Βάναυσο!",
+    "damageStrong": "Δυνατό",
+    "damageNormal": "Κανονικό",
+    "damageWeak": "Αδύναμο",
+    "specialYes": "Ειδικό!",
+    "specialNo": "Κανένα",
+    "hasSpecialYes": "ΝΑΙ!",
+    "hasSpecialNo": "ΟΧΙ",
+    "forSuperPower": "για Σούπερ Δύναμη!",
+    "required": "απαιτείται",
+    "purchaseSuccess": "Επιτυχής αγορά!"
+  },
+  "leaderboard": {
+    "title": "Εβδομαδιαία κατάταξη",
+    "weekPeriod": "{period}",
+    "loading": "Φόρτωση κατάταξης...",
+    "loadMore": "Φόρτωση περισσότερων",
+    "points": "πντ",
+    "noEntries": "Καμία εγγραφή αυτή την εβδομάδα",
+    "beTheFirst": "Γίνε ο πρώτος στον πίνακα!"
+  },
+  "instructions": {
+    "title": "Πώς να παίξετε",
+    "controlsMobile": "Χειρισμοί (Κινητό)",
+    "controlsDesktop": "Χειρισμοί (Υπολογιστής)",
+    "tapLeft": "Πατήστε το αριστερό μισό της οθόνης για να στρίψετε αριστερά.",
+    "tapRight": "Πατήστε το δεξί μισό της οθόνης για να στρίψετε δεξιά.",
+    "tapCenter": "Πατήστε το κέντρο της οθόνης για να πυροβολήσετε.",
+    "left": "Αριστερά",
+    "shoot": "Πυροβολισμός",
+    "right": "Δεξιά",
+    "arrowKeyLeft": "Αριστερό βέλος: Στρίψτε αριστερά.",
+    "arrowKeyRight": "Δεξί βέλος: Στρίψτε δεξιά.",
+    "spacebar": "Πλήκτρο διαστήματος: Πυροβολισμός.",
+    "gameGoal": "Στόχος παιχνιδιού",
+    "destroyCars": "Καταστρέψτε τον αριθμό-στόχο αυτοκινήτων για να ολοκληρώσετε το επίπεδο.",
+    "avoidBicycles": "Αποφύγετε να χτυπάτε ποδήλατα! Αυτό δίνει αρνητικούς πόντους.",
+    "leaderboardWeekly": "Η κατάταξη δείχνει τους πόντους που κερδίθηκαν στην τρέχουσα ημερολογιακή εβδομάδα.",
+    "shopDestroyer": "Κατάστημα και Καταστροφείς",
+    "collectCoins": "Συλλέξτε νομίσματα ολοκληρώνοντας επιτυχώς επίπεδα.",
+    "buyDestroyers": "Αγοράστε νέους Καταστροφείς στο κατάστημα με μοναδικά όπλα και ικανότητες.",
+    "destroyerStats": "Χαρακτηριστικά Καταστροφέων",
+    "fireRate": "Ρυθμός πυρός: Πόσο γρήγορα πυροβολεί το όπλο (1x = κανονική ταχύτητα)",
+    "damage": "Ζημιά: Πόση ζημιά προκαλεί κάθε βολή (1x = κανονική ζημιά)",
+    "special": "Ειδικό: Μοναδικές ικανότητες όπως διάτρηση, πάγωμα ή ζημιά περιοχής"
+  },
+  "errors": {
+    "loadingFailed": "Αποτυχία φόρτωσης",
+    "unknownError": "Άγνωστο σφάλμα",
+    "authError": "Σφάλμα ελέγχου ταυτότητας",
+    "levelNotSelected": "Σφάλμα: Δεν επιλέχθηκε επίπεδο."
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Ακύρωση",
+    "back": "Πίσω",
+    "close": "Κλείσιμο"
+  },
+  "common": {
+    "back": "Πίσω"
+  },
+  "modal": {
+    "quitGame": "Έξοδος από το παιχνίδι;",
+    "quitGameMessage": "Θέλετε να επιστρέψετε στο κύριο μενού; Η πρόοδός σας σε αυτό το επίπεδο θα χαθεί και δεν θα αφαιρεθεί καμία ζωή.",
+    "yesQuit": "Ναι, έξοδος",
+    "noContine": "Όχι, συνέχεια παιχνιδιού"
+  },
+  "stats": {
+    "carsDestroyed": "Αυτοκίνητα Κατεστραμμένα",
+    "bikesHit": "Ποδήλατα που Χτυπήθηκαν",
+    "pointsEarned": "Πόντοι Κερδισμένοι",
+    "coinsEarned": "Νομίσματα Κερδισμένα",
+    "weeklyScore": "Εβδομαδιαία Βαθμολογία"
+  },
+  "system": {
+    "loading": "Φόρτωση...",
+    "noLivesMessage": "Δεν έχετε άλλες ζωές. Πηγαίνετε στο κύριο μενού για να ξεκινήσετε νέο παιχνίδι.",
+    "chooseOption": "Επιλέξτε μια επιλογή:",
+    "switchAccountDesc": "Αποσυνδεθείτε και αλλάξτε σε άλλο λογαριασμό. Η τρέχουσα πρόοδός σας θα αποθηκευτεί και μπορείτε να επιστρέψετε οποιαδήποτε στιγμή με το όνομα και PIN σας.",
+    "changeNameDesc": "Η πρόοδός σας, οι πόντοι και τα νομίσματα θα διατηρηθούν. Μόνο το όνομα του παίκτη θα αλλάξει. Αυτή η επιλογή είναι επί πληρωμή και περιορισμένη.",
+    "costForChange": "Κόστος για αυτή την αλλαγή:",
+    "remainingChanges": "Έχετε {changes} ακόμη αλλαγή{plural} ονόματος μετά από αυτή.",
+    "reloadPage": "Ανανέωση σελίδας",
+    "success": "Επιτυχία!",
+    "error": "Σφάλμα",
+    "accountOptions": "Επιλογές λογαριασμού",
+    "switchAccount": "Αλλαγή λογαριασμού",
+    "changeName": "Αλλαγή ονόματος",
+    "loggedOut": "Αποσυνδεθήκατε",
+    "loggedOutMessage": "Αποσυνδεθήκατε επιτυχώς. Μπορείτε να συνδεθείτε ξανά οποιαδήποτε στιγμή με το όνομα και PIN σας.",
+    "logoutError": "Αποτυχία αποσύνδεσης.",
+    "confirmSwitchAccount": "Επιβεβαίωση: Αλλαγή λογαριασμού;",
+    "confirmSwitchMessage": "Θέλετε να αποσυνδεθείτε και να αλλάξετε σε άλλο λογαριασμό; Η τρέχουσα πρόοδός σας θα αποθηκευτεί και μπορείτε να επιστρέψετε οποιαδήποτε στιγμή με το όνομα και PIN σας.",
+    "yesSwitchAccount": "Ναι, αλλαγή λογαριασμού",
+    "scoreSubmitError": "Δεν ήταν δυνατή η υποβολή βαθμολογίας.",
+    "leaderboardLoadError": "Δεν ήταν δυνατή η φόρτωση περισσότερων καταχωρήσεων κατάταξης.",
+    "leaderboardError": "Δεν ήταν δυνατή η φόρτωση κατάταξης.",
+    "versionOutdated": "Παλιά έκδοση!",
+    "versionOutdatedMessage": "Πρέπει να χρησιμοποιήσετε την τελευταία έκδοση για να παίξετε. Παρακαλώ ανανεώστε τη σελίδα.",
+    "newGame": "Νέο παιχνίδι!",
+    "newGameMessage": "Λάβατε 5 ζωές. {fee} πόντοι (50% των πόντων του τελευταίου σας γύρου) αφαιρέθηκαν ως τέλος από τη συνολική σας βαθμολογία ({oldScore}). Νέα βαθμολογία: {newScore}. Καλή τύχη!",
+    "gameOverMessage": "Χάθηκαν όλες οι ζωές. Η βαθμολογία σας αυτή την εβδομάδα: {weekScore}. Πόντοι αυτού του γύρου: {sessionScore}. Το εβδομαδιαίο αποτέλεσμά σας ενημερώθηκε στην κατάταξη.",
+    "levelFailedMessage": "Στόχος ({target} αυτοκίνητα) δεν επιτεύχθηκε. {destroyed} καταστράφηκαν. {lives} ζωές απομένουν. Βαθμολογία αυτή την εβδομάδα: {weekScore}.",
+    "purchasedMessage": "{destroyer} αγοράστηκε και επιλέχθηκε.",
+    "notEnoughCoins": "Ανεπαρκή νομίσματα",
+    "notEnoughCoinsMessage": "Χρειάζεστε {cost} νομίσματα. Έχετε {coins}.",
+    "alreadyOwnedMessage": "Το {destroyer} είναι ήδη δικό σας.",
+    "limitReached": "Έφτασε το όριο",
+    "nameChangeLimitReached": "Φτάσατε το όριο αλλαγών ονόματος (3 αλλαγές).",
+    "nameChangeCoinsNeeded": "Χρειάζεστε {cost} νομίσματα για την αλλαγή ονόματος. Έχετε {coins} νομίσματα. ({changes} αλλαγή{plural} απομένει)",
+    "currentName": "Το τρέχον όνομά σας:",
+    "noName": "Κανένα ακόμη",
+    "newPlayerName": "Νέο όνομα παίκτη (μέγ. 15 χαρακτήρες)",
+    "changePlayerName": "Αλλαγή ονόματος παίκτη",
+    "confirmChange": "Επιβεβαίωση και αλλαγή",
+    "nameRequired": "Σφάλμα: Απαιτείται όνομα",
+    "nameRequiredMessage": "Παρακαλώ εισάγετε ένα νέο όνομα.",
+    "nameTooLong": "Σφάλμα: Όνομα πολύ μεγάλο",
+    "nameTooLongMessage": "Το όνομα μπορεί να έχει μέγ. 15 χαρακτήρες.",
+    "nameUnchanged": "Πληροφορία",
+    "nameUnchangedMessage": "Το νέο όνομα είναι ίδιο με το παλιό. Δεν έγινε καμία αλλαγή.",
+    "nameChanged": "Το όνομα παίκτη σας άλλαξε σε \"{name}\". {cost} νομίσματα αφαιρέθηκαν.",
+    "howToPlayLives": "Ζωές και Νέο Παιχνίδι",
+    "howToPlayLivesDesc1": "Ξεκινάτε με 5 ζωές. Αν αποτύχετε σε ένα επίπεδο, χάνετε μία ζωή.",
+    "howToPlayLivesDesc2": "Όταν χρησιμοποιηθούν όλες οι ζωές (Game Over), μπορείτε να ξεκινήσετε ένα \"Νέο Παιχνίδι\". Αυτό επαναφέρει 5 ζωές. Ως τέλος, το 50% των πόντων που κερδίσατε στον τελευταίο σας γύρο (τις τελευταίες 5 ζωές) θα αφαιρεθεί από τη συνολική σας βαθμολογία (πόντοι όλων των εποχών). Η εβδομαδιαία σας βαθμολογία παραμένει ανεπηρέαστη.",
+    "guest": {
+      "enterName": "Πώς να σας αποκαλούμε;",
+      "namePlaceholder": "Εισάγετε το όνομά σας (μέγ. 15 χαρακτήρες)",
+      "startPlaying": "Ξεκινήστε να παίζετε",
+      "nameTaken": "Το όνομα υπάρχει ήδη",
+      "nameTakenMessage": "Το όνομα \"{name}\" χρησιμοποιείται ήδη. Θέλετε:",
+      "useSuggestion": "Να χρησιμοποιήσετε \"{suggested}\""
+    }
+  },
+  "superSkills": {
+    "rapidFire": {
+      "name": "Ταχυβολία",
+      "description": "Τριπλασιάζει την ταχύτητα βολής για 5 δευτερόλεπτα"
+    },
+    "quadShot": {
+      "name": "Τετραπλή Βολή",
+      "description": "Βάλλει 4 βλήματα σε σταυρό"
+    },
+    "megaSpread": {
+      "name": "Μέγα Διασπορά",
+      "description": "Βάλλει έναν τεράστιο τοίχο βλημάτων"
+    },
+    "barrage": {
+      "name": "Βομβαρδισμός",
+      "description": "Απελευθερώνει καταιγίδα βλημάτων"
+    },
+    "timeWarp": {
+      "name": "Χρονική Παραμόρφωση",
+      "description": "Επιβραδύνει τον χρόνο για 5 δευτερόλεπτα"
+    },
+    "deathRay": {
+      "name": "Ακτίνα Θανάτου",
+      "description": "Συνεχής ακτίνα διαμέσου της οθόνης"
+    },
+    "perfectShot": {
+      "name": "Τέλεια Βολή",
+      "description": "Καταστρέφει αμέσως όλα τα οχήματα στην οθόνη"
+    },
+    "plasmaStorm": {
+      "name": "Καταιγίδα Πλάσματος",
+      "description": "Δημιουργεί εκρήξεις πλάσματος παντού"
+    },
+    "absoluteZero": {
+      "name": "Απόλυτο Μηδέν",
+      "description": "Παγώνει όλα τα οχήματα για 10 δευτερόλεπτα"
+    },
+    "blackHole": {
+      "name": "Μαύρη Τρύπα",
+      "description": "Δημιουργεί βαρυτικό πεδίο που έλκει οχήματα"
+    },
+    "thunderGod": {
+      "name": "Θεός της Βροντής",
+      "description": "Κεραυνοί χτυπούν όλα τα οχήματα"
+    },
+    "inferno": {
+      "name": "Κόλαση",
+      "description": "Βάζει φωτιά σε όλη την οθόνη"
+    },
+    "megaton": {
+      "name": "Έκρηξη Μεγατόνων",
+      "description": "Πυρηνική έκρηξη που καθαρίζει την οθόνη"
+    }
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Τυπικό",
+      "description": "Βασικός καταστροφέας με ισορροπημένα στατιστικά"
+    },
+    "double": {
+      "name": "Διπλή Βολή",
+      "description": "Εκτοξεύει δύο βλήματα ταυτόχρονα"
+    },
+    "spread": {
+      "name": "Διάσπαρτη Βολή",
+      "description": "Εκτοξεύει μια διασπορά βλημάτων"
+    },
+    "mega": {
+      "name": "Μέγα Καταστροφέας",
+      "description": "Ισχυρές βολές με ζημιά περιοχής"
+    },
+    "hyper": {
+      "name": "Υπερ-Ταχύτητα",
+      "description": "Εξαιρετικά γρήγορος ρυθμός πυρός"
+    },
+    "laser": {
+      "name": "Ακτίνα Λέιζερ",
+      "description": "Συνεχής ζημιά λέιζερ"
+    },
+    "sniper": {
+      "name": "Ελεύθερος Σκοπευτής",
+      "description": "Βολές ακριβείας με υψηλή ζημιά"
+    },
+    "plasma": {
+      "name": "Κανόνι Πλάσματος",
+      "description": "Ενεργειακά βλήματα με ζημιά εκτίναξης"
+    },
+    "frost": {
+      "name": "Παγωτικό Όπλο",
+      "description": "Παγώνει και επιβραδύνει οχήματα"
+    },
+    "gravity": {
+      "name": "Βαρυτικό Όπλο",
+      "description": "Έλκει τα οχήματα μαζί"
+    },
+    "lightning": {
+      "name": "Καταιγίδα Κεραυνών",
+      "description": "Αλυσιδωτοί κεραυνοί μεταξύ οχημάτων"
+    },
+    "ferrara": {
+      "name": "Ferrara Κόλαση",
+      "description": "Φλεγόμενα βλήματα με ζημιά φωτιάς"
+    },
+    "nuke": {
+      "name": "Πυρηνικός Καταστροφέας",
+      "description": "Μαζική ζημιά έκρηξης"
+    }
+  },
+  "accessibility": {
+    "title": "Προσβασιμότητα",
+    "description": "Προσαρμόστε την εμπειρία σας για καλύτερη προσβασιμότητα",
+    "shortcut": {
+      "skipToMain": "Μετάβαση στο κύριο περιεχόμενο"
+    },
+    "tooltipText": "Προσαρμόστε τις ρυθμίσεις προσβασιμότητας για καλύτερη εμπειρία χρήστη",
+    "motionTitle": "Κίνηση και Κινούμενα Σχέδια",
+    "motionDescription": "Ελέγξτε κινούμενα σχέδια και εφέ κίνησης",
+    "reduceMotion": "Μείωση Κίνησης",
+    "reduceMotionDesc": "Ελαχιστοποιεί κινούμενα σχέδια και μεταβάσεις",
+    "visualTitle": "Οπτικές Ρυθμίσεις",
+    "visualDescription": "Προσαρμόστε οπτικά στοιχεία για καλύτερη ορατότητα",
+    "highContrast": "Υψηλή Αντίθεση",
+    "highContrastDesc": "Αυξάνει την αντίθεση για καλύτερη αναγνωσιμότητα",
+    "largeText": "Μεγάλο Κείμενο",
+    "largeTextDesc": "Αυξάνει το μέγεθος κειμένου σε όλη την εφαρμογή",
+    "colorBlindSupport": "Υποστήριξη Αχρωματοψίας",
+    "colorBlindSupportDesc": "Βελτιστοποιεί χρώματα για αχρωματοψία",
+    "navigationTitle": "Πλοήγηση και Έλεγχος",
+    "navigationDescription": "Επιλογές πληκτρολογίου και πλοήγησης",
+    "keyboardNavigation": "Προχωρημένη Πλοήγηση Πληκτρολογίου",
+    "keyboardNavigationDesc": "Πλοηγηθείτε στην εφαρμογή με συντομεύσεις πληκτρολογίου",
+    "focusIndicators": "Δείκτες Εστίασης",
+    "focusIndicatorsDesc": "Επισημάνετε καθαρά τα στοιχεία που έχουν εστίαση"
+  },
+  "accessories": {
+    "hat": "Καπέλο",
+    "cape": "Κάπα",
+    "wings": "Φτερά",
+    "armor": "Πανοπλία",
+    "glasses": "Γυαλιά",
+    "helmet": "Κράνος",
+    "scope": "Στόχαστρο",
+    "mohawk": "Μοϊκάνος",
+    "scarf": "Κασκόλ",
+    "antenna": "Κεραία",
+    "crown": "Στέμμα",
+    "mask": "Μάσκα"
+  }
+}

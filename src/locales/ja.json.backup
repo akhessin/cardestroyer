@@ -1,0 +1,392 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "バージョン {version}",
+    "target": "目標：{target}",
+    "score": "スコア：{score}",
+    "time": "時間：{time}秒",
+    "lives": "ライフ：{lives}",
+    "levelComplete": "レベル {level} クリア！",
+    "levelFailed": "レベル失敗！",
+    "backToMenu": "メニューに戻る",
+    "gameOver": "ゲームオーバー！",
+    "noLivesLeft": "ライフがありません！",
+    "versionMismatch": {
+      "title": "アップデート可能",
+      "description": "新しいバージョンのゲームが利用可能です（{version}）。最新の機能を取得するにはページを再読み込みしてください。",
+      "reload": "今すぐ再読み込み",
+      "later": "後で",
+      "currentVersion": "バージョン {version} を使用中",
+      "newFeatures": "新機能"
+    },
+    "retry": "リトライ",
+    "playLevel": "レベル {level} をプレイ",
+    "won": "勝利！",
+    "lost": "敗北！"
+  },
+  "intro": {
+    "pressToStart": "任意のキーを押してスタート"
+  },
+  "menu": {
+    "welcome": "ようこそ",
+    "guest": "ゲスト",
+    "weeklyScore": "週間スコア",
+    "playButton": "プレイ",
+    "shopButton": "ショップ",
+    "leaderboardButton": "ランキング",
+    "instructionsButton": "遊び方",
+    "changeAccountButton": "アカウント切替",
+    "changePinButton": "PIN変更",
+    "createAccountButton": "アカウント作成",
+    "namePrompt": "何と呼ばれたいですか？"
+  },
+  "account": {
+    "createTitle": "アカウント作成",
+    "createDescription": "新しいアカウントを作成：",
+    "loginTitle": "ログイン",
+    "loginDescription": "既存のアカウントでログイン：",
+    "nameInputPlaceholder": "プレイヤー名（最大15文字）",
+    "createPinPrompt": "4桁のPINを作成：",
+    "enterPinPrompt": "PINを入力：",
+    "newPin": "新しいPIN：",
+    "pinBenefits": {
+      "crossDevice": "同じアカウントで複数のデバイスでプレイ"
+    }
+  },
+  "pin": {
+    "delete": "削除",
+    "message": "現在のPINを入力："
+  },
+  "levelSelect": {
+    "title": "レベル選択",
+    "locked": "ロック中",
+    "lockedMessage": "レベル {level} はまだアンロックされていません。"
+  },
+  "shop": {
+    "title": "ショップ",
+    "selected": "選択中",
+    "buy": "購入",
+    "select": "選択",
+    "superSkillPurchased": "{skill}スーパースキルを購入しました！",
+    "fireRate": "発射速度",
+    "damage": "ダメージ",
+    "special": "特殊",
+    "superSkill": "スーパースキル",
+    "activatesAfter": "{hits}回命中後に発動",
+    "availableDestroyers": "利用可能な破壊者",
+    "yourCollection": "あなたのコレクション"
+  },
+  "leaderboard": {
+    "title": "週間ランキング",
+    "weekPeriod": "{period}",
+    "loading": "ランキング読み込み中...",
+    "player": "プレイヤー",
+    "loadMore": "もっと見る",
+    "weeklyChampionTitle": "{count} 回の週間チャンピオンタイトル",
+    "points": "pts"
+  },
+  "instructions": {
+    "title": "遊び方",
+    "controlsMobile": "コントロール（モバイル）",
+    "controlsDesktop": "コントロール（デスクトップ）",
+    "tapLeft": "画面の左半分をタップして左に曲がる。",
+    "tapRight": "画面の右半分をタップして右に曲がる。",
+    "tapCenter": "画面の中央をタップして射撃。",
+    "left": "左",
+    "shoot": "射撃",
+    "right": "右",
+    "arrowKeyLeft": "左矢印：左に曲がる。",
+    "arrowKeyRight": "右矢印：右に曲がる。",
+    "spacebar": "スペースバー：射撃。",
+    "gameGoal": "ゲームの目標",
+    "destroyCars": "目標数の車を破壊してレベルをクリア。",
+    "avoidBicycles": "自転車を避けろ！マイナスポイントになる。",
+    "leaderboardWeekly": "ランキングは現在のカレンダー週に獲得したポイントを表示。",
+    "shopDestroyer": "ショップとデストロイヤー",
+    "collectCoins": "レベルを成功裏に完了してコインを集める。",
+    "buyDestroyers": "ショップでユニークな武器と能力を持つ新しいデストロイヤーを購入。",
+    "destroyerStats": "デストロイヤーの特性",
+    "fireRate": "発射速度：武器の発射速度（1x = 通常速度）",
+    "damage": "ダメージ：各ショットのダメージ量（1x = 通常ダメージ）",
+    "special": "特殊：貫通、凍結、範囲ダメージなどの独自の能力"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "スタンダードデストロイヤー",
+      "description": "通常の射撃。連射速度：1x | ダメージ：1x | 特殊：なし"
+    },
+    "double": {
+      "name": "ダブルデストロイヤー",
+      "description": "ダブル射撃！連射速度：1x | ダメージ：1x | 特殊：2つの平行弾丸"
+    },
+    "spread": {
+      "name": "スプレッドデストロイヤー",
+      "description": "拡散射撃！連射速度：0.8x | ダメージ：0.8x | 特殊：扇状に5つの弾丸"
+    },
+    "mega": {
+      "name": "メガデストロイヤー",
+      "description": "トリプル射撃！連射速度：0.9x | ダメージ：1x | 特殊：同時に3つの弾丸"
+    },
+    "hyper": {
+      "name": "ハイパーデストロイヤー",
+      "description": "超高速射撃！連射速度：3x | ダメージ：0.7x | 特殊：極めて高速"
+    },
+    "laser": {
+      "name": "レーザーデストロイヤー",
+      "description": "瞬間レーザー！連射速度：0.5x | ダメージ：2x | 特殊：すべてのターゲットを貫通"
+    },
+    "sniper": {
+      "name": "スナイパーデストロイヤー",
+      "description": "精密射撃！連射速度：0.6x | ダメージ：3x | 特殊：最高の単発ダメージ"
+    },
+    "plasma": {
+      "name": "プラズマデストロイヤー",
+      "description": "誘導プラズマ弾！連射速度：0.7x | ダメージ：1.5x | 特殊：自動ターゲティング"
+    },
+    "frost": {
+      "name": "フロストデストロイヤー",
+      "description": "フロスト波！連射速度：0.8x | ダメージ：1.2x | 特殊：道路上のすべての車を5秒間凍結"
+    },
+    "gravity": {
+      "name": "グラビティデストロイヤー",
+      "description": "重力場！連射速度：0.6x | ダメージ：1.8x | 特殊：敵を引き寄せる"
+    },
+    "lightning": {
+      "name": "ライトニングデストロイヤー",
+      "description": "チェーンライトニング！連射速度：0.7x | ダメージ：2x | 特殊：ターゲット間をジャンプ"
+    },
+    "nuke": {
+      "name": "ニュークデストロイヤー",
+      "description": "核爆発！連射速度：0.3x | ダメージ：5x | 特殊：大規模な範囲ダメージ"
+    },
+    "ferrara": {
+      "name": "フェラーラデストロイヤー",
+      "description": "ファイアボール！連射速度：0.8x | ダメージ：2x | 特殊：3秒間燃焼し、通過する車両を破壊"
+    }
+  },
+  "accessories": {
+    "hat": "帽子",
+    "cape": "マント",
+    "wings": "翼",
+    "armor": "アーマー",
+    "glasses": "メガネ",
+    "helmet": "ヘルメット",
+    "scope": "スコープ",
+    "mohawk": "モヒカン",
+    "scarf": "スカーフ",
+    "antenna": "アンテナ",
+    "crown": "王冠",
+    "mask": "マスク"
+  },
+  "errors": {
+    "loadingFailed": "読み込み失敗",
+    "unknownError": "不明なエラー",
+    "authError": "認証エラー",
+    "levelNotSelected": "エラー：レベルが選択されていません。",
+    "invalidPin": "無効なPIN",
+    "connectionLost": "接続が切断されました",
+    "saveFailed": "保存に失敗しました"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "continue": "続ける"
+  },
+  "modal": {
+    "quitGame": "ゲームを終了しますか？",
+    "quitGameMessage": "メインメニューに戻りますか？このレベルの進行状況は失われ、ライフは減りません。",
+    "yesQuit": "はい、終了",
+    "noContine": "いいえ、続ける",
+    "createPin": "PINを作成"
+  },
+  "stats": {
+    "carsDestroyed": "破壊した車",
+    "bikesHit": "ヒットした自転車",
+    "pointsEarned": "獲得ポイント",
+    "coinsEarned": "獲得コイン",
+    "weeklyScore": "週間スコア"
+  },
+  "system": {
+    "loading": "読み込み中...",
+    "migrationComplete": "データ移行成功！",
+    "welcomeBack": "おかえりなさい！",
+    "missing": "不足",
+    "noLivesMessage": "ライフがありません。メインメニューに戻って新しいゲームを始めてください。",
+    "chooseOption": "オプションを選択：",
+    "switchAccountDesc": "ログアウトして別のアカウントに切り替えます。現在の進行状況は保存され、名前とPINでいつでも戻ってくることができます。",
+    "changeNameDesc": "進行状況、ポイント、コインは保持されます。プレイヤー名のみが変更されます。このオプションは有料で制限があります。",
+    "changePinDesc": "セキュリティ向上のためPINを変更します。現在のPINを入力する必要があります。",
+    "costForChange": "この変更の費用：",
+    "remainingChanges": "残り {changes} 回の名前変更が可能です。",
+    "reloadPage": "ページを再読み込み",
+    "success": "成功！",
+    "error": "エラー",
+    "confirmPin": "PINを確認",
+    "wrongPin": "PINが間違っています",
+    "pinChanged": "PINが正常に変更されました。",
+    "pinCreated": "PINが正常に作成されました。名前とPINで任意のデバイスからログインできます！",
+    "pinError": "PINを作成できませんでした。",
+    "pinChangeError": "PINを変更できませんでした。",
+    "pinVerifyError": "PINを確認できませんでした。",
+    "accountOptions": "アカウントオプション",
+    "switchAccount": "アカウント切替",
+    "changeName": "名前変更",
+    "loggedOut": "ログアウトしました",
+    "loggedOutMessage": "正常にログアウトしました。名前とPINでいつでも再ログインできます。",
+    "logoutError": "ログアウトに失敗しました。",
+    "confirmSwitchAccount": "確認：アカウントを切り替えますか？",
+    "confirmSwitchMessage": "ログアウトして別のアカウントに切り替えますか？現在の進行状況は保存され、名前とPINでいつでも戻ってくることができます。",
+    "yesSwitchAccount": "はい、切り替える",
+    "connectionError": "接続エラー",
+    "safariError": "SafariはFirebaseへの接続をブロックしています。Chromeまたは他のブラウザを使用してください。",
+    "invalidPinLength": "PINは4桁である必要があります。入力：{length}桁。",
+    "invalidPinFormat": "PINは数字のみを含むことができます。",
+    "pinRequired": "PINが必要です",
+    "pinRequiredMessage": "4桁のPINを入力してください。",
+    "accountLoadError": "アカウントを作成/読み込みできませんでした。",
+    "invalidCredentials": "名前と4桁のPINを入力してください。（名前：{name}、PIN：{pin}桁）",
+    "invalidLoginCredentials": "名前とPINを入力してください。（名前：{name}、PIN：{pin}桁）",
+    "wrongPinForName": "入力されたPINはこの名前に対して正しくありません。",
+    "accountSecureTitle": "アカウント保護",
+    "pinProtectTitle": "PIN保護を有効化！",
+    "noPinMessage": "アカウントにPINが設定されていません。PINを使用すると：",
+    "pinBenefit1": "任意のデバイスでプレイ（電話、タブレット、PC）",
+    "pinBenefit2": "アカウントを保護",
+    "pinBenefit3": "名前＋PINでいつでもログイン",
+    "pinBenefit4": "進行状況を失わない",
+    "noPinWarning": "PINがないと、アカウントはこのデバイスでのみ利用可能！",
+    "login": "ログイン",
+    "scoreSubmitError": "スコアを送信できませんでした。",
+    "leaderboardLoadError": "ランキングの追加エントリを読み込めませんでした。",
+    "leaderboardError": "ランキングを読み込めませんでした。",
+    "versionOutdated": "バージョンが古い！",
+    "versionOutdatedMessage": "最新バージョンを使用してプレイする必要があります。ページを再読み込みしてください。",
+    "newGame": "新しいゲーム！",
+    "newGameMessage": "5ライフを受け取りました。{fee}ポイント（前回のラウンドの50%）が手数料として総スコア（{oldScore}）から引かれました。新スコア：{newScore}。頑張って！",
+    "gameOverMessage": "全てのライフを失いました。今週のスコア：{weekScore}。今回のラウンド：{sessionScore}。週間結果がランキングに更新されました。",
+    "levelFailedMessage": "目標（{target} 台）に達しませんでした。{destroyed} 台破壊。残り {lives} ライフ。今週のスコア：{weekScore}。",
+    "purchased": "購入しました！",
+    "purchasedMessage": "{destroyer} を購入して選択しました。",
+    "notEnoughCoins": "コイン不足",
+    "notEnoughCoinsMessage": "{cost} コインが必要です。{coins} コインしかありません。",
+    "alreadyOwned": "既に所有",
+    "alreadyOwnedMessage": "{destroyer} は既にあなたのものです。",
+    "limitReached": "制限に達しました",
+    "nameChangeLimitReached": "名前変更の制限（3回）に達しました。",
+    "nameChangeCoinsNeeded": "名前変更に {cost} コインが必要です。{coins} コインしかありません。（残り {changes} 回変更可能）",
+    "currentName": "現在の名前：",
+    "noName": "まだありません",
+    "newPlayerName": "新しいプレイヤー名（最大15文字）",
+    "changePlayerName": "プレイヤー名を変更",
+    "confirmChange": "確認して変更",
+    "nameRequired": "エラー：名前が必要です",
+    "nameRequiredMessage": "新しい名前を入力してください。",
+    "nameTooLong": "エラー：名前が長すぎます",
+    "nameTooLongMessage": "名前は最大15文字までです。",
+    "nameUnchanged": "情報",
+    "nameUnchangedMessage": "新しい名前は前と同じです。変更はありません。",
+    "nameChanged": "プレイヤー名が「{name}」に変更されました。{cost} コインが引かれました。",
+    "howToPlayLives": "ライフと新ゲーム",
+    "howToPlayLivesDesc1": "5ライフからスタートします。レベルに失敗すると1ライフ失います。",
+    "howToPlayLivesDesc2": "全てのライフがなくなったら（Game Over）、「新ゲーム」を始められます。これにより5ライフが回復します。手数料として、前回のラウンド（最後の5ライフ）で獲得したポイントの50%が総スコア（全時間のポイント）から引かれます。週間スコアは影響を受けません。",
+    "accountLocked": "アカウントがロックされました",
+    "accountLockedMessage": "ログイン失敗回数が多すぎます。{minutes}分後に再試行してください。",
+    "tooManyAttempts": "失敗回数が多すぎます",
+    "wrongPinWithAttempts": "PINが間違っています。残り{remaining}回の試行が可能です。",
+    "invalidPin": "無効なPIN",
+    "pinMustBeNumeric": "PINは数字(0-9)のみを含む必要があります",
+    "guest": {
+      "welcome": "カーデストロイヤーへようこそ！",
+      "chooseMode": "どのようにプレイしますか？",
+      "guestMode": "ゲストとしてプレイ",
+      "guestModeDesc": "すぐに開始できます。進行状況はこのデバイスのみに保存されます。",
+      "accountMode": "アカウント作成",
+      "accountModeDesc": "PINでアカウントを作成し、複数のデバイスでプレイして進行状況を保護します。",
+      "loginMode": "PINでログイン",
+      "loginModeDesc": "すでにアカウントをお持ちですか？お名前とPINでログインしてください。",
+      "enterName": "お名前をお聞かせください",
+      "namePlaceholder": "お名前を入力（最大15文字）",
+      "startPlaying": "プレイ開始",
+      "guestBenefits": "ゲストとして以下ができます：",
+      "benefit1": "すべてのレベルをプレイしてコインを集める",
+      "benefit2": "デストロイヤーとスーパースキルを購入",
+      "benefit3": "週間ランキングに参加",
+      "benefit4": "いつでもPINアカウントにアップグレード",
+      "upgradeAnytime": "後でPINアカウントにアップグレードして、デバイス間で同期できます！",
+      "nameTaken": "名前が使用済み",
+      "nameTakenMessage": "名前「{name}」は既に使用されています。次のようにしますか：",
+      "useSuggestion": "「{suggested}」を使用",
+      "upgradePrompt": "アカウントをアップグレード",
+      "upgradePromptMessage": "複数のデバイスでプレイして進行状況を保護しますか？",
+      "upgradeNow": "今すぐPINを追加",
+      "upgradeSkip": "後で",
+      "upgradeBenefits": "PINで以下を取得：",
+      "upgradeBenefit1": "✓ 任意のデバイスでプレイ（スマホ、タブレット、PC）",
+      "upgradeBenefit2": "✓ アカウントセキュリティとバックアップ",
+      "upgradeBenefit3": "✓ 進行状況を失うことなし",
+      "upgradeBenefit4": "✓ デバイス間でシームレス同期",
+      "upgradeSuccess": "アカウントアップグレード完了！",
+      "upgradeSuccessMessage": "ゲストアカウントがアップグレードされました！今後は「{name}」とPINで任意のデバイスにログインできます。",
+      "migrationInProgress": "アカウントをアップグレード中..."
+    }
+  },
+  "superSkills": {
+    "title": "スーパースキル",
+    "description": "10回の命中後に発動",
+    "available": "スーパースキル準備完了！",
+    "charging": "スーパースキル：{current}/{required}回命中",
+    "rapidFire": {
+      "name": "ラピッドファイア",
+      "description": "5秒間発射速度3倍"
+    },
+    "quadShot": {
+      "name": "クアッドショット",
+      "description": "4つの弾を同時発射"
+    },
+    "megaSpread": {
+      "name": "メガスプレッド",
+      "description": "360度爆発"
+    },
+    "barrage": {
+      "name": "バラージ",
+      "description": "連続弾幕"
+    },
+    "timeWarp": {
+      "name": "タイムワープ",
+      "description": "5秒間全車両を減速"
+    },
+    "deathRay": {
+      "name": "デスレイ",
+      "description": "画面全体をクリアする巨大レーザー"
+    },
+    "perfectShot": {
+      "name": "パーフェクトショット",
+      "description": "一撃で5台の車両を即座に破壊"
+    },
+    "plasmaStorm": {
+      "name": "プラズマストーム",
+      "description": "誘導プラズマ球を生成"
+    },
+    "absoluteZero": {
+      "name": "絶対零度",
+      "description": "10秒間画面全体を凍結"
+    },
+    "blackHole": {
+      "name": "ブラックホール",
+      "description": "全車両を引き寄せる重力場を生成"
+    },
+    "thunderGod": {
+      "name": "雷神",
+      "description": "画面上の全車両に雷撃"
+    },
+    "megaton": {
+      "name": "メガトン",
+      "description": "画面をクリアする爆発"
+    },
+    "inferno": {
+      "name": "インフェルノ",
+      "description": "全道路に火の壁を生成"
+    }
+  }
+}

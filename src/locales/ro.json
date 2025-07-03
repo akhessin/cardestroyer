@@ -1,0 +1,418 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Versiunea {version}",
+    "target": "Țintă: {target}",
+    "score": "Scor: {score}",
+    "time": "Timp: {time}s",
+    "lives": "Vieți: {lives}",
+    "levelComplete": "Nivelul {level} completat!",
+    "levelFailed": "Nivel eșuat!",
+    "backToMenu": "Înapoi la meniu",
+    "gameOver": "Joc terminat!",
+    "noLivesLeft": "Nu mai ai vieți!",
+    "versionMismatch": {
+      "title": "Actualizare disponibilă",
+      "description": "O nouă versiune a jocului este disponibilă ({version}). Te rog reîncarcă pagina pentru a obține cele mai noi funcții.",
+      "reload": "Reîncarcă acum",
+      "later": "Mai târziu",
+      "currentVersion": "Folosești versiunea {version}",
+      "newFeatures": "Funcții noi"
+    },
+    "retry": "Încearcă din nou",
+    "playLevel": "Joacă nivelul {level}",
+    "won": "AI CÂȘTIGAT!",
+    "lost": "AI PIERDUT!",
+    "exitGame": "Ieșire"
+  },
+  "intro": {
+    "pressToStart": "Apasă orice tastă pentru a începe"
+  },
+  "menu": {
+    "guest": "Oaspete",
+    "weeklyScore": "Scor săptămânal",
+    "playButton": "Joacă",
+    "shopButton": "Magazin",
+    "leaderboardButton": "Clasament",
+    "instructionsButton": "Cum să joci",
+    "changeAccountButton": "Schimbă contul",
+    "highScore": "Scor Maxim:",
+    "levelsUnlocked": "Niveluri:",
+    "destroyers": "Distrugători:",
+    "weekScore": "Scor Săptămână"
+  },
+  "levelSelect": {
+    "title": "Selectează nivel",
+    "locked": "Blocat",
+    "lockedMessage": "Nivelul {level} nu este încă deblocat.",
+    "target": "Obiectiv",
+    "selectedDestroyer": "Distrugătorul selectat",
+    "progress": "Progres",
+    "yourProgress": "Progresul Tău",
+    "progressDesc": "Deblochează niveluri noi și colectează monede!",
+    "levelsCompleted": "niveluri completate",
+    "currentlyUsing": "Folosit în prezent:",
+    "changeDestroyer": "Schimbă",
+    "destroyTargets": "Distruge",
+    "cars": "mașini",
+    "levelsComplete": "complete"
+  },
+  "shop": {
+    "title": "Magazin",
+    "selected": "Selectat",
+    "buy": "Cumpără",
+    "select": "Selectează",
+    "superSkillPurchased": "Super abilitate {skill} cumpărată!",
+    "fireRate": "Rată de foc",
+    "damage": "Daune",
+    "special": "Special",
+    "superSkill": "Super abilitate",
+    "activatesAfter": "Se activează după {hits} lovituri",
+    "availableDestroyers": "Distrugători disponibili",
+    "yourCollection": "Colecția ta",
+    "new": "NOU!",
+    "buyAction": "CUMPĂRĂ",
+    "fireRateMegaFast": "Mega rapid!",
+    "fireRateFast": "Rapid",
+    "fireRateNormal": "Normal",
+    "fireRateSlow": "Lent",
+    "damageBrutal": "Brutal!",
+    "damageStrong": "Puternic",
+    "damageNormal": "Normal",
+    "damageWeak": "Slab",
+    "specialYes": "Special!",
+    "specialNo": "Niciunul",
+    "hasSpecialYes": "DA!",
+    "hasSpecialNo": "NU",
+    "forSuperPower": "pentru Super Putere!",
+    "required": "necesar",
+    "purchaseSuccess": "Achiziție reușită!"
+  },
+  "leaderboard": {
+    "title": "Clasament săptămânal",
+    "weekPeriod": "{period}",
+    "loading": "Se încarcă clasamentul...",
+    "loadMore": "Încarcă mai mult",
+    "points": "pct",
+    "noEntries": "Nicio intrare săptămâna aceasta",
+    "beTheFirst": "Fii primul în clasament!"
+  },
+  "instructions": {
+    "title": "Cum să joci",
+    "controlsMobile": "Controale (Mobil)",
+    "controlsDesktop": "Controale (Desktop)",
+    "tapLeft": "Atinge partea stângă a ecranului pentru a vira la stânga.",
+    "tapRight": "Atinge partea dreaptă a ecranului pentru a vira la dreapta.",
+    "tapCenter": "Atinge centrul ecranului pentru a trage.",
+    "left": "Stânga",
+    "shoot": "Trage",
+    "right": "Dreapta",
+    "arrowKeyLeft": "Săgeata stânga: Virează la stânga.",
+    "arrowKeyRight": "Săgeata dreapta: Virează la dreapta.",
+    "spacebar": "Bara de spațiu: Trage.",
+    "gameGoal": "Obiectivul jocului",
+    "destroyCars": "Distruge numărul țintă de mașini pentru a completa nivelul.",
+    "avoidBicycles": "Evită să lovesti bicicletele! Aceasta dă puncte negative.",
+    "leaderboardWeekly": "Clasamentul arată punctele câștigate în săptămâna calendaristică curentă.",
+    "shopDestroyer": "Magazin și Distrugători",
+    "collectCoins": "Colectează monede completând cu succes niveluri.",
+    "buyDestroyers": "Cumpără noi Distrugători din magazin cu arme și abilități unice.",
+    "destroyerStats": "Caracteristicile Distrugătorilor",
+    "fireRate": "Rată de foc: Cât de repede trage arma (1x = viteză normală)",
+    "damage": "Daune: Câte daune provoacă fiecare lovitură (1x = daune normale)",
+    "special": "Special: Abilități unice cum ar fi penetrarea, înghețarea sau daunele de zonă"
+  },
+  "errors": {
+    "loadingFailed": "Încărcare eșuată",
+    "unknownError": "Eroare necunoscută",
+    "authError": "Eroare de autentificare",
+    "levelNotSelected": "Eroare: Nivel neselectat."
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Anulează",
+    "back": "Înapoi",
+    "close": "Închide"
+  },
+  "common": {
+    "back": "Înapoi"
+  },
+  "modal": {
+    "quitGame": "Ieși din joc?",
+    "quitGameMessage": "Vrei să te întorci la meniul principal? Progresul tău în acest nivel va fi pierdut și nicio viață nu va fi dedusă.",
+    "yesQuit": "Da, ieși",
+    "noContine": "Nu, continuă să joci"
+  },
+  "stats": {
+    "carsDestroyed": "Mașini Distruse",
+    "bikesHit": "Biciclete Lovite",
+    "pointsEarned": "Puncte Câștigate",
+    "coinsEarned": "Monede Câștigate",
+    "weeklyScore": "Scor Săptămânal"
+  },
+  "system": {
+    "loading": "Se încarcă...",
+    "noLivesMessage": "Nu mai ai vieți. Mergi la meniul principal pentru a începe un joc nou.",
+    "chooseOption": "Alege o opțiune:",
+    "switchAccountDesc": "Deconectează-te și schimbă la alt cont. Progresul tău actual va fi salvat și poți reveni oricând cu numele și PIN-ul tău.",
+    "changeNameDesc": "Progresul, punctele și monedele tale vor fi păstrate. Doar numele jucătorului va fi schimbat. Această opțiune este plătită și limitată.",
+    "costForChange": "Costul pentru această schimbare:",
+    "remainingChanges": "Mai ai {changes} schimbăr{plural} de nume după aceasta.",
+    "reloadPage": "Reîncarcă pagina",
+    "success": "Succes!",
+    "error": "Eroare",
+    "accountOptions": "Opțiuni cont",
+    "switchAccount": "Schimbă contul",
+    "changeName": "Schimbă numele",
+    "loggedOut": "Deconectat",
+    "loggedOutMessage": "Ai fost deconectat cu succes. Poți să te conectezi din nou oricând cu numele și PIN-ul tău.",
+    "logoutError": "Deconectare eșuată.",
+    "confirmSwitchAccount": "Confirmare: Schimbi contul?",
+    "confirmSwitchMessage": "Vrei să te deconectezi și să schimbi la alt cont? Progresul tău actual va fi salvat și poți reveni oricând cu numele și PIN-ul tău.",
+    "yesSwitchAccount": "Da, schimbă contul",
+    "scoreSubmitError": "Nu s-a putut trimite scorul.",
+    "leaderboardLoadError": "Nu s-au putut încărca mai multe intrări din clasament.",
+    "leaderboardError": "Nu s-a putut încărca clasamentul.",
+    "versionOutdated": "Versiune învechită!",
+    "versionOutdatedMessage": "Trebuie să folosești ultima versiune pentru a juca. Te rog reîncarcă pagina.",
+    "newGame": "Joc nou!",
+    "newGameMessage": "Ai primit 5 vieți. {fee} puncte (50% din punctele ultimei tale runde) au fost deduse ca taxă din scorul tău total ({oldScore}). Scor nou: {newScore}. Mult noroc!",
+    "gameOverMessage": "Toate viețile pierdute. Scorul tău pentru această săptămână: {weekScore}. Puncte din această rundă: {sessionScore}. Rezultatul tău săptămânal a fost actualizat în clasament.",
+    "levelFailedMessage": "Ținta ({target} mașini) nu a fost atinsă. {destroyed} distruse. {lives} vieți rămase. Scor această săptămână: {weekScore}.",
+    "purchasedMessage": "{destroyer} achiziționat și selectat.",
+    "notEnoughCoins": "Monede insuficiente",
+    "notEnoughCoinsMessage": "Ai nevoie de {cost} monede. Ai {coins}.",
+    "alreadyOwnedMessage": "{destroyer} este deja al tău.",
+    "limitReached": "Limită atinsă",
+    "nameChangeLimitReached": "Ai atins limita de schimbări de nume (3 schimbări).",
+    "nameChangeCoinsNeeded": "Ai nevoie de {cost} monede pentru schimbarea numelui. Ai {coins} monede. ({changes} schimbăr{plural} rămase)",
+    "currentName": "Numele tău curent:",
+    "noName": "Niciunul încă",
+    "newPlayerName": "Nume nou de jucător (max. 15 caractere)",
+    "changePlayerName": "Schimbă numele jucătorului",
+    "confirmChange": "Confirmă și schimbă",
+    "nameRequired": "Eroare: Nume necesar",
+    "nameRequiredMessage": "Te rog introdu un nume nou.",
+    "nameTooLong": "Eroare: Nume prea lung",
+    "nameTooLongMessage": "Numele poate avea max. 15 caractere.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "Noul nume este același cu cel vechi. Nicio schimbare efectuată.",
+    "nameChanged": "Numele tău de jucător a fost schimbat în \"{name}\". {cost} monede au fost deduse.",
+    "howToPlayLives": "Vieți și Joc Nou",
+    "howToPlayLivesDesc1": "Începi cu 5 vieți. Dacă eșuezi un nivel, pierzi o viață.",
+    "howToPlayLivesDesc2": "Când toate viețile sunt epuizate (Game Over), poți începe un \"Joc Nou\". Aceasta restaurează 5 vieți. Ca taxă, 50% din punctele câștigate în ultima ta rundă (ultimele 5 vieți) vor fi deduse din scorul tău total (puncte din toate timpurile). Scorul tău săptămânal rămâne neafectat.",
+    "guest": {
+      "enterName": "Cum ar trebui să vă numim?",
+      "namePlaceholder": "Introduceți numele dvs. (max. 15 caractere)",
+      "startPlaying": "Începeți să jucați",
+      "nameTaken": "Nume deja luat",
+      "nameTakenMessage": "Numele \"{name}\" este deja folosit. Doriți să:",
+      "useSuggestion": "Folosiți \"{suggested}\""
+    }
+  },
+  "superSkills": {
+    "rapidFire": {
+      "name": "Foc Rapid",
+      "description": "Triplează viteza de tras pentru 5 secunde"
+    },
+    "quadShot": {
+      "name": "Foc Cvadruplu",
+      "description": "Trage 4 proiectile în cruce"
+    },
+    "megaSpread": {
+      "name": "Mega Dispersie",
+      "description": "Trage un perete masiv de proiectile"
+    },
+    "barrage": {
+      "name": "Baraj",
+      "description": "Dezlănțuie o furtună de proiectile"
+    },
+    "timeWarp": {
+      "name": "Distorsiune Temporală",
+      "description": "Încetinește timpul pentru 5 secunde"
+    },
+    "deathRay": {
+      "name": "Raza Morții",
+      "description": "Rază continuă pe tot ecranul"
+    },
+    "perfectShot": {
+      "name": "Tragerea Perfectă",
+      "description": "Distruge instantaneu toate vehiculele de pe ecran"
+    },
+    "plasmaStorm": {
+      "name": "Furtună de Plasmă",
+      "description": "Creează explozii de plasmă peste tot"
+    },
+    "absoluteZero": {
+      "name": "Zero Absolut",
+      "description": "Înghează toate vehiculele pentru 10 secunde"
+    },
+    "blackHole": {
+      "name": "Gaură Neagră",
+      "description": "Creează un câmp gravitațional care atrage vehiculele"
+    },
+    "thunderGod": {
+      "name": "Zeul Tunetului",
+      "description": "Fulgerele lovesc toate vehiculele"
+    },
+    "inferno": {
+      "name": "Infern",
+      "description": "Pune tot ecranul în flăcări"
+    },
+    "megaton": {
+      "name": "Explozie Megaton",
+      "description": "Explozie nucleară care curăță ecranul"
+    }
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Standard",
+      "description": "Distrugător de bază cu statistici echilibrate"
+    },
+    "double": {
+      "name": "Foc Dublu",
+      "description": "Trage două proiectile simultan"
+    },
+    "spread": {
+      "name": "Foc Împrăștiat",
+      "description": "Trage o împrăștiere de proiectile"
+    },
+    "mega": {
+      "name": "Mega Distrugător",
+      "description": "Lovituri puternice cu daune de zonă"
+    },
+    "hyper": {
+      "name": "Hiper Viteză",
+      "description": "Rata de foc extrem de rapidă"
+    },
+    "laser": {
+      "name": "Rază Laser",
+      "description": "Daune laser continue"
+    },
+    "sniper": {
+      "name": "Lunetist",
+      "description": "Lovituri de precizie cu daune mari"
+    },
+    "plasma": {
+      "name": "Tun cu Plasmă",
+      "description": "Proiectile energetice cu daune de împroșcare"
+    },
+    "frost": {
+      "name": "Aruncător de Gheață",
+      "description": "Îngheață și încetinește vehiculele"
+    },
+    "gravity": {
+      "name": "Armă Gravitațională",
+      "description": "Atrage vehiculele împreună"
+    },
+    "lightning": {
+      "name": "Furtună de Fulgere",
+      "description": "Fulgere în lanț între vehicule"
+    },
+    "ferrara": {
+      "name": "Ferrara Infern",
+      "description": "Proiectile arzătoare cu daune de foc"
+    },
+    "nuke": {
+      "name": "Distrugător Nuclear",
+      "description": "Daune de explozie masivă"
+    }
+  },
+  "accessibility": {
+    "title": "Accesibilitate",
+    "description": "Personalizează experiența pentru o mai bună accesibilitate",
+    "shortcut": {
+      "skipToMain": "Sări la conținutul principal"
+    },
+    "tooltipText": "Personalizați setările de accesibilitate pentru o experiență mai bună a utilizatorului",
+    "motionTitle": "Mișcare și Animații",
+    "motionDescription": "Controlează animațiile și efectele de mișcare",
+    "reduceMotion": "Reduce Mișcarea",
+    "reduceMotionDesc": "Minimizează animațiile și tranzițiile",
+    "visualTitle": "Setări Vizuale",
+    "visualDescription": "Ajustează elementele vizuale pentru vizibilitate mai bună",
+    "highContrast": "Contrast Înalt",
+    "highContrastDesc": "Crește contrastul pentru lizibilitate mai bună",
+    "largeText": "Text Mare",
+    "largeTextDesc": "Crește dimensiunea textului în toată aplicația",
+    "colorBlindSupport": "Suport Daltonism",
+    "colorBlindSupportDesc": "Optimizează culorile pentru daltonism",
+    "navigationTitle": "Navigare și Control",
+    "navigationDescription": "Opțiuni tastatură și navigare",
+    "keyboardNavigation": "Navigare Avansată cu Tastatura",
+    "keyboardNavigationDesc": "Navighează aplicația cu scurtături de tastatură",
+    "focusIndicators": "Indicatori Focus",
+    "focusIndicatorsDesc": "Evidențiază clar elementele focalizate"
+  },
+  "accessories": {
+    "hat": "Pălărie",
+    "cape": "Pelerină",
+    "wings": "Aripi",
+    "armor": "Armură",
+    "glasses": "Ochelari",
+    "helmet": "Cască",
+    "scope": "Lunetă",
+    "mohawk": "Creastă",
+    "scarf": "Fular",
+    "antenna": "Antenă",
+    "crown": "Coroană",
+    "mask": "Mască"
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Leaderboard</title>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
+        import { getFirestore, doc, setDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAlzftvpe4A7lq_3oa7964wU17YzAsTyD8",
+            authDomain: "cardestroyer-a61d1.firebaseapp.com",
+            projectId: "cardestroyer-a61d1",
+            storageBucket: "cardestroyer-a61d1.firebasestorage.app",
+            messagingSenderId: "697751104520",
+            appId: "1:697751104520:web:ad679042e60851f21175bd",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const appId = '1:697751104520:web:ad679042e60851f21175bd';
+
+        const getWeekId = (date = new Date()) => { 
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())); 
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); 
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); 
+            const weekNumber = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7); 
+            return `${d.getUTCFullYear()}-W${String(weekNumber).padStart(2, '0')}`; 
+        };
+
+        async function testLeaderboard() {
+            const weekId = getWeekId();
+            const collectionPath = `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
+            
+            console.log('Testing leaderboard...');
+            console.log('Week ID:', weekId);
+            console.log('Collection path:', collectionPath);
+
+            try {
+                // Try to write a test entry
+                const testId = 'test-user-' + Date.now();
+                const testDoc = doc(db, collectionPath, testId);
+                
+                console.log('Attempting to write test entry...');
+                await setDoc(testDoc, {
+                    name: 'Test User',
+                    totalScore: 100,
+                    date: new Date(),
+                    userId: testId
+                });
+                console.log('✅ Write successful!');
+
+                // Try to read entries
+                console.log('Attempting to read entries...');
+                const snapshot = await getDocs(collection(db, collectionPath));
+                console.log(`✅ Found ${snapshot.size} entries:`);
+                
+                snapshot.forEach(doc => {
+                    console.log('- ', doc.id, doc.data());
+                });
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                console.error('Error code:', error.code);
+                console.error('Error message:', error.message);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            document.getElementById('testBtn').addEventListener('click', testLeaderboard);
+        });
+    </script>
+</head>
+<body>
+    <h1>Firestore Leaderboard Test</h1>
+    <button id="testBtn">Test Leaderboard Access</button>
+    <p>Open console to see results (F12)</p>
+</body>
+</html>

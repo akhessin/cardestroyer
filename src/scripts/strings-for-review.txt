@@ -1,0 +1,2590 @@
+#FFD93D
+#main-content
+${(superSkillProgress.hits / superSkillProgress.required) * 100}%
+${Math.min(32, cssWidth / 28)}px 'Fredoka', sans-serif
+${baseName}${i}
+${baseProj.id}-${i}
+${baseProj.id}-1
+${baseProj.id}-2
+${baseProj.id}-3
+${baseProj.id}-4
+${d.getUTCFullYear()}-W${String(weekNumber).padStart(2, '0')}
+${data.name}
+${errorInfo.message} - will continue logout without save
+${i * 100}ms
+${index * 100 + 200}ms
+${index * 100}ms
+${name}
+${startDay}. ${startMonth}. – ${endDay}. ${endMonth} ${sYear}
+&& guestSession.playerData) {
+          // Guest data loaded locally
+          return guestSession.playerData;
+        }
+      }
+    } catch (error) {
+      console.error(
+) : t(
+) animationClass =
+) return;
+
+        let vehicleTypeToSpawn =
+) {
+            modifiedFireRate = 50; // Continuous fire
+          }
+        }
+        
+        if (keysPressedRef.current[
+) {
+            modifiedFireRate = fireRate / 3; // Triple fire rate
+          } else if (superSkillEffectRef.current.type ===
+) {
+        p.x = Math.random() * cssWidth;
+        p.y = -20;
+        p.life = p.initialLife;
+        p.vx = -0.2;
+        p.vy = Math.random() * 1 + 1.0;
+      } else if (p.type ===
+) {
+    //   triggerScreenShake(vehicleType ===
+) { const life = Math.random()*150 + initialLifeBase; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: Math.random() * 0.2 + 0.05, color:
+) { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 2.5 + 0.5, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.03, color:
+) { const life = Math.random()*80 + initialLifeBase/2; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 0.8 + 0.3, vx: -0.1 - Math.random()*0.1, vy: Math.random() * 1.0 + 0.8, color:
+) ||
+        errorCode.includes(
+) ||
+        errorMessage.includes(
+) || 
+        errorCode.includes(
+) || errorCode.includes(
+) || errorMessage.includes(
+)) return weekId; const [yearStr, weekNumStr] = weekId.split(
+)) {
+      repaired.ownedDestroyers.unshift(
+)) {
+      return { type:
+))) {
+      return { type:
+)))-10)}%)`;
+                ctx.fillRect(x + roofWidth + width*0.02, y, width - (roofWidth + width*0.02) - width*0.02, height);
+            } else if (type ===
+)))-5)}%, ${Math.max(0,parseInt(bodyColor.substring(bodyColor.lastIndexOf(
+)))}, ${Math.max(0,parseInt(bodyColor.substring(bodyColor.indexOf(
+)+1,bodyColor.indexOf(
+)+1,bodyColor.lastIndexOf(
+),
+                        <div className="flex items-center justify-center">
+                            <Loader2 className="animate-spin mr-2" size={20} />
+                            <span>{t(
+),
+              `${t(
+),
+        [
+            {
+                label: t(
+),
+        [
+          { 
+            label: t(
+),
+        content,
+        [
+            {
+                label: t(
+),
+        content,
+        [
+            { label: t(
+),
+        t(
+), 
+                                [{ 
+                                    label: t(
+), 
+                                t(
+), 
+                            [{ 
+                                label: t(
+), 
+                            content: (
+                                <>
+                                    <p className="text-red-400 mb-2">{t(
+), 
+                            t(
+), 
+        t(
+),  [ { label: t(
+),  t(
+), 200);
+      showToast(t(
+), [{label: t(
+), color: "blue", icon: <LogOut />, onClick: () => {
+                closeModal();
+                handleCompleteResetAndNewUser();
+            }},
+            { label: t(
+), color: "gray", icon: <XCircle />, onClick: closeModal }
+        ],
+        0,
+        null
+    );
+  };
+
+  const handleCompleteResetAndNewUser = async () => {
+    showModal(
+        t(
+), color: "purple", icon: <UserPlus />, onClick: () => {
+                handleInitiateNameChange();
+            }},
+            { label: t(
+), color: "red", icon: <LogOut />, onClick: () => { closeModal(); setCurrentScreen(
+), color: "yellow", icon: <Redo/>, onClick: () => { closeModal(); setGameInstanceKey(k => k + 1); setCurrentScreen(
+), content: <><p className="text-red-400 mb-2">{t(
+), icon: <Home/>, onClick: () => { closeModal(); setCurrentScreen(
+), icon: <Home/>, onClick: () => {closeModal(); setCurrentSessionScore(0); setCurrentScreen(
+), icon: <Target/>, onClick: () => { closeModal(); setCurrentScreen(
+), icon: <Trophy/>, onClick: () => { closeModal(); setCurrentSessionScore(0); setCurrentScreen(
+), onClick: () => { closeModal(); setCurrentScreen(
+), onClick: closeModal}],
+        3000,
+        null
+      );
+    } else {
+      showModal(
+        t(
+), onClick: closeModal}], 4000);
+        return;
+    }
+    if (coins < cost) {
+        showModal(t(
+), t(
+).map(Number);
+    const parts2 = v2.split(
+).split(
+);
+
+            vehicleTypeToSpawn = availableCarTypes[Math.floor(Math.random() * availableCarTypes.length)];
+            if (vehicleTypeToSpawn !==
+);
+      
+      // No upgrade prompt needed - all accounts are guest accounts
+      
+    } catch (error) {
+      console.error(
+);
+          
+          ctx.fillStyle = frostGrad;
+          ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
+          
+          // Ice crystal particles
+          ctx.fillStyle =
+);
+          
+          ctx.font = `bold ${Math.min(120, cssWidth / 8)}px
+);
+            
+            // Bullet shadow/glow
+            ctx.fillStyle =
+);
+            
+            // Soft glow
+            ctx.fillStyle = defaultGrad;
+            ctx.shadowColor = proj.color ||
+);
+            
+            ctx.fillStyle = bodyGrad;
+            ctx.shadowColor =
+);
+            
+            ctx.fillStyle = explGrad;
+            ctx.shadowColor =
+);
+            
+            ctx.fillStyle = flameGrad;
+            ctx.shadowColor =
+);
+            
+            ctx.fillStyle = laserGrad;
+            ctx.shadowColor =
+);
+              
+              ctx.strokeStyle = trailGrad;
+              ctx.lineWidth = 2;
+              ctx.shadowColor =
+);
+                        
+                        // Show success message first, then redirect to onboarding
+                        showModal(
+                            t(
+);
+                            
+                            showModal(
+                                t(
+);
+                            // Local session cleared
+                        } catch (e) {
+                            console.warn(
+);
+                            setCurrentScreen(
+);
+                        setCurrentScreen(
+);
+                beamGrad.addColorStop(0.5,
+);
+                beamGrad.addColorStop(1,
+);
+                fireGrad.addColorStop(0.5,
+);
+                fireGrad.addColorStop(0.7,
+);
+                fireGrad.addColorStop(1,
+);
+              barrelGrad.addColorStop(0.5,
+);
+              barrelGrad.addColorStop(1,
+);
+              bushGrad.addColorStop(0.5,
+);
+              bushGrad.addColorStop(1,
+);
+              cabinGrad.addColorStop(1,
+);
+              ctx.fillStyle = cabinGrad;
+              ctx.fillRect(cabinX - cabinW/2, cabinY, cabinW, cabinH);
+              
+              // Snow-covered roof
+              ctx.fillStyle =
+);
+              ctx.fillStyle = machineGrad;
+              ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
+              
+              // Screen - reduced glow
+              ctx.fillStyle =
+);
+              ctx.fillStyle = pipeGrad;
+              ctx.fillRect(pipeX, pipeY - 10, pipeLength, 20);
+              
+              // Pipe segments
+              ctx.strokeStyle =
+);
+              ctx.fillStyle = poleGrad;
+              ctx.fillRect(lightX - 6, lightY, 12, gapHeight * 0.8);
+              
+              // Rust streaks
+              ctx.fillStyle =
+);
+              ctx.fillStyle = terminalGrad;
+              ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
+              
+              // Screen
+              ctx.fillStyle =
+);
+              ctx.fillStyle = wreckGrad;
+              ctx.fillRect(wreckX, wreckY, wreckW, wreckH);
+              
+              // Damage holes
+              ctx.fillStyle =
+);
+              driftGrad.addColorStop(1,
+);
+              machineGrad.addColorStop(0.5,
+);
+              machineGrad.addColorStop(1,
+);
+              orbGrad.addColorStop(0.3,
+);
+              orbGrad.addColorStop(0.7,
+);
+              orbGrad.addColorStop(1,
+);
+              pipeGrad.addColorStop(0.5,
+);
+              pipeGrad.addColorStop(1,
+);
+              poleGrad.addColorStop(0.3,
+);
+              poleGrad.addColorStop(0.5,
+);
+              poleGrad.addColorStop(0.7,
+);
+              poleGrad.addColorStop(1,
+);
+              spotGrad.addColorStop(0.5,
+);
+              spotGrad.addColorStop(1,
+);
+              tankGrad.addColorStop(0.5,
+);
+              tankGrad.addColorStop(1,
+);
+              terminalGrad.addColorStop(0.5,
+);
+              terminalGrad.addColorStop(1,
+);
+              trailGrad.addColorStop(0.7,
+);
+              trailGrad.addColorStop(1,
+);
+              treeGrad.addColorStop(0.5,
+);
+              treeGrad.addColorStop(1,
+);
+              trunkGrad.addColorStop(1,
+);
+              wreckGrad.addColorStop(0.5,
+);
+              wreckGrad.addColorStop(1,
+);
+              } else if (layer === 1) {
+                // Inner layer - bright orange/yellow
+                fireGrad.addColorStop(0,
+);
+              } else if (layer === 1) {
+                beamGrad.addColorStop(0,
+);
+              } else if (layer === 2) {
+                // Mid layer - orange
+                fireGrad.addColorStop(0,
+);
+              } else if (layer === 2) {
+                beamGrad.addColorStop(0,
+);
+              } else {
+                // Core - white hot
+                fireGrad.addColorStop(0,
+);
+              } else {
+                beamGrad.addColorStop(0,
+);
+            bodyGrad.addColorStop(0.3,
+);
+            bodyGrad.addColorStop(0.5,
+);
+            bodyGrad.addColorStop(0.7,
+);
+            bodyGrad.addColorStop(1,
+);
+            deathrayGlow.addColorStop(0.2,
+);
+            deathrayGlow.addColorStop(0.5,
+);
+            deathrayGlow.addColorStop(0.8,
+);
+            deathrayGlow.addColorStop(1,
+);
+            defaultGrad.addColorStop(0.5, proj.color ||
+);
+            defaultGrad.addColorStop(1,
+);
+            explGrad.addColorStop(0.2,
+);
+            explGrad.addColorStop(0.4,
+);
+            explGrad.addColorStop(0.7,
+);
+            explGrad.addColorStop(1,
+);
+            flameGrad.addColorStop(0.3,
+);
+            flameGrad.addColorStop(0.7,
+);
+            flameGrad.addColorStop(1,
+);
+            highlightGrad.addColorStop(0.5,
+);
+            highlightGrad.addColorStop(1,
+);
+            if (level >= 12) availableCarTypes.push(
+);
+            if (level >= 2) availableCarTypes.push(
+);
+            if (level >= 5) availableCarTypes.push(
+);
+            if (level >= 6) availableCarTypes.push(
+);
+            if (level >= 8) availableCarTypes.push(
+);
+            laserGrad.addColorStop(0.5,
+);
+            laserGrad.addColorStop(1,
+);
+            lavaGrad.addColorStop(0.5,
+);
+            lavaGrad.addColorStop(1,
+);
+            lineGrad.addColorStop(0.3, proj.color);
+            lineGrad.addColorStop(0.7, proj.color);
+            lineGrad.addColorStop(1,
+);
+            mainLaserGrad.addColorStop(0.5,
+);
+            mainLaserGrad.addColorStop(1,
+);
+            sniperGrad.addColorStop(0.2,
+);
+            sniperGrad.addColorStop(0.5,
+);
+            sniperGrad.addColorStop(0.8,
+);
+            sniperGrad.addColorStop(1,
+);
+            }
+            
+            ctx.fillStyle = orbGrad;
+            ctx.shadowColor = proj.isGravity ?
+);
+            } else {
+              orbGrad.addColorStop(0,
+);
+          bottomGrad.addColorStop(1,
+);
+          canGrad.addColorStop(0.5,
+);
+          canGrad.addColorStop(1,
+);
+          centerGrad.addColorStop(0.5,
+);
+          centerGrad.addColorStop(1,
+);
+          cloudGrad.addColorStop(0.5,
+);
+          cloudGrad.addColorStop(1,
+);
+          ctx.fillStyle = canGrad;
+          ctx.fillRect(trashX - 15, trashY, 30, 25);
+          
+          // Can lid
+          ctx.fillStyle =
+);
+          dustGrad.addColorStop(0.5,
+);
+          dustGrad.addColorStop(1,
+);
+          fireGrad.addColorStop(0.5,
+);
+          fireGrad.addColorStop(1,
+);
+          flameGrad.addColorStop(0.5,
+);
+          flameGrad.addColorStop(1,
+);
+          frostGrad.addColorStop(0.3,
+);
+          frostGrad.addColorStop(0.7,
+);
+          frostGrad.addColorStop(1,
+);
+          grad.addColorStop(0.5,
+);
+          grad.addColorStop(1,
+);
+          headGrad.addColorStop(1,
+);
+          holoGrad.addColorStop(0.5,
+);
+          holoGrad.addColorStop(1,
+);
+          meterGrad.addColorStop(1,
+);
+          middleGrad.addColorStop(1,
+);
+          smogGrad.addColorStop(0.5,
+);
+          smogGrad.addColorStop(1,
+);
+          snowGrad.addColorStop(1,
+);
+          titleGrad.addColorStop(0.5,
+);
+          titleGrad.addColorStop(1,
+);
+        auroraGrad.addColorStop(0.5,
+);
+        auroraGrad.addColorStop(1,
+);
+        bgGrad.addColorStop(0.5,
+);
+        bgGrad.addColorStop(1,
+);
+        buildGrad.addColorStop(1,
+);
+        chromeGrad.addColorStop(0.5,
+);
+        chromeGrad.addColorStop(1,
+);
+        coronaGrad.addColorStop(1,
+);
+        craterGlow.addColorStop(0.3,
+);
+        craterGlow.addColorStop(0.6,
+);
+        craterGlow.addColorStop(1,
+);
+        ctx.fillStyle = buildGrad;
+        ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
+        
+        // Neon strips
+        if (((i*11)%10) < 5) { 
+          ctx.fillStyle = [
+);
+        ctx.fillStyle = dyingSunGrad;
+        ctx.beginPath();
+        ctx.arc(dyingSunX, dyingSunY, 60, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Sun spots
+        ctx.fillStyle =
+);
+        ctx.fillStyle = factGrad;
+        ctx.fillRect(silX, silY, silW, silH); 
+        
+        // Windows
+        ctx.fillStyle =
+);
+        ctx.fillStyle = roadGrad; 
+        ctx.fillRect(0, road.y, cssCanvasWidth, road.height);
+        
+        // Simple road texture
+        ctx.fillStyle =
+);
+        ctx.fillStyle = sandGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, 50);
+        
+        // Sand texture
+        ctx.fillStyle =
+);
+        ctx.fillStyle = sidewalkGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, 40);
+        
+        // Sidewalk texture lines
+        ctx.strokeStyle =
+);
+        ctx.fillStyle = snowGroundGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, 60);
+        
+        // Snow texture
+        ctx.fillStyle =
+);
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(winterSunX, winterSunY, 70, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Sun core
+        ctx.fillStyle =
+);
+        dyingSunGrad.addColorStop(0.5,
+);
+        dyingSunGrad.addColorStop(1,
+);
+        factGrad.addColorStop(1,
+);
+        fireGrad.addColorStop(0.3,
+);
+        fireGrad.addColorStop(0.6,
+);
+        fireGrad.addColorStop(1,
+);
+        glassGrad.addColorStop(0.5,
+);
+        glassGrad.addColorStop(1,
+);
+        groundGrad.addColorStop(0.5,
+);
+        groundGrad.addColorStop(1,
+);
+        rimGrad.addColorStop(0.5,
+);
+        rimGrad.addColorStop(1,
+);
+        roadGrad.addColorStop(0.5,
+);
+        roadGrad.addColorStop(1,
+);
+        ruinGrad.addColorStop(1,
+);
+        sandGrad.addColorStop(0.5,
+);
+        sandGrad.addColorStop(1,
+);
+        sidewalkGrad.addColorStop(0.5,
+);
+        sidewalkGrad.addColorStop(1,
+);
+        skyGrad.addColorStop(0.5,
+);
+        skyGrad.addColorStop(1,
+);
+        snowGroundGrad.addColorStop(0.3,
+);
+        snowGroundGrad.addColorStop(1,
+);
+        sunGlow.addColorStop(0.5,
+);
+        sunGlow.addColorStop(1,
+);
+        sunGrad.addColorStop(0.4,
+);
+        sunGrad.addColorStop(0.5,
+);
+        sunGrad.addColorStop(1,
+);
+      // Guest data cleared locally
+    } catch (error) {
+      console.error(
+);
+      baseGrad.addColorStop(0.3,
+);
+      baseGrad.addColorStop(0.4,
+);
+      baseGrad.addColorStop(0.5,
+);
+      baseGrad.addColorStop(0.6,
+);
+      baseGrad.addColorStop(0.7,
+);
+      baseGrad.addColorStop(0.8,
+);
+      baseGrad.addColorStop(1,
+);
+      ctx.fillStyle = hazeGrad;
+      ctx.fillRect(0, cssHeight * 0.5, cssWidth, cssHeight * 0.2);
+      ctx.restore();
+      break; 
+    }
+    case
+);
+      ctx.fillStyle = moonGrad;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Simple moon details
+      ctx.fillStyle =
+);
+      cyberGrad.addColorStop(0.3,
+);
+      cyberGrad.addColorStop(0.6,
+);
+      cyberGrad.addColorStop(1,
+);
+      hazeGrad.addColorStop(0.5,
+);
+      hazeGrad.addColorStop(1,
+);
+      if (savedGuest) {
+        const guestSession = JSON.parse(savedGuest);
+        if (guestSession.accountType ===
+);
+      localStorage.removeItem(
+);
+      moonGrad.addColorStop(0.5,
+);
+      moonGrad.addColorStop(1,
+);
+      platGrad.addColorStop(1,
+);
+      setCurrentScreen(
+);
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    } else if (d && playerData.coins < d.cost) { 
+      showToast(t(
+);
+    setNameSuggestions([]);
+    setCurrentScreen(
+);
+    } else if (playerData.ownedDestroyers.includes(d.id)) { 
+      showToast(t(
+);
+    } else {
+      // Show modern onboarding for new users - skip directly to name entry
+      setShowOnboarding(true);
+      setOnboardingStep(
+);
+  };
+
+  const handleLevelSelect = useCallback((level, forceUnlock = false) => {  if (playerData.playerLives <= 0) { showModal(t(
+); 
+      apocGrad.addColorStop(0.3,
+); 
+      apocGrad.addColorStop(0.6,
+); 
+      apocGrad.addColorStop(1,
+); 
+      indGrad.addColorStop(0.4,
+); 
+      indGrad.addColorStop(0.7,
+); 
+      indGrad.addColorStop(1,
+); // Also clear main session
+      localStorage.removeItem(
+); // Bright red
+        bodyGrad.addColorStop(0.3,
+); // Crimson
+        bodyGrad.addColorStop(0.7,
+); // Fire brick
+        bodyGrad.addColorStop(1,
+); // Go back to intro screen
+  }, []);
+   
+
+
+  const handleRequestResetOptions = () => {
+    const content = (
+        <div className="space-y-3">
+            <p className="font-semibold">{t(
+); // Go to intro which will restart the app flow
+                            showModal(
+                                t(
+); // nameEntry, confirmation - welcome step removed
+  const [guestNameInput, setGuestNameInput] = useState(
+); return <div className="text-red-500 p-10">{t(
+); } else { showModal(t(
+); } }, { label: t(
+); }},
+                {label: t(
+); }}], 0, null); return; } if (forceUnlock || playerData.unlockedLevels.includes(level)) { setCurrentLevel(level); setGameInstanceKey(k => k + 1);  setCurrentScreen(
+);}}
+            ], 0, null);
+        } else {
+            // --- MODIFIED: Game End Modal Text ---
+            showModal(t(
+)}
+                      </Button3D>
+                      
+                      <Button3D 
+                        onClick={() => setCurrentScreen(
+)}
+                  </Button3D>
+                </div>
+              )}
+            </>
+            )}
+          </ScreenWrapper> );
+      }
+      case
+)}
+                </button>
+              </div>
+              
+              <ResponsiveText size="xs" className="mt-4 text-gray-500 text-center">
+                {t(
+)}
+                autoFocus
+            />
+        </div>
+    );
+
+    showModal(
+        t(
+)}
+            </h4>
+            <p className="text-gray-300 text-sm mb-3 font-rubik">
+              {t(
+)} <span className="font-semibold">{currentName || t(
+)} screenSpecificContent={ <p className="text-lg text-gray-300 mt-2 mb-2 flex-shrink-0 px-4 text-center">{t(
+)})
+                  </span>
+                )}
+              </ResponsiveText>
+            </Container>
+          </div>);
+      case
+)}: <span className="text-xl font-bold text-blue-400">{updatedPlayerData.currentWeekScore}</span>
+              </p>
+            </div>
+          </div>
+        );
+        
+        showModal(t(
+)}:\n${versionInfo.changes.join(
+)}</>
+                          ) : (
+                            t(
+)}</div>
+                            <div className={`font-bold ${damage >= 1 ?
+)}</div>
+                            <div className={`font-bold ${fireRate >= 1 ?
+)}</div>
+                            <div className={`font-bold ${hasSpecial ?
+)}</div> </div> </div>
+              <div> <h3 className="text-2xl font-semibold mb-2 text-yellow-400 flex items-center"><Keyboard size={28} className="mr-3"/> {t(
+)}</div> <div className="w-1/3 text-blue-400"><ArrowRight size={24} className="mx-auto mb-1"/>{t(
+)}</div> <div className="w-1/3 text-red-400"><Zap size={24} className="mx-auto mb-1"/>{t(
+)}</h3> <p className="text-lg ml-10">{t(
+)}</h4>
+                <p className="text-sm text-gray-300">{t(
+)}</p>
+              </div>
+            ) : onlineLeaderboard.length === 0 ? (
+              <p className="text-xl text-gray-400 px-4 text-center font-fredoka">{t(
+)}</p>
+              </div>
+            </div>
+            
+            <div className="border-t border-gray-600 pt-4">
+              <p className="text-center text-gray-300">
+                {t(
+)}</p>
+            </div>
+            <div>
+                <h4 className="font-medium text-yellow-400">B: {t(
+)}</p>
+            </div>
+          </div>
+        );
+      }
+    }
+    switch (currentScreen) {
+      case
+)}</p>
+            </div>
+        </div>
+    );
+    showModal(
+        t(
+)}</p>
+            <div>
+                <h4 className="font-medium text-yellow-400">A: {t(
+)}</p> </div>
+              <div> <h3 className="text-2xl font-semibold mb-2 text-yellow-400 flex items-center"><Heart size={28} className="mr-3 text-red-500 fill-current"/> {t(
+)}</p> </div>
+              <div> <h3 className="text-2xl font-semibold mb-2 text-yellow-400 flex items-center"><Target size={28} className="mr-3"/> {t(
+)}</p> </div>
+              <div> <h3 className="text-2xl font-semibold mb-2 text-yellow-400 flex items-center"><Zap size={28} className="mr-3"/> {t(
+)}</p> </div>
+            </div>
+          </ScreenWrapper>
+        );
+      default: return <div className="text-red-500 text-center p-10 text-2xl">{t(
+)}</p> <div className="my-3 p-3 bg-gray-700 rounded flex justify-around items-center text-center"> <div className="w-1/3 text-blue-400"><ArrowLeft size={24} className="mx-auto mb-1"/>{t(
+)}</p> <p className="text-lg ml-10">{t(
+)}</p></div>
+              <div> <h3 className="text-2xl font-semibold mb-2 text-yellow-400 flex items-center"><ShoppingCart size={28} className="mr-3"/> {t(
+)}</p>{content}</>}));
+                        return;
+                    }
+                     if (newName.length > 15) {
+                        setModal(prev => ({...prev, title: t(
+)}</p>{content}</>}));
+                        return;
+                    }
+                    if (newName === currentName) {
+                         showModal(t(
+)}</span></p>
+            <p className="mb-1">{t(
+)}`,
+              [
+                { 
+                  label: t(
+)}`; };
+const getPreviousWeekId = (currentWeekId) => { const [yearStr, weekNumStr] = currentWeekId.split(
++ Date.now() +
++ twinkle +
+,
+                 backgroundSize:
+,
+              shape:
+,
+            shape:
+,
+            speed: speed,
+            damage: 10,
+            angle: angle
+          };
+          projectilesRef.current.push(proj);
+        }
+        break;
+        
+      case
+,
+          shape:
+,
+          type: Math.random() > 0.7 ?
+,
+        guestUUID: guestData.guestUUID,
+        playerName: guestData.playerName,
+        playerData: { ...guestData },
+        lastSaved: Date.now()
+      };
+      localStorage.setItem(
+,
+    cost: 1150, 
+    hitsRequired: 10,
+    duration: 5000,
+    type:
+,
+    cost: 125, 
+    hitsRequired: 10,
+    type:
+,
+    cost: 1250, 
+    hitsRequired: 10,
+    type:
+,
+    cost: 150, 
+    hitsRequired: 10,
+    duration: 3000,
+    type:
+,
+    cost: 2000, 
+    hitsRequired: 10,
+    duration: 5000,
+    type:
+,
+    cost: 250, 
+    hitsRequired: 10,
+    duration: 5000,
+    type:
+,
+    cost: 2500, 
+    hitsRequired: 10,
+    type:
+,
+    cost: 50, 
+    hitsRequired: 10,
+    duration: 5000,
+    type:
+,
+    cost: 600, 
+    hitsRequired: 10,
+    type:
+,
+    cost: 700, 
+    hitsRequired: 10,
+    type:
+,
+    cost: 75, 
+    hitsRequired: 10,
+    duration: 3000,
+    type:
+,
+    cost: 900, 
+    hitsRequired: 10,
+    duration: 10000,
+    type:
+,
+    cost: 900, 
+    hitsRequired: 10,
+    type:
+, 
+                speed: 15,
+                damage: 10
+              };
+              projectilesRef.current.push(projectile);
+              break;
+            }
+            case
+, 
+                speed: 25, // Much faster
+                damage: 10
+              };
+              projectilesRef.current.push(projectile);
+              break;
+            }
+            case
+, 
+    description:
+, 0, -cssHeight * 0.05); 
+          ctx.fillText(
+, JSON.stringify(guestSession));
+      // Guest data saved locally
+    } catch (error) {
+      console.error(
+, blimpX - 20, blimpY);
+          
+          // Blinking lights
+          if (Math.sin(timestamp / 200 + i) > 0) {
+            ctx.fillStyle =
+, canRetry: false };
+    
+    const errorCode = error.code ||
+, canRetry: false, message:
+, canRetry: true, message:
+, className =
+, color:
+, cost: 0, weaponType:
+, cost: 1200, weaponType:
+, cost: 1400, weaponType:
+, cost: 150, weaponType:
+, cost: 1800, weaponType:
+, cost: 2300, weaponType:
+, cost: 250, weaponType:
+, cost: 2500, weaponType:
+, cost: 300, weaponType:
+, cost: 4000, weaponType:
+, cost: 500, weaponType:
+, cost: 5000, weaponType:
+, cursive`; 
+          ctx.fillStyle = `rgba(255,255,255,${mTxtO})`; 
+          ctx.textAlign =
+, cursive`; 
+          ctx.fillStyle = titleGrad;
+          ctx.textAlign =
+, disabled = false, isLoading = false }) => { const colorClasses = { blue:
+, error);
+    }
+    return null;
+  }, []);
+  
+  const clearGuestDataLocally = useCallback(() => {
+    try {
+      localStorage.removeItem(
+, error);
+    }
+  }, []);
+  
+  const loadGuestDataLocally = useCallback(() => {
+    try {
+      const savedGuest = localStorage.getItem(
+, fireRate: 0.5, damage: 2, hasSpecial: true },
+  { id:
+, fireRate: 0.6, damage: 1.8, hasSpecial: true },
+  { id:
+, fireRate: 0.6, damage: 3, hasSpecial: true },
+  { id:
+, fireRate: 0.7, damage: 1.5, hasSpecial: true },
+  { id:
+, fireRate: 0.7, damage: 2, hasSpecial: true },
+  { id:
+, fireRate: 0.8, damage: 0.8, hasSpecial: true },
+  { id:
+, fireRate: 0.8, damage: 1.2, hasSpecial: true },
+  { id:
+, fireRate: 0.8, damage: 2, hasSpecial: true },
+  { id:
+, fireRate: 0.9, damage: 1, hasSpecial: true },
+  { id:
+, fireRate: 1, damage: 1, hasSpecial: false },
+  { id:
+, fireRate: 1, damage: 1, hasSpecial: true },
+  { id:
+, fireRate: 3, damage: 0.7, hasSpecial: true },
+  { id:
+, gray:
+, green:
+, handleKeyDown); window.addEventListener(
+, handleKeyDown); window.removeEventListener(
+, handleKeyUp); return () => { window.removeEventListener(
+, handleResize); return () => { window.removeEventListener(
+, handleResize); window.addEventListener(
+, handleResize); window.removeEventListener(
+, handleTouchEndOrCancel); canvas.removeEventListener(
+, handleTouchEndOrCancel, { passive: false });
+    canvas.addEventListener(
+, handleTouchEndOrCancel, { passive: false });
+    return () => { canvas.removeEventListener(
+, handleTouchMove); canvas.removeEventListener(
+, handleTouchMove, { passive: false });
+    canvas.addEventListener(
+, handleTouchStart); canvas.removeEventListener(
+, handleTouchStart, { passive: false });
+    canvas.addEventListener(
+, icon: <XCircle />, onClick: closeModal }
+        ],
+        0,
+        null
+    );
+  };
+
+  const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName =
+, kdL); 
+      if(tsL) window.removeEventListener(
+, kdL); window.addEventListener(
+, meterX, meterY + 12);
+        }
+      }
+      
+      break; 
+    }
+    case
+, opacity: 0, life: 0, initialLife: 0, type: particleType }; const initialLifeBase = 150;  if (particleType ===
+, opacity: Math.random()*0.15 + 0.1, life: life, initialLife: life}; }  else if (particleType ===
+, opacity: Math.random()*0.3+0.4, life: life, initialLife: life}; }  else if (particleType ===
+, opacity: Math.random()*0.4 + 0.3, life: life, initialLife: life}; }  else if (particleType ===
+, paddingBottom:
+, paddingLeft:
+, paddingRight:
+, paddingTop:
+, projectileColor:
+, projectileShape:
+, projectileSize: 1, iconName:
+, projectileSize: 1.2, iconName:
+, projectileSize: 1.3, iconName:
+, projectileSize: 1.4, iconName:
+, projectileSize: 1.5, iconName:
+, projectileSize: 1.8, iconName:
+, projectileSize: 2, iconName:
+, purple:
+, red:
+, sans-serif`; 
+          ctx.fillStyle = `rgba(255,217,61,${bO})`; 
+          ctx.textAlign =
+, signX, signY - 30);
+              } else {
+                // Desert ahead
+                ctx.font =
+, signX, signY - 35);
+                ctx.fillText(
+, standX, standY - 8);
+              
+              // Legs
+              ctx.fillStyle =
+, terminalX + 8, terminalY + 15);
+              ctx.fillText(
+, terminalX + 8, terminalY + 25);
+              
+              // Keypad
+              ctx.fillStyle =
+, timeZone:
+, touchAction:
+, yellow:
+, { 
+          skill: t(skillData.name), 
+          destroyer: DESTROYERS_DATA.find(d => d.id === destroyerId)?.name || destroyerId 
+        }),
+        [{label: t(
+, { changes: changesLeft - 1, plural: (changesLeft - 1) !== 1 ?
+, { cost })} <span className="font-semibold text-yellow-400">{cost} <Coins size={16} className="inline mb-1"/></span></p>
+            <p className="mb-3">{t(
+, { cost, coins, changes: changesLeft, plural: changesLeft > 1 || changesLeft === 0 ?
+, { cost: d.cost, coins: playerData.coins }),
+, { cost: skillData.cost, coins: playerData.coins }), 
+        [{label: t(
+, { destroyer: d.name }),
+, { fee, oldScore: oldTotalScoreForModal, newScore: newTotalScoreAfterFee }), [{label: t(
+, { level }), [{label: t(
+, { level: endedLevel }), statsContent, successActions, 0, null);
+    } else {
+        if (newLives <= 0) {
+            // --- MODIFIED: Game End Modal Text ---
+            showModal(t(
+, { level: nextLevel }), color: "green", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
+        successActions.push({ label: t(
+, { month:
+, { target: targetForLevel, destroyed: carsDestroyedThisLevel, lives: newLives, weekScore: updatedPlayerData.currentWeekScore }), [
+                {label: t(
+, { version: APP_VERSION })}\n\n${t(
+, { version: serverVersion })} ${t(
+, { volume: 0.8 });
+      setTimeout(() => playUISound(
+, { weekScore: updatedPlayerData.currentWeekScore, sessionScore: newCurrentSessionScore }), [
+                {label: t(
+, }} > <GameCanvas {...gameProps} /> </div> );
+      }
+      case
+-> Name "${name}" is TAKEN in week ${weekId} with score ${score}
+-> Name "${name}" not found with active score in week ${weekId}
+./audio/AudioManager
+./components/AccessibilityComponents
+./components/LanguageSelector
+./components/LazyComponents
+./components/PolishComponents
+./components/UIComponents
+./i18n/TranslationContext
+./safari-polyfill
+./utils/accessibility
+./utils/finalPolish
+./utils/performance
+./version
+.skip-link
+// Apple
+/>
+            
+            {/* Enhanced Floating Orbs */}
+            <div className=
+/>
+                                {t('shop.superSkill')}
+                              </span>
+                              {hasSkill && <CheckCircle className=
+/>
+                              <span className=
+/>
+                              {t('shop.superSkill')}: {t(skillData.name)}
+                            </div>
+                            <div className=
+/>
+                      </div>
+                      
+                      {/* Header */}
+                      <div className=
+/>
+                      <ShoppingCart className=
+/>
+                      <Target className=
+/>
+                      <Trophy className=
+/>
+                    </div>
+                    <ResponsiveText size=
+/>
+                  <ResponsiveText size=
+/>
+                  <div className=
+/>
+                 <div className=
+/>
+                <div className=
+/>
+              <FloatingOrb size=
+/>
+            </div>
+            
+                         {/* Enhanced Grid Pattern */}
+             <div 
+               className=
+/>
+            <AdvancedParticles type=
+/>
+            <SparkleField density=
+/> {t('instructions.controlsDesktop')}</h3> <p className=
+/> {t('instructions.controlsMobile')}</h3> <p className=
+/> {t('instructions.destroyerStats')}</h3> <p className=
+/> {t('instructions.gameGoal')}</h3> <p className=
+/> {t('instructions.shopDestroyer')}</h3> <p className=
+/> {t('menu.changeAccountButton')}
+                </button>
+              </div>
+              
+              <ResponsiveText size=
+/> {t('system.howToPlayLives')}</h3> <p className=
+/>)</>
+                                ) : (
+                                  <>{skillData.cost} <Coins className=
+/>)</>
+                          ) : (
+                            <>{d.cost} <Coins className=
+/></span></p>
+            <p className=
+/>{t('instructions.left')}</div> <div className=
+/>{t('instructions.right')}</div> </div> </div>
+              <div> <h3 className=
+/>{t('instructions.shoot')}</div> <div className=
+/>}
+                            </div>
+                            <div className=
+/car.png
+0 && carX
+0 && p.x
+0 && p.y
+1 && Math.random()
+1:697751104520:web:ad679042e60851f21175bd
+:
+            // Standard bullets with gradient and glow
+            const bulletGrad = ctx.createLinearGradient(proj.x, proj.y, proj.x, proj.y + proj.height);
+            bulletGrad.addColorStop(0,
+:
+        // Freeze entire screen
+        vehiclesRef.current.forEach(v => {
+          if (v.type !==
+:
+        // Instantly destroy 5 vehicles
+        let destroyed = 0;
+        vehiclesRef.current = vehiclesRef.current.filter(v => {
+          if (destroyed < 5 && v.type !==
+:
+        // Slow all vehicles
+        vehiclesRef.current.forEach(v => {
+          if (v.type !==
+:
+        // Strike all vehicles with lightning
+        vehiclesRef.current = vehiclesRef.current.filter(v => {
+          if (v.type !==
+:
+        // Will be handled in main loop
+        break;
+        
+      case
+:
+        // Will be handled in shooting logic
+        break;
+        
+      case
+:
+        return (
+          <ScreenWrapper title={t(
+: 1200,      // Very slow for balance
+: 150,      // Very fast
+: 300,     // Faster than standard for rapid fire
+: 350,     // Faster for spray pattern
+: 400,     // Slightly faster than standard
+: 400,    // Faster for better pulling
+: 500,       // Slightly slower for balance
+: 550,  // Medium for chain effect
+: 600,     // Slower for homing
+: 700,      // Slow area effect
+: 800,      // Slow but powerful
+: Atom,
+: Crown,
+: Eye,
+: Flame,
+: Glasses,
+: Rocket,
+: Shield,
+: ShieldAlert,
+: Shirt,
+: Snowflake,
+: Waves,
+: Zap,
+: destroyer.id ===
+: return (
+          <ScreenWrapper title={t(
+: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
+            case
+: vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = `hsl(${randomHue}, 65%, 55%)`; vehicleSpeedMultiplier = 0.9; break;
+            case
+: vehicleWidth = Math.round(75 * vehicleScale); vehicleHeight = Math.round(40 * vehicleScale); vehicleColor = `hsl(${randomHue}, 60%, 50%)`; vehicleSpeedMultiplier = 0.7; break;
+            case
+: vehicleWidth = Math.round(90 * vehicleScale); vehicleHeight = Math.round(45 * vehicleScale); vehicleColor = `hsl(${randomHue}, 75%, 65%)`; vehicleSpeedMultiplier = 0.55; break;
+            case
+: {
+        // Translations already checked above - show game immediately
+        if (currentLevel === null || currentLevel < 1) { setCurrentScreen(
+: {
+        // Translations already checked above - show shop immediately
+        return (
+          <ScreenWrapper title={t(
+: {
+        // Translations already checked above - start intro immediately
+        return <IntroAnimation onComplete={handleIntroComplete} />;
+      }
+      case
+: {
+        const currentWeekIdForDisplay = getWeekId(); const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay);
+        return (
+          <ScreenWrapper title={t(
+: {
+      // Base gradient with fiery colors
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0,
+: { 
+      // Base gradient for desert scene
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0,
+: { 
+      // Base gradient for entire scene
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0,
+: { 
+      // Base winter gradient
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0,
+: { 
+      // Cyberpunk gradient sky
+      const cyberGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      cyberGrad.addColorStop(0,
+: { 
+      // Industrial smoggy sky
+      const indGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      indGrad.addColorStop(0,
+: { 
+      // Post-apocalyptic sky
+      const apocGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      apocGrad.addColorStop(0,
+;
+    
+    // Permission/Authentication errors
+    if (errorCode.includes(
+;
+              
+              // Main trunk
+              ctx.fillRect(treeX - 5, treeY, 10, 30);
+              
+              // Branches
+              ctx.strokeStyle =
+;
+                  else if (entry.animation ===
+;
+                  if (entry.animation ===
+;
+                // Smooth pulsing instead of strobe
+                ctx.globalAlpha = 0.7 + Math.sin(timestamp / 500) * 0.2;
+              } else {
+                ctx.fillStyle =
+;
+                ctx.beginPath();
+                ctx.arc(cactusX, cactusY - 5, 8, 0, Math.PI * 2);
+                ctx.fill();
+                // Flower center
+                ctx.fillStyle =
+;
+                ctx.beginPath();
+                ctx.arc(leafX + Math.random() * 6 - 3, leafY, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle =
+;
+                ctx.fillText(
+;
+                ctx.font =
+;
+                ctx.shadowBlur = 25;
+                ctx.fillStyle =
+;
+                ctx.shadowBlur = 8;
+                ctx.fillStyle =
+;
+                ctx.shadowBlur = 8;
+              } else {
+                ctx.fillStyle =
+;
+                ctx.shadowColor =
+;
+                ctx.textAlign =
+;
+              const adTexts = [
+;
+              ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
+              
+              // Simple text/logo instead of scan lines
+              ctx.fillStyle =
+;
+              ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
+              
+              // Simple frame without excessive glow
+              ctx.strokeStyle =
+;
+              ctx.fillRect(boxX, boxY, boxW, boxH);
+              
+              // Box lid
+              ctx.fillStyle =
+;
+              ctx.fillRect(lampX - 3, lampY, 6, gapHeight * 0.7);
+              
+              // Lamp head
+              ctx.fillStyle =
+;
+              ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
+              
+              // Simple tech frame
+              ctx.strokeStyle =
+;
+              ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
+              
+              // Warning stripes
+              ctx.fillStyle =
+;
+              ctx.fillRect(mailboxX - 15, mailboxY - 15, 30, 3);
+              
+              // MAIL text
+              ctx.fillStyle =
+;
+              ctx.fillRect(mailboxX - 2, mailboxY, 4, gapHeight * 0.4);
+              
+              // Mailbox body - classic blue USPS style
+              ctx.fillStyle =
+;
+              ctx.fillRect(signX + signSize/2 - 2, signY + signSize, 4, gapHeight * 0.4);
+              
+              // Warning triangle
+              ctx.fillStyle =
+;
+              ctx.fillRect(signX - 3, signY, 6, gapHeight * 0.4);
+              
+              // Yellow warning sign
+              ctx.fillStyle =
+;
+              ctx.fillRect(signX, signY, signSize, signSize);
+              
+              // Radiation symbol
+              ctx.fillStyle =
+;
+              ctx.fillRect(standX - 10, standY - 15, 20, 12);
+              ctx.fillStyle =
+;
+              ctx.fillRect(standX - 12, standY - 17, 24, 15);
+              
+              // Paper visible inside
+              ctx.fillStyle =
+;
+              ctx.fillRect(standX - 15, standY - 20, 30, 25);
+              
+              // Window
+              ctx.fillStyle =
+;
+              ctx.fillRect(tankX - tankR, tankY + tankH * 0.4, tankR * 2, 10);
+              ctx.fillStyle =
+;
+              ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
+              
+              // Interface elements
+              ctx.fillStyle =
+;
+              ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
+              
+              // Product slots
+              ctx.fillStyle =
+;
+              ctx.fillText(
+;
+              ctx.fillText([
+;
+              ctx.font =
+;
+              ctx.lineWidth = 1.5;
+              ctx.shadowColor =
+;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              
+              // Sign text/symbol
+              ctx.fillStyle =
+;
+              ctx.lineWidth = 4;
+              ctx.shadowBlur = 15;
+              ctx.stroke();
+              
+              // Bright core
+              ctx.strokeStyle =
+;
+              ctx.lineWidth = 8;
+              ctx.shadowColor =
+;
+              ctx.shadowBlur = 20;
+              ctx.lineCap =
+;
+              ctx.shadowBlur = 8;
+              ctx.stroke();
+              
+              // Energy nodes at connection points
+              ctx.fillStyle =
+;
+              ctx.shadowColor =
+;
+              ctx.strokeStyle =
+;
+              ctx.textAlign =
+;
+              if (s === 0) {
+                // Snake crossing
+                ctx.font =
+;
+              }
+              ctx.beginPath();
+              ctx.arc(lightX, lightY + 14, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle =
+;
+              }
+              ctx.beginPath();
+              ctx.arc(lightX, lightY + 25, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle =
+;
+              }
+              ctx.beginPath();
+              ctx.arc(lightX, lightY + 3, 6, 0, Math.PI * 2);
+              ctx.fill();
+              // Metal rim
+              ctx.strokeStyle =
+;
+              } else {
+                ctx.fillStyle =
+;
+            const windowColor =
+;
+            ctx.fillRect(proj.x + proj.width * 0.3, proj.y + 2, proj.width * 0.4, bulletLength * 0.6);
+            
+            ctx.restore();
+            break;
+            
+          case
+;
+            ctx.fillRect(proj.x + proj.width/3, proj.y + 2, proj.width/3, proj.height/4);
+            break;
+            
+          case
+;
+            ctx.lineJoin =
+;
+            ctx.lineWidth = 12;
+            ctx.shadowColor =
+;
+            ctx.lineWidth = 2;
+            ctx.shadowColor =
+;
+            ctx.lineWidth = 3;
+            ctx.shadowColor =
+;
+            ctx.lineWidth = 6;
+            ctx.shadowColor =
+;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor =
+;
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            
+            // Small branches
+            ctx.strokeStyle =
+;
+            ctx.shadowBlur = 15;
+            ctx.stroke();
+            
+            // Bright core
+            ctx.strokeStyle =
+;
+            ctx.shadowBlur = 25;
+            ctx.lineCap =
+;
+            ctx.shadowColor =
+;
+          ctx.beginPath();
+          ctx.arc(hydrantX, hydrantY, 10, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Side valves
+          ctx.fillStyle =
+;
+          ctx.beginPath();
+          ctx.arc(skullX, skullY, 12, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Eye sockets
+          ctx.fillStyle =
+;
+          ctx.beginPath();
+          ctx.ellipse(blimpX, blimpY, 80, 25, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Gondola
+          ctx.fillStyle =
+;
+          ctx.fillRect(blimpX - 30, blimpY + 20, 60, 15);
+          
+          // Connection lines
+          ctx.strokeStyle =
+;
+          ctx.fillRect(buildingX, buildingY, buildingW, buildingH);
+          
+          // Simple windows
+          ctx.fillStyle =
+;
+          ctx.fillRect(hydrantX - 8, hydrantY, 16, 20);
+          
+          // Hydrant top
+          ctx.fillStyle =
+;
+          ctx.fillRect(snowmanX - 8, snowmanY - 50, 16, 2);
+          ctx.fillRect(snowmanX - 6, snowmanY - 55, 12, 8);
+          
+          // Buttons
+          ctx.fillStyle =
+;
+          ctx.fillRect(stackX, stackY, 10, stackH);
+          
+          // Stack top
+          ctx.fillStyle =
+;
+          ctx.fillRect(trashX - 17, trashY - 3, 34, 5);
+          
+          // Handle
+          ctx.strokeStyle =
+;
+          ctx.fillText(
+;
+          ctx.font =
+;
+          ctx.lineWidth = 2;
+          ctx.shadowColor =
+;
+          ctx.shadowColor =
+;
+          ctx.strokeStyle =
+;
+          ctx.textAlign =
+;
+        c.fillRect(x+carW*0.77, y+carH*0.52, carW*0.15, carH*0.15);
+        // Grille mesh
+        c.strokeStyle =
+;
+        c.shadowColor =
+;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        
+        // Simple moon craters
+        ctx.fillStyle =
+;
+        ctx.beginPath();
+        ctx.ellipse(x + width/2, y + height + 2, width/2, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (type ===
+;
+        ctx.fillRect(0, road.y, 5, road.height);
+        ctx.fillRect(cssCanvasWidth - 5, road.y, 5, road.height);
+        
+        // White dashed center line
+        ctx.fillStyle =
+;
+        ctx.fillRect(adX, adY, 80, 40);
+        
+        // Simple billboard lights
+        ctx.strokeStyle =
+;
+        ctx.shadowBlur = 30;
+        ctx.fillStyle =
+;
+        ctx.shadowBlur = 6;
+        ctx.fillRect(vehicleX, vehicleY, 30, 8);
+        
+        // Vehicle lights
+        ctx.fillStyle =
+;
+        ctx.shadowColor =
+;
+        } else {
+            let availableCarTypes = [
+;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.restore();
+      
+      break;
+    }
+    default: ctx.fillStyle =
+;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = destroyerType?.projectileColor ||
+;
+    const errorMessage = error.message ||
+;
+    setNameChangeInput(currentName);
+
+    const content = (
+        <div>
+            <p className=
+;
+  else if (level >= 31 && level <= 35) bgType =
+; 
+            const frameColor = vehicle.color; 
+            const seatColor =
+; 
+            const spokeColor =
+; 
+          ctx.shadowColor = "#FFD93D";
+          ctx.shadowBlur = 20 * bO;
+          ctx.fillText(t(
+; 
+          ctx.shadowColor = "#FFD93D"; 
+          ctx.shadowBlur = 20; 
+          const cRCX = carX + carW * 0.5; 
+          const cRY = (rY - carH * 0.7) - carH * 0.1; 
+          ctx.fillText(
+; 
+          ctx.shadowColor = "rgba(255, 71, 87, 0.5)"; 
+          ctx.shadowBlur = 30; 
+          ctx.shadowOffsetX = 5; 
+          ctx.shadowOffsetY = 5; 
+          ctx.fillText(
+; 
+  else if (level >= 11 && level <= 15) bgType =
+; 
+  else if (level >= 16 && level <= 20) bgType =
+; 
+  else if (level >= 21 && level <= 25) bgType =
+; 
+  else if (level >= 26 && level <= 30) bgType =
+; 
+  else if (level >= 6 && level <= 10) bgType =
+; 
+  if (level >= 1 && level <= 5) bgType =
+; const cssWidth = canvas.clientWidth; const cssHeight = canvas.clientHeight; if(cssWidth === 0 || cssHeight === 0) return; if (level >= 1 && level <= 5) { particleCount = 15; particleType =
+; try { const systemStateSnap = await getDoc(systemStateRef); if (systemStateSnap.exists()) lastProcessedWeek = systemStateSnap.data().lastProcessedChampionWeek ||
+; }  for (let i = 0; i < particleCount; i++) { let p = { x: Math.random() * cssWidth, y: Math.random() * cssHeight, size: 0, vx: 0, vy: 0, color:
+; } else if (level >= 11 && level <= 15) { particleCount = 40; particleType =
+; } else if (level >= 16 && level <= 20) { particleCount = 35; particleType =
+; } else if (level >= 21 && level <= 25) { particleCount = 25; particleType =
+; } else if (level >= 26 && level <= TOTAL_LEVELS) { particleCount = 25; particleType =
+; } else if (level >= 6 && level <= 10) { particleCount = 20; particleType =
+= 0 && newRoadIndex
+= 1 && level
+= 11 && level
+= 16 && level
+= 21 && level
+= 26 && level
+= 31 && level
+= 6 && level
+= cssCanvasWidth) || (vehicle.speed
+>
+                                <Award size={14} className=
+>
+                                <Sparkles className=
+>
+                                {playerData.coins >= skillData.cost ? (
+                                  <>{t('shop.buy')} ({skillData.cost} <Coins className=
+>
+                              <Award className=
+>
+                              <Sparkles className=
+>
+                              <span className=
+>
+                              {entry.name}
+                            </p>
+                            {trophies > 0 && (
+                              <div className=
+>
+                              {entry.totalScore}
+                            </p>
+                            <p className=
+>
+                            <div className=
+>
+                            <p className=
+>
+                            <span className=
+>
+                            {entry.name}
+                          </h3>
+                          
+                          {trophies > 0 && (
+                            <div className=
+>
+                            {entry.totalScore}
+                          </p>
+                          <p className=
+>
+                          <div className=
+>
+                          <h3 className=
+>
+                          <p className=
+>
+                          {/* Rank */}
+                          <div className=
+>
+                          {React.cloneElement(d.icon, {className:
+>
+                          {canAfford ? (
+                            <>{t('shop.buy')} ({d.cost} <Coins className=
+>
+                          {iS ? (
+                            <><CheckCircle className=
+>
+                          {lN}
+                        </ResponsiveText>
+                      ) : (
+                        <ShieldAlert size={20} className=
+>
+                        <div className=
+>
+                        <h3 className=
+>
+                        <h3 className={`text-xl font-bold mb-2 flex items-center ${iS ? 'text-yellow-400' : 'text-white'}`}>
+                          {React.cloneElement(d.icon, {className:
+>
+                      ({t('game.gameOver')})
+                    </ResponsiveText>
+                  )}
+                </div>
+                
+                <div className=
+>
+                      <Button3D 
+                        onClick={() => setCurrentScreen('shop')} 
+                        variant=
+>
+                      <EnergyTrail active={true} color=
+>
+                      {playerData.totalScore || 0}
+                    </ResponsiveText>
+                  </HolographicCard>
+                  
+                  <HolographicCard variant=
+>
+                      {t('menu.destroyers')}
+                    </ResponsiveText>
+                    <ResponsiveText size=
+>
+                      {t('menu.highScore')}
+                    </ResponsiveText>
+                    <ResponsiveText size=
+>
+                      {t('menu.levelsUnlocked')}
+                    </ResponsiveText>
+                    <ResponsiveText size=
+>
+                    {t('game.lives').split(':')[0]}:
+                  </ResponsiveText>
+                  <div className=
+>
+                    {t('menu.weeklyScore')}: <span className=
+>
+                    {t('shop.yourCollection')}
+                  </ResponsiveText>
+                  <Badge variant=
+>
+                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                </div>
+                <ResponsiveText 
+                  size=
+>
+                  <Loader2 className=
+>
+                  <Redo className=
+>
+                  <ResponsiveText family=
+>
+                  <ResponsiveText size=
+>
+                  <ShoppingCart className=
+>
+                  <Trophy className=
+>
+                  <button 
+                    onClick={() => setShowAccessibilitySettings(true)}
+                    className=
+>
+                  <button 
+                    onClick={() => setShowHelpSystem(true)}
+                    className=
+>
+                  {playerData.playerName || t('menu.guest')}
+                  {(playerData.lastKnownTrophies || (playerTrophiesMap[userId] || 0)) > 0 && ( 
+                    <Badge variant=
+>
+                  {t('game.title')}
+                </h1>
+                <div className=
+>
+                 <Loader2 className=
+>
+                <AudioButton 
+                  onClick={handlePlayButtonClick} 
+                  variant=
+>
+                <EnhancedTooltip
+                  content=
+>
+                <Loader2 className=
+>
+                <ResponsiveGrid cols={{ xs: 3, sm: 3, md: 3 }} gap={3}>
+                  <HolographicCard variant=
+>
+                <ResponsiveText 
+                  size=
+>
+                <div className=
+>
+                <h1 className=
+>
+                {t('game.version', { version: APP_VERSION })}
+                {isVersionOutdated && (
+                  <span className=
+>
+               <div className=
+>
+              <FloatingOrb size=
+>
+              <ResponsiveGrid 
+                cols={{ xs: 3, sm: 4, md: 5, lg: 6, xl: 8 }} 
+                gap={3}
+                className=
+>
+              <div className=
+>
+              <div> <h3 className=
+>
+              {/* Owned Destroyers Section */}
+              <div className=
+>
+             <div className=
+>
+            <Container size=
+>
+            <div className=
+>
+            {/* Premium Visual Effects */}
+            <AuroraBackground intensity=
+>
+            {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
+              <div className=
+>
+        {renderScreen()}
+      </main>
+      
+      {/* Toast Notifications */}
+      <div className=
+> <div className=
+>#{index + 1}</span>
+                        </div>
+                        
+                        {/* Content */}
+                        <div className=
+></div>
+                </div>
+                <p className=
+></div>
+               </div>
+               <p className=
+></div>
+              </div>
+              <p className=
+><ArrowLeft size={24} className=
+><ArrowRight size={24} className=
+><Heart size={28} className=
+><Keyboard size={28} className=
+><Move size={28} className=
+><ShoppingCart size={28} className=
+><Target size={28} className=
+><Zap size={24} className=
+><Zap size={28} className=
+>{cost} <Coins size={16} className=
+>{currentName || t('system.noName')}</span></p>
+            <p className=
+>{playerData.currentWeekScore}</span>
+                  </ResponsiveText>
+                  {playerData.playerLives > 0 && currentSessionScore > 0 && (
+                    <ResponsiveText size=
+>{t('errors.unknownError')}</div>;
+    }
+  };
+
+  return (
+    <div className=
+>{t('instructions.arrowKeyLeft')}</p> <p className=
+>{t('instructions.arrowKeyRight')}</p> <p className=
+>{t('instructions.avoidBicycles')}</p> <p className=
+>{t('instructions.buyDestroyers')}</p> </div>
+              <div> <h3 className=
+>{t('instructions.collectCoins')}</p> <p className=
+>{t('instructions.damage')}</p> <p className=
+>{t('instructions.destroyCars')}</p> <p className=
+>{t('instructions.fireRate')}</p> <p className=
+>{t('instructions.leaderboardWeekly')}</p> </div>
+              <div> <h3 className=
+>{t('instructions.spacebar')}</p> </div>
+              <div> <h3 className=
+>{t('instructions.special')}</p> </div>
+            </div>
+          </ScreenWrapper>
+        );
+      default: return <div className=
+>{t('instructions.tapCenter')}</p> <div className=
+>{t('instructions.tapLeft')}</p> <p className=
+>{t('instructions.tapRight')}</p> <p className=
+>{t('leaderboard.loading')}</p>
+              </div>
+            ) : onlineLeaderboard.length === 0 ? (
+              <p className=
+>{t('leaderboard.loading')}</p>
+            ) : (
+            <>
+              {/* Top 3 Special Cards */}
+              {onlineLeaderboard.length > 0 && (
+                <div className=
+>{t('leaderboard.weekPeriod', { period: readableWeek })}</p> } contentClassName=
+>{t('system.costForChange', { cost })} <span className=
+>{t('system.currentName')} <span className=
+>{t('system.howToPlayLivesDesc1')}</p> <p className=
+>{t('system.howToPlayLivesDesc2')}</p></div>
+              <div> <h3 className=
+>{t('system.remainingChanges', { changes: changesLeft - 1, plural: (changesLeft - 1) !== 1 ? 's' : '' })}</p>
+            <input
+                type=
+>{t(skillData.name)}</div>
+                            <div className=
+>{title}</h2>
+        <div className=
+? 10 : (vehicleType ===
+? 2 : 5;
+      particle.speedX = Math.cos(angle) * 8;
+      particle.speedY = Math.sin(angle) * 8;
+      particle.color = vehicleType ===
+? 2.5 : 6) + 2; 
+      const life = 40 + Math.random() * (vehicleType ===
+? 25 : 30);
+      const particle = getParticleFromPool();
+      particle.x = x;
+      particle.y = y;
+      particle.size = Math.random() * (vehicleType ===
+? 50 : 35);  
+    const particleColors = vehicleType ===
+? t(
+AIzaSyAlzftvpe4A7lq_3oa7964wU17YzAsTyD8
+Attempting to submit weekly score: ${weeklyScore} for player ${playerName} (ID: ${currentUserId}) to week ${weekId}
+Auth Error:
+Blue and black sports car with MARK written on the side
+Canvas has zero dimensions during setup, skipping.
+Car Destroyer
+Case-insensitive check error for week ${weekId}:
+Case-insensitive check results: ${caseResults}, taken: ${caseInsensitiveTaken}
+Case-insensitive match in ${weekId}: "${data.name}" (score: ${score})
+Checking availability for name: "${name}"
+Checking weeks: ${weekIds.join(', ')}
+Could not establish connection. Receiving end does not exist
+Could not update activity for name "${name}":
+Critical error during logout:
+Critical memory usage detected
+Document not found - this is acceptable for logout
+Emergency logout fallback failed:
+Entry: totalScore=${data.totalScore}, score=${data.score}, name="${data.name}"
+Error checking app version:
+Error checking name availability:
+Error checking week ${weekId}:
+Error fetching more leaderboard entries:
+Error fetching real-time leaderboard:
+Error fetching system state:
+Error in champion award process:
+Error loading player data from Firestore:
+Error purchasing super skill:
+Error registering name "${name}" globally:
+Error saving player data to Firestore:
+Error submitting score:
+Exact match check results: ${results}, nameTaken: ${nameTaken}
+Fallback Anonymous Auth Error:
+Final availability result for "${name}": ${finalResult ? 'AVAILABLE' : 'TAKEN'}
+GameCanvas: Failed to get 2D context for game loop
+GameCanvas: Failed to get 2D context for setup
+Health check:
+Initialization error:
+Leaderboard real-time sync: Safari CORS issue detected, Firebase will use polling fallback
+Loading Car Destroyer...
+Max retries reached - continuing logout anyway
+Name "${name}" found in registry but inactive since ${lastActive.toISOString()}
+Name "${name}" is TAKEN in global registry (last active: ${lastActive.toISOString()})
+Name "${name}" registered globally for user ${userId}
+Network error - checking connectivity and retrying if possible
+No network connectivity - skipping save, will continue logout
+Operation timed out - will continue logout
+Performing case-insensitive check for "${name}"
+Poor FPS detected, consider reducing visual effects
+Real-time sync error:
+Registry path: ${getGlobalNameRegistryCollectionPath()}/${name.toLowerCase()}
+Save attempt ${attempt} failed:
+Save attempt ${attempt}/${maxRetries} (Network: ${checkNetworkConnectivity() ? 'online' : 'offline'})
+Score submission details:
+Session Summary:
+Setting/Updating weekly score for ${currentUserId} to ${weeklyScore}
+Skip to main content
+Skipped to main content
+Skipping leaderboard submission: Invalid data
+Trophy fetch error (more):
+Trophy fetch error (snapshot):
+Unknown error, retrying... (${attempt}/${maxRetries})
+Updated activity for name "${name}"
+User trophy fetch error (snapshot):
+Week ${weekId}: Found ${snapshot.docs.length} entries for name "${name}"
+Weekly score for ${currentUserId} (${entrySnap.data().totalScore}) is already higher or equal, not updating to ${weeklyScore}
+] && player.x > 0) {
+        player.x -= player.speed;
+        targetVelocityX = -1;
+      }
+      if (keysPressedRef.current[
+] = moveLeft;
+      keysPressedRef.current[
+] = moveRight;
+      keysPressedRef.current[
+]) {
+        ctx.shadowBlur = 20;
+        ctx.fillStyle =
+];
+                    const gradients = [
+];
+            if (level >= 3) availableCarTypes.push(
+];
+  for (const suffix of suffixes) {
+    if ((baseName + suffix).length <= 15) {
+      potentialSuggestions.push(baseName + suffix);
+    }
+  }
+  
+  // Add prefix options
+  const prefixes = [
+];  
+    
+    // Screen shake disabled for smoother experience
+    // if (vehicleType !==
+][Math.floor(Math.random()*3)], opacity: Math.random()*0.2 + 0.1, life: life, initialLife: life}; }  else if (particleType ===
+absolute inset-0 bg-gradient-primary rounded-3xl blur-3xl opacity-20 animate-pulse
+absolute inset-0 flex items-center justify-center bg-black/70 z-50
+absolute inset-0 overflow-hidden
+absolute left-0 right-0 h-24 flex z-20 pointer-events-none
+absolute left-0 top-1/2 -translate-y-1/2 w-1/3 h-1 bg-gradient-to-r from-transparent to-white opacity-30 animate-pulse
+absolute left-0 top-1/3 -translate-y-1/2 w-1/4 h-1 bg-gradient-to-r from-transparent to-white opacity-20 animate-pulse
+absolute left-0 top-2/3 -translate-y-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent to-white opacity-25 animate-pulse
+absolute top-3 left-3 w-12 h-12 rounded-full bg-gradient-to-br ${gradients[index]} flex items-center justify-center shadow-lg
+access control checks
+accessibility.shortcut.skipToMain
+animate-spin mr-2
+animate-spin mr-2 h-5 w-5
+animated>
+                      <Award size={16} className=
+animation=
+aria-atomic=
+aria-label={t ? t('accessibility.title') : 'Accessibility Settings'}
+                  >
+                    <Accessibility className=
+aria-label={t ? t('help.title') : 'Game Help'}
+                  >
+                    <HelpCircle className=
+artifacts/${appId}/public/data/app_config/version
+artifacts/${appId}/public/data/global_name_registry
+artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries
+artifacts/${appId}/public/data/player_trophies/${userId}
+artifacts/${appId}/public/data/system_state/weekly_awards
+artifacts/${appId}/public/data/weekly_champions/${weekId}
+artifacts/${appId}/users/${uid}/session_snapshots/${preservedData.customUserId}
+artifacts/${appId}/users/${userId}/game_progress/main
+audioManager={audioManager}
+                >
+                  <Play className=
+auth/operation-not-allowed
+bg-blue-700/30 backdrop-blur-sm border-2 border-blue-500/50 rounded-full w-16 h-16 flex items-center justify-center shadow-lg
+bg-gray-700 p-4 sm:p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col transform transition-all duration-300 ease-in-out scale-100 opacity-100
+bg-gray-800 p-4 rounded-lg text-center
+bg-gray-900 border-4 border-gray-700 rounded-b-lg shadow-2xl w-full flex-1 min-h-0
+bg-red-700/30 backdrop-blur-sm border-2 border-red-500/50 rounded-full w-20 h-20 flex items-center justify-center shadow-lg
+blackHole
+block w-full h-full
+bold ${Math.min(120, cssWidth / 8)}px 'Bungee', cursive
+bold ${markFontSize}px 'Bungee', cursive
+border-t border-gray-600 pt-4
+burn-${Date.now()}-${Math.random()}
+buttons.back
+buttons.cancel
+buttons.ok
+calc(0.5rem + env(safe-area-inset-bottom, 0px))
+calc(0.5rem + env(safe-area-inset-right, 0px))
+calc(0.75rem + env(safe-area-inset-bottom, 0px))
+calc(0.75rem + env(safe-area-inset-right, 0px))
+calc(1rem + env(safe-area-inset-bottom, 0px))
+calc(1rem + env(safe-area-inset-right, 0px))
+calc(env(safe-area-inset-top, 0px) + 0.75rem)
+cardestroyer-a61d1.firebaseapp.com
+cardestroyer-a61d1.firebasestorage.app
+chain-${p.id}-${Date.now()}
+className=
+color=
+count={60} color=
+count={8} color=
+cssHeight + 20 || p.y
+cssWidth * 0.35 && cMP
+cssWidth * 0.5 && p
+currentWeekId) return;  if (prevWeekId
+de-DE
+deathray-${Date.now()}
+destroyers.${destroyer.id}.description
+destroyers.${destroyer.id}.name
+disabled={playerData.playerName === null}
+                        icon={<HelpCircle />}
+                        fullWidth
+                        className=
+disabled={playerData.playerName === null}
+                        icon={<ShoppingCart />}
+                        fullWidth
+                        className=
+disabled={playerData.playerName === null}
+                        icon={<Trophy />}
+                        fullWidth
+                        className=
+disabled={playerData.playerName === null}
+                  className=
+duration={800}
+                />
+              </div>
+            }
+            desktop={
+              <div 
+                className=
+duration={800}
+                />
+              </div>
+            }
+            tablet={
+              <div 
+                className=
+effect=
+env(safe-area-inset-bottom, 0px)
+env(safe-area-inset-top, 0px)
+errors.authError
+errors.loadingFailed
+family=
+ferrara-${Date.now()}-${Math.random()}
+firebase/app
+firebase/auth
+firebase/firestore
+firewall-${Date.now()}-${idx}
+fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[200] p-4 transition-opacity duration-300 ease-in-out
+fixed inset-0 bg-black flex items-center justify-center z-[100] cursor-pointer
+fixed z-50 ${showAudioControls ? 
+              'top-4 left-4' : 
+              'top-4 left-4'
+            }
+flex flex-col
+flex flex-col items-center w-full h-full relative
+flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 pt-4 border-t border-gray-600 flex-shrink-0
+flex gap-3
+flex items-center
+flex items-center justify-center
+flex items-center justify-center mb-2
+flex justify-between items-center mb-4 flex-shrink-0
+flex mr-2
+flex-grow overflow-y-auto w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4
+font-bold ${damage >= 1 ? 'text-green-400' : 'text-red-400'}
+font-bold ${fireRate >= 1 ? 'text-green-400' : 'text-red-400'}
+font-bold ${hasSpecial ? 'text-blue-400' : 'text-gray-500'}
+font-bold tabular-nums text-blue-400
+font-bold tabular-nums text-green-400
+font-bold tabular-nums text-red-400
+font-bold tabular-nums text-yellow-400
+font-medium text-yellow-400
+frost-${Date.now()}-${Math.random()}
+game.title
+gravity-${Date.now()}-${Math.random()}
+grid grid-cols-2 gap-4
+h-full transition-all duration-300 ${superSkillProgress.ready ? 'bg-purple-400 animate-pulse' : 'bg-purple-600'}
+howToPlay
+hsl(${120 + Math.random() * 60}, 80%, 55%)
+hsl(${Math.random() * 360}, 100%, 65%)
+hsl(${h}, ${Math.max(0, parseInt(s) - 10)}%, ${Math.max(0, parseInt(l) - 20)}%)
+hsl(${randomHue}, 60%, 50%)
+hsl(${randomHue}, 65%, 55%)
+hsl(${randomHue}, 70%, 60%)
+hsl(${randomHue}, 75%, 65%)
+hsl(${randomHue}, 80%, 60%)
+hsl(${roadColorBaseHue}, 10%, ${roadColorLightnessBase + (i % 2 === 0 ? roadColorAlternatingLightnessOffset : 0)}%)
+hsl(${roadColorBaseHue}, 10%, ${roadColorLightnessBase}%)
+hsl(210, 15%, ${40 - layer * 10}%)
+hsl(210, 20%, ${60 - layer * 10}%)
+icon={<ArrowLeft />}>
+            {t('buttons.back')}
+          </Button3D>
+        <h2 className=
+intensity=
+laser-${Date.now()}-${Math.random()}
+levelSelect
+lightning-${Date.now()}-${Math.random()}
+max-w-md mx-auto p-6 space-y-6 animate-slide-up
+megaspread-${Date.now()}-${angle}
+menuClose
+menuOpen
+mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0
+mr-2 w-5 h-5 sm:w-6 sm:h-6 ${superSkillProgress.ready ? 'text-purple-400 animate-pulse' : 'text-purple-600'}
+mr-2 w-5 h-5 sm:w-6 sm:h-6 text-blue-400
+mr-2 w-5 h-5 sm:w-6 sm:h-6 text-green-400 fill-current
+mr-2 w-5 h-5 sm:w-6 sm:h-6 text-yellow-400
+mx-1 my-1 flex items-center bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-700/50 backdrop-blur-sm
+mx-1 my-1 p-2.5 sm:p-3 bg-red-600/80 hover:bg-red-700 rounded-lg shadow-lg transition-all duration-150 hover:scale-105 border border-red-500/50 backdrop-blur-sm flex-shrink-0
+nuke-${Date.now()}-${Math.random()}
+p-3 rounded-lg ${hasSkill ? 'bg-purple-900/30' : 'bg-gray-800'}
+p-4 ${animationClass} ${
+                        entry.id === userId ? 'ring-2 ring-primary-start' : ''
+                      } hover:scale-[1.02] transition-all duration-200
+p-4 border-2 border-accent-start/50 animate-shake
+plasma-${Date.now()}-${Math.random()}
+plasmastorm-${Date.now()}-${i}
+position=
+proj-${Date.now()}
+proj-${Date.now()}-${Math.random()}
+relative my-4 md:my-6 w-full max-w-sm md:max-w-md mx-auto px-2 animate-float
+relative z-10 w-full h-auto object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-300
+rgba(0,204,255,${waveAlpha})
+rgba(100, 0, 200, ${alpha})
+rgba(100, 180, 255, ${pulseAlpha})
+rgba(153,0,255,${waveAlpha})
+rgba(255, 71, 87, 0.5)
+rgba(255,217,61,${bO})
+rgba(255,255,255,${0.7 + 0.3 * Math.sin(pulseOffset * Math.PI * 2)})
+rgba(255,255,255,${mTxtO})
+rgba(50, 0, 150, ${alpha * 0.7})
+rgba(80,150,220,0.9)
+roof_${bodyColor}
+size=
+sniper-${Date.now()}-${Math.random()}
+soundEffect=
+speed=
+style={{animationDelay: '100ms'}}>
+                    <div className=
+style={{animationDelay: '200ms'}}>
+                    <div className=
+style={{animationDelay: '300ms'}}>
+                    <div className=
+style={{animationDuration: '3s'}} />
+                <AnimatedCounter 
+                  value={playerData.coins} 
+                  className=
+style={{paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)'}}>
+      <div className=
+style={{paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`}}>
+          <Button3D onClick={() => setCurrentScreen('menu')} variant=
+system.error
+system.leaderboardError
+system.leaderboardLoadError
+system.nameChanged
+system.scoreSubmitError
+system.success
+t update if we
+tabIndex=
+text-2xl font-bold text-green-400
+text-2xl font-bold text-red-400
+text-2xl font-bold text-yellow-400
+text-2xl font-bold text-yellow-500
+text-3xl font-bungee bg-gradient-accent bg-clip-text text-transparent mb-2 animate-bounce-in
+text-6xl md:text-8xl font-bold mb-4 drop-shadow-xl
+text-accent-start font-fredoka font-bold mb-2
+text-center animate-bounce ${gameResult === 'win' ? 'text-green-400' : 'text-red-400'}
+text-center text-gray-300
+text-gray-200 mb-4 overflow-y-auto flex-grow custom-scrollbar
+text-gray-300 text-sm mb-3 font-rubik
+text-left justify-start
+text-sm sm:text-base px-3 sm:px-4 py-2 w-full sm:w-auto ${action.className || ''}
+text-sm text-gray-300
+text-xl font-bold mb-2 flex items-center ${iS ? 'text-yellow-400' : 'text-white'}
+text-xl font-bold text-blue-400
+text-xl sm:text-2xl font-bold text-white
+text-xs font-bold tabular-nums text-purple-400
+text-xs text-gray-400 uppercase tracking-wider
+thunder-${Date.now()}-${v.id}
+timed out
+top-4 left-4
+totalScore
+value={nameChangeInput}
+                onChange={(e) => setNameChangeInput(e.target.value)}
+                className=
+w-1/3 h-full flex items-center justify-center
+w-20 h-2 bg-gray-700 rounded-full overflow-hidden mr-2
+w-4 h-4 sm:w-5 sm:h-5 ${i < gameState.lives ? 'text-red-500 fill-current' : 'text-gray-600'}
+w-5 h-5
+w-5 h-5 sm:w-6 sm:h-6
+w-8 h-8 text-green-400 mr-2
+w-8 h-8 text-red-400 mr-2
+w-8 h-8 text-yellow-400 mr-2
+w-8 h-8 text-yellow-500 mr-2
+weight=
+x${playerData.lastKnownTrophies || playerTrophiesMap[userId]}
+x${trophies}
+|| p.shape ===
+|| proj.shape ===
+|| repaired.coins < 0 || isNaN(repaired.coins)) {
+      repaired.coins = 0;
+      wasRepaired = true;
+    }
+    if (typeof repaired.playerLives !==
+|| type ===
+|| vehicleType ===
+}
+                  >
+                    <Accessibility className="w-4 h-4 mr-1" /> 
+                    {t ? t(
+}
+                  >
+                    <HelpCircle className="w-4 h-4 mr-1" /> 
+                    {t ? t(
+} 
+                          className="w-full py-2 text-sm"
+                        >
+                          {iS ? (
+                            <><CheckCircle className="w-4 h-4 mr-1" /> {t(
+} 
+                          className="w-full py-2"
+                        >
+                          {canAfford ? (
+                            <>{t(
+} 
+                className={`text-sm sm:text-base px-3 sm:px-4 py-2 w-full sm:w-auto ${action.className ||
+} ${index === 0 ?
+} {t(
+}) => (
+    <div className=
+}), [{label: t(
+}); const endDay = sundayOfWeek.getUTCDate(); const endMonth = sundayOfWeek.toLocaleDateString(
+})}
+                          <span>{d.name}</span>
+                        </h3>
+                        
+                        {/* Stats Grid */}
+                        <div className=
+},
+  double: { 
+    name:
+},
+  ferrara: { 
+    name:
+},
+  frost: { 
+    name:
+},
+  gravity: { 
+    name:
+},
+  hyper: { 
+    name:
+},
+  laser: { 
+    name:
+},
+  lightning: { 
+    name:
+},
+  mega: { 
+    name:
+},
+  nuke: { 
+    name:
+},
+  plasma: { 
+    name:
+},
+  sniper: { 
+    name:
+},
+  spread: { 
+    name:
+};
+    }
+    
+    // Document not found (acceptable for logout)
+    if (errorCode.includes(
+};
+    }
+    
+    // Network/Connectivity errors
+    if (errorCode.includes(
+};
+    }
+    
+    // Quota/Resource errors
+    if (errorCode.includes(
+};
+    }
+    
+    // Safari CORS issues
+    if (isSafariBrowser() && (errorMessage.includes(
+};
+    }
+    
+    // Unknown but potentially retryable
+    return { type:
+};
+  }, [isSafariBrowser]);
+
+  const createTimeoutPromise = useCallback((timeoutMs) => {
+    return new Promise((_, reject) => {
+      setTimeout(() => reject(new Error(
+}`);
+      return finalResult;
+    }
+    
+    const finalResult = !nameTaken;
+    console.log(`Final availability result for "${name}": ${finalResult ?
+}`} />
+          ))}
+        </div>
+        <div className="flex flex-col">
+          <span className="text-xs text-gray-400 uppercase tracking-wider">{t(
+}`} />
+          <div className="flex flex-col">
+            <span className="text-xs text-gray-400 uppercase tracking-wider">{t(
+}`}>
+                              {hasSpecial ?
+}`}>
+          <div className="text-6xl md:text-8xl font-bold mb-4 drop-shadow-xl">
+            {gameResult ===
+}}></div>
+        <div className="absolute left-0 top-1/3 -translate-y-1/2 w-1/4 h-1 bg-gradient-to-r from-transparent to-white opacity-20 animate-pulse" style={{animationDelay:
+}}></div>
+        <div className="absolute left-0 top-2/3 -translate-y-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent to-white opacity-25 animate-pulse" style={{animationDelay:

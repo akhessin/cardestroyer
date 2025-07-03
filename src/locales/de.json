@@ -1,0 +1,439 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Version {version}",
+    "target": "Ziel: {target}",
+    "score": "Punkte: {score}",
+    "time": "Zeit: {time}s",
+    "lives": "Leben: {lives}",
+    "levelComplete": "Level {level} abgeschlossen!",
+    "levelFailed": "Level nicht geschafft!",
+    "retry": "Nochmal",
+    "playLevel": "Level {level} spielen",
+    "backToMenu": "Zurück zum Menü",
+    "gameOver": "Spiel vorbei!",
+    "won": "GEWONNEN!",
+    "lost": "VERLOREN!",
+    "noLivesLeft": "Keine Leben mehr übrig!",
+    "versionMismatch": {
+      "title": "Update verfügbar",
+      "description": "Eine neue Version des Spiels ist verfügbar ({version}). Bitte lade die Seite neu, um die neuesten Funktionen zu erhalten.",
+      "reload": "Jetzt neu laden",
+      "later": "Später",
+      "currentVersion": "Du verwendest Version {version}",
+      "newFeatures": "Neue Funktionen"
+    },
+    "exitGame": "Beenden"
+  },
+  "intro": {
+    "pressToStart": "Drücke eine beliebige Taste, um zu starten"
+  },
+  "menu": {
+    "guest": "Gast",
+    "weeklyScore": "Wochenpunkte",
+    "playButton": "Spielen",
+    "shopButton": "Zerstörer",
+    "leaderboardButton": "Bestenliste",
+    "instructionsButton": "Spielhilfe",
+    "changeAccountButton": "Neu starten",
+    "highScore": "Highscore:",
+    "levelsUnlocked": "Level:",
+    "destroyers": "Zerstörer:",
+    "weekScore": "Wochenpunkte"
+  },
+  "levelSelect": {
+    "title": "Level auswählen",
+    "locked": "Gesperrt",
+    "lockedMessage": "Schließe vorherige Level ab, um dieses freizuschalten",
+    "target": "Ziel",
+    "selectedDestroyer": "Ausgewählter Zerstörer",
+    "progress": "Fortschritt",
+    "yourProgress": "Dein Fortschritt",
+    "progressDesc": "Schalte neue Level frei und sammle Münzen!",
+    "levelsCompleted": "Level abgeschlossen",
+    "currentlyUsing": "Aktueller Zerstörer:",
+    "changeDestroyer": "Wechseln",
+    "destroyTargets": "Zerstöre",
+    "cars": "Autos",
+    "levelsComplete": "abgeschlossen",
+    "zones": {
+      "city": "Stadt Straßen",
+      "highway": "Autobahn Strecken",
+      "mountain": "Berg Pässe",
+      "space": "Weltraum Station"
+    },
+    "cityDesc": "Navigiere durch belebte Stadtstraßen und zerstöre feindliche Fahrzeuge!",
+    "highwayDesc": "Rase auf schnellen Autobahnen und überwinde gefährliche Hindernisse!",
+    "mountainDesc": "Meistere schwierige Bergpässe mit steilen Kurven und Felsen!",
+    "spaceDesc": "Erkunde futuristische Weltraumstationen mit außerirdischen Bedrohungen!"
+  },
+  "shop": {
+    "title": "Zerstörer",
+    "subtitle": "Wähle deinen perfekten Kampfpartner!",
+    "selected": "Ausgewählt",
+    "buy": "Kaufen",
+    "select": "Auswählen",
+    "owned": "Besitzt",
+    "superSkillPurchased": "{skill} Super-Fähigkeit gekauft!",
+    "fireRate": "Feuerrate",
+    "damage": "Schaden",
+    "special": "Spezial",
+    "superSkill": "Super-Fähigkeit",
+    "activatesAfter": "Aktiviert nach {hits} Treffern",
+    "availableDestroyers": "Verfügbare Zerstörer",
+    "yourCollection": "Deine Sammlung",
+    "description": "Beschreibung",
+    "stats": "Eigenschaften",
+    "abilities": "Fähigkeiten",
+    "cost": "Kosten",
+    "unlockLevel": "Freischaltung ab Level {level}",
+    "coins": "Münzen",
+    "new": "NEU!",
+    "buyAction": "KAUFEN",
+    "fireRateMegaFast": "Mega schnell!",
+    "fireRateFast": "Schnell",
+    "fireRateNormal": "Normal",
+    "fireRateSlow": "Langsam",
+    "damageBrutal": "Brutal!",
+    "damageStrong": "Stark",
+    "damageNormal": "Normal",
+    "damageWeak": "Schwach",
+    "specialYes": "Spezial!",
+    "specialNo": "Keine",
+    "hasSpecialYes": "JA!",
+    "hasSpecialNo": "NEIN",
+    "forSuperPower": "für Super-Power!",
+    "required": "benötigt",
+    "purchaseSuccess": "Kauf erfolgreich!"
+  },
+  "leaderboard": {
+    "title": "Wochenbestenliste",
+    "weekPeriod": "{period}",
+    "loading": "Lade Bestenliste...",
+    "loadMore": "Mehr laden",
+    "points": "Pkt.",
+    "noEntries": "Noch keine Einträge diese Woche",
+    "beTheFirst": "Sei der Erste auf der Bestenliste!"
+  },
+  "instructions": {
+    "title": "Wie man spielt",
+    "controlsMobile": "Steuerung (Mobil)",
+    "controlsDesktop": "Steuerung (Desktop)",
+    "tapLeft": "Tippe auf die linke Bildschirmhälfte, um nach links zu steuern.",
+    "tapRight": "Tippe auf die rechte Bildschirmhälfte, um nach rechts zu steuern.",
+    "tapCenter": "Tippe in die Mitte des Bildschirms, um zu schießen.",
+    "left": "Links",
+    "shoot": "Schuss",
+    "right": "Rechts",
+    "arrowKeyLeft": "Pfeiltaste Links: Nach links steuern.",
+    "arrowKeyRight": "Pfeiltaste Rechts: Nach rechts steuern.",
+    "spacebar": "Leertaste: Schießen.",
+    "gameGoal": "Spielziel",
+    "destroyCars": "Zerstöre die angegebene Anzahl Autos, um das Level zu schaffen.",
+    "avoidBicycles": "Vermeide es, Fahrräder zu treffen! Das gibt Minuspunkte.",
+    "leaderboardWeekly": "Die Bestenliste zeigt die in der aktuellen Kalenderwoche erzielten Punkte.",
+    "shopDestroyer": "Shop & Destroyer",
+    "collectCoins": "Sammle Münzen, indem du Level erfolgreich abschließt.",
+    "buyDestroyers": "Kaufe im Shop neue Destroyer mit einzigartigen Waffen und Fähigkeiten.",
+    "destroyerStats": "Zerstörer-Eigenschaften",
+    "fireRate": "Feuerrate: Wie schnell die Waffe schießt (1x = normale Geschwindigkeit)",
+    "damage": "Schaden: Wie viel Schaden jeder Schuss verursacht (1x = normaler Schaden)",
+    "special": "Spezial: Einzigartige Fähigkeiten wie Durchdringen, Einfrieren oder Flächenschaden"
+  },
+  "errors": {
+    "loadingFailed": "Laden fehlgeschlagen",
+    "unknownError": "Unbekannter Fehler",
+    "authError": "Authentifizierungsfehler",
+    "levelNotSelected": "Fehler: Level nicht ausgewählt.",
+    "notEnoughCoins": "Nicht genug Münzen"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "close": "Schließen"
+  },
+  "common": {
+    "back": "Zurück"
+  },
+  "modal": {
+    "quitGame": "Spiel verlassen?",
+    "quitGameMessage": "Möchtest du zum Hauptmenü zurückkehren? Dein Fortschritt in diesem Level geht verloren und es wird kein Leben abgezogen.",
+    "yesQuit": "Ja, verlassen",
+    "noContine": "Nein, weiterspielen"
+  },
+  "stats": {
+    "carsDestroyed": "Autos Zerstört",
+    "bikesHit": "Fahrräder Getroffen",
+    "pointsEarned": "Punkte Erhalten",
+    "coinsEarned": "Münzen Erhalten",
+    "weeklyScore": "Wochenpunktzahl"
+  },
+  "help": {
+    "title": "Spielhilfe & Anleitung",
+    "search": "Hilfe durchsuchen...",
+    "basics": {
+      "title": "Spiel-Grundlagen",
+      "objective": "Spielziel",
+      "objectiveContent": "Zerstöre die Zielmenge an Autos, um jedes Level abzuschließen.",
+      "controls": "Steuerung",
+      "controlsContent": "Verwende Pfeiltasten oder Touch-Steuerung zum Bewegen und Schießen."
+    },
+    "destroyers": {
+      "title": "Zerstörer & Waffen",
+      "types": "Zerstörer-Typen",
+      "typesContent": "Jeder Zerstörer hat einzigartige Werte und Fähigkeiten.",
+      "superSkills": "Super-Fähigkeiten",
+      "superSkillsContent": "Mächtige Fähigkeiten, die nach 10 erfolgreichen Treffern aktiviert werden."
+    },
+    "strategy": {
+      "title": "Strategie & Tipps",
+      "scoring": "Punktewertung",
+      "scoringContent": "Autos geben positive Punkte, Fahrräder geben negative Punkte.",
+      "progression": "Fortschritt",
+      "progressionContent": "Schließe Level ab, um neue freizuschalten und Münzen für Upgrades zu verdienen."
+    },
+    "tips": {
+      "carTarget": "Jedes Level hat ein bestimmtes Autoziel",
+      "bicyclePenalty": "Das Zerstören von Fahrrädern reduziert deine Punkte",
+      "levelProgression": "Schließe Level ab, um neue freizuschalten",
+      "mobileControls": "Mobil: Tippe links/rechts zum Steuern, Mitte zum Schießen",
+      "desktopControls": "Desktop: Pfeiltasten zum Steuern, Leertaste zum Schießen",
+      "continuousMovement": "Gedrückt halten für kontinuierliche Bewegung",
+      "fireRateDesc": "Feuerrate: Wie schnell die Waffe schießt",
+      "damageDesc": "Schaden: Wie viel Schaden jeder Schuss verursacht",
+      "specialDesc": "Spezial: Einzigartige Fähigkeiten wie Durchschlag oder Flächenschaden",
+      "chargeSuper": "Treffe 10 Autos, um deine Super-Fähigkeit aufzuladen",
+      "uniqueSuper": "Jeder Zerstörer hat eine einzigartige Super-Fähigkeit",
+      "superPower": "Super-Fähigkeiten können ganze Bildschirme räumen",
+      "carsPositive": "Autos geben positive Punkte",
+      "bicyclesNegative": "Fahrräder geben negative Punkte",
+      "comboMultiplier": "Combo-Treffer erhöhen den Multiplikator",
+      "weeklyCompetition": "Wöchentliche Punkte konkurrieren in der Bestenliste",
+      "completeLevels": "Schließe Level ab, um neue freizuschalten",
+      "earnCoins": "Verdiene Münzen, um neue Zerstörer zu kaufen",
+      "purchaseSkills": "Kaufe Super-Fähigkeiten für Zerstörer",
+      "weeklyLeaderboards": "Tritt in wöchentlichen Bestenlisten an"
+    }
+  },
+  "audio": {
+    "title": "Audio-Einstellungen",
+    "masterVolume": "Hauptlautstärke",
+    "soundEffects": "Soundeffekte",
+    "backgroundMusic": "Hintergrundmusik",
+    "unmuteAudio": "Audio aktivieren"
+  },
+  "achievements": {
+    "title": "Erfolg freigeschaltet!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Standard",
+      "description": "Zuverlässiger Basis-Zerstörer mit ausgewogenen Eigenschaften. Perfekt für Anfänger, um die Grundlagen zu erlernen und erste Siege zu erzielen."
+    },
+    "double": {
+      "name": "Doppelschuss",
+      "description": "Feuert zwei Projektile gleichzeitig für doppelte Feuerkraft! Ideal für mittlere Distanzen und konsistenten Schaden gegen mehrere Ziele."
+    },
+    "spread": {
+      "name": "Streuschusse",
+      "description": "Verschießt eine Salve von Projektilen in breitem Muster. Perfekt gegen Fahrzeuggruppen und für maximale Flächendeckung!"
+    },
+    "mega": {
+      "name": "Mega-Zerstörer",
+      "description": "Kraftvolle Explosionen mit massivem Flächenschaden! Zerstört mehrere Fahrzeuge auf einmal - langsam aber verheerend effektiv."
+    },
+    "hyper": {
+      "name": "Hyper-Geschwindigkeit",
+      "description": "Extrem schnelle Feuerrate überwältigt Gegner mit einem Hagel von Projektilen. Niedrigerer Schaden, aber konstante Bedrohung!"
+    },
+    "laser": {
+      "name": "Laserstrahl",
+      "description": "Kontinuierlicher Laserschaden durchbohrt alle Fahrzeuge in einer Linie. Präzision und Durchschlagskraft vereint!"
+    },
+    "sniper": {
+      "name": "Scharfschütze",
+      "description": "Präzise Hochschaden-Schüsse eliminieren Ziele mit einem Treffer. Die taktische Waffe für erfahrene Strategen!"
+    },
+    "plasma": {
+      "name": "Plasmakanone",
+      "description": "Energetische Projektile explodieren bei Aufprall und verursachen Spritzschaden. Wo Wissenschaft auf Zerstörung trifft!"
+    },
+    "frost": {
+      "name": "Frost-Blaster",
+      "description": "Friert Fahrzeuge ein und verlangsamt sie dramatisch. Kontrolliere das Schlachtfeld mit eiskalter Präzision!"
+    },
+    "gravity": {
+      "name": "Gravitationsgewehr",
+      "description": "Zieht Fahrzeuge mit unsichtbarer Kraft zusammen. Manipuliere die Physik des Kampfes zu deinem Vorteil!"
+    },
+    "lightning": {
+      "name": "Blitzsturm",
+      "description": "Kettenblitze springen zwischen Fahrzeugen und verursachen elektrische Zerstörung in der ganzen Zone!"
+    },
+    "ferrara": {
+      "name": "Ferrara Inferno",
+      "description": "Feurige Projektile setzen die Straße in Brand! Alles was darüber fährt verbrennt - hinterlasse brennende Spuren der Vernichtung!"
+    },
+    "nuke": {
+      "name": "Nuklear-Zerstörer",
+      "description": "Maximaler Explosionsschaden vernichtet alles in gewaltigem Umkreis. Die ultimative Zerstörungswaffe für totale Dominanz!"
+    }
+  },
+  "superSkills": {
+    "title": "Super-Fähigkeiten",
+    "rapidFire": {
+      "name": "Schnellfeuer",
+      "description": "Verdreifacht die Feuerrate für 5 Sekunden"
+    },
+    "quadShot": {
+      "name": "Vierfachschuss",
+      "description": "Feuert 4 Projektile im Kreuzmuster"
+    },
+    "megaSpread": {
+      "name": "Mega-Streuung",
+      "description": "Feuert eine massive Wand aus Projektilen"
+    },
+    "barrage": {
+      "name": "Sperrfeuer",
+      "description": "Entfesselt einen Sturm von Projektilen"
+    },
+    "timeWarp": {
+      "name": "Zeitverzerrung",
+      "description": "Verlangsamt die Zeit für 5 Sekunden"
+    },
+    "deathRay": {
+      "name": "Todesstrahl",
+      "description": "Kontinuierlicher Strahl über den Bildschirm"
+    },
+    "perfectShot": {
+      "name": "Perfekter Schuss",
+      "description": "Zerstört sofort alle Fahrzeuge auf dem Bildschirm"
+    },
+    "plasmaStorm": {
+      "name": "Plasmasturm",
+      "description": "Erzeugt überall Plasma-Explosionen"
+    },
+    "absoluteZero": {
+      "name": "Absoluter Nullpunkt",
+      "description": "Friert alle Fahrzeuge für 10 Sekunden ein"
+    },
+    "blackHole": {
+      "name": "Schwarzes Loch",
+      "description": "Erzeugt ein Gravitationsfeld, das Fahrzeuge anzieht"
+    },
+    "thunderGod": {
+      "name": "Donnergott",
+      "description": "Blitze treffen alle Fahrzeuge"
+    },
+    "inferno": {
+      "name": "Inferno",
+      "description": "Setzt den gesamten Bildschirm in Brand"
+    },
+    "megaton": {
+      "name": "Megatonnen-Explosion",
+      "description": "Nuklearexplosion räumt den Bildschirm"
+    }
+  },
+  "accessibility": {
+    "title": "Barrierefreiheit",
+    "description": "Passe deine Erfahrung für bessere Zugänglichkeit an",
+    "close": "Schließen",
+    "tooltipText": "Passe die Barrierefreiheitseinstellungen für eine bessere Benutzererfahrung an",
+    "shortcut": {
+      "skipToMain": "Zum Hauptinhalt springen"
+    },
+    "motionTitle": "Bewegung & Animationen",
+    "motionDescription": "Steuere Animationen und Bewegungseffekte",
+    "reduceMotion": "Bewegung reduzieren",
+    "reduceMotionDesc": "Minimiere Animationen und Übergänge",
+    "visualTitle": "Visuelle Einstellungen",
+    "visualDescription": "Passe visuelle Elemente für bessere Sichtbarkeit an",
+    "highContrast": "Hoher Kontrast",
+    "highContrastDesc": "Erhöhe den Kontrast für bessere Lesbarkeit",
+    "largeText": "Große Schrift",
+    "largeTextDesc": "Erhöhe die Textgröße in der gesamten App",
+    "colorBlindSupport": "Farbenblindheit-Unterstützung",
+    "colorBlindSupportDesc": "Optimiere Farben für Farbenblindheit",
+    "navigationTitle": "Navigation & Steuerung",
+    "navigationDescription": "Tastatur- und Navigationsoptionen",
+    "keyboardNavigation": "Erweiterte Tastaturnavigation",
+    "keyboardNavigationDesc": "Navigiere die App mit Tastaturkürzeln",
+    "focusIndicators": "Fokus-Indikatoren anzeigen",
+    "focusIndicatorsDesc": "Hebe fokussierte Elemente deutlich hervor"
+  },
+  "system": {
+    "noLivesMessage": "Du hast keine Leben mehr. Gehe zum Hauptmenü, um ein neues Spiel zu starten.",
+    "chooseOption": "Wähle eine Option:",
+    "switchAccountDesc": "Starte von vorne mit einem neuen Namen. Dein aktueller Fortschritt wird zurückgesetzt, aber du erhältst einen frischen Start.",
+    "changeNameDesc": "Dein Fortschritt, Punkte und Münzen bleiben erhalten. Nur dein Spielername wird geändert. Diese Option ist kostenpflichtig und limitiert.",
+    "costForChange": "Kosten für diese Änderung:",
+    "remainingChanges": "Du hast noch {changes} weitere Namensänderung{plural} nach dieser.",
+    "loading": "Laden...",
+    "reloadPage": "Seite neu laden",
+    "success": "Erfolg!",
+    "error": "Fehler",
+    "accountOptions": "Profil Optionen",
+    "switchAccount": "Neu starten",
+    "changeName": "Namen ändern",
+    "loggedOut": "Abgemeldet",
+    "loggedOutMessage": "Du wurdest erfolgreich abgemeldet. Du kannst dich jederzeit mit deinem Namen und PIN wieder anmelden.",
+    "logoutError": "Abmelden fehlgeschlagen.",
+    "confirmSwitchAccount": "Bestätigen: Neu starten?",
+    "confirmSwitchMessage": "Möchtest du von vorne beginnen? Dein aktueller Fortschritt wird zurückgesetzt und du kannst einen neuen Namen wählen.",
+    "yesSwitchAccount": "Ja, neu starten",
+    "scoreSubmitError": "Punktzahl konnte nicht übermittelt werden.",
+    "leaderboardLoadError": "Konnte weitere Bestenlisten-Einträge nicht laden.",
+    "leaderboardError": "Konnte Bestenliste nicht laden.",
+    "versionOutdated": "Version veraltet!",
+    "versionOutdatedMessage": "Du musst die neueste Version verwenden, um zu spielen. Bitte lade die Seite neu.",
+    "newGame": "Neues Spiel!",
+    "newGameMessage": "Du hast 5 Leben erhalten. {fee} Punkte (50% der Punkte deiner letzten Runde) wurden als Gebühr von deinem Gesamtpunktestand ({oldScore}) abgezogen. Neuer Stand: {newScore}. Viel Glück!",
+    "gameOverMessage": "Alle Leben verloren. Deine Punktzahl für diese Woche: {weekScore}. Punkte dieser Runde: {sessionScore}. Dein Wochenergebnis wurde in der Bestenliste aktualisiert.",
+    "levelFailedMessage": "Ziel ({target} Autos) nicht erreicht. {destroyed} zerstört. Noch {lives} Leben. Punktzahl diese Woche: {weekScore}.",
+    "purchasedMessage": "{destroyer} gekauft & ausgewählt.",
+    "notEnoughCoins": "Nicht genug Münzen",
+    "notEnoughCoinsMessage": "Du brauchst {cost} Münzen. Du hast {coins}.",
+    "alreadyOwnedMessage": "{destroyer} ist bereits deins.",
+    "limitReached": "Limit erreicht",
+    "nameChangeLimitReached": "Du hast dein Namensänderungslimit erreicht (3 Änderungen).",
+    "nameChangeCoinsNeeded": "Du benötigst {cost} Münzen für die Namensänderung. Du hast {coins} Münzen. ({changes} Änderung{plural} übrig)",
+    "currentName": "Dein aktueller Name:",
+    "noName": "Noch keiner",
+    "newPlayerName": "Neuer Spielername (max. 15 Zeichen)",
+    "changePlayerName": "Spielernamen ändern",
+    "confirmChange": "Bestätigen & Ändern",
+    "nameRequired": "Fehler: Name benötigt",
+    "nameRequiredMessage": "Bitte gib einen neuen Namen ein.",
+    "nameTooLong": "Fehler: Name zu lang",
+    "nameTooLongMessage": "Name darf max. 15 Zeichen haben.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "Der neue Name ist derselbe wie der alte. Keine Änderung vorgenommen.",
+    "nameChanged": "Dein Spielername wurde zu \"{name}\" geändert. {cost} Münzen wurden abgezogen.",
+    "howToPlayLives": "Leben & Neues Spiel",
+    "howToPlayLivesDesc1": "Du startest mit 5 Leben. Wenn du ein Level nicht schaffst, verlierst du ein Leben.",
+    "howToPlayLivesDesc2": "Sind alle Leben aufgebraucht (Game Over), kannst du ein \"Neues Spiel\" starten. Dabei werden 5 Leben wiederhergestellt. Als Gebühr hierfür werden 50% der Punkte, die du in der letzten Runde (den letzten 5 Leben) erspielt hast, von deinem Gesamtpunktestand (Allzeit-Punkte) abgezogen. Dein Wochenpunktestand bleibt davon unberührt.",
+    "guest": {
+      "enterName": "Wie sollen wir dich nennen?",
+      "namePlaceholder": "Gib deinen Namen ein (max. 15 Zeichen)",
+      "startPlaying": "Spielen starten",
+      "nameTaken": "Name bereits vergeben",
+      "nameTakenMessage": "Der Name \"{name}\" wird bereits verwendet. Möchtest du:",
+      "useSuggestion": "\"{suggested}\" verwenden"
+    }
+  },
+  "accessories": {
+    "hat": "Hut",
+    "cape": "Umhang",
+    "wings": "Flügel",
+    "armor": "Rüstung",
+    "glasses": "Brille",
+    "helmet": "Helm",
+    "scope": "Zielfernrohr",
+    "mohawk": "Irokesenschnitt",
+    "scarf": "Schal",
+    "antenna": "Antenne",
+    "crown": "Krone",
+    "mask": "Maske"
+  }
+}

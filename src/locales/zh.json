@@ -1,0 +1,418 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "版本 {version}",
+    "target": "目标：{target}",
+    "score": "得分：{score}",
+    "time": "时间：{time}秒",
+    "lives": "生命：{lives}",
+    "levelComplete": "第 {level} 关完成！",
+    "levelFailed": "关卡失败！",
+    "backToMenu": "返回菜单",
+    "gameOver": "游戏结束！",
+    "noLivesLeft": "没有生命了！",
+    "versionMismatch": {
+      "title": "有可用更新",
+      "description": "游戏有新版本可用（{version}）。请重新加载页面以获取最新功能。",
+      "reload": "立即重新加载",
+      "later": "稍后",
+      "currentVersion": "您正在使用版本 {version}",
+      "newFeatures": "新功能"
+    },
+    "retry": "重试",
+    "playLevel": "玩第 {level} 关",
+    "won": "胜利！",
+    "lost": "失败！",
+    "exitGame": "退出"
+  },
+  "intro": {
+    "pressToStart": "按任意键开始"
+  },
+  "menu": {
+    "guest": "访客",
+    "weeklyScore": "周积分",
+    "playButton": "开始游戏",
+    "shopButton": "商店",
+    "leaderboardButton": "排行榜",
+    "instructionsButton": "游戏指南",
+    "changeAccountButton": "切换账号",
+    "highScore": "最高分：",
+    "levelsUnlocked": "关卡：",
+    "destroyers": "破坏者：",
+    "weekScore": "本周得分"
+  },
+  "levelSelect": {
+    "title": "选择关卡",
+    "locked": "已锁定",
+    "lockedMessage": "第 {level} 关尚未解锁。",
+    "target": "目标",
+    "selectedDestroyer": "已选毁灭者",
+    "progress": "进度",
+    "yourProgress": "你的进度",
+    "progressDesc": "解锁新关卡并收集金币！",
+    "levelsCompleted": "关卡已完成",
+    "currentlyUsing": "当前使用：",
+    "changeDestroyer": "更换",
+    "destroyTargets": "摧毁",
+    "cars": "汽车",
+    "levelsComplete": "已完成"
+  },
+  "shop": {
+    "title": "商店",
+    "selected": "已选择",
+    "buy": "购买",
+    "select": "选择",
+    "superSkillPurchased": "{skill}超级技能已购买！",
+    "fireRate": "射速",
+    "damage": "伤害",
+    "special": "特殊",
+    "superSkill": "超级技能",
+    "activatesAfter": "{hits}次击中后激活",
+    "availableDestroyers": "可用的毁灭者",
+    "yourCollection": "你的收藏",
+    "new": "新!",
+    "buyAction": "购买",
+    "fireRateMegaFast": "超级快!",
+    "fireRateFast": "快速",
+    "fireRateNormal": "正常",
+    "fireRateSlow": "缓慢",
+    "damageBrutal": "残暴!",
+    "damageStrong": "强劲",
+    "damageNormal": "正常",
+    "damageWeak": "微弱",
+    "specialYes": "特殊!",
+    "specialNo": "无",
+    "hasSpecialYes": "是!",
+    "hasSpecialNo": "否",
+    "forSuperPower": "获得超能力!",
+    "required": "需要",
+    "purchaseSuccess": "购买成功！"
+  },
+  "leaderboard": {
+    "title": "周排行榜",
+    "weekPeriod": "{period}",
+    "loading": "加载排行榜...",
+    "loadMore": "加载更多",
+    "points": "分",
+    "noEntries": "本周还没有记录",
+    "beTheFirst": "成为排行榜第一名！"
+  },
+  "instructions": {
+    "title": "游戏指南",
+    "controlsMobile": "控制（移动设备）",
+    "controlsDesktop": "控制（桌面）",
+    "tapLeft": "点击屏幕左半部向左转。",
+    "tapRight": "点击屏幕右半部向右转。",
+    "tapCenter": "点击屏幕中央射击。",
+    "left": "左",
+    "shoot": "射击",
+    "right": "右",
+    "arrowKeyLeft": "左箭头：向左转。",
+    "arrowKeyRight": "右箭头：向右转。",
+    "spacebar": "空格键：射击。",
+    "gameGoal": "游戏目标",
+    "destroyCars": "摧毁目标数量的汽车以完成关卡。",
+    "avoidBicycles": "避免撞到自行车！这会扣分。",
+    "leaderboardWeekly": "排行榜显示当前日历周内获得的分数。",
+    "shopDestroyer": "商店和毁灭者",
+    "collectCoins": "成功完成关卡收集金币。",
+    "buyDestroyers": "在商店购买具有独特武器和能力的新毁灭者。",
+    "destroyerStats": "毁灭者特性",
+    "fireRate": "射速：武器射击速度（1x = 正常速度）",
+    "damage": "伤害：每次射击造成的伤害（1x = 正常伤害）",
+    "special": "特殊：独特的能力，如穿透、冰冻或区域伤害"
+  },
+  "errors": {
+    "loadingFailed": "加载失败",
+    "unknownError": "未知错误",
+    "authError": "认证错误",
+    "levelNotSelected": "错误：未选择关卡。"
+  },
+  "buttons": {
+    "ok": "确定",
+    "cancel": "取消",
+    "back": "返回",
+    "close": "关闭"
+  },
+  "common": {
+    "back": "返回"
+  },
+  "modal": {
+    "quitGame": "退出游戏？",
+    "quitGameMessage": "您想返回主菜单吗？您在此关卡的进度将丢失，且不会扣除生命。",
+    "yesQuit": "是的，退出",
+    "noContine": "不，继续游戏"
+  },
+  "stats": {
+    "carsDestroyed": "摧毁的汽车",
+    "bikesHit": "撞击的自行车",
+    "pointsEarned": "获得的点数",
+    "coinsEarned": "获得的金币",
+    "weeklyScore": "周得分"
+  },
+  "system": {
+    "loading": "加载中...",
+    "noLivesMessage": "您没有生命了。请返回主菜单开始新游戏。",
+    "chooseOption": "选择一个选项：",
+    "switchAccountDesc": "退出并切换到其他账号。您当前的进度将被保存，您可以随时使用您的名称和密码返回。",
+    "changeNameDesc": "您的进度、分数和金币将被保留。只有玩家名称会被更改。此选项需要付费且有限制。",
+    "costForChange": "此次更改的费用：",
+    "remainingChanges": "您还剩余 {changes} 次名称更改机会。",
+    "reloadPage": "重新加载页面",
+    "success": "成功！",
+    "error": "错误",
+    "accountOptions": "账号选项",
+    "switchAccount": "切换账号",
+    "changeName": "更改名称",
+    "loggedOut": "已退出",
+    "loggedOutMessage": "您已成功退出。您可以随时使用您的名称和密码重新登录。",
+    "logoutError": "退出失败。",
+    "confirmSwitchAccount": "确认：切换账号？",
+    "confirmSwitchMessage": "您想退出并切换到其他账号吗？您当前的进度将被保存，您可以随时使用您的名称和密码返回。",
+    "yesSwitchAccount": "是的，切换账号",
+    "scoreSubmitError": "无法提交分数。",
+    "leaderboardLoadError": "无法加载更多排行榜条目。",
+    "leaderboardError": "无法加载排行榜。",
+    "versionOutdated": "版本过时！",
+    "versionOutdatedMessage": "您必须使用最新版本才能游戏。请重新加载页面。",
+    "newGame": "新游戏！",
+    "newGameMessage": "您获得了5条生命。{fee}分（您上一轮分数的50%）已作为费用从您的总分（{oldScore}）中扣除。新分数：{newScore}。祝您好运！",
+    "gameOverMessage": "所有生命已耗尽。您本周的得分：{weekScore}。本轮得分：{sessionScore}。您的周成绩已在排行榜中更新。",
+    "levelFailedMessage": "未达到目标（{target} 辆车）。摧毁了 {destroyed} 辆。剩余 {lives} 条生命。本周得分：{weekScore}。",
+    "purchasedMessage": "{destroyer} 已购买并选择。",
+    "notEnoughCoins": "金币不足",
+    "notEnoughCoinsMessage": "您需要 {cost} 金币。您有 {coins}。",
+    "alreadyOwnedMessage": "{destroyer} 已经是您的了。",
+    "limitReached": "达到限制",
+    "nameChangeLimitReached": "您已达到名称更改限制（3次）。",
+    "nameChangeCoinsNeeded": "您需要 {cost} 金币来更改名称。您有 {coins} 金币。（还剩余 {changes} 次更改机会）",
+    "currentName": "您当前的名称：",
+    "noName": "还没有",
+    "newPlayerName": "新玩家名称（最多15个字符）",
+    "changePlayerName": "更改玩家名称",
+    "confirmChange": "确认并更改",
+    "nameRequired": "错误：需要名称",
+    "nameRequiredMessage": "请输入一个新名称。",
+    "nameTooLong": "错误：名称太长",
+    "nameTooLongMessage": "名称最多可有15个字符。",
+    "nameUnchanged": "信息",
+    "nameUnchangedMessage": "新名称与旧名称相同。未进行任何更改。",
+    "nameChanged": "您的玩家名称已更改为\"{name}\"。已扣除 {cost} 金币。",
+    "howToPlayLives": "生命和新游戏",
+    "howToPlayLivesDesc1": "您从5条生命开始。如果关卡失败，您将失去一条生命。",
+    "howToPlayLivesDesc2": "当所有生命耗尽（Game Over）时，您可以开始\"新游戏\"。这将恢复5条生命。作为费用，您上一轮（最后5条生命）获得分数的50%将从您的总分（历史总分）中扣除。您的周得分保持不变。",
+    "guest": {
+      "enterName": "我们应该怎么称呼您？",
+      "namePlaceholder": "输入您的姓名（最多15个字符）",
+      "startPlaying": "开始游戏",
+      "nameTaken": "姓名已被使用",
+      "nameTakenMessage": "姓名\"{name}\"已被使用。您想要：",
+      "useSuggestion": "使用\"{suggested}\""
+    }
+  },
+  "superSkills": {
+    "rapidFire": {
+      "name": "速射",
+      "description": "5秒内射击速度提升三倍"
+    },
+    "quadShot": {
+      "name": "四重射击",
+      "description": "十字形发射4个弹丸"
+    },
+    "megaSpread": {
+      "name": "巨型散射",
+      "description": "发射大量弹丸墙"
+    },
+    "barrage": {
+      "name": "弹幕",
+      "description": "释放弹丸风暴"
+    },
+    "timeWarp": {
+      "name": "时间扭曲",
+      "description": "5秒内时间减慢"
+    },
+    "deathRay": {
+      "name": "死亡射线",
+      "description": "穿越屏幕的连续射线"
+    },
+    "perfectShot": {
+      "name": "完美射击",
+      "description": "瞬间摧毁屏幕上所有车辆"
+    },
+    "plasmaStorm": {
+      "name": "等离子风暴",
+      "description": "到处创造等离子爆炸"
+    },
+    "absoluteZero": {
+      "name": "绝对零度",
+      "description": "冰冻所有车辆10秒"
+    },
+    "blackHole": {
+      "name": "黑洞",
+      "description": "创造吸引车辆的引力场"
+    },
+    "thunderGod": {
+      "name": "雷神",
+      "description": "闪电击中所有车辆"
+    },
+    "inferno": {
+      "name": "地狱烈火",
+      "description": "点燃整个屏幕"
+    },
+    "megaton": {
+      "name": "兆吨爆炸",
+      "description": "清空屏幕的核爆炸"
+    }
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "标准型",
+      "description": "平衡属性的基础毁灭者"
+    },
+    "double": {
+      "name": "双重射击",
+      "description": "同时发射两枚炮弹"
+    },
+    "spread": {
+      "name": "散射",
+      "description": "发射散射炮弹"
+    },
+    "mega": {
+      "name": "巨型毁灭者",
+      "description": "强力射击带范围伤害"
+    },
+    "hyper": {
+      "name": "超速",
+      "description": "极快的射击速度"
+    },
+    "laser": {
+      "name": "激光束",
+      "description": "持续激光伤害"
+    },
+    "sniper": {
+      "name": "狙击手",
+      "description": "高伤害精准射击"
+    },
+    "plasma": {
+      "name": "等离子炮",
+      "description": "能量弹带溅射伤害"
+    },
+    "frost": {
+      "name": "冰霜爆破器",
+      "description": "冻结并减速车辆"
+    },
+    "gravity": {
+      "name": "重力枪",
+      "description": "将车辆拉到一起"
+    },
+    "lightning": {
+      "name": "闪电风暴",
+      "description": "车辆间的连锁闪电"
+    },
+    "ferrara": {
+      "name": "法拉利地狱",
+      "description": "燃烧弹带火焰伤害"
+    },
+    "nuke": {
+      "name": "核毁灭者",
+      "description": "大规模爆炸伤害"
+    }
+  },
+  "accessibility": {
+    "title": "无障碍功能",
+    "description": "自定义您的体验以获得更好的无障碍访问",
+    "shortcut": {
+      "skipToMain": "跳转到主要内容"
+    },
+    "tooltipText": "自定义无障碍设置以获得更好的用户体验",
+    "motionTitle": "动作和动画",
+    "motionDescription": "控制动画和动作效果",
+    "reduceMotion": "减少动作",
+    "reduceMotionDesc": "最小化动画和过渡效果",
+    "visualTitle": "视觉设置",
+    "visualDescription": "调整视觉元素以获得更好的可见性",
+    "highContrast": "高对比度",
+    "highContrastDesc": "增加对比度以获得更好的可读性",
+    "largeText": "大文本",
+    "largeTextDesc": "增加整个应用中的文本大小",
+    "colorBlindSupport": "色盲支持",
+    "colorBlindSupportDesc": "为色盲优化颜色",
+    "navigationTitle": "导航和控制",
+    "navigationDescription": "键盘和导航选项",
+    "keyboardNavigation": "高级键盘导航",
+    "keyboardNavigationDesc": "使用键盘快捷键导航应用",
+    "focusIndicators": "焦点指示器",
+    "focusIndicatorsDesc": "清楚地突出显示聚焦的元素"
+  },
+  "accessories": {
+    "hat": "帽子",
+    "cape": "斗篷",
+    "wings": "翅膀",
+    "armor": "盔甲",
+    "glasses": "眼镜",
+    "helmet": "头盔",
+    "scope": "瞄准镜",
+    "mohawk": "莫霍克发型",
+    "scarf": "围巾",
+    "antenna": "天线",
+    "crown": "皇冠",
+    "mask": "面具"
+  }
+}

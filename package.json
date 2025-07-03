@@ -1,0 +1,51 @@
+{
+  "name": "car-destroyer-hosting",
+  "private": true,
+  "version": "1.2.50",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "serve": "npm run build && firebase emulators:start --only hosting --project cardestroyer-a61d1",
+    "serve:dev": "vite build --watch & firebase emulators:start --only hosting --project cardestroyer-a61d1",
+    "firebase:emulators": "firebase emulators:start --project cardestroyer-a61d1",
+    "firebase:hosting": "firebase emulators:start --only hosting --project cardestroyer-a61d1",
+    "update-version": "node update-version.js",
+    "deploy": "npm run update-version && npm run build && firebase deploy",
+    "deploy:patch": "node deploy-new-version.js patch",
+    "deploy:minor": "node deploy-new-version.js minor",
+    "deploy:major": "node deploy-new-version.js major",
+    "deploy:auto": "node deploy-new-version.js patch",
+    "i18n:validate": "node src/scripts/validate-translations.js",
+    "i18n:detect": "node src/scripts/detect-untranslated.js",
+    "i18n:cleanup": "node src/scripts/cleanup-translations.js",
+    "i18n:extract": "node src/scripts/extract-translations.js",
+    "i18n:check": "npm run i18n:validate && npm run i18n:detect"
+  },
+  "dependencies": {
+    "firebase": "^11.9.1",
+    "lucide-react": "^0.510.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@tailwindcss/postcss": "^4.1.7",
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.25.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.7",
+    "terser": "^5.43.1",
+    "vite": "^6.3.5",
+    "vite-bundle-analyzer": "^0.23.0"
+  }
+}

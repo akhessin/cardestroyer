@@ -1,0 +1,440 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Version {version}",
+    "target": "Target: {target}",
+    "score": "Score: {score}",
+    "time": "Time: {time}s",
+    "lives": "Lives: {lives}",
+    "levelComplete": "Level {level} Complete!",
+    "levelFailed": "Level Failed!",
+    "retry": "Retry",
+    "playLevel": "Play Level {level}",
+    "backToMenu": "Back to Menu",
+    "gameOver": "Game Over!",
+    "won": "WON!",
+    "lost": "LOST!",
+    "noLivesLeft": "No lives left!",
+    "versionMismatch": {
+      "title": "Update Available",
+      "description": "A new version of the game is available ({version}). Please reload the page to get the latest features.",
+      "reload": "Reload Now",
+      "later": "Later",
+      "currentVersion": "You are using version {version}",
+      "newFeatures": "New Features"
+    },
+    "exitGame": "Exit"
+  },
+  "intro": {
+    "pressToStart": "Press any key to start"
+  },
+  "menu": {
+    "guest": "Guest",
+    "weeklyScore": "Weekly Score",
+    "playButton": "Play",
+    "shopButton": "Destroyers",
+    "leaderboardButton": "Leaderboard",
+    "instructionsButton": "How to Play",
+    "changeAccountButton": "Start Fresh",
+    "highScore": "High Score:",
+    "levelsUnlocked": "Levels:",
+    "destroyers": "Destroyers:",
+    "weekScore": "Week Score"
+  },
+  "levelSelect": {
+    "title": "Select Level",
+    "locked": "Locked",
+    "lockedMessage": "Complete previous levels to unlock this one",
+    "target": "Target",
+    "selectedDestroyer": "Selected Destroyer",
+    "progress": "Progress",
+    "yourProgress": "Your Progress",
+    "progressDesc": "Unlock new levels and collect coins!",
+    "levelsCompleted": "levels completed",
+    "currentlyUsing": "Currently using:",
+    "changeDestroyer": "Change",
+    "destroyTargets": "Destroy",
+    "cars": "cars",
+    "levelsComplete": "complete",
+    "zones": {
+      "city": "City Streets",
+      "highway": "Highway Roads",
+      "mountain": "Mountain Passes",
+      "space": "Space Station"
+    },
+    "cityDesc": "Navigate through busy city streets and destroy enemy vehicles!",
+    "highwayDesc": "Race on fast highways and overcome dangerous obstacles!",
+    "mountainDesc": "Master difficult mountain passes with steep curves and rocks!",
+    "spaceDesc": "Explore futuristic space stations with alien threats!"
+  },
+  "shop": {
+    "title": "Destroyers",
+    "subtitle": "Choose your perfect battle companion!",
+    "selected": "Selected",
+    "buy": "Buy",
+    "select": "Select",
+    "owned": "Owned",
+    "superSkillPurchased": "{skill} super skill purchased!",
+    "fireRate": "Fire Rate",
+    "damage": "Damage",
+    "special": "Special",
+    "superSkill": "Super Skill",
+    "activatesAfter": "Activates after {hits} hits",
+    "availableDestroyers": "Available Destroyers",
+    "yourCollection": "Your Collection",
+    "description": "Description",
+    "stats": "Stats",
+    "abilities": "Abilities",
+    "cost": "Cost",
+    "unlockLevel": "Unlocks at Level {level}",
+    "coins": "coins",
+    "new": "NEW!",
+    "buyAction": "BUY",
+    "fireRateMegaFast": "Super fast!",
+    "fireRateFast": "Fast",
+    "fireRateNormal": "Normal",
+    "fireRateSlow": "Slow",
+    "damageBrutal": "Brutal!",
+    "damageStrong": "Strong",
+    "damageNormal": "Normal",
+    "damageWeak": "Weak",
+    "specialYes": "Special!",
+    "specialNo": "None",
+    "hasSpecialYes": "YES!",
+    "hasSpecialNo": "NO",
+    "forSuperPower": "for Super Power!",
+    "required": "required",
+    "purchaseSuccess": "Purchase Successful!"
+  },
+  "leaderboard": {
+    "title": "Weekly Leaderboard",
+    "weekPeriod": "{period}",
+    "loading": "Loading leaderboard...",
+    "loadMore": "Load More",
+    "points": "pts",
+    "noEntries": "No entries this week yet",
+    "beTheFirst": "Be the first on the leaderboard!"
+  },
+  "instructions": {
+    "title": "How to Play",
+    "controlsMobile": "Controls (Mobile)",
+    "controlsDesktop": "Controls (Desktop)",
+    "tapLeft": "Tap the left half of the screen to steer left.",
+    "tapRight": "Tap the right half of the screen to steer right.",
+    "tapCenter": "Tap the center of the screen to shoot.",
+    "left": "Left",
+    "shoot": "Shoot",
+    "right": "Right",
+    "arrowKeyLeft": "Left Arrow Key: Steer left.",
+    "arrowKeyRight": "Right Arrow Key: Steer right.",
+    "spacebar": "Spacebar: Shoot.",
+    "gameGoal": "Game Goal",
+    "destroyCars": "Destroy the target number of cars to complete the level.",
+    "avoidBicycles": "Avoid hitting bicycles! That gives negative points.",
+    "leaderboardWeekly": "The leaderboard shows points earned in the current calendar week.",
+    "shopDestroyer": "Shop & Destroyer",
+    "collectCoins": "Collect coins by successfully completing levels.",
+    "buyDestroyers": "Buy new Destroyers in the shop with unique weapons and abilities.",
+    "destroyerStats": "Destroyer Characteristics",
+    "fireRate": "Fire Rate: How fast the weapon shoots (1x = normal speed)",
+    "damage": "Damage: How much damage each shot deals (1x = normal damage)",
+    "special": "Special: Unique abilities like piercing, freezing, or area damage"
+  },
+  "errors": {
+    "loadingFailed": "Loading failed",
+    "unknownError": "Unknown error",
+    "authError": "Authentication error",
+    "levelNotSelected": "Error: Level not selected.",
+    "notEnoughCoins": "Not enough coins"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close"
+  },
+  "common": {
+    "back": "Back"
+  },
+  "modal": {
+    "quitGame": "Quit Game?",
+    "quitGameMessage": "Do you want to return to the main menu? Your progress in this level will be lost and no life will be deducted.",
+    "yesQuit": "Yes, quit",
+    "noContine": "No, continue playing"
+  },
+  "stats": {
+    "carsDestroyed": "Cars Destroyed",
+    "bikesHit": "Bicycles Hit",
+    "pointsEarned": "Points Earned",
+    "coinsEarned": "Coins Earned",
+    "weeklyScore": "Weekly Score"
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Standard",
+      "description": "Basic destroyer with balanced stats"
+    },
+    "double": {
+      "name": "Double Shot",
+      "description": "Fires two projectiles at once"
+    },
+    "spread": {
+      "name": "Spread Shot",
+      "description": "Fires a spread of projectiles"
+    },
+    "mega": {
+      "name": "Mega Destroyer",
+      "description": "Powerful shots with area damage"
+    },
+    "hyper": {
+      "name": "Hyper Speed",
+      "description": "Extremely fast fire rate"
+    },
+    "laser": {
+      "name": "Laser Beam",
+      "description": "Continuous laser damage"
+    },
+    "sniper": {
+      "name": "Sniper",
+      "description": "High damage precision shots"
+    },
+    "plasma": {
+      "name": "Plasma Cannon",
+      "description": "Energy projectiles with splash damage"
+    },
+    "frost": {
+      "name": "Frost Blaster",
+      "description": "Freezes and slows vehicles"
+    },
+    "gravity": {
+      "name": "Gravity Gun",
+      "description": "Pulls vehicles together"
+    },
+    "lightning": {
+      "name": "Lightning Storm",
+      "description": "Chain lightning between vehicles"
+    },
+    "ferrara": {
+      "name": "Ferrara Inferno",
+      "description": "Burning projectiles with fire damage"
+    },
+    "nuke": {
+      "name": "Nuclear Destroyer",
+      "description": "Massive explosion damage"
+    }
+  },
+  "superSkills": {
+    "title": "Super Skills",
+    "rapidFire": {
+      "name": "Rapid Fire",
+      "description": "Triples fire rate for 5 seconds"
+    },
+    "quadShot": {
+      "name": "Quad Shot",
+      "description": "Fires 4 projectiles in cross pattern"
+    },
+    "megaSpread": {
+      "name": "Mega Spread",
+      "description": "Fires massive wall of projectiles"
+    },
+    "barrage": {
+      "name": "Barrage",
+      "description": "Unleashes storm of projectiles"
+    },
+    "timeWarp": {
+      "name": "Time Warp",
+      "description": "Slows down time for 5 seconds"
+    },
+    "deathRay": {
+      "name": "Death Ray",
+      "description": "Continuous beam across screen"
+    },
+    "perfectShot": {
+      "name": "Perfect Shot",
+      "description": "Instantly destroys all vehicles on screen"
+    },
+    "plasmaStorm": {
+      "name": "Plasma Storm",
+      "description": "Creates plasma explosions everywhere"
+    },
+    "absoluteZero": {
+      "name": "Absolute Zero",
+      "description": "Freezes all vehicles for 10 seconds"
+    },
+    "blackHole": {
+      "name": "Black Hole",
+      "description": "Creates gravitational field that pulls vehicles"
+    },
+    "thunderGod": {
+      "name": "Thunder God",
+      "description": "Lightning strikes all vehicles"
+    },
+    "inferno": {
+      "name": "Inferno",
+      "description": "Sets entire screen on fire"
+    },
+    "megaton": {
+      "name": "Megaton Blast",
+      "description": "Nuclear explosion clears screen"
+    }
+  },
+  "accessibility": {
+    "title": "Accessibility Settings",
+    "description": "Customize the game to meet your accessibility needs",
+    "close": "Close",
+    "tooltipText": "Customize accessibility settings for better user experience",
+    "settingsOpened": "Accessibility settings opened",
+    "motionTitle": "Motion & Animation",
+    "motionDescription": "Control animations and motion effects",
+    "reduceMotion": "Reduce Motion",
+    "reduceMotionDesc": "Reduces or disables animations and transitions",
+    "visualTitle": "Visual",
+    "visualDescription": "Adjust visual appearance and contrast",
+    "highContrast": "High Contrast",
+    "highContrastDesc": "Increases contrast for better visibility",
+    "largeText": "Large Text",
+    "largeTextDesc": "Increases text size throughout the game",
+    "colorBlindSupport": "Color Blind Support",
+    "colorBlindSupportDesc": "Adjusts colors for better distinction",
+    "navigationTitle": "Navigation",
+    "navigationDescription": "Control how you interact with the game",
+    "keyboardNavigation": "Keyboard Navigation",
+    "keyboardNavigationDesc": "Enhanced keyboard support and shortcuts",
+    "focusIndicators": "Focus Indicators",
+    "focusIndicatorsDesc": "Shows visible focus outlines for keyboard navigation",
+    "shortcut": {
+      "skipToMain": "Skip to main content"
+    }
+  },
+  "system": {
+    "noLivesMessage": "You have no lives left. Go to the main menu to start a new game.",
+    "chooseOption": "Choose an option:",
+    "switchAccountDesc": "Log out and switch to another account. Your current progress will be saved and you can return anytime with your name and PIN.",
+    "changeNameDesc": "Your progress, points and coins will be kept. Only your player name will be changed. This option is paid and limited.",
+    "costForChange": "Cost for this change:",
+    "remainingChanges": "You have {changes} more name change{plural} after this one.",
+    "loading": "Loading...",
+    "reloadPage": "Reload page",
+    "success": "Success!",
+    "error": "Error",
+    "accountOptions": "Account Options",
+    "switchAccount": "Switch Account",
+    "changeName": "Change Name",
+    "loggedOut": "Logged Out",
+    "loggedOutMessage": "You have been successfully logged out. You can log back in anytime with your name and PIN.",
+    "logoutError": "Logout failed.",
+    "confirmSwitchAccount": "Confirm: Switch Account?",
+    "confirmSwitchMessage": "Do you want to log out and switch to another account? Your current progress will be saved and you can return anytime with your name and PIN.",
+    "yesSwitchAccount": "Yes, switch account",
+    "scoreSubmitError": "Could not submit score.",
+    "leaderboardLoadError": "Could not load more leaderboard entries.",
+    "leaderboardError": "Could not load leaderboard.",
+    "versionOutdated": "Version outdated!",
+    "versionOutdatedMessage": "You must use the latest version to play. Please reload the page.",
+    "newGame": "New Game!",
+    "newGameMessage": "You received 5 lives. {fee} points (50% of your last round's points) were deducted as a fee from your total score ({oldScore}). New score: {newScore}. Good luck!",
+    "gameOverMessage": "All lives lost. Your score for this week: {weekScore}. Points this round: {sessionScore}. Your weekly result has been updated in the leaderboard.",
+    "levelFailedMessage": "Target ({target} cars) not reached. {destroyed} destroyed. {lives} lives remaining. Score this week: {weekScore}.",
+    "purchasedMessage": "{destroyer} purchased & selected.",
+    "notEnoughCoins": "Not Enough Coins",
+    "notEnoughCoinsMessage": "You need {cost} coins. You have {coins}.",
+    "alreadyOwnedMessage": "{destroyer} is already yours.",
+    "limitReached": "Limit Reached",
+    "nameChangeLimitReached": "You have reached your name change limit (3 changes).",
+    "nameChangeCoinsNeeded": "You need {cost} coins for the name change. You have {coins} coins. ({changes} change{plural} remaining)",
+    "currentName": "Your current name:",
+    "noName": "None yet",
+    "newPlayerName": "New player name (max 15 characters)",
+    "changePlayerName": "Change Player Name",
+    "confirmChange": "Confirm & Change",
+    "nameRequired": "Error: Name Required",
+    "nameRequiredMessage": "Please enter a new name.",
+    "nameTooLong": "Error: Name Too Long",
+    "nameTooLongMessage": "Name can be max 15 characters.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "The new name is the same as the old one. No change made.",
+    "nameChanged": "Your player name has been changed to \"{name}\". {cost} coins were deducted.",
+    "howToPlayLives": "Lives & New Game",
+    "howToPlayLivesDesc1": "You start with 5 lives. If you fail a level, you lose one life.",
+    "howToPlayLivesDesc2": "When all lives are used up (Game Over), you can start a \"New Game\". This restores 5 lives. As a fee, 50% of the points earned in your last round (the last 5 lives) will be deducted from your total score (all-time points). Your weekly score remains unaffected.",
+    "guest": {
+      "enterName": "Enter your name",
+      "namePlaceholder": "Enter your name (max 15 characters)",
+      "startPlaying": "Start Playing",
+      "nameTaken": "Name Taken",
+      "nameTakenMessage": "The name \"{name}\" is already taken. Would you like to:",
+      "useSuggestion": "Use \"{suggested}\""
+    }
+  },
+  "accessories": {
+    "hat": "Hat",
+    "cape": "Cape",
+    "wings": "Wings",
+    "armor": "Armor",
+    "glasses": "Glasses",
+    "helmet": "Helmet",
+    "scope": "Scope",
+    "mohawk": "Mohawk",
+    "scarf": "Scarf",
+    "antenna": "Antenna",
+    "crown": "Crown",
+    "mask": "Mask"
+  }
+}

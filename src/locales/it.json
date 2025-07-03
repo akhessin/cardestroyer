@@ -1,0 +1,418 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Versione {version}",
+    "target": "Obiettivo: {target}",
+    "score": "Punteggio: {score}",
+    "time": "Tempo: {time}s",
+    "lives": "Vite: {lives}",
+    "levelComplete": "Livello {level} completato!",
+    "levelFailed": "Livello fallito!",
+    "retry": "Riprova",
+    "playLevel": "Gioca livello {level}",
+    "won": "VINTO!",
+    "lost": "PERSO!",
+    "backToMenu": "Torna al menu",
+    "gameOver": "Gioco finito!",
+    "noLivesLeft": "Nessuna vita rimasta!",
+    "versionMismatch": {
+      "title": "Aggiornamento disponibile",
+      "description": "È disponibile una nuova versione del gioco ({version}). Ricarica la pagina per ottenere le ultime funzionalità.",
+      "reload": "Ricarica ora",
+      "later": "Più tardi",
+      "currentVersion": "Stai usando la versione {version}",
+      "newFeatures": "Nuove funzionalità"
+    },
+    "exitGame": "Esci"
+  },
+  "intro": {
+    "pressToStart": "Premi un tasto qualsiasi per iniziare"
+  },
+  "menu": {
+    "guest": "Ospite",
+    "weeklyScore": "Punteggio settimanale",
+    "playButton": "Gioca",
+    "shopButton": "Negozio",
+    "leaderboardButton": "Classifica",
+    "instructionsButton": "Come giocare",
+    "changeAccountButton": "Cambia account",
+    "highScore": "Punteggio Massimo:",
+    "levelsUnlocked": "Livelli:",
+    "destroyers": "Distruttori:",
+    "weekScore": "Punti Settimana"
+  },
+  "levelSelect": {
+    "title": "Seleziona livello",
+    "locked": "Bloccato",
+    "lockedMessage": "Il livello {level} non è ancora sbloccato.",
+    "target": "Obiettivo",
+    "selectedDestroyer": "Distruttore selezionato",
+    "progress": "Progresso",
+    "yourProgress": "Il Tuo Progresso",
+    "progressDesc": "Sblocca nuovi livelli e raccogli monete!",
+    "levelsCompleted": "livelli completati",
+    "currentlyUsing": "Attualmente in uso:",
+    "changeDestroyer": "Cambia",
+    "destroyTargets": "Distruggi",
+    "cars": "auto",
+    "levelsComplete": "completati"
+  },
+  "shop": {
+    "title": "Negozio",
+    "selected": "Selezionato",
+    "buy": "Compra",
+    "select": "Seleziona",
+    "superSkillPurchased": "Super abilità {skill} acquistata!",
+    "fireRate": "Cadenza",
+    "damage": "Danno",
+    "special": "Speciale",
+    "superSkill": "Super abilità",
+    "activatesAfter": "Si attiva dopo {hits} colpi",
+    "availableDestroyers": "Distruttori disponibili",
+    "yourCollection": "La tua collezione",
+    "new": "NUOVO!",
+    "buyAction": "ACQUISTA",
+    "fireRateMegaFast": "Mega veloce!",
+    "fireRateFast": "Veloce",
+    "fireRateNormal": "Normale",
+    "fireRateSlow": "Lento",
+    "damageBrutal": "Brutale!",
+    "damageStrong": "Forte",
+    "damageNormal": "Normale",
+    "damageWeak": "Debole",
+    "specialYes": "Speciale!",
+    "specialNo": "Nessuno",
+    "hasSpecialYes": "SÌ!",
+    "hasSpecialNo": "NO",
+    "forSuperPower": "per Super Potere!",
+    "required": "richiesto",
+    "purchaseSuccess": "Acquisto riuscito!"
+  },
+  "leaderboard": {
+    "title": "Classifica settimanale",
+    "weekPeriod": "{period}",
+    "loading": "Caricamento classifica...",
+    "loadMore": "Carica altro",
+    "points": "pt",
+    "noEntries": "Nessuna voce questa settimana",
+    "beTheFirst": "Sii il primo in classifica!"
+  },
+  "instructions": {
+    "title": "Come giocare",
+    "controlsMobile": "Controlli (Mobile)",
+    "controlsDesktop": "Controlli (Desktop)",
+    "tapLeft": "Tocca la metà sinistra dello schermo per girare a sinistra.",
+    "tapRight": "Tocca la metà destra dello schermo per girare a destra.",
+    "tapCenter": "Tocca il centro dello schermo per sparare.",
+    "left": "Sinistra",
+    "shoot": "Spara",
+    "right": "Destra",
+    "arrowKeyLeft": "Freccia sinistra: Gira a sinistra.",
+    "arrowKeyRight": "Freccia destra: Gira a destra.",
+    "spacebar": "Barra spaziatrice: Spara.",
+    "gameGoal": "Obiettivo del gioco",
+    "destroyCars": "Distruggi il numero obiettivo di auto per completare il livello.",
+    "avoidBicycles": "Evita di colpire le biciclette! Danno punti negativi.",
+    "leaderboardWeekly": "La classifica mostra i punti guadagnati nella settimana di calendario corrente.",
+    "shopDestroyer": "Negozio e Distruttori",
+    "collectCoins": "Raccogli monete completando con successo i livelli.",
+    "buyDestroyers": "Compra nuovi Distruttori nel negozio con armi e abilità uniche.",
+    "destroyerStats": "Caratteristiche dei Distruttori",
+    "fireRate": "Cadenza di fuoco: Velocità di sparo dell'arma (1x = velocità normale)",
+    "damage": "Danno: Quanto danno infligge ogni colpo (1x = danno normale)",
+    "special": "Speciale: Abilità uniche come penetrazione, congelamento o danno ad area"
+  },
+  "errors": {
+    "loadingFailed": "Caricamento fallito",
+    "unknownError": "Errore sconosciuto",
+    "authError": "Errore di autenticazione",
+    "levelNotSelected": "Errore: Livello non selezionato."
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Annulla",
+    "back": "Indietro",
+    "close": "Chiudi"
+  },
+  "common": {
+    "back": "Indietro"
+  },
+  "modal": {
+    "quitGame": "Uscire dal gioco?",
+    "quitGameMessage": "Vuoi tornare al menu principale? Il tuo progresso in questo livello andrà perso e non verrà detratta alcuna vita.",
+    "yesQuit": "Sì, esci",
+    "noContine": "No, continua a giocare"
+  },
+  "stats": {
+    "carsDestroyed": "Auto Distrutte",
+    "bikesHit": "Biciclette Colpite",
+    "pointsEarned": "Punti Guadagnati",
+    "coinsEarned": "Monete Guadagnate",
+    "weeklyScore": "Punteggio Settimanale"
+  },
+  "system": {
+    "loading": "Caricamento...",
+    "noLivesMessage": "Non hai più vite. Vai al menu principale per iniziare una nuova partita.",
+    "chooseOption": "Scegli un'opzione:",
+    "switchAccountDesc": "Esci e passa a un altro account. Il tuo progresso attuale verrà salvato e potrai tornare in qualsiasi momento con il tuo nome e PIN.",
+    "changeNameDesc": "Il tuo progresso, punti e monete verranno mantenuti. Solo il tuo nome giocatore verrà cambiato. Questa opzione è a pagamento e limitata.",
+    "costForChange": "Costo per questo cambiamento:",
+    "remainingChanges": "Hai ancora {changes} cambio{plural} nome dopo questo.",
+    "reloadPage": "Ricarica pagina",
+    "success": "Successo!",
+    "error": "Errore",
+    "accountOptions": "Opzioni account",
+    "switchAccount": "Cambia account",
+    "changeName": "Cambia nome",
+    "loggedOut": "Disconnesso",
+    "loggedOutMessage": "Sei stato disconnesso con successo. Puoi accedere di nuovo in qualsiasi momento con il tuo nome e PIN.",
+    "logoutError": "Disconnessione fallita.",
+    "confirmSwitchAccount": "Conferma: Cambiare account?",
+    "confirmSwitchMessage": "Vuoi disconnetterti e passare a un altro account? Il tuo progresso attuale verrà salvato e potrai tornare in qualsiasi momento con il tuo nome e PIN.",
+    "yesSwitchAccount": "Sì, cambia account",
+    "scoreSubmitError": "Impossibile inviare il punteggio.",
+    "leaderboardLoadError": "Impossibile caricare altre voci della classifica.",
+    "leaderboardError": "Impossibile caricare la classifica.",
+    "versionOutdated": "Versione obsoleta!",
+    "versionOutdatedMessage": "Devi usare l'ultima versione per giocare. Ricarica la pagina.",
+    "newGame": "Nuova partita!",
+    "newGameMessage": "Hai ricevuto 5 vite. {fee} punti (50% dei punti del tuo ultimo round) sono stati detratti come tassa dal tuo punteggio totale ({oldScore}). Nuovo punteggio: {newScore}. Buona fortuna!",
+    "gameOverMessage": "Tutte le vite perse. Il tuo punteggio per questa settimana: {weekScore}. Punti di questo round: {sessionScore}. Il tuo risultato settimanale è stato aggiornato nella classifica.",
+    "levelFailedMessage": "Obiettivo ({target} auto) non raggiunto. {destroyed} distrutte. {lives} vite rimanenti. Punteggio questa settimana: {weekScore}.",
+    "purchasedMessage": "{destroyer} acquistato e selezionato.",
+    "notEnoughCoins": "Monete insufficienti",
+    "notEnoughCoinsMessage": "Ti servono {cost} monete. Hai {coins}.",
+    "alreadyOwnedMessage": "{destroyer} è già tuo.",
+    "limitReached": "Limite raggiunto",
+    "nameChangeLimitReached": "Hai raggiunto il limite di cambi nome (3 cambi).",
+    "nameChangeCoinsNeeded": "Ti servono {cost} monete per il cambio nome. Hai {coins} monete. ({changes} cambio{plural} rimanente)",
+    "currentName": "Il tuo nome attuale:",
+    "noName": "Nessuno ancora",
+    "newPlayerName": "Nuovo nome giocatore (max 15 caratteri)",
+    "changePlayerName": "Cambia nome giocatore",
+    "confirmChange": "Conferma e cambia",
+    "nameRequired": "Errore: Nome richiesto",
+    "nameRequiredMessage": "Inserisci un nuovo nome.",
+    "nameTooLong": "Errore: Nome troppo lungo",
+    "nameTooLongMessage": "Il nome può avere max 15 caratteri.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "Il nuovo nome è uguale al precedente. Nessun cambiamento effettuato.",
+    "nameChanged": "Il tuo nome giocatore è stato cambiato in \"{name}\". {cost} monete sono state detratte.",
+    "howToPlayLives": "Vite e Nuova Partita",
+    "howToPlayLivesDesc1": "Inizi con 5 vite. Se fallisci un livello, perdi una vita.",
+    "howToPlayLivesDesc2": "Quando tutte le vite sono esaurite (Game Over), puoi iniziare una \"Nuova Partita\". Questo ripristina 5 vite. Come tassa, il 50% dei punti guadagnati nel tuo ultimo round (le ultime 5 vite) verrà detratto dal tuo punteggio totale (punti di tutti i tempi). Il tuo punteggio settimanale rimane invariato.",
+    "guest": {
+      "enterName": "Come dovremmo chiamarti?",
+      "namePlaceholder": "Inserisci il tuo nome (max 15 caratteri)",
+      "startPlaying": "Inizia a giocare",
+      "nameTaken": "Nome già preso",
+      "nameTakenMessage": "Il nome \"{name}\" è già in uso. Vuoi:",
+      "useSuggestion": "Usare \"{suggested}\""
+    }
+  },
+  "superSkills": {
+    "rapidFire": {
+      "name": "Fuoco Rapido",
+      "description": "Triplica la velocità di tiro per 5 secondi"
+    },
+    "quadShot": {
+      "name": "Quadruplo Colpo",
+      "description": "Spara 4 proiettili a croce"
+    },
+    "megaSpread": {
+      "name": "Mega Dispersione",
+      "description": "Spara un muro massiccio di proiettili"
+    },
+    "barrage": {
+      "name": "Sbarramento",
+      "description": "Scatena una tempesta di proiettili"
+    },
+    "timeWarp": {
+      "name": "Distorsione Temporale",
+      "description": "Rallenta il tempo per 5 secondi"
+    },
+    "deathRay": {
+      "name": "Raggio della Morte",
+      "description": "Raggio continuo attraverso lo schermo"
+    },
+    "perfectShot": {
+      "name": "Colpo Perfetto",
+      "description": "Distrugge istantaneamente tutti i veicoli sullo schermo"
+    },
+    "plasmaStorm": {
+      "name": "Tempesta di Plasma",
+      "description": "Crea esplosioni di plasma ovunque"
+    },
+    "absoluteZero": {
+      "name": "Zero Assoluto",
+      "description": "Congela tutti i veicoli per 10 secondi"
+    },
+    "blackHole": {
+      "name": "Buco Nero",
+      "description": "Crea un campo gravitazionale che attira i veicoli"
+    },
+    "thunderGod": {
+      "name": "Dio del Tuono",
+      "description": "Fulmini colpiscono tutti i veicoli"
+    },
+    "inferno": {
+      "name": "Inferno",
+      "description": "Dà fuoco a tutto lo schermo"
+    },
+    "megaton": {
+      "name": "Esplosione Megaton",
+      "description": "Esplosione nucleare che pulisce lo schermo"
+    }
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Standard",
+      "description": "Distruttore base con statistiche bilanciate"
+    },
+    "double": {
+      "name": "Doppio Colpo",
+      "description": "Spara due proiettili contemporaneamente"
+    },
+    "spread": {
+      "name": "Colpo Disperso",
+      "description": "Spara una dispersione di proiettili"
+    },
+    "mega": {
+      "name": "Mega Distruttore",
+      "description": "Colpi potenti con danni ad area"
+    },
+    "hyper": {
+      "name": "Iper Velocità",
+      "description": "Velocità di fuoco estremamente rapida"
+    },
+    "laser": {
+      "name": "Raggio Laser",
+      "description": "Danno laser continuo"
+    },
+    "sniper": {
+      "name": "Cecchino",
+      "description": "Colpi di precisione ad alto danno"
+    },
+    "plasma": {
+      "name": "Cannone al Plasma",
+      "description": "Proiettili energetici con danni a spruzzo"
+    },
+    "frost": {
+      "name": "Blaster Gelo",
+      "description": "Congela e rallenta i veicoli"
+    },
+    "gravity": {
+      "name": "Arma Gravitazionale",
+      "description": "Attira i veicoli insieme"
+    },
+    "lightning": {
+      "name": "Tempesta di Fulmini",
+      "description": "Fulmini a catena tra i veicoli"
+    },
+    "ferrara": {
+      "name": "Ferrara Inferno",
+      "description": "Proiettili infuocati con danni da fuoco"
+    },
+    "nuke": {
+      "name": "Distruttore Nucleare",
+      "description": "Danni da esplosione massiva"
+    }
+  },
+  "accessibility": {
+    "title": "Accessibilità",
+    "description": "Personalizza la tua esperienza per una migliore accessibilità",
+    "shortcut": {
+      "skipToMain": "Vai al contenuto principale"
+    },
+    "tooltipText": "Personalizza le impostazioni di accessibilità per una migliore esperienza utente",
+    "motionTitle": "Movimento e Animazioni",
+    "motionDescription": "Controlla animazioni ed effetti di movimento",
+    "reduceMotion": "Riduci Movimento",
+    "reduceMotionDesc": "Minimizza animazioni e transizioni",
+    "visualTitle": "Impostazioni Visive",
+    "visualDescription": "Regola elementi visivi per migliore visibilità",
+    "highContrast": "Alto Contrasto",
+    "highContrastDesc": "Aumenta il contrasto per migliore leggibilità",
+    "largeText": "Testo Grande",
+    "largeTextDesc": "Aumenta la dimensione del testo nell'intera app",
+    "colorBlindSupport": "Supporto Daltonismo",
+    "colorBlindSupportDesc": "Ottimizza i colori per il daltonismo",
+    "navigationTitle": "Navigazione e Controllo",
+    "navigationDescription": "Opzioni tastiera e navigazione",
+    "keyboardNavigation": "Navigazione Avanzata da Tastiera",
+    "keyboardNavigationDesc": "Naviga l'app con scorciatoie da tastiera",
+    "focusIndicators": "Indicatori di Focus",
+    "focusIndicatorsDesc": "Evidenzia chiaramente gli elementi focalizzati"
+  },
+  "accessories": {
+    "hat": "Cappello",
+    "cape": "Mantello",
+    "wings": "Ali",
+    "armor": "Armatura",
+    "glasses": "Occhiali",
+    "helmet": "Casco",
+    "scope": "Mirino",
+    "mohawk": "Cresta",
+    "scarf": "Sciarpa",
+    "antenna": "Antenna",
+    "crown": "Corona",
+    "mask": "Maschera"
+  }
+}

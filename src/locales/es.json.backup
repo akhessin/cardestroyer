@@ -1,0 +1,392 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Versión {version}",
+    "target": "Objetivo: {target}",
+    "score": "Puntuación: {score}",
+    "time": "Tiempo: {time}s",
+    "lives": "Vidas: {lives}",
+    "levelComplete": "¡Nivel {level} completado!",
+    "levelFailed": "¡Nivel fallido!",
+    "retry": "Reintentar",
+    "playLevel": "Jugar nivel {level}",
+    "won": "¡GANADO!",
+    "lost": "¡PERDIDO!",
+    "backToMenu": "Volver al menú",
+    "gameOver": "¡Fin del juego!",
+    "noLivesLeft": "¡No quedan vidas!",
+    "versionMismatch": {
+      "title": "Actualización disponible",
+      "description": "Hay una nueva versión del juego disponible ({version}). Por favor, recarga la página para obtener las últimas características.",
+      "reload": "Recargar ahora",
+      "later": "Más tarde",
+      "currentVersion": "Estás usando la versión {version}",
+      "newFeatures": "Nuevas características"
+    }
+  },
+  "intro": {
+    "pressToStart": "Presiona cualquier tecla para comenzar"
+  },
+  "menu": {
+    "welcome": "Bienvenido",
+    "guest": "Invitado",
+    "weeklyScore": "Puntuación semanal",
+    "playButton": "Jugar",
+    "shopButton": "Tienda",
+    "leaderboardButton": "Clasificación",
+    "instructionsButton": "Cómo jugar",
+    "changeAccountButton": "Empezar de nuevo",
+    "changePinButton": "Cambiar PIN",
+    "createAccountButton": "Crear cuenta",
+    "namePrompt": "¿Cómo te gustaría que te llamen?"
+  },
+  "account": {
+    "createTitle": "Crear cuenta",
+    "createDescription": "Crear nueva cuenta:",
+    "loginTitle": "Iniciar sesión",
+    "loginDescription": "Iniciar sesión con cuenta existente:",
+    "nameInputPlaceholder": "Nombre del jugador (máx. 15 caracteres)",
+    "createPinPrompt": "Crea un PIN de 4 dígitos:",
+    "enterPinPrompt": "Introduce tu PIN:",
+    "newPin": "Nuevo PIN:",
+    "pinBenefits": {
+      "crossDevice": "Juega en múltiples dispositivos con la misma cuenta"
+    }
+  },
+  "pin": {
+    "delete": "Borrar",
+    "message": "Introduce tu PIN actual:"
+  },
+  "levelSelect": {
+    "title": "Seleccionar nivel",
+    "locked": "Bloqueado",
+    "lockedMessage": "El nivel {level} aún no está desbloqueado."
+  },
+  "shop": {
+    "title": "Tienda",
+    "selected": "Seleccionado",
+    "buy": "Comprar",
+    "select": "Seleccionar",
+    "superSkillPurchased": "¡Súper habilidad {skill} comprada!",
+    "fireRate": "Cadencia",
+    "damage": "Daño",
+    "special": "Especial",
+    "superSkill": "Súper habilidad",
+    "activatesAfter": "Se activa después de {hits} aciertos",
+    "availableDestroyers": "Destructores disponibles",
+    "yourCollection": "Tu colección"
+  },
+  "leaderboard": {
+    "title": "Clasificación semanal",
+    "weekPeriod": "{period}",
+    "loading": "Cargando clasificación...",
+    "player": "Jugador",
+    "loadMore": "Cargar más",
+    "weeklyChampionTitle": "{count} Título{count, plural, =1 {} other {s}} de Campeón Semanal",
+    "points": "pts"
+  },
+  "instructions": {
+    "title": "Cómo jugar",
+    "controlsMobile": "Controles (Móvil)",
+    "controlsDesktop": "Controles (Escritorio)",
+    "tapLeft": "Toca la mitad izquierda de la pantalla para girar a la izquierda.",
+    "tapRight": "Toca la mitad derecha de la pantalla para girar a la derecha.",
+    "tapCenter": "Toca el centro de la pantalla para disparar.",
+    "left": "Izquierda",
+    "shoot": "Disparar",
+    "right": "Derecha",
+    "arrowKeyLeft": "Flecha izquierda: Girar a la izquierda.",
+    "arrowKeyRight": "Flecha derecha: Girar a la derecha.",
+    "spacebar": "Barra espaciadora: Disparar.",
+    "gameGoal": "Objetivo del juego",
+    "destroyCars": "Destruye el número objetivo de coches para completar el nivel.",
+    "avoidBicycles": "¡Evita golpear bicicletas! Eso da puntos negativos.",
+    "leaderboardWeekly": "La clasificación muestra los puntos ganados en la semana calendario actual.",
+    "shopDestroyer": "Tienda y Destructores",
+    "collectCoins": "Recoge monedas completando niveles con éxito.",
+    "buyDestroyers": "Compra nuevos Destructores en la tienda con armas y habilidades únicas.",
+    "destroyerStats": "Características del Destructor",
+    "fireRate": "Cadencia de fuego: Qué tan rápido dispara el arma (1x = velocidad normal)",
+    "damage": "Daño: Cuánto daño hace cada disparo (1x = daño normal)",
+    "special": "Especial: Habilidades únicas como penetración, congelación o daño de área"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Destructor Estándar",
+      "description": "Disparos normales. Cadencia: 1x | Daño: 1x | Especial: Ninguno"
+    },
+    "double": {
+      "name": "Destructor Doble",
+      "description": "¡Disparo doble! Cadencia: 1x | Daño: 1x | Especial: 2 proyectiles paralelos"
+    },
+    "spread": {
+      "name": "Destructor Disperso",
+      "description": "¡Disparo disperso! Cadencia: 0.8x | Daño: 0.8x | Especial: 5 proyectiles en abanico"
+    },
+    "mega": {
+      "name": "Mega Destructor",
+      "description": "¡Triple disparo! Cadencia: 0.9x | Daño: 1x | Especial: 3 proyectiles a la vez"
+    },
+    "hyper": {
+      "name": "Hiper Destructor",
+      "description": "¡Fuego súper rápido! Cadencia: 3x | Daño: 0.7x | Especial: Extremadamente rápido"
+    },
+    "laser": {
+      "name": "Destructor Láser",
+      "description": "¡Láser instantáneo! Cadencia: 0.5x | Daño: 2x | Especial: Penetra todos los objetivos"
+    },
+    "sniper": {
+      "name": "Destructor Francotirador",
+      "description": "¡Disparos de precisión! Cadencia: 0.6x | Daño: 3x | Especial: Mayor daño individual"
+    },
+    "plasma": {
+      "name": "Destructor de Plasma",
+      "description": "¡Bolas de plasma teledirigidas! Cadencia: 0.7x | Daño: 1.5x | Especial: Auto-apuntado"
+    },
+    "frost": {
+      "name": "Destructor de Escarcha",
+      "description": "¡Ondas de escarcha! Cadencia: 0.8x | Daño: 1.2x | Especial: Congela todos los coches en la carretera durante 5 segundos"
+    },
+    "gravity": {
+      "name": "Destructor Gravitacional",
+      "description": "¡Campos gravitatorios! Cadencia: 0.6x | Daño: 1.8x | Especial: Atrae a los enemigos"
+    },
+    "lightning": {
+      "name": "Destructor de Rayos",
+      "description": "¡Rayos en cadena! Cadencia: 0.7x | Daño: 2x | Especial: Salta entre objetivos"
+    },
+    "nuke": {
+      "name": "Destructor Nuclear",
+      "description": "¡Explosiones nucleares! Cadencia: 0.3x | Daño: 5x | Especial: Daño de área masivo"
+    },
+    "ferrara": {
+      "name": "Destructor Ferrara",
+      "description": "¡Bolas de fuego! Cadencia: 0.8x | Daño: 2x | Especial: Arde durante 3 segundos, destruyendo vehículos que pasan"
+    }
+  },
+  "accessories": {
+    "hat": "Sombrero",
+    "cape": "Capa",
+    "wings": "Alas",
+    "armor": "Armadura",
+    "glasses": "Gafas",
+    "helmet": "Casco",
+    "scope": "Mira",
+    "mohawk": "Cresta",
+    "scarf": "Bufanda",
+    "antenna": "Antena",
+    "crown": "Corona",
+    "mask": "Máscara"
+  },
+  "errors": {
+    "loadingFailed": "Error al cargar",
+    "unknownError": "Error desconocido",
+    "authError": "Error de autenticación",
+    "levelNotSelected": "Error: Nivel no seleccionado.",
+    "invalidPin": "PIN inválido",
+    "connectionLost": "Conexión perdida",
+    "saveFailed": "Error al guardar"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "continue": "Continuar"
+  },
+  "modal": {
+    "quitGame": "¿Salir del juego?",
+    "quitGameMessage": "¿Quieres volver al menú principal? Tu progreso en este nivel se perderá y no se deducirá ninguna vida.",
+    "yesQuit": "Sí, salir",
+    "noContine": "No, continuar jugando",
+    "createPin": "Crear PIN"
+  },
+  "stats": {
+    "carsDestroyed": "Coches Destruidos",
+    "bikesHit": "Bicicletas Golpeadas",
+    "pointsEarned": "Puntos Ganados",
+    "coinsEarned": "Monedas Ganadas",
+    "weeklyScore": "Puntaje Semanal"
+  },
+  "system": {
+    "loading": "Cargando...",
+    "migrationComplete": "¡Datos migrados con éxito!",
+    "welcomeBack": "¡Bienvenido de vuelta!",
+    "missing": "falta",
+    "noLivesMessage": "No tienes más vidas. Ve al menú principal para comenzar un nuevo juego.",
+    "chooseOption": "Elige una opción:",
+    "switchAccountDesc": "Cierra sesión y cambia a otra cuenta. Tu progreso actual se guardará y puedes volver en cualquier momento con tu nombre y PIN.",
+    "changeNameDesc": "Tu progreso, puntos y monedas se mantendrán. Solo se cambiará tu nombre de jugador. Esta opción es de pago y limitada.",
+    "changePinDesc": "Cambia tu PIN para mayor seguridad. Debes introducir tu PIN actual.",
+    "costForChange": "Costo para este cambio:",
+    "remainingChanges": "Te quedan {changes} cambio{plural} de nombre más después de este.",
+    "reloadPage": "Recargar página",
+    "success": "¡Éxito!",
+    "error": "Error",
+    "confirmPin": "Confirmar PIN",
+    "wrongPin": "PIN incorrecto",
+    "pinChanged": "Tu PIN ha sido cambiado con éxito.",
+    "pinCreated": "Tu PIN ha sido creado con éxito. ¡Ahora puedes iniciar sesión en cualquier dispositivo con tu nombre y PIN!",
+    "pinError": "No se pudo crear el PIN.",
+    "pinChangeError": "No se pudo cambiar el PIN.",
+    "pinVerifyError": "No se pudo verificar el PIN.",
+    "accountOptions": "Opciones de perfil",
+    "switchAccount": "Empezar de nuevo",
+    "changeName": "Cambiar nombre",
+    "loggedOut": "Sesión cerrada",
+    "loggedOutMessage": "Has cerrado sesión con éxito. Puedes volver a iniciar sesión en cualquier momento con tu nombre y PIN.",
+    "logoutError": "Error al cerrar sesión.",
+    "confirmSwitchAccount": "Confirmar: ¿Empezar de nuevo?",
+    "confirmSwitchMessage": "¿Quieres empezar de nuevo? Tu progreso actual se reiniciará y podrás elegir un nuevo nombre.",
+    "yesSwitchAccount": "Sí, empezar de nuevo",
+    "connectionError": "Error de conexión",
+    "safariError": "Safari bloquea la conexión a Firebase. Por favor, usa Chrome u otro navegador para una mejor experiencia.",
+    "invalidPinLength": "El PIN debe tener 4 dígitos. Introducido: {length} dígitos.",
+    "invalidPinFormat": "El PIN solo puede contener números.",
+    "pinRequired": "PIN requerido",
+    "pinRequiredMessage": "Por favor, introduce un PIN de 4 dígitos.",
+    "accountLoadError": "No se pudo crear/cargar la cuenta.",
+    "invalidCredentials": "Por favor, introduce un nombre y un PIN de 4 dígitos. (Nombre: {name}, PIN: {pin} dígitos)",
+    "invalidLoginCredentials": "Por favor, introduce tu nombre y PIN. (Nombre: {name}, PIN: {pin} dígitos)",
+    "wrongPinForName": "El PIN introducido es incorrecto para este nombre.",
+    "accountSecureTitle": "Asegurar cuenta",
+    "pinProtectTitle": "¡Activar protección por PIN!",
+    "noPinMessage": "Aún no has configurado un PIN para tu cuenta. Con un PIN puedes:",
+    "pinBenefit1": "Jugar en cualquier dispositivo (teléfono, tableta, PC)",
+    "pinBenefit2": "Proteger tu cuenta",
+    "pinBenefit3": "Iniciar sesión en cualquier momento con nombre + PIN",
+    "pinBenefit4": "Nunca perder tu progreso",
+    "noPinWarning": "¡Sin PIN, tu cuenta solo está disponible en este dispositivo!",
+    "login": "Iniciar sesión",
+    "scoreSubmitError": "No se pudo enviar la puntuación.",
+    "leaderboardLoadError": "No se pudieron cargar más entradas de la clasificación.",
+    "leaderboardError": "No se pudo cargar la clasificación.",
+    "versionOutdated": "¡Versión obsoleta!",
+    "versionOutdatedMessage": "Debes usar la última versión para jugar. Por favor, recarga la página.",
+    "newGame": "¡Nuevo juego!",
+    "newGameMessage": "Has recibido 5 vidas. {fee} puntos (50% de los puntos de tu última ronda) se dedujeron como tarifa de tu puntuación total ({oldScore}). Nueva puntuación: {newScore}. ¡Buena suerte!",
+    "gameOverMessage": "Todas las vidas perdidas. Tu puntuación para esta semana: {weekScore}. Puntos de esta ronda: {sessionScore}. Tu resultado semanal ha sido actualizado en la clasificación.",
+    "levelFailedMessage": "Objetivo ({target} coches) no alcanzado. {destroyed} destruidos. {lives} vidas restantes. Puntuación esta semana: {weekScore}.",
+    "purchased": "¡Comprado!",
+    "purchasedMessage": "{destroyer} comprado y seleccionado.",
+    "notEnoughCoins": "No hay suficientes monedas",
+    "notEnoughCoinsMessage": "Necesitas {cost} monedas. Tienes {coins}.",
+    "alreadyOwned": "Ya en propiedad",
+    "alreadyOwnedMessage": "{destroyer} ya es tuyo.",
+    "limitReached": "Límite alcanzado",
+    "nameChangeLimitReached": "Has alcanzado tu límite de cambios de nombre (3 cambios).",
+    "nameChangeCoinsNeeded": "Necesitas {cost} monedas para el cambio de nombre. Tienes {coins} monedas. ({changes} cambio{plural} restante)",
+    "currentName": "Tu nombre actual:",
+    "noName": "Ninguno todavía",
+    "newPlayerName": "Nuevo nombre de jugador (máx. 15 caracteres)",
+    "changePlayerName": "Cambiar nombre de jugador",
+    "confirmChange": "Confirmar y cambiar",
+    "nameRequired": "Error: Nombre requerido",
+    "nameRequiredMessage": "Por favor, introduce un nuevo nombre.",
+    "nameTooLong": "Error: Nombre demasiado largo",
+    "nameTooLongMessage": "El nombre puede tener máx. 15 caracteres.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "El nuevo nombre es el mismo que el anterior. No se realizó ningún cambio.",
+    "nameChanged": "Tu nombre de jugador ha sido cambiado a \"{name}\". Se dedujeron {cost} monedas.",
+    "howToPlayLives": "Vidas y Nuevo Juego",
+    "howToPlayLivesDesc1": "Comienzas con 5 vidas. Si fallas un nivel, pierdes una vida.",
+    "howToPlayLivesDesc2": "Cuando se agotan todas las vidas (Game Over), puedes comenzar un \"Nuevo Juego\". Esto restaura 5 vidas. Como tarifa, el 50% de los puntos ganados en tu última ronda (las últimas 5 vidas) se deducirán de tu puntuación total (puntos de todos los tiempos). Tu puntuación semanal no se ve afectada.",
+    "accountLocked": "Cuenta bloqueada",
+    "accountLockedMessage": "Demasiados intentos de inicio de sesión fallidos. Por favor, intenta de nuevo en {minutes} minutos.",
+    "tooManyAttempts": "Demasiados intentos fallidos",
+    "wrongPinWithAttempts": "PIN incorrecto. Te quedan {remaining} intentos.",
+    "invalidPin": "PIN inválido",
+    "pinMustBeNumeric": "El PIN debe contener solo números (0-9)",
+    "guest": {
+      "welcome": "¡Bienvenido a Car Destroyer!",
+      "chooseMode": "¿Cómo quieres jugar?",
+      "guestMode": "Jugar como invitado",
+      "guestModeDesc": "Empieza inmediatamente. Tu progreso se guarda solo en este dispositivo.",
+      "accountMode": "Crear cuenta",
+      "accountModeDesc": "Crea una cuenta con PIN para jugar en múltiples dispositivos y asegurar tu progreso.",
+      "loginMode": "Iniciar sesión con PIN",
+      "loginModeDesc": "¿Ya tienes una cuenta? Inicia sesión con tu nombre y PIN.",
+      "enterName": "¿Cómo debemos llamarte?",
+      "namePlaceholder": "Introduce tu nombre (máx. 15 caracteres)",
+      "startPlaying": "Comenzar a jugar",
+      "guestBenefits": "Como invitado puedes:",
+      "benefit1": "Jugar todos los niveles y recoger monedas",
+      "benefit2": "Comprar destructores y súper habilidades",
+      "benefit3": "Participar en clasificaciones semanales",
+      "benefit4": "Actualizar a cuenta PIN en cualquier momento",
+      "upgradeAnytime": "¡Siempre puedes actualizar a una cuenta PIN más tarde para sincronizar entre dispositivos!",
+      "nameTaken": "Nombre ya tomado",
+      "nameTakenMessage": "El nombre \"{name}\" ya está en uso. ¿Quieres:",
+      "useSuggestion": "Usar \"{suggested}\"",
+      "upgradePrompt": "Actualizar cuenta",
+      "upgradePromptMessage": "¿Quieres jugar en múltiples dispositivos y asegurar tu progreso?",
+      "upgradeNow": "Añadir PIN ahora",
+      "upgradeSkip": "Tal vez más tarde",
+      "upgradeBenefits": "Con un PIN obtienes:",
+      "upgradeBenefit1": "✓ Jugar en cualquier dispositivo (teléfono, tableta, PC)",
+      "upgradeBenefit2": "✓ Seguridad y respaldo de cuenta",
+      "upgradeBenefit3": "✓ Nunca perder tu progreso",
+      "upgradeBenefit4": "✓ Sincronización fluida entre dispositivos",
+      "upgradeSuccess": "¡Cuenta actualizada!",
+      "upgradeSuccessMessage": "¡Tu cuenta de invitado ha sido actualizada! Ahora puedes iniciar sesión en cualquier dispositivo con \"{name}\" y tu PIN.",
+      "migrationInProgress": "Actualizando tu cuenta..."
+    }
+  },
+  "superSkills": {
+    "title": "Súper Habilidades",
+    "description": "Se activa después de 10 aciertos exitosos",
+    "available": "¡Súper habilidad lista!",
+    "charging": "Súper habilidad: {current}/{required} aciertos",
+    "rapidFire": {
+      "name": "Fuego Rápido",
+      "description": "Triple cadencia de fuego durante 5 segundos"
+    },
+    "quadShot": {
+      "name": "Disparo Cuádruple",
+      "description": "Dispara 4 proyectiles a la vez"
+    },
+    "megaSpread": {
+      "name": "Mega Dispersión",
+      "description": "Explosión de 360 grados"
+    },
+    "barrage": {
+      "name": "Barrera",
+      "description": "Flujo continuo de proyectiles"
+    },
+    "timeWarp": {
+      "name": "Distorsión Temporal",
+      "description": "Ralentiza todos los vehículos durante 5 segundos"
+    },
+    "deathRay": {
+      "name": "Rayo de la Muerte",
+      "description": "Láser masivo que limpia toda la pantalla"
+    },
+    "perfectShot": {
+      "name": "Disparo Perfecto",
+      "description": "Un disparo destruye 5 vehículos instantáneamente"
+    },
+    "plasmaStorm": {
+      "name": "Tormenta de Plasma",
+      "description": "Crea orbes de plasma buscadores"
+    },
+    "absoluteZero": {
+      "name": "Cero Absoluto",
+      "description": "Congela toda la pantalla durante 10 segundos"
+    },
+    "blackHole": {
+      "name": "Agujero Negro",
+      "description": "Crea un pozo de gravedad que atrae todos los vehículos"
+    },
+    "thunderGod": {
+      "name": "Dios del Trueno",
+      "description": "Los rayos golpean todos los vehículos en pantalla"
+    },
+    "megaton": {
+      "name": "Megatonelada",
+      "description": "Explosión que limpia la pantalla"
+    },
+    "inferno": {
+      "name": "Infierno",
+      "description": "Crea muros de fuego en todas las carreteras"
+    }
+  }
+}

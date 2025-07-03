@@ -1,0 +1,418 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "バージョン {version}",
+    "target": "目標：{target}",
+    "score": "スコア：{score}",
+    "time": "時間：{time}秒",
+    "lives": "ライフ：{lives}",
+    "levelComplete": "レベル {level} クリア！",
+    "levelFailed": "レベル失敗！",
+    "backToMenu": "メニューに戻る",
+    "gameOver": "ゲームオーバー！",
+    "noLivesLeft": "ライフがありません！",
+    "versionMismatch": {
+      "title": "アップデート可能",
+      "description": "新しいバージョンのゲームが利用可能です（{version}）。最新の機能を取得するにはページを再読み込みしてください。",
+      "reload": "今すぐ再読み込み",
+      "later": "後で",
+      "currentVersion": "バージョン {version} を使用中",
+      "newFeatures": "新機能"
+    },
+    "retry": "リトライ",
+    "playLevel": "レベル {level} をプレイ",
+    "won": "勝利！",
+    "lost": "敗北！",
+    "exitGame": "終了"
+  },
+  "intro": {
+    "pressToStart": "任意のキーを押してスタート"
+  },
+  "menu": {
+    "guest": "ゲスト",
+    "weeklyScore": "週間スコア",
+    "playButton": "プレイ",
+    "shopButton": "ショップ",
+    "leaderboardButton": "ランキング",
+    "instructionsButton": "遊び方",
+    "changeAccountButton": "アカウント切替",
+    "highScore": "ハイスコア：",
+    "levelsUnlocked": "レベル：",
+    "destroyers": "デストロイヤー：",
+    "weekScore": "今週のスコア"
+  },
+  "levelSelect": {
+    "title": "レベル選択",
+    "locked": "ロック中",
+    "lockedMessage": "レベル {level} はまだアンロックされていません。",
+    "target": "ターゲット",
+    "selectedDestroyer": "選択された破壊者",
+    "progress": "進行状況",
+    "yourProgress": "あなたの進行状況",
+    "progressDesc": "新しいレベルを解除してコインを集めよう！",
+    "levelsCompleted": "レベル完了",
+    "currentlyUsing": "現在使用中：",
+    "changeDestroyer": "変更",
+    "destroyTargets": "破壊",
+    "cars": "車",
+    "levelsComplete": "完了"
+  },
+  "shop": {
+    "title": "ショップ",
+    "selected": "選択中",
+    "buy": "購入",
+    "select": "選択",
+    "superSkillPurchased": "{skill}スーパースキルを購入しました！",
+    "fireRate": "発射速度",
+    "damage": "ダメージ",
+    "special": "特殊",
+    "superSkill": "スーパースキル",
+    "activatesAfter": "{hits}回命中後に発動",
+    "availableDestroyers": "利用可能な破壊者",
+    "yourCollection": "あなたのコレクション",
+    "new": "新着!",
+    "buyAction": "購入する",
+    "fireRateMegaFast": "メガ高速!",
+    "fireRateFast": "高速",
+    "fireRateNormal": "通常",
+    "fireRateSlow": "低速",
+    "damageBrutal": "ブルータル!",
+    "damageStrong": "強力",
+    "damageNormal": "通常",
+    "damageWeak": "弱い",
+    "specialYes": "スペシャル!",
+    "specialNo": "なし",
+    "hasSpecialYes": "はい!",
+    "hasSpecialNo": "いいえ",
+    "forSuperPower": "スーパーパワー用!",
+    "required": "必要",
+    "purchaseSuccess": "購入成功！"
+  },
+  "leaderboard": {
+    "title": "週間ランキング",
+    "weekPeriod": "{period}",
+    "loading": "ランキング読み込み中...",
+    "loadMore": "もっと見る",
+    "points": "pts",
+    "noEntries": "今週はまだエントリーがありません",
+    "beTheFirst": "リーダーボードの最初になろう！"
+  },
+  "instructions": {
+    "title": "遊び方",
+    "controlsMobile": "コントロール（モバイル）",
+    "controlsDesktop": "コントロール（デスクトップ）",
+    "tapLeft": "画面の左半分をタップして左に曲がる。",
+    "tapRight": "画面の右半分をタップして右に曲がる。",
+    "tapCenter": "画面の中央をタップして射撃。",
+    "left": "左",
+    "shoot": "射撃",
+    "right": "右",
+    "arrowKeyLeft": "左矢印：左に曲がる。",
+    "arrowKeyRight": "右矢印：右に曲がる。",
+    "spacebar": "スペースバー：射撃。",
+    "gameGoal": "ゲームの目標",
+    "destroyCars": "目標数の車を破壊してレベルをクリア。",
+    "avoidBicycles": "自転車を避けろ！マイナスポイントになる。",
+    "leaderboardWeekly": "ランキングは現在のカレンダー週に獲得したポイントを表示。",
+    "shopDestroyer": "ショップとデストロイヤー",
+    "collectCoins": "レベルを成功裏に完了してコインを集める。",
+    "buyDestroyers": "ショップでユニークな武器と能力を持つ新しいデストロイヤーを購入。",
+    "destroyerStats": "デストロイヤーの特性",
+    "fireRate": "発射速度：武器の発射速度（1x = 通常速度）",
+    "damage": "ダメージ：各ショットのダメージ量（1x = 通常ダメージ）",
+    "special": "特殊：貫通、凍結、範囲ダメージなどの独自の能力"
+  },
+  "errors": {
+    "loadingFailed": "読み込み失敗",
+    "unknownError": "不明なエラー",
+    "authError": "認証エラー",
+    "levelNotSelected": "エラー：レベルが選択されていません。"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "キャンセル",
+    "back": "戻る",
+    "close": "閉じる"
+  },
+  "common": {
+    "back": "戻る"
+  },
+  "modal": {
+    "quitGame": "ゲームを終了しますか？",
+    "quitGameMessage": "メインメニューに戻りますか？このレベルの進行状況は失われ、ライフは減りません。",
+    "yesQuit": "はい、終了",
+    "noContine": "いいえ、続ける"
+  },
+  "stats": {
+    "carsDestroyed": "破壊した車",
+    "bikesHit": "ヒットした自転車",
+    "pointsEarned": "獲得ポイント",
+    "coinsEarned": "獲得コイン",
+    "weeklyScore": "週間スコア"
+  },
+  "system": {
+    "loading": "読み込み中...",
+    "noLivesMessage": "ライフがありません。メインメニューに戻って新しいゲームを始めてください。",
+    "chooseOption": "オプションを選択：",
+    "switchAccountDesc": "ログアウトして別のアカウントに切り替えます。現在の進行状況は保存され、名前とPINでいつでも戻ってくることができます。",
+    "changeNameDesc": "進行状況、ポイント、コインは保持されます。プレイヤー名のみが変更されます。このオプションは有料で制限があります。",
+    "costForChange": "この変更の費用：",
+    "remainingChanges": "残り {changes} 回の名前変更が可能です。",
+    "reloadPage": "ページを再読み込み",
+    "success": "成功！",
+    "error": "エラー",
+    "accountOptions": "アカウントオプション",
+    "switchAccount": "アカウント切替",
+    "changeName": "名前変更",
+    "loggedOut": "ログアウトしました",
+    "loggedOutMessage": "正常にログアウトしました。名前とPINでいつでも再ログインできます。",
+    "logoutError": "ログアウトに失敗しました。",
+    "confirmSwitchAccount": "確認：アカウントを切り替えますか？",
+    "confirmSwitchMessage": "ログアウトして別のアカウントに切り替えますか？現在の進行状況は保存され、名前とPINでいつでも戻ってくることができます。",
+    "yesSwitchAccount": "はい、切り替える",
+    "scoreSubmitError": "スコアを送信できませんでした。",
+    "leaderboardLoadError": "ランキングの追加エントリを読み込めませんでした。",
+    "leaderboardError": "ランキングを読み込めませんでした。",
+    "versionOutdated": "バージョンが古い！",
+    "versionOutdatedMessage": "最新バージョンを使用してプレイする必要があります。ページを再読み込みしてください。",
+    "newGame": "新しいゲーム！",
+    "newGameMessage": "5ライフを受け取りました。{fee}ポイント（前回のラウンドの50%）が手数料として総スコア（{oldScore}）から引かれました。新スコア：{newScore}。頑張って！",
+    "gameOverMessage": "全てのライフを失いました。今週のスコア：{weekScore}。今回のラウンド：{sessionScore}。週間結果がランキングに更新されました。",
+    "levelFailedMessage": "目標（{target} 台）に達しませんでした。{destroyed} 台破壊。残り {lives} ライフ。今週のスコア：{weekScore}。",
+    "purchasedMessage": "{destroyer} を購入して選択しました。",
+    "notEnoughCoins": "コイン不足",
+    "notEnoughCoinsMessage": "{cost} コインが必要です。{coins} コインしかありません。",
+    "alreadyOwnedMessage": "{destroyer} は既にあなたのものです。",
+    "limitReached": "制限に達しました",
+    "nameChangeLimitReached": "名前変更の制限（3回）に達しました。",
+    "nameChangeCoinsNeeded": "名前変更に {cost} コインが必要です。{coins} コインしかありません。（残り {changes} 回変更可能）",
+    "currentName": "現在の名前：",
+    "noName": "まだありません",
+    "newPlayerName": "新しいプレイヤー名（最大15文字）",
+    "changePlayerName": "プレイヤー名を変更",
+    "confirmChange": "確認して変更",
+    "nameRequired": "エラー：名前が必要です",
+    "nameRequiredMessage": "新しい名前を入力してください。",
+    "nameTooLong": "エラー：名前が長すぎます",
+    "nameTooLongMessage": "名前は最大15文字までです。",
+    "nameUnchanged": "情報",
+    "nameUnchangedMessage": "新しい名前は前と同じです。変更はありません。",
+    "nameChanged": "プレイヤー名が「{name}」に変更されました。{cost} コインが引かれました。",
+    "howToPlayLives": "ライフと新ゲーム",
+    "howToPlayLivesDesc1": "5ライフからスタートします。レベルに失敗すると1ライフ失います。",
+    "howToPlayLivesDesc2": "全てのライフがなくなったら（Game Over）、「新ゲーム」を始められます。これにより5ライフが回復します。手数料として、前回のラウンド（最後の5ライフ）で獲得したポイントの50%が総スコア（全時間のポイント）から引かれます。週間スコアは影響を受けません。",
+    "guest": {
+      "enterName": "お名前をお聞かせください",
+      "namePlaceholder": "お名前を入力（最大15文字）",
+      "startPlaying": "プレイ開始",
+      "nameTaken": "名前が使用済み",
+      "nameTakenMessage": "名前「{name}」は既に使用されています。次のようにしますか：",
+      "useSuggestion": "「{suggested}」を使用"
+    }
+  },
+  "superSkills": {
+    "rapidFire": {
+      "name": "ラピッドファイア",
+      "description": "5秒間射撃速度が3倍になる"
+    },
+    "quadShot": {
+      "name": "クアッドショット",
+      "description": "十字型に4発の弾丸を発射"
+    },
+    "megaSpread": {
+      "name": "メガスプレッド",
+      "description": "大量の弾丸の壁を発射"
+    },
+    "barrage": {
+      "name": "バラージ",
+      "description": "弾丸の嵐を解き放つ"
+    },
+    "timeWarp": {
+      "name": "タイムワープ",
+      "description": "5秒間時間を遅くする"
+    },
+    "deathRay": {
+      "name": "デスレイ",
+      "description": "画面を貫く連続光線"
+    },
+    "perfectShot": {
+      "name": "パーフェクトショット",
+      "description": "画面上の全車両を瞬時に破壊"
+    },
+    "plasmaStorm": {
+      "name": "プラズマストーム",
+      "description": "至る所にプラズマ爆発を作る"
+    },
+    "absoluteZero": {
+      "name": "絶対零度",
+      "description": "全車両を10秒間凍結"
+    },
+    "blackHole": {
+      "name": "ブラックホール",
+      "description": "車両を引き寄せる重力場を作る"
+    },
+    "thunderGod": {
+      "name": "雷神",
+      "description": "稲妻が全車両を襲う"
+    },
+    "inferno": {
+      "name": "インフェルノ",
+      "description": "画面全体を炎上させる"
+    },
+    "megaton": {
+      "name": "メガトン爆発",
+      "description": "画面をクリアする核爆発"
+    }
+  },
+  "help": {
+    "title": "Game Help & Guide",
+    "search": "Search help...",
+    "basics": {
+      "title": "Game Basics",
+      "objective": "Game Objective",
+      "objectiveContent": "Destroy the target number of cars to complete each level.",
+      "controls": "Controls",
+      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+    },
+    "destroyers": {
+      "title": "Destroyers & Weapons",
+      "types": "Destroyer Types",
+      "typesContent": "Each destroyer has unique stats and abilities.",
+      "superSkills": "Super Skills",
+      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
+    },
+    "strategy": {
+      "title": "Strategy & Tips",
+      "scoring": "Scoring System",
+      "scoringContent": "Cars give positive points, bicycles give negative points.",
+      "progression": "Progression",
+      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+    },
+    "tips": {
+      "carTarget": "Each level has a specific car target",
+      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "levelProgression": "Complete levels to unlock new ones",
+      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
+      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
+      "continuousMovement": "Hold to move continuously",
+      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
+      "damageDesc": "Damage: How much damage each shot deals",
+      "specialDesc": "Special: Unique abilities like piercing or area damage",
+      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "uniqueSuper": "Each destroyer has a unique super skill",
+      "superPower": "Super skills can clear entire screens",
+      "carsPositive": "Cars give positive points",
+      "bicyclesNegative": "Bicycles give negative points",
+      "comboMultiplier": "Combo hits increase multiplier",
+      "weeklyCompetition": "Weekly scores compete on leaderboard",
+      "completeLevels": "Complete levels to unlock new ones",
+      "earnCoins": "Earn coins to buy new destroyers",
+      "purchaseSkills": "Purchase super skills for destroyers",
+      "weeklyLeaderboards": "Compete on weekly leaderboards"
+    }
+  },
+  "audio": {
+    "title": "Audio Settings",
+    "masterVolume": "Master Volume",
+    "soundEffects": "Sound Effects",
+    "backgroundMusic": "Background Music",
+    "unmuteAudio": "Unmute Audio"
+  },
+  "achievements": {
+    "title": "Achievement Unlocked!"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "スタンダード",
+      "description": "バランスの取れた基本デストロイヤー"
+    },
+    "double": {
+      "name": "ダブルショット",
+      "description": "2つの弾丸を同時発射"
+    },
+    "spread": {
+      "name": "スプレッドショット",
+      "description": "弾丸を拡散発射"
+    },
+    "mega": {
+      "name": "メガデストロイヤー",
+      "description": "エリアダメージを持つ強力な弾"
+    },
+    "hyper": {
+      "name": "ハイパースピード",
+      "description": "超高速連射"
+    },
+    "laser": {
+      "name": "レーザービーム",
+      "description": "連続レーザーダメージ"
+    },
+    "sniper": {
+      "name": "スナイパー",
+      "description": "高ダメージの精密射撃"
+    },
+    "plasma": {
+      "name": "プラズマキャノン",
+      "description": "スプラッシュダメージのエネルギー弾"
+    },
+    "frost": {
+      "name": "フロストブラスター",
+      "description": "車両を凍結し減速させる"
+    },
+    "gravity": {
+      "name": "グラビティガン",
+      "description": "車両を引き寄せる"
+    },
+    "lightning": {
+      "name": "ライトニングストーム",
+      "description": "車両間で連鎖する雷"
+    },
+    "ferrara": {
+      "name": "フェラーラインフェルノ",
+      "description": "火炎ダメージの燃える弾丸"
+    },
+    "nuke": {
+      "name": "ニュークリアデストロイヤー",
+      "description": "大規模爆発ダメージ"
+    }
+  },
+  "accessibility": {
+    "title": "アクセシビリティ",
+    "description": "より良いアクセシビリティのために体験をカスタマイズ",
+    "shortcut": {
+      "skipToMain": "メインコンテンツにスキップ"
+    },
+    "tooltipText": "より良いユーザー体験のためにアクセシビリティ設定をカスタマイズ",
+    "motionTitle": "モーションとアニメーション",
+    "motionDescription": "アニメーションとモーション効果を制御",
+    "reduceMotion": "モーションを減らす",
+    "reduceMotionDesc": "アニメーションと遷移を最小限に抑える",
+    "visualTitle": "視覚設定",
+    "visualDescription": "より良い視認性のために視覚要素を調整",
+    "highContrast": "ハイコントラスト",
+    "highContrastDesc": "より良い読みやすさのためにコントラストを上げる",
+    "largeText": "大きなテキスト",
+    "largeTextDesc": "アプリ全体でテキストサイズを大きくする",
+    "colorBlindSupport": "色覚サポート",
+    "colorBlindSupportDesc": "色覚異常のために色を最適化",
+    "navigationTitle": "ナビゲーションと制御",
+    "navigationDescription": "キーボードとナビゲーションオプション",
+    "keyboardNavigation": "高度なキーボードナビゲーション",
+    "keyboardNavigationDesc": "キーボードショートカットでアプリをナビゲート",
+    "focusIndicators": "フォーカスインジケーター",
+    "focusIndicatorsDesc": "フォーカスされた要素を明確にハイライト"
+  },
+  "accessories": {
+    "hat": "帽子",
+    "cape": "マント",
+    "wings": "翼",
+    "armor": "鎧",
+    "glasses": "メガネ",
+    "helmet": "ヘルメット",
+    "scope": "スコープ",
+    "mohawk": "モヒカン",
+    "scarf": "スカーフ",
+    "antenna": "アンテナ",
+    "crown": "王冠",
+    "mask": "マスク"
+  }
+}

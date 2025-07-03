@@ -1,0 +1,392 @@
+{
+  "game": {
+    "title": "CAR DESTROYER",
+    "version": "Versiunea {version}",
+    "target": "Țintă: {target}",
+    "score": "Scor: {score}",
+    "time": "Timp: {time}s",
+    "lives": "Vieți: {lives}",
+    "levelComplete": "Nivelul {level} completat!",
+    "levelFailed": "Nivel eșuat!",
+    "backToMenu": "Înapoi la meniu",
+    "gameOver": "Joc terminat!",
+    "noLivesLeft": "Nu mai ai vieți!",
+    "versionMismatch": {
+      "title": "Actualizare disponibilă",
+      "description": "O nouă versiune a jocului este disponibilă ({version}). Te rog reîncarcă pagina pentru a obține cele mai noi funcții.",
+      "reload": "Reîncarcă acum",
+      "later": "Mai târziu",
+      "currentVersion": "Folosești versiunea {version}",
+      "newFeatures": "Funcții noi"
+    },
+    "retry": "Încearcă din nou",
+    "playLevel": "Joacă nivelul {level}",
+    "won": "AI CÂȘTIGAT!",
+    "lost": "AI PIERDUT!"
+  },
+  "intro": {
+    "pressToStart": "Apasă orice tastă pentru a începe"
+  },
+  "menu": {
+    "welcome": "Bun venit",
+    "guest": "Oaspete",
+    "weeklyScore": "Scor săptămânal",
+    "playButton": "Joacă",
+    "shopButton": "Magazin",
+    "leaderboardButton": "Clasament",
+    "instructionsButton": "Cum să joci",
+    "changeAccountButton": "Schimbă contul",
+    "changePinButton": "Schimbă PIN",
+    "createAccountButton": "Creează cont",
+    "namePrompt": "Cum ai vrea să fii numit?"
+  },
+  "account": {
+    "createTitle": "Creează cont",
+    "createDescription": "Creează cont nou:",
+    "loginTitle": "Autentificare",
+    "loginDescription": "Autentifică-te cu contul existent:",
+    "nameInputPlaceholder": "Numele jucătorului (max. 15 caractere)",
+    "createPinPrompt": "Creează un PIN de 4 cifre:",
+    "enterPinPrompt": "Introdu PIN-ul tău:",
+    "newPin": "PIN nou:",
+    "pinBenefits": {
+      "crossDevice": "Joacă pe mai multe dispozitive cu același cont"
+    }
+  },
+  "pin": {
+    "delete": "Șterge",
+    "message": "Introdu PIN-ul tău curent:"
+  },
+  "levelSelect": {
+    "title": "Selectează nivel",
+    "locked": "Blocat",
+    "lockedMessage": "Nivelul {level} nu este încă deblocat."
+  },
+  "shop": {
+    "title": "Magazin",
+    "selected": "Selectat",
+    "buy": "Cumpără",
+    "select": "Selectează",
+    "superSkillPurchased": "Super abilitate {skill} cumpărată!",
+    "fireRate": "Rată de foc",
+    "damage": "Daune",
+    "special": "Special",
+    "superSkill": "Super abilitate",
+    "activatesAfter": "Se activează după {hits} lovituri",
+    "availableDestroyers": "Distrugători disponibili",
+    "yourCollection": "Colecția ta"
+  },
+  "leaderboard": {
+    "title": "Clasament săptămânal",
+    "weekPeriod": "{period}",
+    "loading": "Se încarcă clasamentul...",
+    "player": "Jucător",
+    "loadMore": "Încarcă mai mult",
+    "weeklyChampionTitle": "{count} Titlu{count, plural, =1 {} other {ri}} de Campion Săptămânal",
+    "points": "pct"
+  },
+  "instructions": {
+    "title": "Cum să joci",
+    "controlsMobile": "Controale (Mobil)",
+    "controlsDesktop": "Controale (Desktop)",
+    "tapLeft": "Atinge partea stângă a ecranului pentru a vira la stânga.",
+    "tapRight": "Atinge partea dreaptă a ecranului pentru a vira la dreapta.",
+    "tapCenter": "Atinge centrul ecranului pentru a trage.",
+    "left": "Stânga",
+    "shoot": "Trage",
+    "right": "Dreapta",
+    "arrowKeyLeft": "Săgeata stânga: Virează la stânga.",
+    "arrowKeyRight": "Săgeata dreapta: Virează la dreapta.",
+    "spacebar": "Bara de spațiu: Trage.",
+    "gameGoal": "Obiectivul jocului",
+    "destroyCars": "Distruge numărul țintă de mașini pentru a completa nivelul.",
+    "avoidBicycles": "Evită să lovesti bicicletele! Aceasta dă puncte negative.",
+    "leaderboardWeekly": "Clasamentul arată punctele câștigate în săptămâna calendaristică curentă.",
+    "shopDestroyer": "Magazin și Distrugători",
+    "collectCoins": "Colectează monede completând cu succes niveluri.",
+    "buyDestroyers": "Cumpără noi Distrugători din magazin cu arme și abilități unice.",
+    "destroyerStats": "Caracteristicile Distrugătorilor",
+    "fireRate": "Rată de foc: Cât de repede trage arma (1x = viteză normală)",
+    "damage": "Daune: Câte daune provoacă fiecare lovitură (1x = daune normale)",
+    "special": "Special: Abilități unice cum ar fi penetrarea, înghețarea sau daunele de zonă"
+  },
+  "destroyers": {
+    "standard": {
+      "name": "Distrugător Standard",
+      "description": "Focuri normale. Rata de foc: 1x | Daune: 1x | Special: Niciuna"
+    },
+    "double": {
+      "name": "Distrugător Dublu",
+      "description": "Foc dublu! Rata de foc: 1x | Daune: 1x | Special: 2 proiectile paralele"
+    },
+    "spread": {
+      "name": "Distrugător Răspândit",
+      "description": "Foc răspândit! Rata de foc: 0.8x | Daune: 0.8x | Special: 5 proiectile în evantai"
+    },
+    "mega": {
+      "name": "Mega Distrugător",
+      "description": "Foc triplu! Rata de foc: 0.9x | Daune: 1x | Special: 3 proiectile simultan"
+    },
+    "hyper": {
+      "name": "Hiper Distrugător",
+      "description": "Foc super rapid! Rata de foc: 3x | Daune: 0.7x | Special: Extrem de rapid"
+    },
+    "laser": {
+      "name": "Distrugător Laser",
+      "description": "Laser instantaneu! Rata de foc: 0.5x | Daune: 2x | Special: Penetrează toate țintele"
+    },
+    "sniper": {
+      "name": "Distrugător Lunetist",
+      "description": "Focuri de precizie! Rata de foc: 0.6x | Daune: 3x | Special: Cea mai mare daună individuală"
+    },
+    "plasma": {
+      "name": "Distrugător Plasmă",
+      "description": "Bile de plasmă ghidate! Rata de foc: 0.7x | Daune: 1.5x | Special: Țintire automată"
+    },
+    "frost": {
+      "name": "Distrugător de Gheață",
+      "description": "Valuri de gheață! Rata de foc: 0.8x | Daune: 1.2x | Special: Înghețe toate mașinile de pe drum timp de 5 secunde"
+    },
+    "gravity": {
+      "name": "Distrugător Gravitațional",
+      "description": "Câmpuri gravitaționale! Rata de foc: 0.6x | Daune: 1.8x | Special: Atrage inamicii"
+    },
+    "lightning": {
+      "name": "Distrugător Fulger",
+      "description": "Fulgere în lanț! Rata de foc: 0.7x | Daune: 2x | Special: Sare între ținte"
+    },
+    "nuke": {
+      "name": "Distrugător Nuclear",
+      "description": "Explozii nucleare! Rata de foc: 0.3x | Daune: 5x | Special: Daune masive de zonă"
+    },
+    "ferrara": {
+      "name": "Distrugător Ferrara",
+      "description": "Bile de foc! Rata de foc: 0.8x | Daune: 2x | Special: Arde timp de 3 secunde, distrugând vehiculele care trec"
+    }
+  },
+  "accessories": {
+    "hat": "Pălărie",
+    "cape": "Pelerină",
+    "wings": "Aripi",
+    "armor": "Armură",
+    "glasses": "Ochelari",
+    "helmet": "Cască",
+    "scope": "Lunetă",
+    "mohawk": "Mohican",
+    "scarf": "Fular",
+    "antenna": "Antenă",
+    "crown": "Coroană",
+    "mask": "Mască"
+  },
+  "errors": {
+    "loadingFailed": "Încărcare eșuată",
+    "unknownError": "Eroare necunoscută",
+    "authError": "Eroare de autentificare",
+    "levelNotSelected": "Eroare: Nivel neselectat.",
+    "invalidPin": "PIN invalid",
+    "connectionLost": "Conexiunea s-a pierdut",
+    "saveFailed": "Salvarea a eșuat"
+  },
+  "buttons": {
+    "ok": "OK",
+    "cancel": "Anulează",
+    "confirm": "Confirmă",
+    "continue": "Continuă"
+  },
+  "modal": {
+    "quitGame": "Ieși din joc?",
+    "quitGameMessage": "Vrei să te întorci la meniul principal? Progresul tău în acest nivel va fi pierdut și nicio viață nu va fi dedusă.",
+    "yesQuit": "Da, ieși",
+    "noContine": "Nu, continuă să joci",
+    "createPin": "Creează PIN"
+  },
+  "stats": {
+    "carsDestroyed": "Mașini Distruse",
+    "bikesHit": "Biciclete Lovite",
+    "pointsEarned": "Puncte Câștigate",
+    "coinsEarned": "Monede Câștigate",
+    "weeklyScore": "Scor Săptămânal"
+  },
+  "system": {
+    "loading": "Se încarcă...",
+    "migrationComplete": "Date migrate cu succes!",
+    "welcomeBack": "Bun venit înapoi!",
+    "missing": "lipsă",
+    "noLivesMessage": "Nu mai ai vieți. Mergi la meniul principal pentru a începe un joc nou.",
+    "chooseOption": "Alege o opțiune:",
+    "switchAccountDesc": "Deconectează-te și schimbă la alt cont. Progresul tău actual va fi salvat și poți reveni oricând cu numele și PIN-ul tău.",
+    "changeNameDesc": "Progresul, punctele și monedele tale vor fi păstrate. Doar numele jucătorului va fi schimbat. Această opțiune este plătită și limitată.",
+    "changePinDesc": "Schimbă-ți PIN-ul pentru securitate suplimentară. Trebuie să introduci PIN-ul tău curent.",
+    "costForChange": "Costul pentru această schimbare:",
+    "remainingChanges": "Mai ai {changes} schimbăr{plural} de nume după aceasta.",
+    "reloadPage": "Reîncarcă pagina",
+    "success": "Succes!",
+    "error": "Eroare",
+    "confirmPin": "Confirmă PIN",
+    "wrongPin": "PIN greșit",
+    "pinChanged": "PIN-ul tău a fost schimbat cu succes.",
+    "pinCreated": "PIN-ul tău a fost creat cu succes. Acum poți să te conectezi pe orice dispozitiv cu numele și PIN-ul tău!",
+    "pinError": "Nu s-a putut crea PIN-ul.",
+    "pinChangeError": "Nu s-a putut schimba PIN-ul.",
+    "pinVerifyError": "Nu s-a putut verifica PIN-ul.",
+    "accountOptions": "Opțiuni cont",
+    "switchAccount": "Schimbă contul",
+    "changeName": "Schimbă numele",
+    "loggedOut": "Deconectat",
+    "loggedOutMessage": "Ai fost deconectat cu succes. Poți să te conectezi din nou oricând cu numele și PIN-ul tău.",
+    "logoutError": "Deconectare eșuată.",
+    "confirmSwitchAccount": "Confirmare: Schimbi contul?",
+    "confirmSwitchMessage": "Vrei să te deconectezi și să schimbi la alt cont? Progresul tău actual va fi salvat și poți reveni oricând cu numele și PIN-ul tău.",
+    "yesSwitchAccount": "Da, schimbă contul",
+    "connectionError": "Eroare de conexiune",
+    "safariError": "Safari blochează conexiunea la Firebase. Folosește Chrome sau alt browser pentru o experiență mai bună.",
+    "invalidPinLength": "PIN-ul trebuie să aibă 4 cifre. Introdus: {length} cifre.",
+    "invalidPinFormat": "PIN-ul poate conține doar numere.",
+    "pinRequired": "PIN necesar",
+    "pinRequiredMessage": "Te rog introdu un PIN de 4 cifre.",
+    "accountLoadError": "Nu s-a putut crea/încărca contul.",
+    "invalidCredentials": "Te rog introdu un nume și un PIN de 4 cifre. (Nume: {name}, PIN: {pin} cifre)",
+    "invalidLoginCredentials": "Te rog introdu numele și PIN-ul tău. (Nume: {name}, PIN: {pin} cifre)",
+    "wrongPinForName": "PIN-ul introdus este incorect pentru acest nume.",
+    "accountSecureTitle": "Securizează contul",
+    "pinProtectTitle": "Activează protecția PIN!",
+    "noPinMessage": "Încă nu ai setat un PIN pentru contul tău. Cu un PIN poți:",
+    "pinBenefit1": "Juca pe orice dispozitiv (telefon, tabletă, PC)",
+    "pinBenefit2": "Proteja contul tău",
+    "pinBenefit3": "Te conecta oricând cu nume + PIN",
+    "pinBenefit4": "Nu pierde niciodată progresul",
+    "noPinWarning": "Fără PIN, contul tău este disponibil doar pe acest dispozitiv!",
+    "login": "Conectare",
+    "scoreSubmitError": "Nu s-a putut trimite scorul.",
+    "leaderboardLoadError": "Nu s-au putut încărca mai multe intrări din clasament.",
+    "leaderboardError": "Nu s-a putut încărca clasamentul.",
+    "versionOutdated": "Versiune învechită!",
+    "versionOutdatedMessage": "Trebuie să folosești ultima versiune pentru a juca. Te rog reîncarcă pagina.",
+    "newGame": "Joc nou!",
+    "newGameMessage": "Ai primit 5 vieți. {fee} puncte (50% din punctele ultimei tale runde) au fost deduse ca taxă din scorul tău total ({oldScore}). Scor nou: {newScore}. Mult noroc!",
+    "gameOverMessage": "Toate viețile pierdute. Scorul tău pentru această săptămână: {weekScore}. Puncte din această rundă: {sessionScore}. Rezultatul tău săptămânal a fost actualizat în clasament.",
+    "levelFailedMessage": "Ținta ({target} mașini) nu a fost atinsă. {destroyed} distruse. {lives} vieți rămase. Scor această săptămână: {weekScore}.",
+    "purchased": "Achiziționat!",
+    "purchasedMessage": "{destroyer} achiziționat și selectat.",
+    "notEnoughCoins": "Monede insuficiente",
+    "notEnoughCoinsMessage": "Ai nevoie de {cost} monede. Ai {coins}.",
+    "alreadyOwned": "Deja deținut",
+    "alreadyOwnedMessage": "{destroyer} este deja al tău.",
+    "limitReached": "Limită atinsă",
+    "nameChangeLimitReached": "Ai atins limita de schimbări de nume (3 schimbări).",
+    "nameChangeCoinsNeeded": "Ai nevoie de {cost} monede pentru schimbarea numelui. Ai {coins} monede. ({changes} schimbăr{plural} rămase)",
+    "currentName": "Numele tău curent:",
+    "noName": "Niciunul încă",
+    "newPlayerName": "Nume nou de jucător (max. 15 caractere)",
+    "changePlayerName": "Schimbă numele jucătorului",
+    "confirmChange": "Confirmă și schimbă",
+    "nameRequired": "Eroare: Nume necesar",
+    "nameRequiredMessage": "Te rog introdu un nume nou.",
+    "nameTooLong": "Eroare: Nume prea lung",
+    "nameTooLongMessage": "Numele poate avea max. 15 caractere.",
+    "nameUnchanged": "Info",
+    "nameUnchangedMessage": "Noul nume este același cu cel vechi. Nicio schimbare efectuată.",
+    "nameChanged": "Numele tău de jucător a fost schimbat în \"{name}\". {cost} monede au fost deduse.",
+    "howToPlayLives": "Vieți și Joc Nou",
+    "howToPlayLivesDesc1": "Începi cu 5 vieți. Dacă eșuezi un nivel, pierzi o viață.",
+    "howToPlayLivesDesc2": "Când toate viețile sunt epuizate (Game Over), poți începe un \"Joc Nou\". Aceasta restaurează 5 vieți. Ca taxă, 50% din punctele câștigate în ultima ta rundă (ultimele 5 vieți) vor fi deduse din scorul tău total (puncte din toate timpurile). Scorul tău săptămânal rămâne neafectat.",
+    "accountLocked": "Cont blocat",
+    "accountLockedMessage": "Prea multe încercări de conectare eșuate. Te rog încearcă din nou în {minutes} minute.",
+    "tooManyAttempts": "Prea multe încercări eșuate",
+    "wrongPinWithAttempts": "PIN greșit. Mai ai {remaining} încercări.",
+    "invalidPin": "PIN invalid",
+    "pinMustBeNumeric": "PIN-ul trebuie să conțină doar numere (0-9)",
+    "guest": {
+      "welcome": "Bine ați venit la Car Destroyer!",
+      "chooseMode": "Cum doriți să jucați?",
+      "guestMode": "Jucați ca oaspete",
+      "guestModeDesc": "Începeți imediat. Progresul dvs. este salvat doar pe acest dispozitiv.",
+      "accountMode": "Creați cont",
+      "accountModeDesc": "Creați un cont cu PIN pentru a juca pe mai multe dispozitive și a vă proteja progresul.",
+      "loginMode": "Conectați-vă cu PIN",
+      "loginModeDesc": "Aveți deja un cont? Conectați-vă cu numele și PIN-ul dvs.",
+      "enterName": "Cum ar trebui să vă numim?",
+      "namePlaceholder": "Introduceți numele dvs. (max. 15 caractere)",
+      "startPlaying": "Începeți să jucați",
+      "guestBenefits": "Ca oaspete puteți:",
+      "benefit1": "Juca toate nivelurile și colecta monede",
+      "benefit2": "Cumpăra distrugători și super abilități",
+      "benefit3": "Participa la clasamente săptămânale",
+      "benefit4": "Actualiza la cont PIN oricând",
+      "upgradeAnytime": "Puteți oricând actualiza la un cont PIN mai târziu pentru sincronizare între dispozitive!",
+      "nameTaken": "Nume deja luat",
+      "nameTakenMessage": "Numele \"{name}\" este deja folosit. Doriți să:",
+      "useSuggestion": "Folosiți \"{suggested}\"",
+      "upgradePrompt": "Actualizați contul",
+      "upgradePromptMessage": "Doriți să jucați pe mai multe dispozitive și să vă protejați progresul?",
+      "upgradeNow": "Adăugați PIN acum",
+      "upgradeSkip": "Poate mai târziu",
+      "upgradeBenefits": "Cu un PIN obțineți:",
+      "upgradeBenefit1": "✓ Jucați pe orice dispozitiv (telefon, tabletă, PC)",
+      "upgradeBenefit2": "✓ Securitate și backup pentru cont",
+      "upgradeBenefit3": "✓ Nu vă pierdeți niciodată progresul",
+      "upgradeBenefit4": "✓ Sincronizare perfectă între dispozitive",
+      "upgradeSuccess": "Cont actualizat!",
+      "upgradeSuccessMessage": "Contul dvs. de oaspete a fost actualizat! Acum vă puteți conecta pe orice dispozitiv cu \"{name}\" și PIN-ul dvs.",
+      "migrationInProgress": "Se actualizează contul..."
+    }
+  },
+  "superSkills": {
+    "title": "Super Abilități",
+    "description": "Se activează după 10 lovituri reușite",
+    "available": "Super abilitate gata!",
+    "charging": "Super abilitate: {current}/{required} lovituri",
+    "rapidFire": {
+      "name": "Foc Rapid",
+      "description": "Rată de foc triplă timp de 5 secunde"
+    },
+    "quadShot": {
+      "name": "Lovitură Cvadruplă",
+      "description": "Trage 4 proiectile deodată"
+    },
+    "megaSpread": {
+      "name": "Mega Împrăștiere",
+      "description": "Explozie la 360 de grade"
+    },
+    "barrage": {
+      "name": "Baraj",
+      "description": "Flux continuu de proiectile"
+    },
+    "timeWarp": {
+      "name": "Distorsiune Temporală",
+      "description": "Încetinește toate vehiculele timp de 5 secunde"
+    },
+    "deathRay": {
+      "name": "Rază a Morții",
+      "description": "Laser masiv care curăță tot ecranul"
+    },
+    "perfectShot": {
+      "name": "Lovitură Perfectă",
+      "description": "O lovitură distruge instantaneu 5 vehicule"
+    },
+    "plasmaStorm": {
+      "name": "Furtună de Plasmă",
+      "description": "Creează sfere de plasmă cu ghidare automată"
+    },
+    "absoluteZero": {
+      "name": "Zero Absolut",
+      "description": "Îngheață tot ecranul timp de 10 secunde"
+    },
+    "blackHole": {
+      "name": "Gaură Neagră",
+      "description": "Creează un puț gravitațional care atrage toate vehiculele"
+    },
+    "thunderGod": {
+      "name": "Zeul Tunetului",
+      "description": "Fulgerele lovesc toate vehiculele de pe ecran"
+    },
+    "megaton": {
+      "name": "Megatonă",
+      "description": "Explozie care curăță ecranul"
+    },
+    "inferno": {
+      "name": "Infern",
+      "description": "Creează pereți de foc pe toate drumurile"
+    }
+  }
+}
