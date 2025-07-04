@@ -461,5 +461,14 @@
     "antenna": "アンテナ",
     "crown": "王冠",
     "mask": "マスク"
+  },
+  "themes": {
+    "cityLights": "シティライト",
+    "sandstorms": "砂嵐",
+    "iceWorld": "氷の世界",
+    "neonCity": "ネオンシティ",
+    "industrialDistrict": "工業地区",
+    "wasteland": "荒れ地",
+    "volcanicZone": "火山地帯"
   }
 }

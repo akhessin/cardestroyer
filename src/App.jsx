@@ -6645,7 +6645,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
   // Define level themes with accurate gameplay environments
   const LEVEL_THEMES = [
     { 
-      name: "Stadtlichter", 
+      name: "cityLights", 
       levels: [1, 2, 3, 4, 5], 
       color: "blue", 
       bgClass: "from-blue-600 to-blue-900",
@@ -6654,7 +6654,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-blue-600/20 to-blue-900/20"
     },
     { 
-      name: "Sandstürme", 
+      name: "sandstorms", 
       levels: [6, 7, 8, 9, 10], 
       color: "orange", 
       bgClass: "from-orange-600 to-red-700",
@@ -6663,7 +6663,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-orange-600/20 to-red-700/20"
     },
     { 
-      name: "Eiswelt", 
+      name: "iceWorld", 
       levels: [11, 12, 13, 14, 15], 
       color: "cyan", 
       bgClass: "from-cyan-400 to-blue-600",
@@ -6672,7 +6672,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-cyan-400/20 to-blue-600/20"
     },
     { 
-      name: "Neon City", 
+      name: "neonCity", 
       levels: [16, 17, 18, 19, 20], 
       color: "purple", 
       bgClass: "from-purple-600 to-pink-600",
@@ -6681,7 +6681,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-purple-600/20 to-pink-600/20"
     },
     { 
-      name: "Fabrikviertel", 
+      name: "industrialDistrict", 
       levels: [21, 22, 23, 24, 25], 
       color: "gray", 
       bgClass: "from-gray-600 to-gray-800",
@@ -6690,7 +6690,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-gray-600/20 to-gray-800/20"
     },
     { 
-      name: "Ödnis", 
+      name: "wasteland", 
       levels: [26, 27, 28, 29, 30], 
       color: "red", 
       bgClass: "from-red-600 to-red-900",
@@ -6699,7 +6699,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       gradient: "from-red-600/20 to-red-900/20"
     },
     { 
-      name: "Vulkanzone", 
+      name: "volcanicZone", 
       levels: [31, 32, 33, 34, 35], 
       color: "orange", 
       bgClass: "from-orange-500 to-red-800",
@@ -6791,7 +6791,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${theme.gradient} backdrop-blur-sm border ${theme.borderClass} flex items-center justify-center text-2xl`}>
                     {theme.icon}
                   </div>
-                  <h3 className="text-2xl font-bold text-white">{theme.name}</h3>
+                  <h3 className="text-2xl font-bold text-white">{t(`themes.${theme.name}`)}</h3>
                 </div>
 
                 {/* Theme Levels Grid - Centered */}

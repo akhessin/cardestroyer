@@ -480,5 +480,14 @@
     "antenna": "Antenna",
     "crown": "Crown",
     "mask": "Mask"
+  },
+  "themes": {
+    "cityLights": "City Lights",
+    "sandstorms": "Sandstorms",
+    "iceWorld": "Ice World",
+    "neonCity": "Neon City",
+    "industrialDistrict": "Industrial District",
+    "wasteland": "Wasteland",
+    "volcanicZone": "Volcanic Zone"
   }
 }

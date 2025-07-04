@@ -479,5 +479,14 @@
     "antenna": "Antena",
     "crown": "Corona",
     "mask": "Máscara"
+  },
+  "themes": {
+    "cityLights": "Luces de Ciudad",
+    "sandstorms": "Tormentas de Arena",
+    "iceWorld": "Mundo de Hielo",
+    "neonCity": "Ciudad Neón",
+    "industrialDistrict": "Distrito Industrial",
+    "wasteland": "Tierra Baldía",
+    "volcanicZone": "Zona Volcánica"
   }
 }

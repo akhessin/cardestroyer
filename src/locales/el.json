@@ -461,5 +461,14 @@
     "antenna": "Κεραία",
     "crown": "Στέμμα",
     "mask": "Μάσκα"
+  },
+  "themes": {
+    "cityLights": "Φώτα Πόλης",
+    "sandstorms": "Αμμοθύελλες",
+    "iceWorld": "Κόσμος Πάγου",
+    "neonCity": "Νέον Πόλη",
+    "industrialDistrict": "Βιομηχανική Περιοχή",
+    "wasteland": "Ερημιά",
+    "volcanicZone": "Ηφαιστειακή Ζώνη"
   }
 }

@@ -461,5 +461,14 @@
     "antenna": "Antenă",
     "crown": "Coroană",
     "mask": "Mască"
+  },
+  "themes": {
+    "cityLights": "Lumini ale Orașului",
+    "sandstorms": "Furtuni de Nisip",
+    "iceWorld": "Lumea Gheții",
+    "neonCity": "Orașul Neon",
+    "industrialDistrict": "Districtul Industrial",
+    "wasteland": "Pustietate",
+    "volcanicZone": "Zona Vulcanică"
   }
 }

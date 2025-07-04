@@ -479,5 +479,14 @@
     "antenna": "Antenne",
     "crown": "Couronne",
     "mask": "Masque"
+  },
+  "themes": {
+    "cityLights": "Lumières de la Ville",
+    "sandstorms": "Tempêtes de Sable",
+    "iceWorld": "Monde de Glace",
+    "neonCity": "Ville Néon",
+    "industrialDistrict": "Quartier Industriel",
+    "wasteland": "Terres Désolées",
+    "volcanicZone": "Zone Volcanique"
   }
 }

@@ -461,5 +461,14 @@
     "antenna": "天线",
     "crown": "皇冠",
     "mask": "面具"
+  },
+  "themes": {
+    "cityLights": "城市之光",
+    "sandstorms": "沙尘暴",
+    "iceWorld": "冰雪世界",
+    "neonCity": "霓虹城市",
+    "industrialDistrict": "工业区",
+    "wasteland": "荒地",
+    "volcanicZone": "火山地带"
   }
 }

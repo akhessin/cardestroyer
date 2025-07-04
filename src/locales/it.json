@@ -461,5 +461,14 @@
     "antenna": "Antenna",
     "crown": "Corona",
     "mask": "Maschera"
+  },
+  "themes": {
+    "cityLights": "Luci della Città",
+    "sandstorms": "Tempeste di Sabbia",
+    "iceWorld": "Mondo di Ghiaccio",
+    "neonCity": "Città Neon",
+    "industrialDistrict": "Distretto Industriale",
+    "wasteland": "Landa Desolata",
+    "volcanicZone": "Zona Vulcanica"
   }
 }
