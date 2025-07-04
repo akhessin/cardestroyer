@@ -6487,7 +6487,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       score: 0,
       carsDestroyed: 0,
       time: Math.floor(gameRefs.gameTimeMsRef.current / 1000),
-      lives: playerLives
+      lives: playerLives,
+      superSkillHits: 0
     });
     
     // Animation frame ref for cleanup
@@ -6508,7 +6509,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           score: gameRefs.scoreRef.current,
           carsDestroyed: gameRefs.carsDestroyedRef.current,
           time: Math.max(0, timeSeconds), // Ensure never negative
-          lives: playerLives // Lives don't change during game
+          lives: playerLives, // Lives don't change during game
+          superSkillHits: gameRefs.superSkillHitsRef ? gameRefs.superSkillHitsRef.current : 0
         });
         
         // Continue the loop
@@ -6574,18 +6576,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           {/* Super Skill */}
           {hasSuperSkill && (
             <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-              <Sparkles className={`w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 ${superSkillProgress.ready ? 'text-purple-400 animate-pulse' : 'text-purple-600'}`} />
+              <Sparkles className={`w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 ${displayValues.superSkillHits >= superSkillProgress.required ? 'text-purple-400 animate-pulse' : 'text-purple-600'}`} />
               <div className="flex flex-col items-start">
                 <span className="hidden lg:inline text-xs text-gray-400 uppercase tracking-wider mb-1">{t('superSkills.title')}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-12 md:w-20 h-1.5 md:h-2 bg-gray-700 rounded-full overflow-hidden">
                     <div 
-                      className={`h-full transition-all duration-300 ${superSkillProgress.ready ? 'bg-purple-400 animate-pulse' : 'bg-purple-600'}`}
-                      style={{ width: `${(superSkillProgress.hits / superSkillProgress.required) * 100}%` }}
+                      className={`h-full transition-all duration-300 ${displayValues.superSkillHits >= superSkillProgress.required ? 'bg-purple-400 animate-pulse' : 'bg-purple-600'}`}
+                      style={{ width: `${(displayValues.superSkillHits / superSkillProgress.required) * 100}%` }}
                     />
                   </div>
                   <span className="hidden md:inline text-xs font-bold tabular-nums text-purple-400">
-                    {superSkillProgress.hits}/{superSkillProgress.required}
+                    {displayValues.superSkillHits}/{superSkillProgress.required}
                   </span>
                 </div>
               </div>
@@ -6632,7 +6634,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       gameRefs={{
         scoreRef,
         carsDestroyedRef,
-        gameTimeMsRef
+        gameTimeMsRef,
+        superSkillHitsRef
       }}
       onQuit={handleQuitGameRequest} 
       t={t} 

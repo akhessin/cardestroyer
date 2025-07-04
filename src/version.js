@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.73';
+export const APP_VERSION = '1.2.74';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.74',
+    date: '2025-07-04',
+    changes: [
+      'Fixed super skill progress tracking to update in real-time',
+      'Super skill hit counter now updates immediately when cars are destroyed',
+      'Progress bar fills smoothly as hits accumulate',
+      'Super skill UI only appears when destroyer has purchased super skill',
+      'Added real-time synchronization for super skill progress display'
+    ]
+  },
   {
     version: '1.2.73',
     date: '2025-07-04',
