@@ -284,19 +284,19 @@
     }
   },
   "help": {
-    "title": "Game Help & Guide",
+    "title": "Ayuda y Guía del Juego",
     "search": "Search help...",
     "basics": {
-      "title": "Game Basics",
-      "objective": "Game Objective",
-      "objectiveContent": "Destroy the target number of cars to complete each level.",
-      "controls": "Controls",
-      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+      "title": "Conceptos Básicos del Juego",
+      "objective": "Objetivo del Juego",
+      "objectiveContent": "Destruye el número objetivo de autos para completar cada nivel.",
+      "controls": "Controles",
+      "controlsContent": "Usa las teclas de flecha o los controles táctiles para moverte y disparar."
     },
     "destroyers": {
       "title": "Destroyers & Weapons",
-      "types": "Destroyer Types",
-      "typesContent": "Each destroyer has unique stats and abilities.",
+      "types": "Tipos de Destructores",
+      "typesContent": "Cada destructor tiene estadísticas y habilidades únicas.",
       "superSkills": "Super Skills",
       "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
     },
@@ -305,11 +305,11 @@
       "scoring": "Scoring System",
       "scoringContent": "Cars give positive points, bicycles give negative points.",
       "progression": "Progression",
-      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+      "progressionContent": "Completa niveles para desbloquear nuevos y ganar monedas para mejoras."
     },
     "tips": {
-      "carTarget": "Each level has a specific car target",
-      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "carTarget": "Cada nivel tiene un objetivo específico de autos",
+      "bicyclePenalty": "Destruir bicicletas reduce tu puntuación",
       "levelProgression": "Complete levels to unlock new ones",
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
@@ -318,14 +318,14 @@
       "damageDesc": "Damage: How much damage each shot deals",
       "specialDesc": "Special: Unique abilities like piercing or area damage",
       "chargeSuper": "Hit 10 cars to charge your super skill",
-      "uniqueSuper": "Each destroyer has a unique super skill",
+      "uniqueSuper": "Cada destructor tiene una súper habilidad única",
       "superPower": "Super skills can clear entire screens",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
       "weeklyCompetition": "Weekly scores compete on leaderboard",
       "completeLevels": "Complete levels to unlock new ones",
-      "earnCoins": "Earn coins to buy new destroyers",
+      "earnCoins": "Gana monedas para comprar nuevos destructores",
       "purchaseSkills": "Purchase super skills for destroyers",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }

@@ -570,7 +570,7 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
   return (
     <GlassCard variant="dark" className="max-w-md mx-auto p-6 space-y-6 animate-slide-up">
       <div className="text-center">
-        <h2 className="text-3xl font-bungee bg-gradient-accent bg-clip-text text-transparent mb-2 animate-bounce-in">
+        <h2 className="text-3xl font-bungee bg-gradient-primary bg-clip-text text-transparent mb-2 animate-bounce-in">
           {t('system.guest.enterName')}
         </h2>
           </div>
@@ -6631,7 +6631,7 @@ const MarkCarGraphic = React.memo(() => {
 });
 
 // Enhanced Kid-Friendly Level Select Component
-const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer, t, onNavigateToShop }) => {
+const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer, t, onNavigateToShop, onManualLanguageChange }) => {
   
   // Define level themes with accurate gameplay environments
   const LEVEL_THEMES = [
@@ -6714,7 +6714,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
         <h1 className="text-3xl font-bold text-white text-center flex-1">
           {t('levelSelect.title')}
         </h1>
-        <div className="w-20"></div>
+        <LanguageSelector onManualChange={onManualLanguageChange} />
       </div>
 
       {/* Progress at Top */}
@@ -6818,7 +6818,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                           {isUnlocked ? (
                             <div className="text-center">
                               <div className="flex items-center justify-center space-x-1 bg-black/20 rounded-md px-2 py-1">
-                                <span className="text-xs font-semibold">Ziel:</span>
+                                <span className="text-xs font-semibold">{t('levelSelect.target')}:</span>
                                 <span className="text-sm">🚗</span>
                                 <span className="text-sm font-bold">{target}</span>
                               </div>
@@ -8529,27 +8529,40 @@ const App = () => {
     );
   };
 
-  const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => (
-    <div className="flex flex-col bg-gradient-dark" style={{height: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)'}}>
-      <div className="w-full flex items-center justify-between p-3 md:p-4 flex-shrink-0 glass-dark shadow-2xl sticky top-0 z-50" style={{paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`}}>
-          <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
-            {t('buttons.back')}
-          </Button3D>
-        <h2 className="text-2xl md:text-3xl font-bungee font-bold text-white text-center truncate px-2"
-            style={{ 
-              textShadow: '2px 2px 0px #FF4757, 4px 4px 0px rgba(255, 71, 87, 0.3)',
-              filter: 'drop-shadow(0 0 10px rgba(255, 71, 87, 0.4))'
-            }}>{title}</h2>
-        <div className="pr-2">
-          <LanguageSelector onManualChange={setIsManualLanguageChange} />
+  const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
+    const headerRef = useRef(null);
+    const [headerHeight, setHeaderHeight] = useState(0);
+
+    useEffect(() => {
+      if (headerRef.current) {
+        setHeaderHeight(headerRef.current.offsetHeight);
+      }
+    }, []);
+
+    return (
+      <div className="flex flex-col bg-gradient-dark" style={{height: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)'}}>
+        <div ref={headerRef} className="w-full flex items-center justify-between p-3 md:p-4 flex-shrink-0 glass-dark shadow-2xl fixed top-0 left-0 right-0 z-50" style={{paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`, WebkitTransform: 'translateZ(0)'}}>
+            <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
+              {t('buttons.back')}
+            </Button3D>
+          <h2 className="text-2xl md:text-3xl font-bungee font-bold text-white text-center truncate px-2"
+              style={{ 
+                textShadow: '2px 2px 0px #FF4757, 4px 4px 0px rgba(255, 71, 87, 0.3)',
+                filter: 'drop-shadow(0 0 10px rgba(255, 71, 87, 0.4))'
+              }}>{title}</h2>
+          <div className="pr-2">
+            <LanguageSelector onManualChange={setIsManualLanguageChange} />
+          </div>
+        </div>
+        <div style={{paddingTop: headerHeight || 60}}>
+          {screenSpecificContent}
+          <div className={`overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} style={{WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', WebkitTransform: 'translateZ(0)', height: `calc(100dvh - ${headerHeight || 60}px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`}}>
+            {children}
+          </div>
         </div>
       </div>
-      {screenSpecificContent}
-      <div className={`flex-grow overflow-y-auto w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} style={{WebkitOverflowScrolling: 'touch'}}>
-        {children}
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderScreen = () => {
     // Comprehensive loading state - prevents all flickers during startup
@@ -8658,7 +8671,7 @@ const App = () => {
                 <div className="fixed top-4 right-4 z-50">
                 <LanguageSelector onManualChange={setIsManualLanguageChange} />
               </div>
-                <div className="mt-16 md:mt-24 mb-6 px-4">
+                <div className="mt-8 md:mt-12 mb-6 px-4">
                   <h1 
                     className="relative inline-block w-full text-center"
                   >
@@ -8993,6 +9006,7 @@ const App = () => {
           onNavigateToShop={() => setCurrentScreen('shop')}
           selectedDestroyer={DESTROYERS_DATA.find(d => d.id === playerData.selectedDestroyer)}
           t={t}
+          onManualLanguageChange={setIsManualLanguageChange}
         />;
       case 'game': {
         // Translations already checked above - show game immediately

@@ -102,7 +102,7 @@
     "specialNo": "Keine",
     "hasSpecialYes": "JA!",
     "hasSpecialNo": "NEIN",
-    "forSuperPower": "für Super-Power!",
+    "forSuperPower": "für Superkraft!",
     "required": "benötigt",
     "purchaseSuccess": "Kauf erfolgreich!"
   },
@@ -132,7 +132,7 @@
     "destroyCars": "Zerstöre die angegebene Anzahl Autos, um das Level zu schaffen.",
     "avoidBicycles": "Vermeide es, Fahrräder zu treffen! Das gibt Minuspunkte.",
     "leaderboardWeekly": "Die Bestenliste zeigt die in der aktuellen Kalenderwoche erzielten Punkte.",
-    "shopDestroyer": "Shop & Destroyer",
+    "shopDestroyer": "Laden & Zerstörer",
     "collectCoins": "Sammle Münzen, indem du Level erfolgreich abschließt.",
     "buyDestroyers": "Kaufe im Shop neue Destroyer mit einzigartigen Waffen und Fähigkeiten.",
     "destroyerStats": "Zerstörer-Eigenschaften",
@@ -148,7 +148,7 @@
     "notEnoughCoins": "Nicht genug Münzen"
   },
   "buttons": {
-    "ok": "OK",
+    "ok": "In Ordnung",
     "cancel": "Abbrechen",
     "back": "Zurück",
     "close": "Schließen"
@@ -173,7 +173,7 @@
     "title": "Spielhilfe & Anleitung",
     "search": "Hilfe durchsuchen...",
     "basics": {
-      "title": "Spiel-Grundlagen",
+      "title": "Spielgrundlagen",
       "objective": "Spielziel",
       "objectiveContent": "Zerstöre die Zielmenge an Autos, um jedes Level abzuschließen.",
       "controls": "Steuerung",

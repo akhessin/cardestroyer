@@ -482,7 +482,7 @@ const IntroAnimation = ({ onComplete }) => {
           
           // Create title with layered shadow effect
           // Use system-ui font as per production site
-          ctx.font = `400 ${Math.min(120, cssWidth / 8)}px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`; 
+          ctx.font = `700 ${Math.min(120, cssWidth / 8)}px Bungee, cursive`; 
           ctx.textAlign = 'center'; 
           
           // Draw multiple shadow layers for depth

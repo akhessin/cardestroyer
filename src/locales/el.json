@@ -129,7 +129,7 @@
     "levelNotSelected": "Σφάλμα: Δεν επιλέχθηκε επίπεδο."
   },
   "buttons": {
-    "ok": "OK",
+    "ok": "Εντάξει",
     "cancel": "Ακύρωση",
     "back": "Πίσω",
     "close": "Κλείσιμο"
@@ -265,19 +265,19 @@
     }
   },
   "help": {
-    "title": "Game Help & Guide",
+    "title": "Βοήθεια & Οδηγός Παιχνιδιού",
     "search": "Search help...",
     "basics": {
-      "title": "Game Basics",
-      "objective": "Game Objective",
-      "objectiveContent": "Destroy the target number of cars to complete each level.",
-      "controls": "Controls",
-      "controlsContent": "Use arrow keys or tap controls to move and shoot."
+      "title": "Βασικά του Παιχνιδιού",
+      "objective": "Στόχος του Παιχνιδιού",
+      "objectiveContent": "Καταστρέψτε τον αριθμό στόχο αυτοκινήτων για να ολοκληρώσετε κάθε επίπεδο.",
+      "controls": "Χειρισμοί",
+      "controlsContent": "Χρησιμοποιήστε τα βελάκια ή τα χειριστήρια αφής για να κινηθείτε και να πυροβολήσετε."
     },
     "destroyers": {
       "title": "Destroyers & Weapons",
-      "types": "Destroyer Types",
-      "typesContent": "Each destroyer has unique stats and abilities.",
+      "types": "Τύποι Καταστροφέων",
+      "typesContent": "Κάθε καταστροφέας έχει μοναδικά στατιστικά και ικανότητες.",
       "superSkills": "Super Skills",
       "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
     },
@@ -286,11 +286,11 @@
       "scoring": "Scoring System",
       "scoringContent": "Cars give positive points, bicycles give negative points.",
       "progression": "Progression",
-      "progressionContent": "Complete levels to unlock new ones and earn coins for upgrades."
+      "progressionContent": "Ολοκληρώστε επίπεδα για να ξεκλειδώσετε νέα και να κερδίσετε νομίσματα για αναβαθμίσεις."
     },
     "tips": {
-      "carTarget": "Each level has a specific car target",
-      "bicyclePenalty": "Destroying bicycles reduces your score",
+      "carTarget": "Κάθε επίπεδο έχει συγκεκριμένο στόχο αυτοκινήτων",
+      "bicyclePenalty": "Η καταστροφή ποδηλάτων μειώνει τη βαθμολογία σας",
       "levelProgression": "Complete levels to unlock new ones",
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
@@ -299,14 +299,14 @@
       "damageDesc": "Damage: How much damage each shot deals",
       "specialDesc": "Special: Unique abilities like piercing or area damage",
       "chargeSuper": "Hit 10 cars to charge your super skill",
-      "uniqueSuper": "Each destroyer has a unique super skill",
+      "uniqueSuper": "Κάθε καταστροφέας έχει μοναδική σούπερ ικανότητα",
       "superPower": "Super skills can clear entire screens",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
       "weeklyCompetition": "Weekly scores compete on leaderboard",
       "completeLevels": "Complete levels to unlock new ones",
-      "earnCoins": "Earn coins to buy new destroyers",
+      "earnCoins": "Κερδίστε νομίσματα για να αγοράσετε νέους καταστροφείς",
       "purchaseSkills": "Purchase super skills for destroyers",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
     }
