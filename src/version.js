@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.71';
+export const APP_VERSION = '1.2.73';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.73',
+    date: '2025-07-04',
+    changes: [
+      'Rebuilt gameplay header from scratch with real-time updates',
+      'Fixed Ziel (target) counter not updating when cars are hit',
+      'Fixed Zeit (time) showing 31s instead of 30s initially',
+      'Fixed timer not counting down every second',
+      'Fixed Punkte (score) not updating immediately',
+      'Implemented 60fps real-time display updates for all game values',
+      'Removed throttled UI updates for instant responsiveness'
+    ]
+  },
   {
     version: '1.2.71',
     date: '2025-07-04',

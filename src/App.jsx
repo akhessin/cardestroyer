@@ -3644,11 +3644,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, initialTime, playerLives, onAbortRequest, gameInstanceKey, destroyersData, playerData }) => {
   const { t } = useTranslation();
   const canvasRef = useRef(null);
-  const [uiGameState, setUiGameState] = useState({ score: 0, time: initialTime, target: initialTarget, carsDestroyed: 0, lives: playerLives });
+  // Removed uiGameState - now using real-time updates in GameHeader
   const [gameResult, setGameResult] = useState(null); // 'win' or 'lose'
   const [superSkillProgress, setSuperSkillProgress] = useState({ hits: 0, required: 10, ready: false });
   const scoreRef = useRef(0); const carsDestroyedRef = useRef(0); const gameTimeMsRef = useRef(initialTime * 1000);
-  const lastUiUpdateRef = useRef({ time: initialTime, score: 0, carsDestroyed: 0 });
   const playerFixedStats = useRef({ 
     width: 50, 
     height: 30, 
@@ -4067,7 +4066,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     lastCssDimensions.current = { width: cssDisplayWidth, height: cssDisplayHeight };
   }, [level]);
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0;  setUiGameState({ score: 0, time: initialTime, target: targetCarsForLevelRef.current, carsDestroyed: 0, lives: playerLives }); }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
   useEffect(() => { const handleKeyDown = (e) => { keysPressedRef.current[e.key] = true; }; const handleKeyUp = (e) => { keysPressedRef.current[e.key] = false; }; window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp); return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); }; }, []);
   
@@ -4203,15 +4202,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       if (!gameEndedRef.current) {
         gameTimeMsRef.current -= deltaTimeMs;
         const remainingSeconds = Math.max(0, Math.ceil(gameTimeMsRef.current / 1000));
-        // Only update UI state if values have changed to reduce re-renders
-        if (lastUiUpdateRef.current.time !== remainingSeconds || 
-            lastUiUpdateRef.current.score !== scoreRef.current || 
-            lastUiUpdateRef.current.carsDestroyed !== carsDestroyedRef.current) {
-          lastUiUpdateRef.current = { time: remainingSeconds, score: scoreRef.current, carsDestroyed: carsDestroyedRef.current };
-          if (isMountedRef.current) {
-            setUiGameState(prev => ({ ...prev, time: remainingSeconds, score: scoreRef.current, carsDestroyed: carsDestroyedRef.current }));
-          }
-        }
+        // UI updates now handled by GameHeader component with its own animation loop
         if (gameTimeMsRef.current <= 0) {
           gameTimeMsRef.current = 0;
           if (!gameEndedRef.current) {
@@ -6480,96 +6471,140 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   }, [level, selectedDestroyerId, onGameEnd, initialTarget, initialTime, activateSuperSkill, createVehicleHitEffect, destroyerData.projectileColor, destroyerData.projectileSize, destroyerData.weaponType, destroyersData, fireRate, superSkillEnabled]);
   const handleQuitGameRequest = () => { gamePausedRef.current = true; onAbortRequest(() => { gamePausedRef.current = false; if (!gameEndedRef.current && animationFrameIdRef.current === null && internalLoopRef.current) { lastTimestampRef.current = performance.now(); animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); }}); };
 
-  const GameUI = React.memo(({ gameState, onQuit, t, superSkillProgress, hasSuperSkill, selectedDestroyerId }) => (
-    <div className="flex items-center justify-between w-full px-2 py-1 sm:p-2 md:p-3 bg-gradient-to-b from-gray-900/95 to-gray-800/90 backdrop-blur-sm text-white rounded-t-lg text-xs sm:text-sm md:text-base shadow-2xl z-10 border-t border-gray-700">
-      {/* Adaptive Layout - Centered content with exit button on right */}
-      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 flex-1 justify-center">
-        {/* Target */}
-        <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-          <Target className="w-4 h-4 md:w-5 md:h-5 text-yellow-400 mr-1 md:mr-2" />
-          <div className="flex flex-col md:block">
-            <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.target').split(':')[0]}:</span>
-          <span className="font-bold tabular-nums text-yellow-400">{gameState.carsDestroyed}/{gameState.target}</span>
-        </div>
-      </div>
+  // New Real-time Game Header Component
+  const GameHeader = ({ 
+    gameRefs, 
+    onQuit, 
+    t, 
+    superSkillProgress, 
+    hasSuperSkill, 
+    selectedDestroyerId,
+    playerLives,
+    targetCarsForLevel
+  }) => {
+    // Local state for real-time updates
+    const [displayValues, setDisplayValues] = useState({
+      score: 0,
+      carsDestroyed: 0,
+      time: Math.floor(gameRefs.gameTimeMsRef.current / 1000),
+      lives: playerLives
+    });
+    
+    // Animation frame ref for cleanup
+    const animationFrameRef = useRef(null);
+    
+    useEffect(() => {
+      let isRunning = true;
       
-        {/* Time */}
-        <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-          <CalendarClock className="w-4 h-4 md:w-5 md:h-5 text-blue-400 mr-1 md:mr-2" />
-          <div className="flex flex-col md:block">
-            <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.time').split(':')[0]}:</span>
-          <span className="font-bold tabular-nums text-blue-400">{gameState.time}s</span>
-        </div>
-      </div>
+      // Real-time update loop - runs at 60fps
+      const updateDisplay = () => {
+        if (!isRunning) return;
+        
+        // Calculate exact time remaining (floor for display)
+        const timeSeconds = Math.floor(gameRefs.gameTimeMsRef.current / 1000);
+        
+        // Update all values from refs
+        setDisplayValues({
+          score: gameRefs.scoreRef.current,
+          carsDestroyed: gameRefs.carsDestroyedRef.current,
+          time: Math.max(0, timeSeconds), // Ensure never negative
+          lives: playerLives // Lives don't change during game
+        });
+        
+        // Continue the loop
+        animationFrameRef.current = requestAnimationFrame(updateDisplay);
+      };
       
-        {/* Lives */}
-        <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-          <div className="flex items-center">
-            <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-2">{t('game.lives').split(':')[0]}:</span>
-            <div className="flex">
-          {[...Array(5)].map((_, i) => (
-                <Heart key={i} className={`w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 ${i < gameState.lives ? 'text-red-500 fill-current' : 'text-gray-600'}`} />
-          ))}
-        </div>
-            <span className="hidden lg:inline ml-2 font-bold tabular-nums text-red-400">{gameState.lives}/5</span>
-        </div>
-      </div>
+      // Start the update loop
+      updateDisplay();
       
-        {/* Score */}
-        <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-          <Star className="w-4 h-4 md:w-5 md:h-5 text-green-400 fill-current mr-1 md:mr-2" />
-          <div className="flex flex-col md:block">
-            <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.score').split(':')[0]}:</span>
-          <span className="font-bold tabular-nums text-green-400">{gameState.score}</span>
-        </div>
-      </div>
-      
-        {/* Super Skill */}
-      {hasSuperSkill && (
+      // Cleanup
+      return () => {
+        isRunning = false;
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
+      };
+    }, [gameRefs, playerLives]);
+    
+    return (
+      <div className="flex items-center justify-between w-full px-2 py-1 sm:p-2 md:p-3 bg-gradient-to-b from-gray-900/95 to-gray-800/90 backdrop-blur-sm text-white rounded-t-lg text-xs sm:text-sm md:text-base shadow-2xl z-10 border-t border-gray-700">
+        {/* Adaptive Layout - Centered content with exit button on right */}
+        <div className="flex items-center gap-2 sm:gap-3 md:gap-4 flex-1 justify-center">
+          {/* Target */}
           <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-            <Sparkles className={`w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 ${superSkillProgress.ready ? 'text-purple-400 animate-pulse' : 'text-purple-600'}`} />
-            <div className="flex flex-col items-start">
-              <span className="hidden lg:inline text-xs text-gray-400 uppercase tracking-wider mb-1">{t('superSkills.title')}</span>
-              <div className="flex items-center gap-2">
-                <div className="w-12 md:w-20 h-1.5 md:h-2 bg-gray-700 rounded-full overflow-hidden">
-                <div 
-                  className={`h-full transition-all duration-300 ${superSkillProgress.ready ? 'bg-purple-400 animate-pulse' : 'bg-purple-600'}`}
-                  style={{ width: `${(superSkillProgress.hits / superSkillProgress.required) * 100}%` }}
-                />
-              </div>
-                <span className="hidden md:inline text-xs font-bold tabular-nums text-purple-400">
-                {superSkillProgress.hits}/{superSkillProgress.required}
-              </span>
+            <Target className="w-4 h-4 md:w-5 md:h-5 text-yellow-400 mr-1 md:mr-2" />
+            <div className="flex flex-col md:block">
+              <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.target').split(':')[0]}:</span>
+              <span className="font-bold tabular-nums text-yellow-400">{displayValues.carsDestroyed}/{targetCarsForLevel}</span>
             </div>
           </div>
+          
+          {/* Time */}
+          <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
+            <CalendarClock className="w-4 h-4 md:w-5 md:h-5 text-blue-400 mr-1 md:mr-2" />
+            <div className="flex flex-col md:block">
+              <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.time').split(':')[0]}:</span>
+              <span className="font-bold tabular-nums text-blue-400">{displayValues.time}s</span>
+            </div>
+          </div>
+          
+          {/* Lives */}
+          <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
+            <div className="flex items-center">
+              <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-2">{t('game.lives').split(':')[0]}:</span>
+              <div className="flex">
+                {[...Array(5)].map((_, i) => (
+                  <Heart key={i} className={`w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 ${i < displayValues.lives ? 'text-red-500 fill-current' : 'text-gray-600'}`} />
+                ))}
+              </div>
+              <span className="hidden lg:inline ml-2 font-bold tabular-nums text-red-400">{displayValues.lives}/5</span>
+            </div>
+          </div>
+          
+          {/* Score */}
+          <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
+            <Star className="w-4 h-4 md:w-5 md:h-5 text-green-400 fill-current mr-1 md:mr-2" />
+            <div className="flex flex-col md:block">
+              <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.score').split(':')[0]}:</span>
+              <span className="font-bold tabular-nums text-green-400">{displayValues.score}</span>
+            </div>
+          </div>
+          
+          {/* Super Skill */}
+          {hasSuperSkill && (
+            <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
+              <Sparkles className={`w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 ${superSkillProgress.ready ? 'text-purple-400 animate-pulse' : 'text-purple-600'}`} />
+              <div className="flex flex-col items-start">
+                <span className="hidden lg:inline text-xs text-gray-400 uppercase tracking-wider mb-1">{t('superSkills.title')}</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-12 md:w-20 h-1.5 md:h-2 bg-gray-700 rounded-full overflow-hidden">
+                    <div 
+                      className={`h-full transition-all duration-300 ${superSkillProgress.ready ? 'bg-purple-400 animate-pulse' : 'bg-purple-600'}`}
+                      style={{ width: `${(superSkillProgress.hits / superSkillProgress.required) * 100}%` }}
+                    />
+                  </div>
+                  <span className="hidden md:inline text-xs font-bold tabular-nums text-purple-400">
+                    {superSkillProgress.hits}/{superSkillProgress.required}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+        
+        {/* Quit Button */}
+        <button 
+          onClick={onQuit} 
+          title={t('game.backToMenu')} 
+          className="ml-2 p-1.5 sm:p-2 md:p-2.5 bg-red-600/80 hover:bg-red-700 rounded-md md:rounded-lg shadow-lg transition-all duration-150 hover:scale-105 border border-red-500/50 backdrop-blur-sm flex-shrink-0 flex items-center gap-1 md:gap-2"
+        > 
+          <LogOut className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" />
+          <span className="hidden sm:inline text-xs md:text-sm font-medium">{t('game.exitGame')}</span>
+        </button>
       </div>
-      
-      {/* Quit Button */}
-      <button 
-        onClick={onQuit} 
-        title={t('game.backToMenu')} 
-        className="ml-2 p-1.5 sm:p-2 md:p-2.5 bg-red-600/80 hover:bg-red-700 rounded-md md:rounded-lg shadow-lg transition-all duration-150 hover:scale-105 border border-red-500/50 backdrop-blur-sm flex-shrink-0 flex items-center gap-1 md:gap-2"
-      > 
-        <LogOut className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" />
-        <span className="hidden sm:inline text-xs md:text-sm font-medium">{t('game.exitGame')}</span>
-      </button>
-    </div>
-  ), (prevProps, nextProps) => {
-    return prevProps.gameState.carsDestroyed === nextProps.gameState.carsDestroyed &&
-      prevProps.gameState.target === nextProps.gameState.target &&
-      prevProps.gameState.time === nextProps.gameState.time &&
-      prevProps.gameState.lives === nextProps.gameState.lives &&
-      prevProps.gameState.score === nextProps.gameState.score &&
-      prevProps.onQuit === nextProps.onQuit &&
-      prevProps.t === nextProps.t &&
-      prevProps.hasSuperSkill === nextProps.hasSuperSkill &&
-      prevProps.selectedDestroyerId === nextProps.selectedDestroyerId &&
-      prevProps.superSkillProgress?.hits === nextProps.superSkillProgress?.hits &&
-      prevProps.superSkillProgress?.required === nextProps.superSkillProgress?.required &&
-      prevProps.superSkillProgress?.ready === nextProps.superSkillProgress?.ready;
-  });
+    );
+  };
   
   const TouchControls = React.memo(() => (
     <div className="absolute left-0 right-0 h-24 flex z-20 pointer-events-none" style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 5px)' }} >
@@ -6593,13 +6628,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   
   return ( <div className="flex flex-col w-full h-full relative">
     <div className="w-full px-2 sm:px-4">
-    <GameUI 
-      gameState={uiGameState} 
+    <GameHeader 
+      gameRefs={{
+        scoreRef,
+        carsDestroyedRef,
+        gameTimeMsRef
+      }}
       onQuit={handleQuitGameRequest} 
       t={t} 
       superSkillProgress={superSkillProgress}
       hasSuperSkill={hasSuperSkill}
       selectedDestroyerId={selectedDestroyerId}
+      playerLives={playerLives}
+      targetCarsForLevel={targetCarsForLevelRef.current}
     />
     </div>
     <canvas ref={canvasRef} className="bg-gray-900 border-4 border-gray-700 rounded-b-lg shadow-2xl w-full flex-1 min-h-0" style={{ transform: 'translateZ(0)' }} ></canvas>
