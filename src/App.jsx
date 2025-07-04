@@ -9626,7 +9626,7 @@ const App = () => {
   }, [currentScreen]);
   
   return (
-    <div className="App bg-gradient-dark w-screen h-screen text-white selection:bg-red-500 selection:text-white overflow-hidden fixed inset-0">
+    <div className="App bg-gradient-dark w-full min-h-screen text-white selection:bg-red-500 selection:text-white">
       <Modal isOpen={modal.isOpen} title={modal.title} onClose={modal.onClose} actions={modal.actions}> {modal.content} </Modal>
       
       {/* Toast Notifications */}
@@ -9708,7 +9708,7 @@ const App = () => {
       />
       
       {/* Main Content with ID for skip link */}
-      <main id="main-content" tabIndex="-1" className="flex-1 overflow-hidden">
+      <main id="main-content" tabIndex="-1" className="min-h-screen">
         {renderScreen()}
       </main>
       

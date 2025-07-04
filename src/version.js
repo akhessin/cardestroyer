@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.62';
+export const APP_VERSION = '1.2.63';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.63',
+    date: '2025-07-04',
+    changes: [
+      'Fixed Safari mobile black screen by removing fixed positioning',
+      'Fixed intro animation visibility on Safari mobile',
+      'Removed overflow-hidden from main app container',
+      'Changed main app layout to use flexbox instead of fixed positioning',
+      'Fixed scroll reset issues caused by fixed positioning conflicts'
+    ]
+  },
   {
     version: '1.2.62',
     date: '2025-07-04',

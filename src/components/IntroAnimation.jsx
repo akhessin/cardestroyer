@@ -728,7 +728,7 @@ const IntroAnimation = ({ onComplete }) => {
   };
   
   return (
-    <div className="fixed inset-0 bg-black flex items-center justify-center z-[100] cursor-pointer" onClick={hSI}>
+    <div className="w-full h-screen bg-black flex items-center justify-center cursor-pointer relative overflow-hidden" onClick={hSI}>
       <canvas 
         ref={canvasRef} 
         className="block w-full h-full"
