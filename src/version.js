@@ -1,9 +1,27 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.63';
+export const APP_VERSION = '1.2.65';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.65',
+    date: '2025-07-04',
+    changes: [
+      // Add your changes here
+    ]
+  },
+  {
+    version: '1.2.64',
+    date: '2025-07-04',
+    changes: [
+      'Fixed constant re-renders on shop, leaderboard, and help pages for Safari mobile',
+      'Replaced setTimeout scroll handler with requestAnimationFrame for better performance',
+      'Removed debug logging that was triggering unnecessary re-renders',
+      'Optimized leaderboard data fetching to prevent multiple state updates',
+      'Fixed scroll position being reset on Safari mobile'
+    ]
+  },
   {
     version: '1.2.63',
     date: '2025-07-04',

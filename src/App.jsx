@@ -7752,7 +7752,7 @@ const App = () => {
   }, [currentScreen, userId, playerData?.guestUUID, showModal, closeModal]);
 
   const checkAndAwardWeeklyChampion = useCallback(async () => { if (!userId) return;  const currentWeekId = getWeekId(); const systemStateRef = doc(db, getSystemStateDocPath()); let lastProcessedWeek = ''; try { const systemStateSnap = await getDoc(systemStateRef); if (systemStateSnap.exists()) lastProcessedWeek = systemStateSnap.data().lastProcessedChampionWeek || ''; } catch (e) { console.error("Error fetching system state:", e); return; } const prevWeekId = getPreviousWeekId(currentWeekId); if (!prevWeekId || prevWeekId === currentWeekId || prevWeekId > currentWeekId) return;  if (prevWeekId <= lastProcessedWeek) return;  try { await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return;  const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return;  } }); const qLeaderboard = query(collection(db, getLeaderboardCollectionPath(prevWeekId)), orderBy("totalScore", "desc"), limit(1)); const prevWeekScoresSnapshot = await getDocs(qLeaderboard); if (!prevWeekScoresSnapshot.empty) { const winnerData = prevWeekScoresSnapshot.docs[0].data();  const winnerId = prevWeekScoresSnapshot.docs[0].id;  await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return; const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return; } const playerTrophyRef = doc(db, getPlayerTrophyDocPath(winnerId)); const currentTrophySnap = await transaction.get(playerTrophyRef); let newTrophyCount = (currentTrophySnap.data()?.trophies || 0) + 1; transaction.set(championDocRef, { userId: winnerId, name: winnerData.name, totalScore: winnerData.totalScore, awardedAt: serverTimestamp() }); transaction.set(playerTrophyRef, { userId: winnerId, name: winnerData.name, trophies: newTrophyCount, lastAwardedWeekId: prevWeekId }, { merge: true }); transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); if (winnerId === userId) { setPlayerData(prev => ({...prev, lastKnownTrophies: newTrophyCount})); setPlayerTrophiesMap(prevMap => ({...prevMap, [winnerId]: newTrophyCount })); } }); } else { await setDoc(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); } } catch (error) { console.error("Error in champion award process:", error); } }, [userId, setPlayerData]);
-  useEffect(() => { if (userId) checkAndAwardWeeklyChampion(); }, [userId, checkAndAwardWeeklyChampion, currentScreen]);
+  useEffect(() => { if (userId) checkAndAwardWeeklyChampion(); }, [userId, checkAndAwardWeeklyChampion]);
 
   const handlePlayButtonClick = async () => {
     // Check version before allowing gameplay
@@ -8542,54 +8542,52 @@ const App = () => {
     
     // Safari-specific scroll position maintenance
     useEffect(() => {
-      console.log('🔍 DEBUG - Scroll container effect:', {
-        isSafari,
-        hasScrollContainer: !!scrollContainerRef.current,
-        containerDimensions: scrollContainerRef.current ? {
-          scrollHeight: scrollContainerRef.current.scrollHeight,
-          clientHeight: scrollContainerRef.current.clientHeight,
-          scrollTop: scrollContainerRef.current.scrollTop
-        } : null
-      });
-      
       if (!isSafari || !scrollContainerRef.current) return;
       
       const container = scrollContainerRef.current;
-      let scrollTimeout;
+      let isScrolling = false;
+      let rafId = null;
       
       const handleScroll = () => {
-        const currentScrollTop = container.scrollTop;
-        const previousScrollTop = lastScrollPositionRef.current;
+        // Cancel any pending animation frame
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+        }
         
-        console.log('🔍 DEBUG - Scroll Event:', {
-          currentScrollTop,
-          previousScrollTop,
-          scrollHeight: container.scrollHeight,
-          clientHeight: container.clientHeight,
-          isAtTop: currentScrollTop === 0,
-          wasScrolledBefore: previousScrollTop > 0
-        });
-        
-        lastScrollPositionRef.current = currentScrollTop;
-        
-        // Clear any existing timeout
-        clearTimeout(scrollTimeout);
-        
-        // Set a new timeout to check scroll position
-        scrollTimeout = setTimeout(() => {
-          if (container.scrollTop === 0 && lastScrollPositionRef.current > 0) {
-            console.log('🔍 DEBUG - Safari forced scroll to top detected! Restoring position:', lastScrollPositionRef.current);
-            // Safari forced scroll to top - restore position
+        // Use requestAnimationFrame for better performance
+        rafId = requestAnimationFrame(() => {
+          const currentScrollTop = container.scrollTop;
+          lastScrollPositionRef.current = currentScrollTop;
+          
+          // Only restore if we detect an unexpected jump to top
+          if (!isScrolling && currentScrollTop === 0 && lastScrollPositionRef.current > 100) {
             container.scrollTop = lastScrollPositionRef.current;
           }
-        }, 100);
+        });
+      };
+      
+      const handleTouchStart = () => {
+        isScrolling = true;
+      };
+      
+      const handleTouchEnd = () => {
+        // Delay resetting the flag to avoid false positives
+        setTimeout(() => {
+          isScrolling = false;
+        }, 300);
       };
       
       container.addEventListener('scroll', handleScroll, { passive: true });
+      container.addEventListener('touchstart', handleTouchStart, { passive: true });
+      container.addEventListener('touchend', handleTouchEnd, { passive: true });
       
       return () => {
         container.removeEventListener('scroll', handleScroll);
-        clearTimeout(scrollTimeout);
+        container.removeEventListener('touchstart', handleTouchStart);
+        container.removeEventListener('touchend', handleTouchEnd);
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+        }
       };
     }, [isSafari]);
     
@@ -8655,13 +8653,6 @@ const App = () => {
   };
 
   const renderScreen = () => {
-    console.log('🔍 DEBUG - renderScreen called:', {
-      currentScreen,
-      translationLoading,
-      isInitializing,
-      isLoadingAuth,
-      isLoadingData
-    });
     
     // Comprehensive loading state - prevents all flickers during startup
     if (translationLoading || isInitializing) {
@@ -9591,39 +9582,7 @@ const App = () => {
   }
 
   // Debug logging for Safari mobile issues
-  useEffect(() => {
-    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    
-    console.log('🔍 DEBUG - Browser Info:', {
-      isSafari,
-      isIOS,
-      userAgent: navigator.userAgent,
-      windowDimensions: { width: window.innerWidth, height: window.innerHeight },
-      screenDimensions: { width: screen.width, height: screen.height },
-      devicePixelRatio: window.devicePixelRatio,
-      currentScreen,
-      viewportMeta: document.querySelector('meta[name="viewport"]')?.content
-    });
-    
-    // Log main app container dimensions after render
-    setTimeout(() => {
-      const appDiv = document.querySelector('.App');
-      if (appDiv) {
-        const computed = window.getComputedStyle(appDiv);
-        const rect = appDiv.getBoundingClientRect();
-        console.log('🔍 DEBUG - App Container:', {
-          dimensions: { width: rect.width, height: rect.height },
-          position: computed.position,
-          overflow: computed.overflow,
-          display: computed.display,
-          visibility: computed.visibility,
-          backgroundColor: computed.backgroundColor,
-          hasContent: appDiv.innerHTML.length > 0
-        });
-      }
-    }, 100);
-  }, [currentScreen]);
+  // Removed debug logging that was causing re-renders
   
   return (
     <div className="App bg-gradient-dark w-full min-h-screen text-white selection:bg-red-500 selection:text-white">
