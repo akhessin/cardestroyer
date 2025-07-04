@@ -214,7 +214,14 @@
       "earnCoins": "Earn coins to buy new destroyers",
       "purchaseSkills": "Purchase super skills for destroyers",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "Game Rules",
+    "objective": "Objective",
+    "scoring": "Scoring",
+    "destroyerStats": "Destroyer Stats",
+    "progressShop": "Progress & Shop",
+    "noResults": "No help topics found for your search.",
+    "clearSearch": "Clear search"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

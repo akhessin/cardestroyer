@@ -275,7 +275,7 @@
       "controlsContent": "Folosește tastele săgeți sau controalele tactile pentru a te mișca și a trage."
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "Distrugători și Arme",
       "types": "Tipuri de Distrugători",
       "typesContent": "Fiecare distrugător are statistici și abilități unice.",
       "superSkills": "Super Skills",
@@ -295,21 +295,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "Rata de Foc: Cât de repede trage arma",
+      "damageDesc": "Daune: Cât de mult damage face fiecare lovitură",
+      "specialDesc": "Special: Abilități unice precum străpungere sau daune de zonă",
+      "chargeSuper": "Lovește 10 mașini pentru a încărca super abilitatea ta",
       "uniqueSuper": "Fiecare distrugător are o super abilitate unică",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "Super abilitățile pot curăța ecrane întregi",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "Scorurile săptămânale concurează în clasament",
+      "completeLevels": "Completează niveluri pentru a debloca altele noi",
       "earnCoins": "Câștigă monede pentru a cumpăra noi distrugători",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "Cumpără super abilități pentru distrugători",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "Reguli de Joc",
+    "objective": "Obiectiv",
+    "scoring": "Punctaj",
+    "destroyerStats": "Statistici Distrugători",
+    "progressShop": "Progres și Magazin",
+    "noResults": "Nu s-au găsit subiecte de ajutor pentru căutarea ta.",
+    "clearSearch": "Șterge căutarea"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

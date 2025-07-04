@@ -294,7 +294,7 @@
       "controlsContent": "Usa las teclas de flecha o los controles táctiles para moverte y disparar."
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "Destructores y Armas",
       "types": "Tipos de Destructores",
       "typesContent": "Cada destructor tiene estadísticas y habilidades únicas.",
       "superSkills": "Super Skills",
@@ -314,21 +314,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "Cadencia de fuego: Qué tan rápido dispara el arma",
+      "damageDesc": "Daño: Cuánto daño hace cada disparo",
+      "specialDesc": "Especial: Habilidades únicas como perforación o daño de área",
+      "chargeSuper": "Golpea 10 autos para cargar tu súper habilidad",
       "uniqueSuper": "Cada destructor tiene una súper habilidad única",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "Las súper habilidades pueden limpiar pantallas enteras",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "Las puntuaciones semanales compiten en la tabla de clasificación",
+      "completeLevels": "Completa niveles para desbloquear nuevos",
       "earnCoins": "Gana monedas para comprar nuevos destructores",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "Compra súper habilidades para destructores",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "Reglas del Juego",
+    "objective": "Objetivo",
+    "scoring": "Puntuación",
+    "destroyerStats": "Estadísticas de Destructores",
+    "progressShop": "Progreso y Tienda",
+    "noResults": "No se encontraron temas de ayuda para tu búsqueda.",
+    "clearSearch": "Borrar búsqueda"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

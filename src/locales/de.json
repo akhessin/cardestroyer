@@ -214,7 +214,14 @@
       "earnCoins": "Verdiene Münzen, um neue Zerstörer zu kaufen",
       "purchaseSkills": "Kaufe Super-Fähigkeiten für Zerstörer",
       "weeklyLeaderboards": "Tritt in wöchentlichen Bestenlisten an"
-    }
+    },
+    "gameRules": "Spielregeln",
+    "objective": "Ziel",
+    "scoring": "Punktewertung",
+    "destroyerStats": "Zerstörer-Eigenschaften",
+    "progressShop": "Fortschritt & Laden",
+    "noResults": "Keine Hilfethemen für deine Suche gefunden.",
+    "clearSearch": "Suche löschen"
   },
   "achievements": {
     "title": "Erfolg freigeschaltet!"

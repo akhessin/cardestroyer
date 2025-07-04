@@ -275,7 +275,7 @@
       "controlsContent": "Usa i tasti freccia o i controlli touch per muoverti e sparare."
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "Distruttori e Armi",
       "types": "Tipi di Distruttori",
       "typesContent": "Ogni distruttore ha statistiche e abilità uniche.",
       "superSkills": "Super Skills",
@@ -295,21 +295,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "Cadenza di fuoco: Quanto velocemente spara l'arma",
+      "damageDesc": "Danno: Quanto danno infligge ogni colpo",
+      "specialDesc": "Speciale: Abilità uniche come perforazione o danno ad area",
+      "chargeSuper": "Colpisci 10 auto per caricare la tua super abilità",
       "uniqueSuper": "Ogni distruttore ha una super abilità unica",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "Le super abilità possono ripulire interi schermi",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "I punteggi settimanali competono nella classifica",
+      "completeLevels": "Completa i livelli per sbloccarne di nuovi",
       "earnCoins": "Guadagna monete per comprare nuovi distruttori",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "Acquista super abilità per i distruttori",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "Regole del Gioco",
+    "objective": "Obiettivo",
+    "scoring": "Punteggio",
+    "destroyerStats": "Statistiche Distruttori",
+    "progressShop": "Progresso e Negozio",
+    "noResults": "Nessun argomento di aiuto trovato per la tua ricerca.",
+    "clearSearch": "Cancella ricerca"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

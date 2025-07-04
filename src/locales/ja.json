@@ -275,7 +275,7 @@
       "controlsContent": "矢印キーまたはタッチコントロールを使用して移動と射撃を行います。"
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "デストロイヤーと武器",
       "types": "デストロイヤーの種類",
       "typesContent": "各デストロイヤーには独自のステータスと能力があります。",
       "superSkills": "Super Skills",
@@ -295,21 +295,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "発射速度：武器の発射速度",
+      "damageDesc": "ダメージ：各ショットが与えるダメージ量",
+      "specialDesc": "特殊：貫通や範囲ダメージなどの特殊能力",
+      "chargeSuper": "10台の車を撃ってスーパースキルをチャージ",
       "uniqueSuper": "各デストロイヤーには独自のスーパースキルがあります",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "スーパースキルは画面全体をクリアできます",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "週間スコアはリーダーボードで競います",
+      "completeLevels": "レベルをクリアして新しいレベルをアンロック",
       "earnCoins": "コインを獲得して新しいデストロイヤーを購入します",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "デストロイヤー用のスーパースキルを購入",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "ゲームルール",
+    "objective": "目的",
+    "scoring": "スコアリング",
+    "destroyerStats": "デストロイヤーのステータス",
+    "progressShop": "進行とショップ",
+    "noResults": "検索に一致するヘルプトピックが見つかりません。",
+    "clearSearch": "検索をクリア"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

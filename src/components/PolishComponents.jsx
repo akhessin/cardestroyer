@@ -229,11 +229,11 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
     },
     {
       id: 'gameplay',
-      title: '🎯 ' + (t ? t('instructions.gameGoal') : 'Game Rules'),
+      title: '🎯 ' + (t ? t('help.gameRules') : 'Game Rules'),
       color: 'text-green-400',
       content: [
         {
-          subtitle: t ? t('instructions.gameGoal') : 'Objective',
+          subtitle: t ? t('help.objective') : 'Objective',
           items: [
             '🚗 ' + (t ? t('instructions.destroyCars') : 'Destroy the target number of cars to complete levels'),
             '🚲 ' + (t ? t('instructions.avoidBicycles') : 'Avoid hitting bicycles - they give negative points'),
@@ -241,7 +241,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
           ]
         },
         {
-          subtitle: t ? t('stats.pointsEarned') : 'Scoring',
+          subtitle: t ? t('help.scoring') : 'Scoring',
           items: [
             '✅ ' + (t ? t('help.tips.carsPositive') : 'Cars give positive points'),
             '❌ ' + (t ? t('help.tips.bicyclesNegative') : 'Bicycles give negative points'),
@@ -256,7 +256,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
       color: 'text-purple-400',
       content: [
         {
-          subtitle: t ? t('help.destroyers.types') : 'Destroyer Stats',
+          subtitle: t ? t('help.destroyerStats') : 'Destroyer Stats',
           items: [
             '💨 ' + (t ? t('help.tips.fireRateDesc') : 'Fire Rate: How fast the weapon shoots'),
             '💥 ' + (t ? t('help.tips.damageDesc') : 'Damage: How much damage each shot deals'),
@@ -275,7 +275,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
     },
     {
       id: 'progression',
-      title: '💰 ' + (t ? t('help.strategy.title') : 'Progress & Shop'),
+      title: '💰 ' + (t ? t('help.progressShop') : 'Progress & Shop'),
       color: 'text-yellow-400',
       content: [
         {

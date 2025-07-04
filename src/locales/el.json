@@ -275,7 +275,7 @@
       "controlsContent": "Χρησιμοποιήστε τα βελάκια ή τα χειριστήρια αφής για να κινηθείτε και να πυροβολήσετε."
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "Καταστροφείς & Όπλα",
       "types": "Τύποι Καταστροφέων",
       "typesContent": "Κάθε καταστροφέας έχει μοναδικά στατιστικά και ικανότητες.",
       "superSkills": "Super Skills",
@@ -295,21 +295,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "Ρυθμός Πυρός: Πόσο γρήγορα πυροβολεί το όπλο",
+      "damageDesc": "Ζημιά: Πόση ζημιά προκαλεί κάθε βολή",
+      "specialDesc": "Ειδικό: Μοναδικές ικανότητες όπως διάτρηση ή ζημιά περιοχής",
+      "chargeSuper": "Χτυπήστε 10 αυτοκίνητα για να φορτίσετε τη σούπερ ικανότητά σας",
       "uniqueSuper": "Κάθε καταστροφέας έχει μοναδική σούπερ ικανότητα",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "Οι σούπερ ικανότητες μπορούν να καθαρίσουν ολόκληρες οθόνες",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "Οι εβδομαδιαίες βαθμολογίες ανταγωνίζονται στον πίνακα κατάταξης",
+      "completeLevels": "Ολοκληρώστε επίπεδα για να ξεκλειδώσετε νέα",
       "earnCoins": "Κερδίστε νομίσματα για να αγοράσετε νέους καταστροφείς",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "Αγοράστε σούπερ ικανότητες για καταστροφείς",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "Κανόνες Παιχνιδιού",
+    "objective": "Στόχος",
+    "scoring": "Βαθμολογία",
+    "destroyerStats": "Στατιστικά Καταστροφέων",
+    "progressShop": "Πρόοδος & Κατάστημα",
+    "noResults": "Δεν βρέθηκαν θέματα βοήθειας για την αναζήτησή σας.",
+    "clearSearch": "Καθαρισμός αναζήτησης"
   },
   "achievements": {
     "title": "Achievement Unlocked!"

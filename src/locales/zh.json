@@ -275,7 +275,7 @@
       "controlsContent": "使用方向键或触摸控制来移动和射击。"
     },
     "destroyers": {
-      "title": "Destroyers & Weapons",
+      "title": "毁灭者与武器",
       "types": "毁灭者类型",
       "typesContent": "每个毁灭者都有独特的属性和能力。",
       "superSkills": "Super Skills",
@@ -295,21 +295,28 @@
       "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
       "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
       "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Fire Rate: How fast the weapon shoots",
-      "damageDesc": "Damage: How much damage each shot deals",
-      "specialDesc": "Special: Unique abilities like piercing or area damage",
-      "chargeSuper": "Hit 10 cars to charge your super skill",
+      "fireRateDesc": "射速：武器射击的速度",
+      "damageDesc": "伤害：每次射击造成的伤害",
+      "specialDesc": "特殊：独特能力，如穿透或范围伤害",
+      "chargeSuper": "击中10辆车来充能你的超级技能",
       "uniqueSuper": "每个毁灭者都有独特的超级技能",
-      "superPower": "Super skills can clear entire screens",
+      "superPower": "超级技能可以清空整个屏幕",
       "carsPositive": "Cars give positive points",
       "bicyclesNegative": "Bicycles give negative points",
       "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Weekly scores compete on leaderboard",
-      "completeLevels": "Complete levels to unlock new ones",
+      "weeklyCompetition": "每周分数在排行榜上竞争",
+      "completeLevels": "完成关卡以解锁新关卡",
       "earnCoins": "赚取金币来购买新的毁灭者",
-      "purchaseSkills": "Purchase super skills for destroyers",
+      "purchaseSkills": "为毁灭者购买超级技能",
       "weeklyLeaderboards": "Compete on weekly leaderboards"
-    }
+    },
+    "gameRules": "游戏规则",
+    "objective": "目标",
+    "scoring": "得分",
+    "destroyerStats": "毁灭者属性",
+    "progressShop": "进度与商店",
+    "noResults": "没有找到符合您搜索的帮助主题。",
+    "clearSearch": "清除搜索"
   },
   "achievements": {
     "title": "Achievement Unlocked!"
