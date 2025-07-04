@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.70';
+export const APP_VERSION = '1.2.71';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.71',
+    date: '2025-07-04',
+    changes: [
+      'Major UI redesign for shop, leaderboard, and help pages',
+      'Unified design language matching level selection page',
+      'Fixed language selector positioning across all pages',
+      'Removed search feature from help page',
+      'Implemented theme-based organization with glass morphism effects',
+      'Improved mobile and desktop responsiveness'
+    ]
+  },
   {
     version: '1.2.70',
     date: '2025-07-04',

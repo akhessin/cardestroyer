@@ -9121,450 +9121,704 @@ const App = () => {
             </div>
           );
         }
+        
+        // Destroyer categories for thematic grouping
+        const DESTROYER_CATEGORIES = [
+          { 
+            id: 'starter', 
+            name: t('shop.categories.starter'), 
+            icon: '🚀', 
+            gradient: 'from-green-600 to-green-900',
+            borderColor: 'border-green-400',
+            destroyers: ['standard', 'hyper', 'double']
+          },
+          { 
+            id: 'advanced', 
+            name: t('shop.categories.advanced'), 
+            icon: '⚡', 
+            gradient: 'from-blue-600 to-blue-900',
+            borderColor: 'border-blue-400',
+            destroyers: ['mega', 'laser', 'spread', 'plasma']
+          },
+          { 
+            id: 'elite', 
+            name: t('shop.categories.elite'), 
+            icon: '💎', 
+            gradient: 'from-purple-600 to-purple-900',
+            borderColor: 'border-purple-400',
+            destroyers: ['sniper', 'frost', 'gravity', 'lightning']
+          },
+          { 
+            id: 'legendary', 
+            name: t('shop.categories.legendary'), 
+            icon: '🏆', 
+            gradient: 'from-red-600 to-red-900',
+            borderColor: 'border-red-400',
+            destroyers: ['nuke', 'ferrara']
+          }
+        ];
+        
         return (
-          <ScreenWrapper title={t('shop.title')} contentClassName="pb-20 md:pb-4">
-            <div className="px-4 max-w-7xl mx-auto">
-              {/* Header */}
-              <div className="text-center mb-8">
-                <p className="text-xl text-gray-300">{t('shop.subtitle')}</p>
+          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+            {/* Header - fixed height */}
+            <div className="flex-shrink-0 p-4 md:p-6">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex items-center justify-between mb-4">
+                  <Button3D 
+                    onClick={() => setCurrentScreen('menu')} 
+                    variant="gray" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t('common.back')}
+                  </Button3D>
+                  
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                    {t('shop.title')}
+                  </h1>
+                  
+                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                </div>
               </div>
+            </div>
+            
+            {/* Current Balance Bar - fixed height */}
+            <div className="flex-shrink-0 px-4 md:px-6 pb-4">
+              <div className="max-w-7xl mx-auto">
+                <div className="glass-morphism rounded-2xl p-4 shadow-xl">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-gradient-to-br from-yellow-500/50 to-yellow-600/50 rounded-xl p-3">
+                        <Coins className="w-6 h-6 text-yellow-300" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-400">{t('shop.yourBalance')}</p>
+                        <p className="text-2xl font-bold text-yellow-400">{playerData.coins.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-400">{t('shop.collection')}</p>
+                      <p className="text-lg font-bold text-white">{playerData.ownedDestroyers.length}/{DESTROYERS_DATA.length}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-            {/* Owned Destroyers Section */}
-              {playerData.ownedDestroyers.length > 0 && (
-                <div className="mb-12">
-                  <div className="flex items-center mb-8">
-                    <Trophy className="w-8 h-8 mr-3 text-yellow-400" />
-                    <ResponsiveText size="2xl" family="fredoka" weight="bold" className="text-yellow-400">
-                      {t('shop.yourCollection')}
-                    </ResponsiveText>
-                    <Badge variant="accent" size="lg" className="ml-4">
-                      {playerData.ownedDestroyers.length}/{DESTROYERS_DATA.length}
-                    </Badge>
-              </div>
-              
-                  <ResponsiveGrid cols={{ xs: 1, sm: 1, md: 2, lg: 3 }} gap={6}>
-                {DESTROYERS_DATA.filter(d => playerData.ownedDestroyers.includes(d.id)).map(d => {
-                  const iS = playerData.selectedDestroyer === d.id;
-                  const skillData = SUPER_SKILLS[d.id];
-                  const hasSkill = playerData.ownedSuperSkills?.includes(d.id) || false;
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
+              <div className="max-w-7xl mx-auto space-y-8">
+                {/* Category Sections */}
+                {DESTROYER_CATEGORIES.map((category) => {
+                  const categoryDestroyers = DESTROYERS_DATA.filter(d => category.destroyers.includes(d.id));
+                  const ownedInCategory = categoryDestroyers.filter(d => playerData.ownedDestroyers.includes(d.id));
+                  const availableInCategory = categoryDestroyers.filter(d => !playerData.ownedDestroyers.includes(d.id));
+                  
+                  if (categoryDestroyers.length === 0) return null;
                   
                   return (
-                        <div key={d.id} className={`glass-morphism group relative rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 transform hover:scale-105 ${
-                          iS ? 'border-2 border-yellow-400 ring-4 ring-yellow-400/30' : 
-                          'hover:border-gray-400'
-                    }`}
-                    style={{ willChange: 'transform' }}>
-                          
-                          {/* Animated Background Effect */}
-                          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                          
-                      {/* Selected Badge */}
-                      {iS && (
-                            <div className="absolute top-3 right-3 bg-yellow-400 text-black px-3 py-1 rounded-full text-xs font-bold animate-pulse flex items-center">
-                              <span className="text-lg mr-1">⭐</span> {t('shop.selected')}
-                        </div>
-                      )}
-                      
-                          {/* Destroyer Content */}
-                          <div className="p-4 relative z-10">
-                            {/* Header with Icon and Name */}
-                            <div className="flex items-center mb-3">
-                              <div className={`w-12 h-12 rounded-xl flex items-center justify-center mr-3 transition-all duration-300 shadow-lg ${
-                                iS ? 'bg-gradient-to-br from-yellow-500/50 to-yellow-600/50 ring-2 ring-yellow-400/50' : 'bg-gradient-to-br from-gray-600/50 to-gray-700/50 group-hover:from-gray-500/50 group-hover:to-gray-600/50'
-                              }`}>
-                                {React.cloneElement(d.icon, {className: "w-7 h-7"})}
-                              </div>
-                              <div className="flex-1">
-                                <h3 className={`text-lg font-bold ${iS ? 'text-yellow-400' : 'text-white'}`}>{d.name}</h3>
-                                <p className="text-xs text-green-400 font-semibold">✓ {t('shop.owned')}</p>
-                              </div>
-                            </div>
-
-                            {/* Fun Description */}
-                            <div className="mb-3 bg-gray-700/30 rounded-lg p-2">
-                              <p className="text-xs text-gray-200 leading-relaxed">
-                                {t(`destroyers.${d.id}.description`).split('.')[0]}.
-                              </p>
-                            </div>
-                            
-                            {/* Clear Stats Display */}
-                            <div className="grid grid-cols-3 gap-2 mb-3">
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.fireRate')}</div>
-                                  <div className={`text-lg font-bold ${d.fireRate >= 1 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {d.fireRate > 1 ? '⚡' : d.fireRate === 1 ? '→' : '🐌'} {d.fireRate}x
-                          </div>
-                            </div>
-                          </div>
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.damage')}</div>
-                                  <div className={`text-lg font-bold ${d.damage >= 1 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {d.damage > 1 ? '💪' : d.damage === 1 ? '→' : '💤'} {d.damage}x
-                            </div>
+                    <div key={category.id} className="glass-morphism rounded-2xl p-6 shadow-xl">
+                      {/* Category Header */}
+                      <div className={`flex items-center justify-between mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
+                        <div className="flex items-center gap-3">
+                          <span className="text-3xl">{category.icon}</span>
+                          <h2 className="text-2xl font-fredoka font-bold text-white">{category.name}</h2>
+                          <div className={`px-3 py-1 rounded-full bg-gradient-to-r ${category.gradient} bg-opacity-30`}>
+                            <span className="text-sm font-bold text-white">
+                              {ownedInCategory.length}/{categoryDestroyers.length}
+                            </span>
                           </div>
                         </div>
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.special')}</div>
-                                                                    <div className={`text-lg font-bold ${d.hasSpecial ? 'text-blue-400' : 'text-gray-500'}`}>
-                                    {d.hasSpecial ? `✨ ${t('shop.hasSpecialYes')}` : `❌ ${t('shop.hasSpecialNo')}`}
-                          </div>
-                                </div>
-                              </div>
                       </div>
                       
-                            {/* Action Button */}
-                        <UiButton 
-                          onClick={() => handleSelectDestroyer(d.id)} 
-                          disabled={iS} 
-                              color={iS ? 'gray' : 'yellow'} 
-                              className="w-full py-2 text-base font-bold shadow-lg"
-                        >
-                          {iS ? (
-                            <><CheckCircle className="w-4 h-4 mr-1" /> {t('shop.selected')}</>
-                          ) : (
-                                <><Zap className="w-4 h-4 mr-1" /> {t('shop.select')}</>
-                          )}
-                        </UiButton>
-                        
-                            {/* Super Skill Section - More Exciting */}
-                        {skillData && (
-                              <div className={`mt-3 p-3 rounded-xl border-2 transition-all duration-300 ${
-                                hasSkill 
-                                  ? 'bg-gradient-to-r from-purple-600/30 to-pink-600/30 border-purple-400 shadow-lg shadow-purple-500/25' 
-                                  : 'bg-gradient-to-r from-gray-700/30 to-gray-600/30 border-gray-500/50 hover:border-purple-400/70 hover:shadow-lg hover:shadow-purple-500/20'
-                              }`}>
-                            <div className="flex items-center justify-between mb-2">
-                                  <div className="flex-1">
-                                    <div className="flex items-center mb-1">
-                                      <Sparkles className="w-4 h-4 mr-1 text-purple-400 animate-pulse" />
-                                      <span className="text-sm font-bold text-purple-300">{t(skillData.name)}</span>
-                            </div>
-                                    <p className="text-xs text-gray-300">{t(skillData.description).substring(0, 50)}...</p>
-                                  </div>
-                                  {hasSkill && <CheckCircle className="w-5 h-5 text-purple-400 animate-pulse ml-2" />}
+                      {/* Destroyer Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {categoryDestroyers.map(destroyer => {
+                          const isOwned = playerData.ownedDestroyers.includes(destroyer.id);
+                          const isSelected = playerData.selectedDestroyer === destroyer.id;
+                          const skillData = SUPER_SKILLS[destroyer.id];
+                          const hasSkill = playerData.ownedSuperSkills?.includes(destroyer.id) || false;
+                          const canAfford = playerData.coins >= destroyer.cost;
+                          
+                          return (
+                            <div 
+                              key={destroyer.id} 
+                              className={`glass-morphism-dark group relative rounded-xl overflow-hidden transition-all duration-300 
+                                ${isOwned 
+                                  ? (isSelected 
+                                    ? 'ring-2 ring-yellow-400 shadow-yellow-400/30 shadow-lg' 
+                                    : 'hover:scale-105') 
+                                  : (canAfford 
+                                    ? 'hover:scale-105 opacity-90' 
+                                    : 'opacity-60')
+                                }`}
+                            >
+                              {/* Status Badges */}
+                              {isSelected && (
+                                <div className="absolute top-2 right-2 bg-yellow-400 text-black px-2 py-1 rounded-full text-xs font-bold animate-pulse flex items-center">
+                                  <Star className="w-3 h-3 mr-1" /> {t('shop.selected')}
                                 </div>
-                            {!hasSkill && (
-                              <UiButton 
-                                onClick={() => handleBuySuperSkill(d.id)} 
-                                disabled={playerData.coins < skillData.cost} 
-                                color={playerData.coins >= skillData.cost ? 'purple' : 'gray'} 
-                                    className="w-full py-1.5 text-sm"
+                              )}
+                              
+                              {!isOwned && (
+                                <div className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-bold flex items-center ${
+                                  canAfford ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-400'
+                                }`}>
+                                  <Coins className="w-3 h-3 mr-1" />
+                                  {destroyer.cost}
+                                </div>
+                              )}
+                              
+                              {/* Card Content */}
+                              <div className="p-4">
+                                {/* Header */}
+                                <div className="flex items-center gap-3 mb-3">
+                                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                                    isOwned 
+                                      ? (isSelected 
+                                        ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' 
+                                        : 'bg-gradient-to-br from-gray-600 to-gray-700')
+                                      : 'bg-gradient-to-br from-gray-700 to-gray-800'
+                                  }`}>
+                                    {React.cloneElement(destroyer.icon, {className: "w-7 h-7"})}
+                                  </div>
+                                  <div className="flex-1">
+                                    <h3 className="font-bold text-white">{destroyer.name}</h3>
+                                    <p className="text-xs ${
+                                      isOwned ? 'text-green-400' : 'text-gray-400'
+                                    }">
+                                      {isOwned ? `✓ ${t('shop.owned')}` : t('shop.unlockLevel', { level: Math.floor(destroyer.cost / 100) })}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Stats */}
+                                <div className="grid grid-cols-3 gap-2 mb-3">
+                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
+                                    <div className="text-xs text-gray-400">{t('shop.fireRate')}</div>
+                                    <div className={`font-bold ${
+                                      destroyer.fireRate >= 1 ? 'text-green-400' : 'text-red-400'
+                                    }`}>
+                                      {destroyer.fireRate}x
+                                    </div>
+                                  </div>
+                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
+                                    <div className="text-xs text-gray-400">{t('shop.damage')}</div>
+                                    <div className={`font-bold ${
+                                      destroyer.damage >= 1 ? 'text-green-400' : 'text-red-400'
+                                    }`}>
+                                      {destroyer.damage}x
+                                    </div>
+                                  </div>
+                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
+                                    <div className="text-xs text-gray-400">{t('shop.special')}</div>
+                                    <div className={`font-bold ${
+                                      destroyer.hasSpecial ? 'text-blue-400' : 'text-gray-500'
+                                    }`}>
+                                      {destroyer.hasSpecial ? '✨' : '❌'}
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                {/* Action Buttons */}
+                                {isOwned ? (
+                                  <Button3D
+                                    onClick={() => handleSelectDestroyer(destroyer.id)}
+                                    disabled={isSelected}
+                                    variant={isSelected ? 'gray' : 'primary'}
+                                    size="sm"
+                                    className="w-full"
+                                  >
+                                    {isSelected ? (
+                                      <><CheckCircle className="w-4 h-4 mr-1" /> {t('shop.selected')}</>
+                                    ) : (
+                                      <><Play className="w-4 h-4 mr-1" /> {t('shop.select')}</>
+                                    )}
+                                  </Button3D>
+                                ) : (
+                                  <Button3D
+                                    onClick={() => handleBuyDestroyer(destroyer.id)}
+                                    disabled={!canAfford}
+                                    variant={canAfford ? 'green' : 'gray'}
+                                    size="sm"
+                                    className="w-full"
+                                  >
+                                    {canAfford ? (
+                                      <><ShoppingCart className="w-4 h-4 mr-1" /> {t('shop.buyAction')}</>
+                                    ) : (
+                                      <><Lock className="w-4 h-4 mr-1" /> {destroyer.cost} <Coins className="w-3 h-3 ml-1" /></>
+                                    )}
+                                  </Button3D>
+                                )}
+                                
+                                {/* Super Skill */}
+                                {skillData && isOwned && (
+                                  <div className="mt-3">
+                                    <div className={`p-3 rounded-lg border transition-all ${
+                                      hasSkill 
+                                        ? 'bg-purple-600/20 border-purple-400' 
+                                        : 'bg-gray-700/30 border-gray-600'
+                                    }`}>
+                                      <div className="flex items-center justify-between mb-1">
+                                        <div className="flex items-center gap-1">
+                                          <Sparkles className="w-3 h-3 text-purple-400" />
+                                          <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
+                                        </div>
+                                        {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
+                                      </div>
+                                      {!hasSkill && (
+                                        <Button3D
+                                          onClick={() => handleBuySuperSkill(destroyer.id)}
+                                          disabled={playerData.coins < skillData.cost}
+                                          variant={playerData.coins >= skillData.cost ? 'purple' : 'gray'}
+                                          size="xs"
+                                          className="w-full mt-2"
+                                        >
+                                          <Sparkles className="w-3 h-3 mr-1" />
+                                          {skillData.cost} <Coins className="w-3 h-3 ml-1" />
+                                        </Button3D>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      }
+      case 'leaderboard': {
+        const currentWeekIdForDisplay = getWeekId(); 
+        const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay);
+        const effectiveUserId = userId || playerData?.guestUUID; // Use guestUUID for guest accounts
+        
+        // Categorize leaderboard sections for thematic organization
+        const LEADERBOARD_SECTIONS = [
+          { 
+            id: 'champions', 
+            name: t('leaderboard.champions'), 
+            icon: '👑', 
+            gradient: 'from-yellow-600 to-yellow-900',
+            borderColor: 'border-yellow-400'
+          },
+          { 
+            id: 'rising', 
+            name: t('leaderboard.risingStars'), 
+            icon: '⭐', 
+            gradient: 'from-blue-600 to-blue-900',
+            borderColor: 'border-blue-400'
+          },
+          { 
+            id: 'all', 
+            name: t('leaderboard.allPlayers'), 
+            icon: '🏁', 
+            gradient: 'from-purple-600 to-purple-900',
+            borderColor: 'border-purple-400'
+          }
+        ];
+        
+        return (
+          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+            {/* Header - fixed height */}
+            <div className="flex-shrink-0 p-4 md:p-6">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex items-center justify-between mb-4">
+                  <Button3D 
+                    onClick={() => setCurrentScreen('menu')} 
+                    variant="gray" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t('common.back')}
+                  </Button3D>
+                  
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                    {t('leaderboard.title')}
+                  </h1>
+                  
+                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                </div>
+              </div>
+            </div>
+            
+            {/* Week Period Info - fixed height */}
+            <div className="flex-shrink-0 px-4 md:px-6 pb-4">
+              <div className="max-w-7xl mx-auto">
+                <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                  <p className="text-lg text-gray-300">{t('leaderboard.weekPeriod', { period: readableWeek })}</p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
+              <div className="max-w-7xl mx-auto">
+                {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
+                  <div className="flex flex-col items-center justify-center my-20">
+                    <div className="relative">
+                      <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
+                      <div className="absolute inset-0 h-16 w-16 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
+                    </div>
+                    <p className="mt-4 text-xl font-fredoka text-white animate-pulse">{t('leaderboard.loading')}</p>
+                  </div>
+                ) : onlineLeaderboard.length === 0 && !isLoadingLeaderboard ? (
+                  <div className="glass-morphism rounded-2xl p-12 text-center">
+                    <Trophy className="w-20 h-20 mx-auto text-gray-400 mb-6" />
+                    <p className="text-2xl font-fredoka text-white mb-2">{t('leaderboard.noEntries')}</p>
+                    <p className="text-lg text-gray-300">{t('leaderboard.beTheFirst')}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-8">
+                    {/* Champions Section - Top 3 */}
+                    {onlineLeaderboard.length > 0 && (
+                      <div className="glass-morphism rounded-2xl p-6 shadow-xl">
+                        {/* Section Header */}
+                        <div className="flex items-center justify-between mb-6 pb-4 border-b border-yellow-400 border-opacity-30">
+                          <div className="flex items-center gap-3">
+                            <span className="text-3xl">👑</span>
+                            <h2 className="text-2xl font-fredoka font-bold text-white">{t('leaderboard.champions')}</h2>
+                          </div>
+                        </div>
+                        
+                        {/* Top 3 Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          {onlineLeaderboard.slice(0, 3).map((entry, index) => {
+                            const trophies = playerTrophiesMap[entry.id] || 0;
+                            const medals = ['🥇', '🥈', '🥉'];
+                            const gradients = [
+                              'from-yellow-400 to-yellow-600',
+                              'from-gray-300 to-gray-500',
+                              'from-orange-400 to-orange-600'
+                            ];
+                            
+                            return (
+                              <div 
+                                key={entry.id}
+                                className={`glass-morphism-dark relative rounded-xl p-6 transition-all duration-300 hover:scale-105 ${
+                                  entry.id === effectiveUserId ? 'ring-2 ring-yellow-400 shadow-yellow-400/30 shadow-lg' : ''
+                                } ${index === 0 ? 'md:scale-110 z-10' : ''}`}
                               >
-                                    <Sparkles className="w-3 h-3 mr-1" />
-                                    {t('shop.buy')} ({skillData.cost} <Coins className="w-3 h-3 ml-1" />)
-                              </UiButton>
-                            )}
+                                {/* Medal */}
+                                <div className="text-center mb-4">
+                                  <span className="text-5xl">{medals[index]}</span>
+                                </div>
+                                
+                                {/* Rank Badge */}
+                                <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br ${gradients[index]} flex items-center justify-center shadow-lg mb-4`}>
+                                  <span className="font-bungee font-bold text-2xl text-white">{index + 1}</span>
+                                </div>
+                                
+                                {/* Player Info */}
+                                <div className="text-center">
+                                  <h3 className="font-fredoka font-bold text-xl text-white mb-2 truncate">
+                                    {entry.name}
+                                  </h3>
+                                  
+                                  {trophies > 0 && (
+                                    <div className="flex items-center justify-center mb-3">
+                                      <Award className="w-4 h-4 text-yellow-400 mr-1" />
+                                      <span className="text-sm text-yellow-400">
+                                        {trophies > 1 ? `${trophies}x ${t('leaderboard.champion')}` : t('leaderboard.weeklyChampion')}
+                                      </span>
+                                    </div>
+                                  )}
+                                  
+                                  <div className="pt-3 border-t border-gray-600">
+                                    <p className="font-bungee text-2xl text-yellow-400">
+                                      {entry.totalScore.toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-gray-400">{t('leaderboard.points')}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* All Players Section */}
+                    {onlineLeaderboard.length > 3 && (
+                      <div className="glass-morphism rounded-2xl p-6 shadow-xl">
+                        {/* Section Header */}
+                        <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-400 border-opacity-30">
+                          <div className="flex items-center gap-3">
+                            <span className="text-3xl">🏁</span>
+                            <h2 className="text-2xl font-fredoka font-bold text-white">{t('leaderboard.allPlayers')}</h2>
+                          </div>
+                        </div>
+                        
+                        {/* Players List */}
+                        <div className="space-y-3">
+                          {onlineLeaderboard.slice(3).map((entry, index) => {
+                            const actualIndex = index + 3;
+                            const trophies = playerTrophiesMap[entry.id] || 0;
+                            
+                            return (
+                              <div
+                                key={entry.id}
+                                className={`glass-morphism-dark rounded-lg p-4 transition-all duration-200 hover:scale-[1.02] ${
+                                  entry.id === effectiveUserId ? 'ring-2 ring-purple-400 shadow-purple-400/30 shadow-lg' : ''
+                                }`}
+                              >
+                                <div className="flex justify-between items-center">
+                                  <div className="flex items-center gap-3">
+                                    {/* Rank */}
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center">
+                                      <span className="font-bungee text-lg text-white">
+                                        {actualIndex + 1}
+                                      </span>
+                                    </div>
+                                    
+                                    {/* Name and trophies */}
+                                    <div>
+                                      <p className="font-fredoka font-semibold text-white truncate max-w-[150px] sm:max-w-[200px]">
+                                        {entry.name}
+                                      </p>
+                                      {trophies > 0 && (
+                                        <div className="flex items-center text-xs text-yellow-400">
+                                          <Award size={12} className="mr-1" />
+                                          <span>{trophies}x {t('leaderboard.champion')}</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Score */}
+                                  <div className="text-right">
+                                    <p className="font-bungee text-xl text-yellow-400">
+                                      {entry.totalScore.toLocaleString()}
+                                    </p>
+                                    <p className="text-xs text-gray-400">{entry.date}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        
+                        {/* Load More Button */}
+                        {hasMoreLeaderboard && (
+                          <div className="mt-6 text-center">
+                            <Button3D 
+                              onClick={fetchMoreLeaderboardEntries} 
+                              loading={isLoadingLeaderboard && onlineLeaderboard.length > 0} 
+                              variant="secondary"
+                              size="sm"
+                              className="flex items-center gap-2 mx-auto"
+                            >
+                              <ChevronsDown className="w-4 h-4" />
+                              {t('leaderboard.loadMore')}
+                            </Button3D>
                           </div>
                         )}
                       </div>
-                    </div>
-                  );
-                })}
-                  </ResponsiveGrid>
-              </div>
-              )}
-            
-            {/* Available Destroyers Section */}
-            <div className="mb-8">
-                <div className="flex items-center mb-8">
-                  <ShoppingCart className="w-8 h-8 mr-3 text-green-400" />
-                  <ResponsiveText size="2xl" family="fredoka" weight="bold" className="text-green-400">
-                    {t('shop.availableDestroyers')}
-                  </ResponsiveText>
-              </div>
-              
-                <ResponsiveGrid cols={{ xs: 1, sm: 1, md: 2, lg: 3 }} gap={6}>
-                {DESTROYERS_DATA.filter(d => !playerData.ownedDestroyers.includes(d.id)).map(d => {
-                  const skillData = SUPER_SKILLS[d.id];
-                  const canAfford = playerData.coins >= d.cost;
-                  
-                  return (
-                        <div key={d.id} className={`glass-morphism group relative rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 transform hover:scale-105 ${
-                          canAfford 
-                            ? 'border-2 border-green-600 hover:border-green-400' 
-                            : 'border-2 border-gray-700 opacity-75'
-                    }`}
-                    style={{ willChange: 'transform' }}>
-                          
-                          {/* Shine Effect on Hover */}
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-                          
-                      {/* Price Badge */}
-                          <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-sm font-bold flex items-center ${
-                            canAfford ? 'bg-green-600 text-white animate-pulse' : 'bg-gray-700 text-gray-400'
-                      }`}>
-                            <Coins className="w-4 h-4 mr-1" />
-                            {d.cost}
-                      </div>
-                      
-                          {/* NEW! Badge for New Destroyers */}
-                          {d.cost > 1000 && (
-                            <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold animate-bounce">
-                              {t('shop.new')}
-                            </div>
-                          )}
-                          
-                          {/* Destroyer Content */}
-                          <div className="p-4 relative z-10">
-                            {/* Header with Icon and Name */}
-                            <div className="flex items-center mb-3">
-                              <div className="w-12 h-12 bg-gradient-to-br from-gray-600/50 to-gray-700/50 rounded-xl flex items-center justify-center mr-3 group-hover:from-gray-500/50 group-hover:to-gray-600/50 transition-all duration-300 shadow-lg">
-                                {React.cloneElement(d.icon, {className: "w-7 h-7"})}
-                            </div>
-                              <div className="flex-1">
-                                <h3 className="text-lg font-bold text-white">{d.name}</h3>
-                                <p className="text-xs text-gray-400">{t('shop.unlockLevel', { level: Math.floor(d.cost / 100) })}</p>
-                          </div>
-                            </div>
-
-                            {/* Exciting Description */}
-                            <div className="mb-3 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-lg p-2 border border-blue-500/30">
-                              <p className="text-xs text-gray-100 leading-relaxed font-medium">
-                                {t(`destroyers.${d.id}.description`).split('.')[0]}!
-                              </p>
-                          </div>
-                            
-                            {/* Clear Stats Display with Explanations */}
-                            <div className="grid grid-cols-3 gap-2 mb-3">
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.fireRate')}</div>
-                                  <div className={`text-lg font-bold ${d.fireRate >= 1 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {d.fireRate > 1.5 ? '🚀' : d.fireRate > 1 ? '⚡' : d.fireRate === 1 ? '→' : '🐌'} {d.fireRate}x
-                            </div>
-                                                                    <div className="text-xs text-gray-500 mt-1">
-                                    {d.fireRate > 1.5 ? t('shop.fireRateMegaFast') : d.fireRate > 1 ? t('shop.fireRateFast') : d.fireRate === 1 ? t('shop.fireRateNormal') : t('shop.fireRateSlow')}
-                          </div>
-                        </div>
-                          </div>
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.damage')}</div>
-                                  <div className={`text-lg font-bold ${d.damage >= 1 ? 'text-green-400' : 'text-red-400'}`}>
-                                    {d.damage >= 2 ? '💀' : d.damage > 1 ? '💪' : d.damage === 1 ? '→' : '💤'} {d.damage}x
-                                  </div>
-                                  <div className="text-xs text-gray-500 mt-1">
-                                    {d.damage >= 2 ? t('shop.damageBrutal') : d.damage > 1 ? t('shop.damageStrong') : d.damage === 1 ? t('shop.damageNormal') : t('shop.damageWeak')}
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-lg p-2 border border-gray-600/30">
-                                <div className="text-center">
-                                  <div className="text-xs text-gray-400 mb-1">{t('shop.special')}</div>
-                                  <div className={`text-lg font-bold ${d.hasSpecial ? 'text-blue-400' : 'text-gray-500'}`}>
-                                    {d.hasSpecial ? '✨' : '❌'}
-                                  </div>
-                                  <div className="text-xs text-gray-500 mt-1">
-                                    {d.hasSpecial ? t('shop.specialYes') : t('shop.specialNo')}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                        
-                            {/* Super Skill Preview - More Exciting */}
-                        {skillData && (
-                              <div className="mb-3 p-3 bg-gradient-to-r from-purple-600/30 to-pink-600/30 rounded-lg border border-purple-500/40 shadow-lg shadow-purple-500/20">
-                                <div className="text-center">
-                                  <div className="flex items-center justify-center mb-1">
-                                    <Sparkles className="w-4 h-4 mr-1 text-purple-400 animate-pulse" />
-                                    <span className="text-sm font-bold text-purple-300">SUPER: {t(skillData.name)}</span>
-                                    <Sparkles className="w-4 h-4 ml-1 text-purple-400 animate-pulse" />
-                            </div>
-                                  <p className="text-xs text-gray-200">{t(skillData.description)}</p>
-                                                                    <div className="mt-2 text-xs text-purple-300 font-bold">
-                                    +{skillData.cost} <Coins className="w-3 h-3 inline ml-1" /> {t('shop.forSuperPower')}
-                            </div>
-                          </div>
-                      </div>
-                            )}
-                      
-                      {/* Buy Button */}
-                        <UiButton 
-                          onClick={() => handleBuyDestroyer(d.id)} 
-                          disabled={!canAfford} 
-                          color={canAfford ? 'green' : 'gray'} 
-                              className="w-full py-2.5 text-base font-bold shadow-lg"
-                        >
-                          {canAfford ? (
-                                <><ShoppingCart className="w-4 h-4 mr-1" /> {t('shop.buyAction')} - {d.cost} <Coins className="w-4 h-4 ml-1" /></>
-                          ) : (
-                                <>🔒 {d.cost} <Coins className="w-4 h-4 ml-1" /> {t('shop.required')}</>
-                          )}
-                        </UiButton>
-                      </div>
-                    </div>
-                  );
-                })}
-                </ResponsiveGrid>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
-          </ScreenWrapper> );
-        }
-      case 'leaderboard': {
-        const currentWeekIdForDisplay = getWeekId(); const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay);
-        const effectiveUserId = userId || playerData?.guestUUID; // Use guestUUID for guest accounts
-        return (
-          <ScreenWrapper title={t('leaderboard.title')} screenSpecificContent={ <p className="text-lg text-gray-300 mt-2 mb-2 flex-shrink-0 px-4 text-center">{t('leaderboard.weekPeriod', { period: readableWeek })}</p> } contentClassName="min-h-full">
-            {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
-              <div className="flex flex-col items-center justify-center my-10">
-                <div className="relative">
-                  <Loader2 className="h-12 w-12 text-primary-start animate-spin"/>
-                  <div className="absolute inset-0 h-12 w-12 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-                </div>
-                <p className="mt-4 text-gray-400 font-fredoka">{t('leaderboard.loading')}</p>
-              </div>
-            ) : onlineLeaderboard.length === 0 && !isLoadingLeaderboard ? (
-              <div className="text-center py-10">
-                <Trophy className="w-16 h-16 mx-auto text-gray-500 mb-4" />
-                <p className="text-xl text-gray-400 px-4 font-fredoka">{t('leaderboard.noEntries')}</p>
-                <p className="text-sm text-gray-500 px-4 mt-2">{t('leaderboard.beTheFirst')}</p>
-              </div>
-            ) : (
-            <>
-              {/* Top 3 Special Cards */}
-              {onlineLeaderboard.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 mb-6">
-                  {onlineLeaderboard.slice(0, 3).map((entry, index) => {
-                    const trophies = playerTrophiesMap[entry.id] || 0;
-                    const medals = ['🥇', '🥈', '🥉'];
-                    const gradients = [
-                      'from-yellow-400 to-yellow-600',
-                      'from-gray-300 to-gray-500',
-                      'from-orange-400 to-orange-600'
-                    ];
-                    
-                    return (
-                      <GlassCard 
-                        key={entry.id}
-                        variant="dark" 
-                        className={`relative transform transition-all duration-300 hover:scale-105 ${
-                          entry.id === effectiveUserId ? 'ring-2 ring-primary-start' : ''
-                        } ${index === 0 ? 'md:scale-110 z-10' : ''}`}
-                        style={{
-                          animation: `smooth-reveal 0.3s ease-out ${index * 100}ms`
-                        }}
-                      >
-                        {/* Medal - positioned top right */}
-                        <div className="absolute top-2 right-2 text-3xl">
-                          {medals[index]}
-                        </div>
-                        
-                        {/* Rank Badge */}
-                        <div className={`absolute top-3 left-3 w-12 h-12 rounded-full bg-gradient-to-br ${gradients[index]} flex items-center justify-center shadow-lg`}>
-                          <span className="font-rubik font-bold text-2xl text-white">{index + 1}</span>
-                        </div>
-                        
-                        {/* Content */}
-                        <div className="pt-8 text-center">
-                          <h3 className="font-fredoka font-bold text-xl text-white mb-1 truncate px-8">
-                            {entry.name}
-                          </h3>
-                          
-                          {trophies > 0 && (
-                            <div className="flex items-center justify-center mb-2">
-                              <Award className="w-5 h-5 text-yellow-400 mr-1" />
-                              <span className="text-yellow-400 font-semibold">
-                                {trophies > 1 ? `x${trophies}` : t('leaderboard.weeklyChampion')}
-                              </span>
-                            </div>
-                          )}
-                          
-                          <div className="mt-3 pt-3 border-t border-gray-600">
-                            <p className="font-rubik font-bold text-3xl text-yellow-400">
-                              {entry.totalScore.toLocaleString()}
-                            </p>
-                            <p className="text-xs text-gray-400 font-rubik">{t('leaderboard.points')}</p>
-                          </div>
-                        </div>
-                      </GlassCard>
-                    );
-                  })}
-                </div>
-              )}
-              
-              {/* Rest of the leaderboard */}
-              <div className="space-y-3 px-4">
-                {onlineLeaderboard.slice(3).map((entry, index) => {
-                  const actualIndex = index + 3;
-                  const trophies = playerTrophiesMap[entry.id] || 0;
-                  
-                  return (
-                    <GlassCard
-                      key={entry.id}
-                      variant="dark"
-                      className={`p-4 ${
-                        entry.id === effectiveUserId ? 'ring-2 ring-primary-start' : ''
-                      } hover:scale-[1.02] transition-all duration-200`}
-                      style={{
-                        animation: `smooth-reveal 0.3s ease-out ${300 + index * 50}ms`
-                      }}
-                    >
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3">
-                          {/* Rank */}
-                          <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
-                            <span className="font-rubik font-bold text-lg text-white">
-                              {actualIndex + 1}
-                            </span>
-                          </div>
-                          
-                          {/* Name and trophies */}
-                          <div>
-                            <p className="font-fredoka font-semibold text-white truncate max-w-[150px] sm:max-w-[200px]">
-                              {entry.name}
-                            </p>
-                            {trophies > 0 && (
-                              <div className="flex items-center text-xs text-yellow-400">
-                                <Award size={14} className="mr-1" />
-                                <span>{trophies > 1 ? `x${trophies}` : ''} {t('leaderboard.champion')}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        
-                        {/* Score */}
-                        <div className="text-right">
-                          <p className="font-rubik font-bold text-xl text-yellow-400">
-                            {entry.totalScore.toLocaleString()}
-                          </p>
-                          <p className="text-xs text-gray-300">{entry.date}</p>
-                        </div>
-                      </div>
-                    </GlassCard>
-                  );
-                })}
-              </div>
-              {hasMoreLeaderboard && (
-                <div className="mt-6 text-center mb-4">
-                  <Button3D 
-                    onClick={fetchMoreLeaderboardEntries} 
-                    loading={isLoadingLeaderboard && onlineLeaderboard.length > 0} 
-                    variant="secondary"
-                    icon={<ChevronsDown />}
-                  >
-                    {t('leaderboard.loadMore')}
-                  </Button3D>
-                </div>
-              )}
-            </>
-            )}
-          </ScreenWrapper> );
-      }
-      case 'howToPlay':
-        // MERGED: Now uses the comprehensive help system instead of duplicate simple instructions
-        return (
-          <ScreenWrapper title={t('help.title')} contentClassName="pb-20 md:pb-4">
-            <HelpSystem 
-              isOpen={true}
-              onClose={() => setCurrentScreen('menu')}
-              t={t}
-              embedded={true}
-            />
-          </ScreenWrapper>
+          </div>
         );
+      }
+      case 'howToPlay': {
+        // Help sections organized by category
+        const HELP_CATEGORIES = [
+          {
+            id: 'controls',
+            title: t('help.sections.howToPlay'),
+            icon: '🎮',
+            gradient: 'from-green-600 to-green-900',
+            borderColor: 'border-green-400',
+            sections: [
+              {
+                title: t('help.controlsTitle'),
+                content: [
+                  { subtitle: t('help.mobileControls'), items: [
+                    t('help.touchToMove'),
+                    t('help.tapToShoot'),
+                    t('help.doubleFingerControl')
+                  ]},
+                  { subtitle: t('help.desktopControls'), items: [
+                    t('help.arrowKeys'),
+                    t('help.wasdKeys'),
+                    t('help.mouseControl'),
+                    t('help.clickToShoot')
+                  ]}
+                ]
+              }
+            ]
+          },
+          {
+            id: 'gameplay',
+            title: t('help.sections.gameRules'),
+            icon: '🎯',
+            gradient: 'from-blue-600 to-blue-900',
+            borderColor: 'border-blue-400',
+            sections: [
+              {
+                title: t('help.objectiveTitle'),
+                content: [
+                  { items: [
+                    t('help.objective1'),
+                    t('help.objective2'),
+                    t('help.objective3')
+                  ]}
+                ]
+              },
+              {
+                title: t('help.scoringTitle'),
+                content: [
+                  { items: [
+                    t('help.scoring1'),
+                    t('help.scoring2'),
+                    t('help.scoring3'),
+                    t('help.scoring4')
+                  ]}
+                ]
+              }
+            ]
+          },
+          {
+            id: 'destroyers',
+            title: t('help.sections.destroyersWeapons'),
+            icon: '🚀',
+            gradient: 'from-purple-600 to-purple-900',
+            borderColor: 'border-purple-400',
+            sections: [
+              {
+                title: t('help.destroyerStatsTitle'),
+                content: [
+                  { items: [
+                    t('help.destroyerStats1'),
+                    t('help.destroyerStats2'),
+                    t('help.destroyerStats3')
+                  ]}
+                ]
+              },
+              {
+                title: t('help.superSkillsTitle'),
+                content: [
+                  { items: [
+                    t('help.superSkills1'),
+                    t('help.superSkills2'),
+                    t('help.superSkills3')
+                  ]}
+                ]
+              }
+            ]
+          },
+          {
+            id: 'progression',
+            title: t('help.sections.progressShop'),
+            icon: '💰',
+            gradient: 'from-yellow-600 to-yellow-900',
+            borderColor: 'border-yellow-400',
+            sections: [
+              {
+                title: t('help.progressionTitle'),
+                content: [
+                  { items: [
+                    t('help.progression1'),
+                    t('help.progression2'),
+                    t('help.progression3')
+                  ]}
+                ]
+              },
+              {
+                title: t('help.leaderboardTitle'),
+                content: [
+                  { items: [
+                    t('help.leaderboard1'),
+                    t('help.leaderboard2'),
+                    t('help.leaderboard3')
+                  ]}
+                ]
+              }
+            ]
+          }
+        ];
+        
+        return (
+          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+            {/* Header - fixed height */}
+            <div className="flex-shrink-0 p-4 md:p-6">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex items-center justify-between mb-4">
+                  <Button3D 
+                    onClick={() => setCurrentScreen('menu')} 
+                    variant="gray" 
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    {t('common.back')}
+                  </Button3D>
+                  
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                    {t('help.title')}
+                  </h1>
+                  
+                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                </div>
+              </div>
+            </div>
+            
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
+              <div className="max-w-7xl mx-auto space-y-6">
+                {/* Help Categories */}
+                {HELP_CATEGORIES.map((category) => (
+                  <div key={category.id} className="glass-morphism rounded-2xl p-6 shadow-xl">
+                    {/* Category Header */}
+                    <div className={`flex items-center gap-3 mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
+                      <span className="text-3xl">{category.icon}</span>
+                      <h2 className="text-2xl font-fredoka font-bold text-white">{category.title}</h2>
+                    </div>
+                    
+                    {/* Category Content */}
+                    <div className="grid gap-6 md:grid-cols-2">
+                      {category.sections.map((section, sectionIndex) => (
+                        <div key={sectionIndex} className="glass-morphism-dark rounded-xl p-4">
+                          <h3 className="text-lg font-fredoka font-bold text-white mb-3">
+                            {section.title}
+                          </h3>
+                          {section.content.map((contentBlock, blockIndex) => (
+                            <div key={blockIndex} className="mb-3">
+                              {contentBlock.subtitle && (
+                                <h4 className="text-sm font-bold text-gray-300 mb-2">
+                                  {contentBlock.subtitle}
+                                </h4>
+                              )}
+                              <ul className="space-y-2">
+                                {contentBlock.items.map((item, itemIndex) => (
+                                  <li key={itemIndex} className="text-sm text-gray-200 flex items-start">
+                                    <span className="text-xs mr-2 mt-1 text-gray-400">•</span>
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
       default: return <div className="text-red-500 text-center p-10 text-2xl">{t('errors.unknownError')}</div>;
     }
   };
