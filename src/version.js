@@ -1,9 +1,31 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.60';
+export const APP_VERSION = '1.2.62';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.62',
+    date: '2025-07-04',
+    changes: [
+      'Added extensive debugging for Safari mobile black screen issue',
+      'Added viewport and positioning diagnostics',
+      'Added canvas initialization tracking',
+      'Added scroll event monitoring for auto-scroll detection',
+      'Added comprehensive Safari browser detection'
+    ]
+  },
+  {
+    version: '1.2.61',
+    date: '2025-07-04',
+    changes: [
+      'Removed Firebase real-time updates from leaderboard to prevent re-renders',
+      'Fixed position: fixed CSS preventing scrolling on mobile Safari',
+      'Removed opacity: 0 animations causing Safari scroll resets',
+      'Added Safari-specific scroll position maintenance to prevent auto-scroll',
+      'Improved overall mobile Safari stability and performance'
+    ]
+  },
   {
     version: '1.2.60',
     date: '2025-07-04',

@@ -11,6 +11,17 @@ const IntroAnimation = ({ onComplete }) => {
   const animationFrameIdRef = useRef(null);
   const instanceIdRef = useRef(Math.random());
   const [hasCompleted, setHasCompleted] = useState(false);
+  
+  // Safari detection
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  
+  console.log('🔍 DEBUG - IntroAnimation Browser Detection:', {
+    isSafari,
+    isIOS,
+    isMobileSafari: isSafari && isIOS,
+    userAgent: navigator.userAgent
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,9 +70,33 @@ const IntroAnimation = ({ onComplete }) => {
       }
       initStarted = true;
       
+      // Detailed debug logging
+      const parentElement = canvas.parentElement;
+      const parentRect = parentElement ? parentElement.getBoundingClientRect() : null;
+      const canvasRect = canvas.getBoundingClientRect();
+      
+      console.log('🔍 DEBUG - Canvas Parent Info:', {
+        parentExists: !!parentElement,
+        parentDimensions: parentRect ? { width: parentRect.width, height: parentRect.height } : null,
+        parentStyles: parentElement ? {
+          position: window.getComputedStyle(parentElement).position,
+          overflow: window.getComputedStyle(parentElement).overflow,
+          display: window.getComputedStyle(parentElement).display
+        } : null
+      });
+      
       const dpr = window.devicePixelRatio || 1;
       const cssWidth = canvas.clientWidth || window.innerWidth;
       const cssHeight = canvas.clientHeight || window.innerHeight;
+      
+      console.log('🔍 DEBUG - Canvas Dimensions:', {
+        clientDimensions: { width: canvas.clientWidth, height: canvas.clientHeight },
+        cssCalculated: { width: cssWidth, height: cssHeight },
+        windowDimensions: { width: window.innerWidth, height: window.innerHeight },
+        canvasBoundingRect: { width: canvasRect.width, height: canvasRect.height },
+        devicePixelRatio: dpr,
+        finalCanvasSize: { width: cssWidth * dpr, height: cssHeight * dpr }
+      });
 
       canvas.width = cssWidth * dpr;
       canvas.height = cssHeight * dpr;
@@ -83,6 +118,13 @@ const IntroAnimation = ({ onComplete }) => {
       bgGrad.addColorStop(1, '#2C2E3E');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      console.log('🔍 DEBUG - Initial canvas fill completed:', {
+        gradientApplied: true,
+        fillRectCalled: true,
+        contextValid: !!ctx,
+        canvasInDOM: document.body.contains(canvas)
+      });
 
       let carX = -300, carW = 220, carH = 100;
       let carS = Math.max(5, cssWidth / 250);

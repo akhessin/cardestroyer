@@ -38,6 +38,7 @@ const db = initializeFirestore(app, {
 
 const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : '1:697751104520:web:ad679042e60851f21175bd';
 console.log(`🚀 Car Destroyer App Started - Version ${APP_VERSION}`);
+console.log('🔍 DEBUG - Console logging is working! Safari:', /^((?!chrome|android).)*safari/i.test(navigator.userAgent));
 
 // Enhanced Safari CORS workaround
 if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
@@ -7683,14 +7684,9 @@ const App = () => {
     const collectionPath = getLeaderboardCollectionPath(currentWeekId);
     // console.log("Fetching leaderboard for:", { currentWeekId, collectionPath, effectiveUserId });
     const q = query(collection(db, collectionPath), orderBy("totalScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
-    const unsubscribe = onSnapshot(q, async (querySnapshot) => {
+    // Use getDocs instead of onSnapshot to fetch data once
+    getDocs(q).then(async (querySnapshot) => {
       // console.log(`Leaderboard snapshot received: ${querySnapshot.size} entries`);
-      console.log('📊 Snapshot metadata:', {
-        fromCache: querySnapshot.metadata.fromCache,
-        hasPendingWrites: querySnapshot.metadata.hasPendingWrites,
-        size: querySnapshot.size,
-        empty: querySnapshot.empty
-      });
       if (querySnapshot.empty) {
         // console.log("No leaderboard entries found for week:", currentWeekId);
         setOnlineLeaderboard([]);
@@ -7699,43 +7695,48 @@ const App = () => {
       }
       const newBoard = []; const userIdsOnBoard = [];
       querySnapshot.docs.forEach((docSnap) => {
-        const data = docSnap.data(); const entryUserId = docSnap.id; let animationState = null;
-        console.log("Processing entry:", entryUserId, data);
-        const prevEntry = previousLeaderboardRef.current.find(p => p.id === entryUserId);
-        const isAlreadyOnBoard = onlineLeaderboard.find(e => e.id === entryUserId);
-        if (!isAlreadyOnBoard && !prevEntry) animationState = 'new';
-        else if (prevEntry && prevEntry.totalScore < data.totalScore) animationState = 'up';
-        else if (prevEntry && prevEntry.totalScore > data.totalScore) animationState = 'down';
-        newBoard.push({ id: entryUserId, ...data, date: data.date instanceof Timestamp ? data.date.toDate().toLocaleDateString('de-DE') : (data.date || new Date().toLocaleDateString('de-DE')), animation: animationState });
+        const data = docSnap.data(); const entryUserId = docSnap.id;
+        // Remove animation state logic since we're not doing real-time updates
+        newBoard.push({ 
+          id: entryUserId, 
+          ...data, 
+          date: data.date instanceof Timestamp ? data.date.toDate().toLocaleDateString('de-DE') : (data.date || new Date().toLocaleDateString('de-DE'))
+        });
         if (!userIdsOnBoard.includes(entryUserId)) userIdsOnBoard.push(entryUserId);
       });
       
-      // Debug logging
-      // console.log(`📊 Leaderboard: Processed ${newBoard.length} entries`);
-      // console.log('📊 Leaderboard entries:', newBoard.map(e => ({ name: e.name, score: e.totalScore })));
-      
       // Fetch trophy data before state updates
-      const tempTrophiesMap = {}; if (userIdsOnBoard.length > 0) { try { const trophyPromises = userIdsOnBoard.map(uid => getDoc(doc(db, getPlayerTrophyDocPath(uid)))); const trophySnaps = await Promise.all(trophyPromises); trophySnaps.forEach((snap, index) => { const entryUserId = userIdsOnBoard[index]; tempTrophiesMap[entryUserId] = snap.exists() ? snap.data().trophies || 0 : 0; }); } catch (e) {console.error("Trophy fetch error (snapshot):",e)} }
-      if (effectiveUserId && tempTrophiesMap[effectiveUserId] === undefined) { try { const trophyDocRef = doc(db, getPlayerTrophyDocPath(effectiveUserId)); const trophySnap = await getDoc(trophyDocRef); tempTrophiesMap[effectiveUserId] = trophySnap.exists() ? trophySnap.data().trophies || 0 : 0; } catch (e) {console.error("User trophy fetch error (snapshot):",e)} }
+      const tempTrophiesMap = {}; 
+      if (userIdsOnBoard.length > 0) { 
+        try { 
+          const trophyPromises = userIdsOnBoard.map(uid => getDoc(doc(db, getPlayerTrophyDocPath(uid)))); 
+          const trophySnaps = await Promise.all(trophyPromises); 
+          trophySnaps.forEach((snap, index) => { 
+            const entryUserId = userIdsOnBoard[index]; 
+            tempTrophiesMap[entryUserId] = snap.exists() ? snap.data().trophies || 0 : 0; 
+          }); 
+        } catch (e) {
+          console.error("Trophy fetch error:",e);
+        } 
+      }
+      if (effectiveUserId && tempTrophiesMap[effectiveUserId] === undefined) { 
+        try { 
+          const trophyDocRef = doc(db, getPlayerTrophyDocPath(effectiveUserId)); 
+          const trophySnap = await getDoc(trophyDocRef); 
+          tempTrophiesMap[effectiveUserId] = trophySnap.exists() ? trophySnap.data().trophies || 0 : 0; 
+        } catch (e) {
+          console.error("User trophy fetch error:",e);
+        } 
+      }
       
-      // Batch all state updates together
-      console.log('📊 About to update leaderboard state with', newBoard.length, 'entries');
+      // Single state update - no re-renders
       setLastLeaderboardDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
       setHasMoreLeaderboard(querySnapshot.docs.length === LEADERBOARD_PAGE_SIZE);
       setPlayerTrophiesMap(prevMap => ({...prevMap, ...tempTrophiesMap}));
       setOnlineLeaderboard(newBoard);
       setIsLoadingLeaderboard(false);
-      console.log('📊 Leaderboard state update complete');
-      
-      // Verify the state was set
-      setTimeout(() => {
-        console.log('📊 Verifying leaderboard state after update - this should show entries:', newBoard.length);
-      }, 100);
-      
-      previousLeaderboardRef.current = newBoard.map(entry => ({ id: entry.id, totalScore: entry.totalScore }));
-      // Removed setTimeout that was causing re-renders
-    }, (error) => { 
-      // Safari CORS errors are common with Firebase streaming - not critical
+    }).catch((error) => { 
+      // Handle errors
       if (error.message && error.message.includes('access control checks')) {
         // This is a Safari-specific CORS issue with streaming connections
         // Firebase will automatically fall back to polling
@@ -7747,10 +7748,7 @@ const App = () => {
       setOnlineLeaderboard([]); 
       setIsLoadingLeaderboard(false); 
     });
-          return () => { 
-            console.log('📊 Cleaning up leaderboard listener');
-            unsubscribe(); 
-          };
+    // No cleanup needed for getDocs since it's not a listener
   }, [currentScreen, userId, playerData?.guestUUID, showModal, closeModal]);
 
   const checkAndAwardWeeklyChampion = useCallback(async () => { if (!userId) return;  const currentWeekId = getWeekId(); const systemStateRef = doc(db, getSystemStateDocPath()); let lastProcessedWeek = ''; try { const systemStateSnap = await getDoc(systemStateRef); if (systemStateSnap.exists()) lastProcessedWeek = systemStateSnap.data().lastProcessedChampionWeek || ''; } catch (e) { console.error("Error fetching system state:", e); return; } const prevWeekId = getPreviousWeekId(currentWeekId); if (!prevWeekId || prevWeekId === currentWeekId || prevWeekId > currentWeekId) return;  if (prevWeekId <= lastProcessedWeek) return;  try { await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return;  const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return;  } }); const qLeaderboard = query(collection(db, getLeaderboardCollectionPath(prevWeekId)), orderBy("totalScore", "desc"), limit(1)); const prevWeekScoresSnapshot = await getDocs(qLeaderboard); if (!prevWeekScoresSnapshot.empty) { const winnerData = prevWeekScoresSnapshot.docs[0].data();  const winnerId = prevWeekScoresSnapshot.docs[0].id;  await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return; const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return; } const playerTrophyRef = doc(db, getPlayerTrophyDocPath(winnerId)); const currentTrophySnap = await transaction.get(playerTrophyRef); let newTrophyCount = (currentTrophySnap.data()?.trophies || 0) + 1; transaction.set(championDocRef, { userId: winnerId, name: winnerData.name, totalScore: winnerData.totalScore, awardedAt: serverTimestamp() }); transaction.set(playerTrophyRef, { userId: winnerId, name: winnerData.name, trophies: newTrophyCount, lastAwardedWeekId: prevWeekId }, { merge: true }); transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); if (winnerId === userId) { setPlayerData(prev => ({...prev, lastKnownTrophies: newTrophyCount})); setPlayerTrophiesMap(prevMap => ({...prevMap, [winnerId]: newTrophyCount })); } }); } else { await setDoc(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); } } catch (error) { console.error("Error in champion award process:", error); } }, [userId, setPlayerData]);
@@ -8538,6 +8536,63 @@ const App = () => {
   };
 
   const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
+    const scrollContainerRef = useRef(null);
+    const lastScrollPositionRef = useRef(0);
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    
+    // Safari-specific scroll position maintenance
+    useEffect(() => {
+      console.log('🔍 DEBUG - Scroll container effect:', {
+        isSafari,
+        hasScrollContainer: !!scrollContainerRef.current,
+        containerDimensions: scrollContainerRef.current ? {
+          scrollHeight: scrollContainerRef.current.scrollHeight,
+          clientHeight: scrollContainerRef.current.clientHeight,
+          scrollTop: scrollContainerRef.current.scrollTop
+        } : null
+      });
+      
+      if (!isSafari || !scrollContainerRef.current) return;
+      
+      const container = scrollContainerRef.current;
+      let scrollTimeout;
+      
+      const handleScroll = () => {
+        const currentScrollTop = container.scrollTop;
+        const previousScrollTop = lastScrollPositionRef.current;
+        
+        console.log('🔍 DEBUG - Scroll Event:', {
+          currentScrollTop,
+          previousScrollTop,
+          scrollHeight: container.scrollHeight,
+          clientHeight: container.clientHeight,
+          isAtTop: currentScrollTop === 0,
+          wasScrolledBefore: previousScrollTop > 0
+        });
+        
+        lastScrollPositionRef.current = currentScrollTop;
+        
+        // Clear any existing timeout
+        clearTimeout(scrollTimeout);
+        
+        // Set a new timeout to check scroll position
+        scrollTimeout = setTimeout(() => {
+          if (container.scrollTop === 0 && lastScrollPositionRef.current > 0) {
+            console.log('🔍 DEBUG - Safari forced scroll to top detected! Restoring position:', lastScrollPositionRef.current);
+            // Safari forced scroll to top - restore position
+            container.scrollTop = lastScrollPositionRef.current;
+          }
+        }, 100);
+      };
+      
+      container.addEventListener('scroll', handleScroll, { passive: true });
+      
+      return () => {
+        container.removeEventListener('scroll', handleScroll);
+        clearTimeout(scrollTimeout);
+      };
+    }, [isSafari]);
+    
     return (
       <div 
         className="flex flex-col h-screen bg-gradient-dark"
@@ -8579,6 +8634,7 @@ const App = () => {
         
         {/* Main scrollable content - flex-1 to take remaining space */}
         <div 
+          ref={scrollContainerRef}
           className={`flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
           style={{
             maxWidth: '100vw',
@@ -8599,6 +8655,14 @@ const App = () => {
   };
 
   const renderScreen = () => {
+    console.log('🔍 DEBUG - renderScreen called:', {
+      currentScreen,
+      translationLoading,
+      isInitializing,
+      isLoadingAuth,
+      isLoadingData
+    });
+    
     // Comprehensive loading state - prevents all flickers during startup
     if (translationLoading || isInitializing) {
          return (
@@ -9386,8 +9450,7 @@ const App = () => {
                           entry.id === effectiveUserId ? 'ring-2 ring-primary-start' : ''
                         } ${index === 0 ? 'md:scale-110 z-10' : ''}`}
                         style={{
-                          opacity: 0,
-                          animation: `smooth-reveal 0.3s ease-out ${index * 100}ms forwards`
+                          animation: `smooth-reveal 0.3s ease-out ${index * 100}ms`
                         }}
                       >
                         {/* Medal - positioned top right */}
@@ -9442,8 +9505,7 @@ const App = () => {
                         entry.id === effectiveUserId ? 'ring-2 ring-primary-start' : ''
                       } hover:scale-[1.02] transition-all duration-200`}
                       style={{
-                        opacity: 0,
-                        animation: `smooth-reveal 0.3s ease-out ${300 + index * 50}ms forwards`
+                        animation: `smooth-reveal 0.3s ease-out ${300 + index * 50}ms`
                       }}
                     >
                       <div className="flex justify-between items-center">
@@ -9528,6 +9590,41 @@ const App = () => {
     );
   }
 
+  // Debug logging for Safari mobile issues
+  useEffect(() => {
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    
+    console.log('🔍 DEBUG - Browser Info:', {
+      isSafari,
+      isIOS,
+      userAgent: navigator.userAgent,
+      windowDimensions: { width: window.innerWidth, height: window.innerHeight },
+      screenDimensions: { width: screen.width, height: screen.height },
+      devicePixelRatio: window.devicePixelRatio,
+      currentScreen,
+      viewportMeta: document.querySelector('meta[name="viewport"]')?.content
+    });
+    
+    // Log main app container dimensions after render
+    setTimeout(() => {
+      const appDiv = document.querySelector('.App');
+      if (appDiv) {
+        const computed = window.getComputedStyle(appDiv);
+        const rect = appDiv.getBoundingClientRect();
+        console.log('🔍 DEBUG - App Container:', {
+          dimensions: { width: rect.width, height: rect.height },
+          position: computed.position,
+          overflow: computed.overflow,
+          display: computed.display,
+          visibility: computed.visibility,
+          backgroundColor: computed.backgroundColor,
+          hasContent: appDiv.innerHTML.length > 0
+        });
+      }
+    }, 100);
+  }, [currentScreen]);
+  
   return (
     <div className="App bg-gradient-dark w-screen h-screen text-white selection:bg-red-500 selection:text-white overflow-hidden fixed inset-0">
       <Modal isOpen={modal.isOpen} title={modal.title} onClose={modal.onClose} actions={modal.actions}> {modal.content} </Modal>
