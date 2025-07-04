@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.55';
+export const APP_VERSION = '1.2.56';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.56',
+    date: '2025-07-04',
+    changes: [
+      'Fixed Safari intro animation performance issues in final phase',
+      'Resolved dark screen after animation by adding explicit final frame rendering',
+      'Added failsafe timer to ensure animation completes within 10 seconds',
+      'Completely disabled shadow effects for Safari when animation is 85% complete',
+      'Added smooth transition overlay to prevent black screen'
+    ]
+  },
   {
     version: '1.2.55',
     date: '2025-07-04',

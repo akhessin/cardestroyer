@@ -43,6 +43,7 @@ const IntroAnimation = ({ onComplete }) => {
     let animationRequestTime = 0;
     let kdL = null, tsL = null;
     let initStarted = false;
+    let failsafeTimer = null;
     
     const clnL = () => { 
       if(kdL) window.removeEventListener('keydown', kdL); 
@@ -88,6 +89,17 @@ const IntroAnimation = ({ onComplete }) => {
       let mTxtO = 0, mTxtY = 20, gTitS = 0.5, gTitO = 0;
       let sT = null, animR = true;
       const markFontSize = Math.max(24, Math.min(48, cssWidth / 20));
+      
+      // Set failsafe timer to complete animation after 10 seconds
+      failsafeTimer = setTimeout(() => {
+        console.log('🎮 IntroAnimation - Failsafe timer triggered');
+        if (!hasCompleted && mounted) {
+          setHasCompleted(true);
+          animR = false;
+          if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current);
+          onComplete();
+        }
+      }, 10000);
       
       // Particle system for enhanced visuals
       const particles = [];
@@ -343,11 +355,12 @@ const IntroAnimation = ({ onComplete }) => {
         // Check for Safari and reduce effects when car is near the end
         const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
         const carProgress = carX / cssWidth;
-        const reduceEffects = isSafari && carProgress > 0.8; // Changed from 0.7 to 0.8 to reduce effect later
+        const reduceEffects = isSafari && carProgress > 0.7; // Start reducing effects earlier
+        const disableAllEffects = isSafari && carProgress > 0.85; // Completely disable effects near end
         
         // Safari performance monitoring
-        if (isSafari && p < 100) {
-          console.log('🎮 Safari Animation Debug - time:', p, 'carX:', carX, 'mounted:', mounted, 'animR:', animR);
+        if (isSafari && (p < 100 || carProgress > 0.8)) {
+          console.log('🎮 Safari Animation Debug - time:', p, 'carProgress:', carProgress.toFixed(2), 'reduceEffects:', reduceEffects, 'disableAllEffects:', disableAllEffects);
         }
         
         // Clear and set gradient background
@@ -359,9 +372,10 @@ const IntroAnimation = ({ onComplete }) => {
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, cssWidth, cssHeight);
         
-        // Update and draw particles (skip some on Safari when car is near end)
-        const particleSkip = reduceEffects ? 3 : 1;
+        // Update and draw particles (skip more on Safari when car is near end)
+        const particleSkip = disableAllEffects ? 10 : (reduceEffects ? 4 : 1);
         particles.forEach((particle, index) => {
+          if (disableAllEffects && index % particleSkip !== 0) return;
           if (reduceEffects && index % particleSkip !== 0) return;
           
           particle.x += particle.speedX;
@@ -393,7 +407,7 @@ const IntroAnimation = ({ onComplete }) => {
           } else {
             // Draw dot with reduced glow on Safari
             ctx.fillStyle = particle.color;
-            if (!reduceEffects) {
+            if (!disableAllEffects && !reduceEffects) {
               ctx.shadowColor = particle.color;
               ctx.shadowBlur = particle.size * 2;
             }
@@ -451,23 +465,52 @@ const IntroAnimation = ({ onComplete }) => {
           carX += carS;
         } else if (!hasCompleted) {
           // Ensure animation completes when car is off screen
-          console.log('🎮 IntroAnimation - Car reached end, completing animation');
+          console.log('🎮 IntroAnimation - Car reached end, rendering final frame');
           setHasCompleted(true);
           animR = false;
+          
+          // Render one more frame to ensure canvas shows final state
+          ctx.clearRect(0, 0, cssWidth, cssHeight);
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, cssWidth, cssHeight);
+          
+          // Draw final title state
+          ctx.save();
+          ctx.translate(cssWidth / 2, cssHeight / 2.5);
+          ctx.font = `700 ${Math.min(120, cssWidth / 8)}px Bungee, cursive`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = "#FF4757";
+          ctx.shadowBlur = isSafari ? 5 : 20;
+          ctx.fillText('CAR', 0, -cssHeight * 0.05);
+          ctx.fillText('DESTROYER', 0, cssHeight * 0.05);
+          ctx.restore();
+          
+          // Add fade-out overlay for smooth transition
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+          ctx.fillRect(0, 0, cssWidth, cssHeight);
+          
           if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current);
-          onComplete();
+          
+          // Delay completion to ensure final frame is rendered
+          setTimeout(() => {
+            console.log('🎮 IntroAnimation - Calling onComplete after delay');
+            onComplete();
+          }, 100);
           return;
         }
         
         // Car glow (reduced on Safari)
         ctx.save();
-        if (!reduceEffects) {
+        if (disableAllEffects) {
+          // No shadows at all for Safari in final phase
+        } else if (!reduceEffects) {
           ctx.shadowColor = '#FF4757';
           ctx.shadowBlur = 30;
         } else {
           // Minimal shadow for Safari performance
           ctx.shadowColor = '#FF4757';
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = 5;
         }
         drwC(ctx, carX, rY - carH * 0.7);
         ctx.restore();
@@ -529,7 +572,7 @@ const IntroAnimation = ({ onComplete }) => {
           ctx.textAlign = 'center'; 
           
           // Draw shadow layers (reduced on Safari)
-          if (!reduceEffects) {
+          if (!disableAllEffects && !reduceEffects) {
             ctx.fillStyle = '#FF6B6B';
             ctx.fillText('CAR', 6, -cssHeight * 0.05 + 6); 
             ctx.fillText('DESTROYER', 6, cssHeight * 0.05 + 6);
@@ -541,7 +584,9 @@ const IntroAnimation = ({ onComplete }) => {
           
           // Main text in white
           ctx.fillStyle = '#FFFFFF';
-          if (!reduceEffects) {
+          if (disableAllEffects) {
+            // No shadow at all
+          } else if (!reduceEffects) {
             ctx.shadowColor = "#FF4757"; 
             ctx.shadowBlur = 20; 
             ctx.shadowOffsetX = 0; 
@@ -620,6 +665,7 @@ const IntroAnimation = ({ onComplete }) => {
     return () => { 
       mounted = false;
       clearTimeout(initTimer);
+      if (failsafeTimer) clearTimeout(failsafeTimer);
       if (animationRequestTime) cancelAnimationFrame(animationRequestTime); 
       if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); 
       clnL();
