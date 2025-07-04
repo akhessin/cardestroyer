@@ -570,7 +570,15 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
   return (
     <GlassCard variant="dark" className="max-w-md mx-auto p-6 space-y-6 animate-slide-up">
       <div className="text-center">
-        <h2 className="text-3xl font-bungee bg-gradient-primary bg-clip-text text-transparent mb-2 animate-bounce-in">
+        <h2 className="text-3xl font-bungee mb-2 animate-bounce-in"
+            style={{ 
+              background: 'linear-gradient(135deg, #FF4757 0%, #FF6B6B 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              color: '#FF4757', // Fallback color
+              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
+            }}>
           {t('system.guest.enterName')}
         </h2>
           </div>

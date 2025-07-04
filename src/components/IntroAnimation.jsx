@@ -14,8 +14,12 @@ const IntroAnimation = ({ onComplete }) => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      console.log('🎮 IntroAnimation - No canvas ref');
+      return;
+    }
     
+    console.log('🎮 IntroAnimation - useEffect triggered, canvas:', canvas);
     const currentTime = Date.now();
     
     // Check if animation was started very recently (within 100ms)
@@ -70,6 +74,14 @@ const IntroAnimation = ({ onComplete }) => {
       ctx.scale(dpr, dpr);
       
       console.log('🎮 IntroAnimation - Canvas initialized:', cssWidth, 'x', cssHeight);
+      
+      // Initial fill to prevent black screen
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      bgGrad.addColorStop(0, '#0F0F0F');
+      bgGrad.addColorStop(0.5, '#1A1C2E');
+      bgGrad.addColorStop(1, '#2C2E3E');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
 
       let carX = -300, carW = 220, carH = 100;
       let carS = Math.max(5, cssWidth / 250);
@@ -332,6 +344,11 @@ const IntroAnimation = ({ onComplete }) => {
         const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
         const carProgress = carX / cssWidth;
         const reduceEffects = isSafari && carProgress > 0.8; // Changed from 0.7 to 0.8 to reduce effect later
+        
+        // Safari performance monitoring
+        if (isSafari && p < 100) {
+          console.log('🎮 Safari Animation Debug - time:', p, 'carX:', carX, 'mounted:', mounted, 'animR:', animR);
+        }
         
         // Clear and set gradient background
         ctx.clearRect(0, 0, cssWidth, cssHeight);
