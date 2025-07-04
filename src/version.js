@@ -1,9 +1,64 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.65';
+export const APP_VERSION = '1.2.70';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.70',
+    date: '2025-07-04',
+    changes: [
+      'Fixed animation running multiple times by removing all useEffect dependencies',
+      'Added initialization flag to ensure animation only starts once',
+      'Fixed animation speed calculation to ensure minimum 3-second duration',
+      'Used refs for all callbacks to prevent re-initialization',
+      'Stabilized handleIntroComplete to reduce App re-renders'
+    ]
+  },
+  {
+    version: '1.2.69',
+    date: '2025-07-04',
+    changes: [
+      'Fixed intro animation not playing on Safari by removing translation dependency',
+      'Fixed useEffect re-running and stopping animation when translations load',
+      'Stored translation function in ref to prevent unnecessary re-renders',
+      'Animation now only depends on onComplete prop which remains stable'
+    ]
+  },
+  {
+    version: '1.2.68',
+    date: '2025-07-04',
+    changes: [
+      'Fixed intro animation not playing on Safari mobile',
+      'Fixed setCurrentScreen callback recreation causing re-renders',
+      'Fixed loading screen blocking intro animation during initialization',
+      'Added minimum 3-second animation time to prevent early completion',
+      'Fixed auto-scroll issue by removing problematic scroll restoration',
+      'Removed global animation state checks that prevented playback'
+    ]
+  },
+  {
+    version: '1.2.67',
+    date: '2025-07-04',
+    changes: [
+      'Added comprehensive diagnostic logging for Safari mobile issues',
+      'Added mount/unmount tracking for IntroAnimation component',
+      'Added frame counting and animation lifecycle logging',
+      'Added scroll event debugging for ScreenWrapper',
+      'Added App component render tracking'
+    ]
+  },
+  {
+    version: '1.2.66',
+    date: '2025-07-04',
+    changes: [
+      'Fixed intro animation mounting multiple times with singleton pattern',
+      'Added global animation state tracking to prevent duplicate instances',
+      'Removed translation warnings on Safari to prevent re-renders',
+      'Fixed Safari mobile scrolling by removing problematic scroll restoration logic',
+      'Simplified ScreenWrapper scroll handling for better Safari compatibility'
+    ]
+  },
   {
     version: '1.2.65',
     date: '2025-07-04',

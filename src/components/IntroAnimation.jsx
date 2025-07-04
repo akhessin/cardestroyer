@@ -4,6 +4,8 @@ import { useTranslation } from '../i18n/TranslationContext';
 // Track if the intro animation is currently running to prevent restarts
 let introAnimationInstance = null;
 let animationStartTime = null;
+let isAnimationRunning = false;
+let hasAnimationCompleted = false;
 
 const IntroAnimation = ({ onComplete }) => {
   const { t } = useTranslation();
@@ -11,6 +13,34 @@ const IntroAnimation = ({ onComplete }) => {
   const animationFrameIdRef = useRef(null);
   const instanceIdRef = useRef(Math.random());
   const [hasCompleted, setHasCompleted] = useState(false);
+  const mountCountRef = useRef(0);
+  const unmountCountRef = useRef(0);
+  const animationStartTimeRef = useRef(null);
+  const tRef = useRef(t); // Store translation function in ref
+  const onCompleteRef = useRef(onComplete); // Store onComplete in ref
+  const hasInitializedRef = useRef(false); // Track if animation has been initialized
+  const MIN_ANIMATION_TIME = 3000; // Minimum 3 seconds for animation
+  
+  // Update refs when props change
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+  
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+  
+  // Log component mount
+  useEffect(() => {
+    mountCountRef.current++;
+    console.log(`🎮 IntroAnimation MOUNTED - Mount #${mountCountRef.current}, Instance: ${instanceIdRef.current}`);
+    animationStartTimeRef.current = Date.now();
+    
+    return () => {
+      unmountCountRef.current++;
+      console.log(`🎮 IntroAnimation UNMOUNTING - Unmount #${unmountCountRef.current}, Instance: ${instanceIdRef.current}`);
+    };
+  }, []);
   
   // Safari detection
   const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
@@ -30,11 +60,18 @@ const IntroAnimation = ({ onComplete }) => {
       return;
     }
     
+    // Only initialize once per component mount
+    if (hasInitializedRef.current) {
+      console.log('🎮 IntroAnimation - Already initialized, skipping');
+      return;
+    }
+    hasInitializedRef.current = true;
+    
     console.log('🎮 IntroAnimation - useEffect triggered, canvas:', canvas);
     const currentTime = Date.now();
     
-    // Check if animation was started very recently (within 100ms)
-    if (animationStartTime && (currentTime - animationStartTime) < 100) {
+    // Check if animation was started very recently (within 500ms)
+    if (animationStartTime && (currentTime - animationStartTime) < 500) {
       console.log('🎮 IntroAnimation - Animation started very recently, skipping duplicate');
       return;
     }
@@ -48,6 +85,7 @@ const IntroAnimation = ({ onComplete }) => {
     // Claim this instance and record start time
     introAnimationInstance = instanceIdRef.current;
     animationStartTime = currentTime;
+    isAnimationRunning = true;
     console.log('🎮 IntroAnimation - Starting animation instance:', instanceIdRef.current);
     
     let mounted = true;
@@ -127,7 +165,12 @@ const IntroAnimation = ({ onComplete }) => {
       });
 
       let carX = -300, carW = 220, carH = 100;
-      let carS = Math.max(5, cssWidth / 250);
+      // Calculate speed to ensure minimum animation time
+      // Total distance: from -300 to (cssWidth + carW * 1.5) = cssWidth + 330
+      // At 60fps, 3 seconds = 180 frames minimum
+      const totalDistance = cssWidth + 330 + 300;
+      const minFrames = 180; // 3 seconds at 60fps
+      let carS = Math.min(totalDistance / minFrames, cssWidth / 250); // Cap speed to prevent too slow
       let mTxtO = 0, mTxtY = 20, gTitS = 0.5, gTitO = 0;
       let sT = null, animR = true;
       const markFontSize = Math.max(24, Math.min(48, cssWidth / 20));
@@ -137,9 +180,11 @@ const IntroAnimation = ({ onComplete }) => {
         console.log('🎮 IntroAnimation - Failsafe timer triggered');
         if (!hasCompleted && mounted) {
           setHasCompleted(true);
+          hasAnimationCompleted = true;
+          isAnimationRunning = false;
           animR = false;
           if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current);
-          onComplete();
+          onCompleteRef.current();
         }
       }, 10000);
       
@@ -381,9 +426,11 @@ const IntroAnimation = ({ onComplete }) => {
         c.fillRect(x+carW*0.5, y+carH*0.45, carW*0.08, carH*0.08);
       };
 
+      let frameCount = 0;
       const anim = (timestamp) => {
+        frameCount++;
         if (!animR || !mounted) {
-          console.log('🎮 Animation blocked - animR:', animR, 'mounted:', mounted);
+          console.log('🎮 Animation STOPPED - animR:', animR, 'mounted:', mounted, 'frameCount:', frameCount, 'instance:', instanceIdRef.current);
           return;
         }
         if (!sT) sT = timestamp;
@@ -506,10 +553,18 @@ const IntroAnimation = ({ onComplete }) => {
         if (carX < cssWidth + carW * 1.5) {
           carX += carS;
         } else if (!hasCompleted) {
-          // Ensure animation completes when car is off screen
-          console.log('🎮 IntroAnimation - Car reached end, rendering final frame');
-          setHasCompleted(true);
-          animR = false;
+          // Check if minimum animation time has passed
+          const elapsedTime = Date.now() - animationStartTimeRef.current;
+          if (elapsedTime < MIN_ANIMATION_TIME) {
+            // Keep car at end position but continue animation
+            carX = cssWidth + carW * 1.5;
+          } else {
+            // Ensure animation completes when car is off screen and minimum time has passed
+            console.log('🎮 IntroAnimation - Car reached end, rendering final frame');
+            setHasCompleted(true);
+            hasAnimationCompleted = true;
+            isAnimationRunning = false;
+            animR = false;
           
           // Render one more frame to ensure canvas shows final state
           ctx.clearRect(0, 0, cssWidth, cssHeight);
@@ -537,9 +592,10 @@ const IntroAnimation = ({ onComplete }) => {
           // Delay completion to ensure final frame is rendered
           setTimeout(() => {
             console.log('🎮 IntroAnimation - Calling onComplete after delay');
-            onComplete();
+            onCompleteRef.current();
           }, 100);
           return;
+          }
         }
         
         // Car glow (reduced on Safari)
@@ -663,8 +719,8 @@ const IntroAnimation = ({ onComplete }) => {
           // Safe translation with fallback
           let pressToStartText = 'Press any key to start';
           try {
-            if (t) {
-              pressToStartText = t('intro.pressToStart');
+            if (tRef.current) {
+              pressToStartText = tRef.current('intro.pressToStart');
             }
           } catch (e) {
             console.log('🎮 IntroAnimation - Translation error:', e);
@@ -674,6 +730,8 @@ const IntroAnimation = ({ onComplete }) => {
         
         if (mounted) {
           animationFrameIdRef.current = requestAnimationFrame(anim);
+        } else {
+          console.log('🎮 Animation NOT continuing - mounted:', mounted, 'frameCount:', frameCount);
         }
       };
       
@@ -684,12 +742,21 @@ const IntroAnimation = ({ onComplete }) => {
       }
       const skI = () => { 
         if (animR) { 
+          // Check if minimum animation time has passed
+          const elapsedTime = Date.now() - animationStartTimeRef.current;
+          if (elapsedTime < MIN_ANIMATION_TIME) {
+            console.log(`🎮 Skip requested but minimum time not met: ${elapsedTime}ms < ${MIN_ANIMATION_TIME}ms`);
+            return;
+          }
+          
           animR = false; 
           if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); 
           clnL(); 
           if (!hasCompleted) {
             setHasCompleted(true);
-            onComplete(); 
+            hasAnimationCompleted = true;
+            isAnimationRunning = false;
+            onCompleteRef.current(); 
           }
         } 
       };
@@ -709,18 +776,30 @@ const IntroAnimation = ({ onComplete }) => {
       if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); 
       clnL();
       // Clear the instance if it's ours and enough time has passed
-      if (introAnimationInstance === instanceIdRef.current && Date.now() - animationStartTime > 500) {
-        introAnimationInstance = null;
-        animationStartTime = null;
+      if (introAnimationInstance === instanceIdRef.current) {
+        if (Date.now() - animationStartTime > 1000) {
+          introAnimationInstance = null;
+          animationStartTime = null;
+          isAnimationRunning = false;
+        }
       }
     };
-  }, [onComplete, t, hasCompleted]);
+  }, []); // No dependencies - run only once on mount
   
   const hSI = () => { 
+    // Check if minimum animation time has passed
+    const elapsedTime = Date.now() - animationStartTimeRef.current;
+    if (elapsedTime < MIN_ANIMATION_TIME) {
+      console.log(`🎮 Click skip but minimum time not met: ${elapsedTime}ms < ${MIN_ANIMATION_TIME}ms`);
+      return;
+    }
+    
     if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); 
     if (!hasCompleted) {
       setHasCompleted(true);
-      onComplete(); 
+      hasAnimationCompleted = true;
+      isAnimationRunning = false;
+      onCompleteRef.current(); 
     }
   };
   

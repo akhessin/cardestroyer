@@ -6911,6 +6911,11 @@ const App = () => {
   
   const { t, changeLanguage, currentLanguage, loading: translationLoading } = useTranslation();
   
+  // Debug re-renders
+  const renderCountRef = useRef(0);
+  renderCountRef.current++;
+  console.log(`🎯 App RENDER #${renderCountRef.current}`);
+  
   // Toast State Management
   const [toasts, setToasts] = useState([]);
   const showToast = useCallback((message, type = 'info', duration = 3000) => {
@@ -6924,7 +6929,15 @@ const App = () => {
   
 
   const [loadingStartTime] = useState(Date.now()); // Track when loading started
-  const [currentScreen, setCurrentScreen] = useState('intro');
+  const [currentScreen, setCurrentScreenRaw] = useState('intro');
+  const currentScreenRef = useRef('intro');
+  
+  // Wrap setCurrentScreen to log state changes - no dependencies to prevent recreation
+  const setCurrentScreen = useCallback((newScreen) => {
+    console.log(`🎯 Screen transition: ${currentScreenRef.current} -> ${newScreen}`);
+    currentScreenRef.current = newScreen;
+    setCurrentScreenRaw(newScreen);
+  }, []);
   
   // Performance Monitoring State
   const [performanceMetrics, setPerformanceMetrics] = useState({});
@@ -8031,7 +8044,7 @@ const App = () => {
       setOnboardingStep('nameEntry');
       setCurrentScreen('onboarding');
     }
-  }, [loadGuestDataLocally, validateAndRepairPlayerData, setPlayerData]);
+  }, []); // Empty dependencies - these functions are stable within the component lifecycle
   
   // Modern Onboarding Handlers - simplified for guest-only mode
   
@@ -8539,78 +8552,54 @@ const App = () => {
     const scrollContainerRef = useRef(null);
     const lastScrollPositionRef = useRef(0);
     const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const scrollEventCountRef = useRef(0);
     
-    // Safari-specific scroll position maintenance
+    // Log when component mounts/unmounts
     useEffect(() => {
-      if (!isSafari || !scrollContainerRef.current) return;
-      
+      console.log('📜 ScreenWrapper MOUNTED - title:', title, 'isSafari:', isSafari);
+      return () => {
+        console.log('📜 ScreenWrapper UNMOUNTING - title:', title);
+      };
+    }, [title, isSafari]);
+    
+    // Debug scroll behavior
+    useEffect(() => {
       const container = scrollContainerRef.current;
-      let isScrolling = false;
-      let rafId = null;
-      let scrollEndTimer = null;
+      if (!container) return;
       
-      const handleScroll = () => {
-        // Mark as scrolling
-        isScrolling = true;
+      const handleScroll = (e) => {
+        scrollEventCountRef.current++;
+        const scrollTop = container.scrollTop;
+        const scrollHeight = container.scrollHeight;
+        const clientHeight = container.clientHeight;
         
-        // Clear scroll end timer
-        if (scrollEndTimer) {
-          clearTimeout(scrollEndTimer);
+        // Log every 10th scroll event to avoid spam
+        if (scrollEventCountRef.current % 10 === 1) {
+          console.log('📜 Scroll event', {
+            count: scrollEventCountRef.current,
+            scrollTop,
+            scrollHeight,
+            clientHeight,
+            title,
+            hasScroll: scrollHeight > clientHeight
+          });
         }
-        
-        // Set timer to detect scroll end
-        scrollEndTimer = setTimeout(() => {
-          isScrolling = false;
-        }, 150);
-        
-        // Cancel any pending animation frame
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-        }
-        
-        // Use requestAnimationFrame for better performance
-        rafId = requestAnimationFrame(() => {
-          const currentScrollTop = container.scrollTop;
-          const previousScrollTop = lastScrollPositionRef.current;
-          
-          // Only restore if we detect an unexpected jump to top
-          if (currentScrollTop === 0 && previousScrollTop > 100) {
-            // Force restore position
-            container.scrollTop = previousScrollTop;
-          } else {
-            // Update the stored position only if not restoring
-            lastScrollPositionRef.current = currentScrollTop;
-          }
-        });
-      };
-      
-      const handleTouchStart = () => {
-        isScrolling = true;
-      };
-      
-      const handleTouchEnd = () => {
-        // Use requestAnimationFrame for smoother transition
-        requestAnimationFrame(() => {
-          isScrolling = false;
-        });
       };
       
       container.addEventListener('scroll', handleScroll, { passive: true });
-      container.addEventListener('touchstart', handleTouchStart, { passive: true });
-      container.addEventListener('touchend', handleTouchEnd, { passive: true });
+      
+      // Log initial state
+      console.log('📜 ScreenWrapper scroll container ready', {
+        title,
+        scrollHeight: container.scrollHeight,
+        clientHeight: container.clientHeight,
+        hasScroll: container.scrollHeight > container.clientHeight
+      });
       
       return () => {
         container.removeEventListener('scroll', handleScroll);
-        container.removeEventListener('touchstart', handleTouchStart);
-        container.removeEventListener('touchend', handleTouchEnd);
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-        }
-        if (scrollEndTimer) {
-          clearTimeout(scrollEndTimer);
-        }
       };
-    }, [isSafari]);
+    }, [title]);
     
     return (
       <div 
@@ -8657,14 +8646,7 @@ const App = () => {
           className={`flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
           style={{
             maxWidth: '100vw',
-            WebkitOverflowScrolling: 'touch',
-            // iOS Safari scroll optimizations
-            '-webkit-transform': 'translateZ(0)',
-            '-webkit-backface-visibility': 'hidden',
-            'backface-visibility': 'hidden',
-            'transform': 'translateZ(0)',
-            // Prevent bounce effect going beyond content
-            'overscrollBehavior': 'contain'
+            WebkitOverflowScrolling: 'touch'
           }}
         >
           {children}
@@ -8675,8 +8657,8 @@ const App = () => {
 
   const renderScreen = () => {
     
-    // Comprehensive loading state - prevents all flickers during startup
-    if (translationLoading || isInitializing) {
+    // Comprehensive loading state - but allow intro animation to play during initialization
+    if ((translationLoading || isInitializing) && currentScreen !== 'intro') {
          return (
            <div className="flex items-center justify-center h-screen bg-gradient-dark">
              <div className="flex flex-col items-center">

@@ -86,7 +86,11 @@ export const TranslationProvider = ({ children }) => {
     }
 
     if (typeof value !== 'string') {
-      console.warn(`Translation missing for key: ${key}`);
+      // Only log warnings in development and not on Safari (to prevent re-renders)
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      if (process.env.NODE_ENV === 'development' && !isSafari) {
+        console.warn(`Translation missing for key: ${key}`);
+      }
       return key;
     }
 
