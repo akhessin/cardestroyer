@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.56';
+export const APP_VERSION = '1.2.57';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.57',
+    date: '2025-07-04',
+    changes: [
+      'Fixed scrolling issue on Destroyer/Shop page',
+      'Removed Container wrapper that was preventing scrolling',
+      'Aligned shop page structure with working pages (leaderboard, help)',
+      'Added will-change: transform to improve performance of hover animations'
+    ]
+  },
   {
     version: '1.2.56',
     date: '2025-07-04',

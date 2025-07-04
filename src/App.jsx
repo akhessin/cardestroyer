@@ -9068,7 +9068,7 @@ const App = () => {
         }
         return (
           <ScreenWrapper title={t('shop.title')} contentClassName="pb-20 md:pb-4">
-            <Container size="xl">
+            <div className="px-4 max-w-7xl mx-auto">
               {/* Header */}
               <div className="text-center mb-8">
                 <p className="text-xl text-gray-300">{t('shop.subtitle')}</p>
@@ -9097,7 +9097,8 @@ const App = () => {
                         <div key={d.id} className={`glass-morphism group relative rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 transform hover:scale-105 ${
                           iS ? 'border-2 border-yellow-400 ring-4 ring-yellow-400/30' : 
                           'hover:border-gray-400'
-                    }`}>
+                    }`}
+                    style={{ willChange: 'transform' }}>
                           
                           {/* Animated Background Effect */}
                           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
@@ -9230,7 +9231,8 @@ const App = () => {
                           canAfford 
                             ? 'border-2 border-green-600 hover:border-green-400' 
                             : 'border-2 border-gray-700 opacity-75'
-                    }`}>
+                    }`}
+                    style={{ willChange: 'transform' }}>
                           
                           {/* Shine Effect on Hover */}
                           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
@@ -9343,7 +9345,7 @@ const App = () => {
                 })}
                 </ResponsiveGrid>
               </div>
-            </Container>
+            </div>
           </ScreenWrapper> );
         }
       case 'leaderboard': {
