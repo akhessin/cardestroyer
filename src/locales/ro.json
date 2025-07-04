@@ -86,7 +86,15 @@
     "hasSpecialNo": "NU",
     "forSuperPower": "pentru Super Putere!",
     "required": "necesar",
-    "purchaseSuccess": "Achiziție reușită!"
+    "purchaseSuccess": "Achiziție reușită!",
+    "categories": {
+      "starter": "Începător",
+      "advanced": "Avansat",
+      "elite": "Elită",
+      "legendary": "Legendar"
+    },
+    "yourBalance": "Soldul Tău",
+    "collection": "Colecție"
   },
   "leaderboard": {
     "title": "Clasament săptămânal",
@@ -95,7 +103,10 @@
     "loadMore": "Încarcă mai mult",
     "points": "pct",
     "noEntries": "Nicio intrare săptămâna aceasta",
-    "beTheFirst": "Fii primul în clasament!"
+    "beTheFirst": "Fii primul în clasament!",
+    "champions": "Campioni",
+    "allPlayers": "Toți Jucătorii",
+    "champion": "Campion"
   },
   "instructions": {
     "title": "Cum să joci",
@@ -149,6 +160,121 @@
     "pointsEarned": "Puncte Câștigate",
     "coinsEarned": "Monede Câștigate",
     "weeklyScore": "Scor Săptămânal"
+  },
+  "help": {
+    "title": "Ajutor și Ghid de Joc",
+    "search": "Caută în ajutor...",
+    "sections": {
+      "howToPlay": "Cum să Joci",
+      "gameRules": "Regulile Jocului",
+      "destroyersWeapons": "Distrugători și Arme",
+      "progressShop": "Progres și Magazin"
+    },
+    "controlsTitle": "Controale de Joc",
+    "mobileControls": "Controale Mobile",
+    "desktopControls": "Controale Desktop",
+    "leftControl": "Atinge partea stângă pentru a te mișca la stânga",
+    "rightControl": "Atinge partea dreaptă pentru a te mișca la dreapta",
+    "shootControl": "Atinge centrul pentru a trage",
+    "touchToMove": "Atinge partea stângă a ecranului pentru a vira la stânga.",
+    "tapToShoot": "Atinge partea dreaptă a ecranului pentru a vira la dreapta.",
+    "doubleFingerControl": "Atinge centrul ecranului pentru a trage.",
+    "arrowKeys": "Săgeata stânga: Virează la stânga.",
+    "wasdKeys": "Săgeata dreapta: Virează la dreapta.",
+    "mouseControl": "Bara de spațiu: Trage.",
+    "spacebarShoot": "Bara de spațiu pentru a trage",
+    "gameObjective": "Obiectivul Jocului",
+    "objectiveDescription": "Distruge numărul țintă de mașini pentru a completa fiecare nivel și a progresa prin zone.",
+    "objectiveTitle": "Obiectivele Jocului",
+    "objective1": "🚗 Distruge numărul țintă de mașini pentru a completa nivelul.",
+    "objective2": "🚲 Evită să lovesti bicicletele! Aceasta dă puncte negative.",
+    "scoringSystem": "Sistem de Punctaj",
+    "scoringTitle": "Cum Funcționează Punctajul",
+    "scoring1": "✅ Mașinile dau puncte pozitive",
+    "scoring2": "❌ Bicicletele dau puncte negative",
+    "scoring3": "🏆 Scorurile săptămânale concurează în clasament",
+    "carPoints": "Mașini: +10 puncte",
+    "bicyclePoints": "Biciclete: -5 puncte (evită-le!)",
+    "comboBonus": "Bonus combo pentru lovituri consecutive",
+    "weeklyLeaderboard": "Scorurile săptămânale concurează în clasamentul global",
+    "destroyersTitle": "Distrugători",
+    "destroyerStatsTitle": "Caracteristicile Distrugătorului",
+    "destroyerStats1": "💨 Rată de Foc: Cât de rapid trage arma",
+    "destroyerStats2": "💥 Damage: Cât damage face fiecare lovitură",
+    "destroyerStats3": "⚡ Special: Abilități unice precum perforare sau damage de zonă",
+    "fireRateExplain": "Rată de Foc: Cât de rapid trage arma",
+    "damageExplain": "Damage: Cât damage face fiecare lovitură",
+    "specialExplain": "Special: Abilități unice precum perforare sau damage de zonă",
+    "superSkillsTitle": "Super Abilități",
+    "superSkills1": "🎯 Lovește 10 mașini pentru a încărca super abilitatea",
+    "superSkills2": "🔥 Fiecare distrugător are o super abilitate unică",
+    "superSkills3": "💫 Super abilitățile pot curăța ecrane întregi",
+    "superSkillExplain": "Abilități puternice activate după 10 lovituri reușite",
+    "uniquePerDestroyer": "Fiecare distrugător are o super abilitate unică",
+    "progressionTitle": "Progresia Jocului",
+    "progression1": "🔓 Completează niveluri pentru a debloca altele noi",
+    "progression2": "💰 Câștigă monede pentru a cumpăra distrugători noi",
+    "progression3": "🛒 Cumpără super abilități pentru distrugători",
+    "leaderboardTitle": "Competiție Clasament",
+    "leaderboard1": "📅 Clasamentul arată punctele câștigate în săptămâna calendaristică curentă.",
+    "leaderboard2": "🥇 Concurează în clasamentele săptămânale",
+    "gameProgress": "Progresul Jocului",
+    "progressExplain": "Completează niveluri pentru a debloca zone și distrugători noi",
+    "coinsExplain": "Câștigă monede completând niveluri",
+    "shopExplain": "Cheltuie monede pentru a cumpăra distrugători noi cu arme mai bune",
+    "livesSystem": "Sistem de Vieți",
+    "livesExplain": "Începi cu 5 vieți. Pierzi o viață când eșuezi un nivel.",
+    "newGameExplain": "Când toate viețile sunt pierdute, începe un joc nou (50% taxă din punctele ultimei runde)",
+    "basics": {
+      "title": "Bazele Jocului",
+      "objective": "Obiectivul Jocului",
+      "objectiveContent": "Distruge numărul țintă de mașini pentru a completa fiecare nivel.",
+      "controls": "Controale",
+      "controlsContent": "Folosește tastele săgeți sau controalele touch pentru a te mișca și a trage."
+    },
+    "destroyers": {
+      "title": "Distrugători și Arme",
+      "types": "Tipuri de Distrugători",
+      "typesContent": "Fiecare distrugător are statistici și abilități unice.",
+      "superSkills": "Super Abilități",
+      "superSkillsContent": "Abilități puternice activate după 10 lovituri reușite."
+    },
+    "strategy": {
+      "title": "Strategie și Sfaturi",
+      "scoring": "Sistem de Punctaj",
+      "scoringContent": "Mașinile dau puncte pozitive, bicicletele dau puncte negative.",
+      "progression": "Progresie",
+      "progressionContent": "Completează niveluri pentru a debloca altele noi și a câștiga monede pentru îmbunătățiri."
+    },
+    "tips": {
+      "carTarget": "Fiecare nivel are o țintă specifică de mașini",
+      "bicyclePenalty": "Distrugerea bicicletelor îți reduce scorul",
+      "levelProgression": "Completează niveluri pentru a debloca altele noi",
+      "mobileControls": "Mobil: Atinge stânga/dreapta pentru a vira, centru pentru a trage",
+      "desktopControls": "Desktop: Tastele săgeți pentru a vira, bara de spațiu pentru a trage",
+      "continuousMovement": "Ține apăsat pentru mișcare continuă",
+      "fireRateDesc": "Rată de Foc: Cât de rapid trage arma",
+      "damageDesc": "Damage: Cât damage face fiecare lovitură",
+      "specialDesc": "Special: Abilități unice precum perforare sau damage de zonă",
+      "chargeSuper": "Lovește 10 mașini pentru a încărca super abilitatea",
+      "uniqueSuper": "Fiecare distrugător are o super abilitate unică",
+      "superPower": "Super abilitățile pot curăța ecrane întregi",
+      "carsPositive": "Mașinile dau puncte pozitive",
+      "bicyclesNegative": "Bicicletele dau puncte negative",
+      "comboMultiplier": "Loviturile combo cresc multiplicatorul",
+      "weeklyCompetition": "Scorurile săptămânale concurează în clasament",
+      "completeLevels": "Completează niveluri pentru a debloca altele noi",
+      "earnCoins": "Câștigă monede pentru a cumpăra distrugători noi",
+      "purchaseSkills": "Cumpără super abilități pentru distrugători",
+      "weeklyLeaderboards": "Concurează în clasamentele săptămânale"
+    },
+    "gameRules": "Regulile Jocului",
+    "objective": "Obiectiv",
+    "scoring": "Punctaj",
+    "destroyerStats": "Statisticile Distrugătorilor",
+    "progressShop": "Progres și Magazin",
+    "noResults": "Nu s-au găsit subiecte de ajutor pentru căutarea ta.",
+    "clearSearch": "Șterge căutarea"
   },
   "system": {
     "loading": "Se încarcă...",
@@ -264,62 +390,8 @@
       "description": "Explozie nucleară care curăță ecranul"
     }
   },
-  "help": {
-    "title": "Ajutor și Ghid de Joc",
-    "search": "Search help...",
-    "basics": {
-      "title": "Elementele de Bază ale Jocului",
-      "objective": "Obiectivul Jocului",
-      "objectiveContent": "Distruge numărul țintă de mașini pentru a completa fiecare nivel.",
-      "controls": "Controale",
-      "controlsContent": "Folosește tastele săgeți sau controalele tactile pentru a te mișca și a trage."
-    },
-    "destroyers": {
-      "title": "Distrugători și Arme",
-      "types": "Tipuri de Distrugători",
-      "typesContent": "Fiecare distrugător are statistici și abilități unice.",
-      "superSkills": "Super Skills",
-      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
-    },
-    "strategy": {
-      "title": "Strategy & Tips",
-      "scoring": "Scoring System",
-      "scoringContent": "Cars give positive points, bicycles give negative points.",
-      "progression": "Progression",
-      "progressionContent": "Completează niveluri pentru a debloca altele noi și a câștiga monede pentru îmbunătățiri."
-    },
-    "tips": {
-      "carTarget": "Fiecare nivel are o țintă specifică de mașini",
-      "bicyclePenalty": "Distrugerea bicicletelor îți reduce scorul",
-      "levelProgression": "Complete levels to unlock new ones",
-      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
-      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
-      "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Rata de Foc: Cât de repede trage arma",
-      "damageDesc": "Daune: Cât de mult damage face fiecare lovitură",
-      "specialDesc": "Special: Abilități unice precum străpungere sau daune de zonă",
-      "chargeSuper": "Lovește 10 mașini pentru a încărca super abilitatea ta",
-      "uniqueSuper": "Fiecare distrugător are o super abilitate unică",
-      "superPower": "Super abilitățile pot curăța ecrane întregi",
-      "carsPositive": "Cars give positive points",
-      "bicyclesNegative": "Bicycles give negative points",
-      "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Scorurile săptămânale concurează în clasament",
-      "completeLevels": "Completează niveluri pentru a debloca altele noi",
-      "earnCoins": "Câștigă monede pentru a cumpăra noi distrugători",
-      "purchaseSkills": "Cumpără super abilități pentru distrugători",
-      "weeklyLeaderboards": "Compete on weekly leaderboards"
-    },
-    "gameRules": "Reguli de Joc",
-    "objective": "Obiectiv",
-    "scoring": "Punctaj",
-    "destroyerStats": "Statistici Distrugători",
-    "progressShop": "Progres și Magazin",
-    "noResults": "Nu s-au găsit subiecte de ajutor pentru căutarea ta.",
-    "clearSearch": "Șterge căutarea"
-  },
   "achievements": {
-    "title": "Achievement Unlocked!"
+    "title": "Realizare Deblocată!"
   },
   "destroyers": {
     "standard": {

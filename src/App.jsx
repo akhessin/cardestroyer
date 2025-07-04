@@ -9178,7 +9178,7 @@ const App = () => {
                     {t('shop.title')}
                   </h1>
                   
-                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
                 </div>
               </div>
             </div>
@@ -9445,7 +9445,7 @@ const App = () => {
                     {t('leaderboard.title')}
                   </h1>
                   
-                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
                 </div>
               </div>
             </div>
@@ -9651,8 +9651,7 @@ const App = () => {
                   { subtitle: t('help.desktopControls'), items: [
                     t('help.arrowKeys'),
                     t('help.wasdKeys'),
-                    t('help.mouseControl'),
-                    t('help.clickToShoot')
+                    t('help.mouseControl')
                   ]}
                 ]
               }
@@ -9670,8 +9669,7 @@ const App = () => {
                 content: [
                   { items: [
                     t('help.objective1'),
-                    t('help.objective2'),
-                    t('help.objective3')
+                    t('help.objective2')
                   ]}
                 ]
               },
@@ -9681,8 +9679,7 @@ const App = () => {
                   { items: [
                     t('help.scoring1'),
                     t('help.scoring2'),
-                    t('help.scoring3'),
-                    t('help.scoring4')
+                    t('help.scoring3')
                   ]}
                 ]
               }
@@ -9739,8 +9736,7 @@ const App = () => {
                 content: [
                   { items: [
                     t('help.leaderboard1'),
-                    t('help.leaderboard2'),
-                    t('help.leaderboard3')
+                    t('help.leaderboard2')
                   ]}
                 ]
               }
@@ -9768,7 +9764,7 @@ const App = () => {
                     {t('help.title')}
                   </h1>
                   
-                  <LanguageSelector t={t} onManualLanguageChange={setIsManualLanguageChange} />
+                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
                 </div>
               </div>
             </div>

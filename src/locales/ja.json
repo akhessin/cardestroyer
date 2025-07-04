@@ -86,7 +86,15 @@
     "hasSpecialNo": "いいえ",
     "forSuperPower": "スーパーパワー用!",
     "required": "必要",
-    "purchaseSuccess": "購入成功！"
+    "purchaseSuccess": "購入成功！",
+    "categories": {
+      "starter": "スターター",
+      "advanced": "アドバンス",
+      "elite": "エリート",
+      "legendary": "レジェンド"
+    },
+    "yourBalance": "あなたの残高",
+    "collection": "コレクション"
   },
   "leaderboard": {
     "title": "週間ランキング",
@@ -95,7 +103,10 @@
     "loadMore": "もっと見る",
     "points": "pts",
     "noEntries": "今週はまだエントリーがありません",
-    "beTheFirst": "リーダーボードの最初になろう！"
+    "beTheFirst": "リーダーボードの最初になろう！",
+    "champions": "チャンピオン",
+    "allPlayers": "全プレイヤー",
+    "champion": "チャンピオン"
   },
   "instructions": {
     "title": "遊び方",
@@ -149,6 +160,121 @@
     "pointsEarned": "獲得ポイント",
     "coinsEarned": "獲得コイン",
     "weeklyScore": "週間スコア"
+  },
+  "help": {
+    "title": "ゲームヘルプとガイド",
+    "search": "ヘルプを検索...",
+    "sections": {
+      "howToPlay": "遊び方",
+      "gameRules": "ゲームルール",
+      "destroyersWeapons": "破壊者と武器",
+      "progressShop": "進行とショップ"
+    },
+    "controlsTitle": "ゲームコントロール",
+    "mobileControls": "モバイルコントロール",
+    "desktopControls": "デスクトップコントロール",
+    "leftControl": "左側をタップして左に移動",
+    "rightControl": "右側をタップして右に移動",
+    "shootControl": "中央をタップして射撃",
+    "touchToMove": "画面の左半分をタップして左に曲がる。",
+    "tapToShoot": "画面の右半分をタップして右に曲がる。",
+    "doubleFingerControl": "画面の中央をタップして射撃。",
+    "arrowKeys": "左矢印：左に曲がる。",
+    "wasdKeys": "右矢印：右に曲がる。",
+    "mouseControl": "スペースバー：射撃。",
+    "spacebarShoot": "スペースバーで射撃",
+    "gameObjective": "ゲームの目標",
+    "objectiveDescription": "目標数の車を破壊して各レベルをクリアし、ゾーンを進みます。",
+    "objectiveTitle": "ゲームの目標",
+    "objective1": "🚗 目標数の車を破壊してレベルをクリア。",
+    "objective2": "🚲 自転車を避けろ！マイナスポイントになる。",
+    "scoringSystem": "スコアシステム",
+    "scoringTitle": "スコアの仕組み",
+    "scoring1": "✅ 車はプラスポイント",
+    "scoring2": "❌ 自転車はマイナスポイント",
+    "scoring3": "🏆 週間スコアはランキングで競争",
+    "carPoints": "車：+10ポイント",
+    "bicyclePoints": "自転車：-5ポイント（避けましょう！）",
+    "comboBonus": "連続ヒットでコンボボーナス",
+    "weeklyLeaderboard": "週間スコアはグローバルランキングで競争",
+    "destroyersTitle": "破壊者",
+    "destroyerStatsTitle": "破壊者の特性",
+    "destroyerStats1": "💨 発射速度：武器の射撃速度",
+    "destroyerStats2": "💥 ダメージ：各ショットのダメージ量",
+    "destroyerStats3": "⚡ 特殊：貫通や範囲ダメージなどのユニークな能力",
+    "fireRateExplain": "発射速度：武器の射撃速度",
+    "damageExplain": "ダメージ：各ショットのダメージ量",
+    "specialExplain": "特殊：貫通や範囲ダメージなどのユニークな能力",
+    "superSkillsTitle": "スーパースキル",
+    "superSkills1": "🎯 10台の車にヒットしてスーパースキルをチャージ",
+    "superSkills2": "🔥 各破壊者は独自のスーパースキルを持つ",
+    "superSkills3": "💫 スーパースキルは画面全体をクリアできる",
+    "superSkillExplain": "10回の成功ヒット後に発動する強力な能力",
+    "uniquePerDestroyer": "各破壊者は独自のスーパースキルを持つ",
+    "progressionTitle": "ゲーム進行",
+    "progression1": "🔓 レベルをクリアして新しいものをアンロック",
+    "progression2": "💰 コインを獲得して新しい破壊者を購入",
+    "progression3": "🛒 破壊者用のスーパースキルを購入",
+    "leaderboardTitle": "リーダーボード競争",
+    "leaderboard1": "📅 ランキングは現在のカレンダー週に獲得したポイントを表示。",
+    "leaderboard2": "🥇 週間ランキングで競争",
+    "gameProgress": "ゲーム進行",
+    "progressExplain": "レベルをクリアして新しいゾーンと破壊者をアンロック",
+    "coinsExplain": "レベルをクリアしてコインを獲得",
+    "shopExplain": "コインを使ってより良い武器を持つ新しい破壊者を購入",
+    "livesSystem": "ライフシステム",
+    "livesExplain": "5つのライフでスタート。レベル失敗時に1つ失います。",
+    "newGameExplain": "全てのライフを失ったら、新しいゲームを開始（最後のラウンドのポイントから50％の手数料）",
+    "basics": {
+      "title": "ゲームの基本",
+      "objective": "ゲームの目標",
+      "objectiveContent": "目標数の車を破壊して各レベルをクリアします。",
+      "controls": "コントロール",
+      "controlsContent": "矢印キーまたはタッチコントロールを使って移動と射撃。"
+    },
+    "destroyers": {
+      "title": "破壊者と武器",
+      "types": "破壊者のタイプ",
+      "typesContent": "各破壊者は独自のステータスと能力を持ちます。",
+      "superSkills": "スーパースキル",
+      "superSkillsContent": "10回の成功ヒット後に発動する強力な能力。"
+    },
+    "strategy": {
+      "title": "戦略とヒント",
+      "scoring": "スコアシステム",
+      "scoringContent": "車はプラスポイント、自転車はマイナスポイント。",
+      "progression": "進行",
+      "progressionContent": "レベルをクリアして新しいものをアンロックし、アップグレード用のコインを獲得。"
+    },
+    "tips": {
+      "carTarget": "各レベルには特定の車の目標があります",
+      "bicyclePenalty": "自転車を破壊するとスコアが減少",
+      "levelProgression": "レベルをクリアして新しいものをアンロック",
+      "mobileControls": "モバイル：左右タップで操舵、中央タップで射撃",
+      "desktopControls": "デスクトップ：矢印キーで操舵、スペースバーで射撃",
+      "continuousMovement": "押し続けて連続移動",
+      "fireRateDesc": "発射速度：武器の射撃速度",
+      "damageDesc": "ダメージ：各ショットのダメージ量",
+      "specialDesc": "特殊：貫通や範囲ダメージなどのユニークな能力",
+      "chargeSuper": "10台の車にヒットしてスーパースキルをチャージ",
+      "uniqueSuper": "各破壊者は独自のスーパースキルを持つ",
+      "superPower": "スーパースキルは画面全体をクリアできる",
+      "carsPositive": "車はプラスポイント",
+      "bicyclesNegative": "自転車はマイナスポイント",
+      "comboMultiplier": "コンボヒットは倍率を増加",
+      "weeklyCompetition": "週間スコアはランキングで競争",
+      "completeLevels": "レベルをクリアして新しいものをアンロック",
+      "earnCoins": "コインを獲得して新しい破壊者を購入",
+      "purchaseSkills": "破壊者用のスーパースキルを購入",
+      "weeklyLeaderboards": "週間ランキングで競争"
+    },
+    "gameRules": "ゲームルール",
+    "objective": "目標",
+    "scoring": "スコア",
+    "destroyerStats": "破壊者のステータス",
+    "progressShop": "進行とショップ",
+    "noResults": "検索に一致するヘルプトピックが見つかりません。",
+    "clearSearch": "検索をクリア"
   },
   "system": {
     "loading": "読み込み中...",
@@ -264,62 +390,8 @@
       "description": "画面をクリアする核爆発"
     }
   },
-  "help": {
-    "title": "ゲームヘルプ・ガイド",
-    "search": "Search help...",
-    "basics": {
-      "title": "ゲームの基本",
-      "objective": "ゲームの目的",
-      "objectiveContent": "各レベルを完了するには、目標数の車を破壊してください。",
-      "controls": "コントロール",
-      "controlsContent": "矢印キーまたはタッチコントロールを使用して移動と射撃を行います。"
-    },
-    "destroyers": {
-      "title": "デストロイヤーと武器",
-      "types": "デストロイヤーの種類",
-      "typesContent": "各デストロイヤーには独自のステータスと能力があります。",
-      "superSkills": "Super Skills",
-      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
-    },
-    "strategy": {
-      "title": "Strategy & Tips",
-      "scoring": "Scoring System",
-      "scoringContent": "Cars give positive points, bicycles give negative points.",
-      "progression": "Progression",
-      "progressionContent": "レベルを完了して新しいレベルをアンロックし、アップグレード用のコインを獲得します。"
-    },
-    "tips": {
-      "carTarget": "各レベルには特定の車の目標があります",
-      "bicyclePenalty": "自転車を破壊するとスコアが減少します",
-      "levelProgression": "Complete levels to unlock new ones",
-      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
-      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
-      "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "発射速度：武器の発射速度",
-      "damageDesc": "ダメージ：各ショットが与えるダメージ量",
-      "specialDesc": "特殊：貫通や範囲ダメージなどの特殊能力",
-      "chargeSuper": "10台の車を撃ってスーパースキルをチャージ",
-      "uniqueSuper": "各デストロイヤーには独自のスーパースキルがあります",
-      "superPower": "スーパースキルは画面全体をクリアできます",
-      "carsPositive": "Cars give positive points",
-      "bicyclesNegative": "Bicycles give negative points",
-      "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "週間スコアはリーダーボードで競います",
-      "completeLevels": "レベルをクリアして新しいレベルをアンロック",
-      "earnCoins": "コインを獲得して新しいデストロイヤーを購入します",
-      "purchaseSkills": "デストロイヤー用のスーパースキルを購入",
-      "weeklyLeaderboards": "Compete on weekly leaderboards"
-    },
-    "gameRules": "ゲームルール",
-    "objective": "目的",
-    "scoring": "スコアリング",
-    "destroyerStats": "デストロイヤーのステータス",
-    "progressShop": "進行とショップ",
-    "noResults": "検索に一致するヘルプトピックが見つかりません。",
-    "clearSearch": "検索をクリア"
-  },
   "achievements": {
-    "title": "Achievement Unlocked!"
+    "title": "アチーブメント解除！"
   },
   "destroyers": {
     "standard": {

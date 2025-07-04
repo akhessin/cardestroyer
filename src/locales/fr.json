@@ -104,7 +104,15 @@
     "hasSpecialNo": "NON",
     "forSuperPower": "pour Super Pouvoir!",
     "required": "requis",
-    "purchaseSuccess": "Achat réussi !"
+    "purchaseSuccess": "Achat réussi !",
+    "categories": {
+      "starter": "Débutant",
+      "advanced": "Avancé",
+      "elite": "Élite",
+      "legendary": "Légendaire"
+    },
+    "yourBalance": "Votre Solde",
+    "collection": "Collection"
   },
   "leaderboard": {
     "title": "Classement hebdomadaire",
@@ -113,7 +121,10 @@
     "loadMore": "Charger plus",
     "points": "pts",
     "noEntries": "Aucune entrée cette semaine",
-    "beTheFirst": "Soyez le premier au classement!"
+    "beTheFirst": "Soyez le premier au classement!",
+    "champions": "Champions",
+    "allPlayers": "Tous les Joueurs",
+    "champion": "Champion"
   },
   "instructions": {
     "title": "Comment jouer",
@@ -168,6 +179,121 @@
     "pointsEarned": "Points Gagnés",
     "coinsEarned": "Pièces Gagnées",
     "weeklyScore": "Score Hebdomadaire"
+  },
+  "help": {
+    "title": "Aide et Guide du Jeu",
+    "search": "Rechercher dans l'aide...",
+    "sections": {
+      "howToPlay": "Comment Jouer",
+      "gameRules": "Règles du Jeu",
+      "destroyersWeapons": "Destructeurs et Armes",
+      "progressShop": "Progression et Boutique"
+    },
+    "controlsTitle": "Contrôles du Jeu",
+    "mobileControls": "Contrôles Mobiles",
+    "desktopControls": "Contrôles Bureau",
+    "leftControl": "Touchez le côté gauche pour aller à gauche",
+    "rightControl": "Touchez le côté droit pour aller à droite",
+    "shootControl": "Touchez le centre pour tirer",
+    "touchToMove": "Touchez la moitié gauche de l'écran pour tourner à gauche.",
+    "tapToShoot": "Touchez la moitié droite de l'écran pour tourner à droite.",
+    "doubleFingerControl": "Touchez le centre de l'écran pour tirer.",
+    "arrowKeys": "Flèche gauche : Tourner à gauche.",
+    "wasdKeys": "Flèche droite : Tourner à droite.",
+    "mouseControl": "Barre d'espace : Tirer.",
+    "spacebarShoot": "Barre d'espace pour tirer",
+    "gameObjective": "Objectif du Jeu",
+    "objectiveDescription": "Détruisez le nombre cible de voitures pour terminer chaque niveau et progresser à travers les zones.",
+    "objectiveTitle": "Objectifs du Jeu",
+    "objective1": "🚗 Détruisez le nombre cible de voitures pour terminer le niveau.",
+    "objective2": "🚲 Évitez de toucher les vélos ! Cela donne des points négatifs.",
+    "scoringSystem": "Système de Points",
+    "scoringTitle": "Comment Fonctionne le Score",
+    "scoring1": "✅ Les voitures donnent des points positifs",
+    "scoring2": "❌ Les vélos donnent des points négatifs",
+    "scoring3": "🏆 Les scores hebdomadaires sont en compétition sur le classement",
+    "carPoints": "Voitures : +10 points",
+    "bicyclePoints": "Vélos : -5 points (évitez-les !)",
+    "comboBonus": "Bonus combo pour les coups consécutifs",
+    "weeklyLeaderboard": "Les scores hebdomadaires concourent dans le classement global",
+    "destroyersTitle": "Destructeurs",
+    "destroyerStatsTitle": "Caractéristiques du Destructeur",
+    "destroyerStats1": "💨 Cadence de Tir : Vitesse de tir de l'arme",
+    "destroyerStats2": "💥 Dégâts : Dégâts infligés par chaque tir",
+    "destroyerStats3": "⚡ Spécial : Capacités uniques comme perforation ou dégâts de zone",
+    "fireRateExplain": "Cadence de Tir : Vitesse de tir de l'arme",
+    "damageExplain": "Dégâts : Dégâts infligés par chaque tir",
+    "specialExplain": "Spécial : Capacités uniques comme perforation ou dégâts de zone",
+    "superSkillsTitle": "Super Compétences",
+    "superSkills1": "🎯 Touchez 10 voitures pour charger votre super compétence",
+    "superSkills2": "🔥 Chaque destructeur a une super compétence unique",
+    "superSkills3": "💫 Les super compétences peuvent nettoyer des écrans entiers",
+    "superSkillExplain": "Capacités puissantes activées après 10 coups réussis",
+    "uniquePerDestroyer": "Chaque destructeur a une super compétence unique",
+    "progressionTitle": "Progression du Jeu",
+    "progression1": "🔓 Terminez des niveaux pour en débloquer de nouveaux",
+    "progression2": "💰 Gagnez des pièces pour acheter de nouveaux destructeurs",
+    "progression3": "🛒 Achetez des super compétences pour les destructeurs",
+    "leaderboardTitle": "Compétition de Classement",
+    "leaderboard1": "📅 Le classement montre les points gagnés dans la semaine calendaire en cours.",
+    "leaderboard2": "🥇 Participez aux classements hebdomadaires",
+    "gameProgress": "Progression du Jeu",
+    "progressExplain": "Terminez des niveaux pour débloquer de nouvelles zones et destructeurs",
+    "coinsExplain": "Gagnez des pièces en terminant des niveaux",
+    "shopExplain": "Dépensez des pièces pour acheter de nouveaux destructeurs avec de meilleures armes",
+    "livesSystem": "Système de Vies",
+    "livesExplain": "Vous commencez avec 5 vies. Perdez une vie en échouant un niveau.",
+    "newGameExplain": "Quand toutes les vies sont perdues, commencez une nouvelle partie (50% de frais sur les points de la dernière manche)",
+    "basics": {
+      "title": "Bases du Jeu",
+      "objective": "Objectif du Jeu",
+      "objectiveContent": "Détruisez le nombre cible de voitures pour terminer chaque niveau.",
+      "controls": "Contrôles",
+      "controlsContent": "Utilisez les touches fléchées ou les contrôles tactiles pour bouger et tirer."
+    },
+    "destroyers": {
+      "title": "Destructeurs et Armes",
+      "types": "Types de Destructeurs",
+      "typesContent": "Chaque destructeur a des statistiques et capacités uniques.",
+      "superSkills": "Super Compétences",
+      "superSkillsContent": "Capacités puissantes activées après 10 coups réussis."
+    },
+    "strategy": {
+      "title": "Stratégie et Conseils",
+      "scoring": "Système de Points",
+      "scoringContent": "Les voitures donnent des points positifs, les vélos des points négatifs.",
+      "progression": "Progression",
+      "progressionContent": "Terminez des niveaux pour en débloquer de nouveaux et gagner des pièces pour des améliorations."
+    },
+    "tips": {
+      "carTarget": "Chaque niveau a un objectif de voitures spécifique",
+      "bicyclePenalty": "Détruire des vélos réduit votre score",
+      "levelProgression": "Terminez des niveaux pour en débloquer de nouveaux",
+      "mobileControls": "Mobile : Touchez gauche/droite pour diriger, centre pour tirer",
+      "desktopControls": "Bureau : Touches fléchées pour diriger, barre d'espace pour tirer",
+      "continuousMovement": "Maintenez pour un mouvement continu",
+      "fireRateDesc": "Cadence de Tir : Vitesse de tir de l'arme",
+      "damageDesc": "Dégâts : Dégâts infligés par chaque tir",
+      "specialDesc": "Spécial : Capacités uniques comme perforation ou dégâts de zone",
+      "chargeSuper": "Touchez 10 voitures pour charger votre super compétence",
+      "uniqueSuper": "Chaque destructeur a une super compétence unique",
+      "superPower": "Les super compétences peuvent nettoyer des écrans entiers",
+      "carsPositive": "Les voitures donnent des points positifs",
+      "bicyclesNegative": "Les vélos donnent des points négatifs",
+      "comboMultiplier": "Les coups combo augmentent le multiplicateur",
+      "weeklyCompetition": "Les scores hebdomadaires concourent dans le classement",
+      "completeLevels": "Terminez des niveaux pour en débloquer de nouveaux",
+      "earnCoins": "Gagnez des pièces pour acheter de nouveaux destructeurs",
+      "purchaseSkills": "Achetez des super compétences pour les destructeurs",
+      "weeklyLeaderboards": "Participez aux classements hebdomadaires"
+    },
+    "gameRules": "Règles du Jeu",
+    "objective": "Objectif",
+    "scoring": "Score",
+    "destroyerStats": "Statistiques des Destructeurs",
+    "progressShop": "Progression et Boutique",
+    "noResults": "Aucun sujet d'aide trouvé pour votre recherche.",
+    "clearSearch": "Effacer la recherche"
   },
   "system": {
     "loading": "Chargement...",
@@ -283,62 +409,8 @@
       "description": "Explosion nucléaire qui nettoie l'écran"
     }
   },
-  "help": {
-    "title": "Aide et Guide du Jeu",
-    "search": "Search help...",
-    "basics": {
-      "title": "Bases du Jeu",
-      "objective": "Objectif du Jeu",
-      "objectiveContent": "Détruisez le nombre cible de voitures pour terminer chaque niveau.",
-      "controls": "Contrôles",
-      "controlsContent": "Utilisez les touches fléchées ou les contrôles tactiles pour vous déplacer et tirer."
-    },
-    "destroyers": {
-      "title": "Destructeurs & Armes",
-      "types": "Types de Destructeurs",
-      "typesContent": "Chaque destructeur a des statistiques et des capacités uniques.",
-      "superSkills": "Super Skills",
-      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
-    },
-    "strategy": {
-      "title": "Strategy & Tips",
-      "scoring": "Scoring System",
-      "scoringContent": "Cars give positive points, bicycles give negative points.",
-      "progression": "Progression",
-      "progressionContent": "Terminez des niveaux pour débloquer de nouveaux et gagner des pièces pour les améliorations."
-    },
-    "tips": {
-      "carTarget": "Chaque niveau a un objectif de voitures spécifique",
-      "bicyclePenalty": "Détruire des vélos réduit votre score",
-      "levelProgression": "Complete levels to unlock new ones",
-      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
-      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
-      "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "Cadence de tir : Vitesse de tir de l'arme",
-      "damageDesc": "Dégâts : Quantité de dégâts infligés par chaque tir",
-      "specialDesc": "Spécial : Capacités uniques comme percer ou dégâts de zone",
-      "chargeSuper": "Touchez 10 voitures pour charger votre super compétence",
-      "uniqueSuper": "Chaque destructeur a une super compétence unique",
-      "superPower": "Les super compétences peuvent nettoyer des écrans entiers",
-      "carsPositive": "Cars give positive points",
-      "bicyclesNegative": "Bicycles give negative points",
-      "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "Les scores hebdomadaires sont en compétition sur le classement",
-      "completeLevels": "Terminez des niveaux pour en débloquer de nouveaux",
-      "earnCoins": "Gagnez des pièces pour acheter de nouveaux destructeurs",
-      "purchaseSkills": "Achetez des super compétences pour les destructeurs",
-      "weeklyLeaderboards": "Compete on weekly leaderboards"
-    },
-    "gameRules": "Règles du Jeu",
-    "objective": "Objectif",
-    "scoring": "Score",
-    "destroyerStats": "Statistiques des Destructeurs",
-    "progressShop": "Progression & Boutique",
-    "noResults": "Aucun sujet d'aide trouvé pour votre recherche.",
-    "clearSearch": "Effacer la recherche"
-  },
   "achievements": {
-    "title": "Achievement Unlocked!"
+    "title": "Succès Débloqué !"
   },
   "destroyers": {
     "standard": {

@@ -86,7 +86,15 @@
     "hasSpecialNo": "否",
     "forSuperPower": "获得超能力!",
     "required": "需要",
-    "purchaseSuccess": "购买成功！"
+    "purchaseSuccess": "购买成功！",
+    "categories": {
+      "starter": "初级",
+      "advanced": "高级",
+      "elite": "精英",
+      "legendary": "传奇"
+    },
+    "yourBalance": "你的余额",
+    "collection": "收藏"
   },
   "leaderboard": {
     "title": "周排行榜",
@@ -95,7 +103,10 @@
     "loadMore": "加载更多",
     "points": "分",
     "noEntries": "本周还没有记录",
-    "beTheFirst": "成为排行榜第一名！"
+    "beTheFirst": "成为排行榜第一名！",
+    "champions": "冠军",
+    "allPlayers": "所有玩家",
+    "champion": "冠军"
   },
   "instructions": {
     "title": "游戏指南",
@@ -149,6 +160,121 @@
     "pointsEarned": "获得的点数",
     "coinsEarned": "获得的金币",
     "weeklyScore": "周得分"
+  },
+  "help": {
+    "title": "游戏帮助与指南",
+    "search": "搜索帮助...",
+    "sections": {
+      "howToPlay": "如何游玩",
+      "gameRules": "游戏规则",
+      "destroyersWeapons": "毁灭者与武器",
+      "progressShop": "进度与商店"
+    },
+    "controlsTitle": "游戏控制",
+    "mobileControls": "移动控制",
+    "desktopControls": "桌面控制",
+    "leftControl": "点击左侧向左移动",
+    "rightControl": "点击右侧向右移动",
+    "shootControl": "点击中央射击",
+    "touchToMove": "点击屏幕左半部向左转。",
+    "tapToShoot": "点击屏幕右半部向右转。",
+    "doubleFingerControl": "点击屏幕中央射击。",
+    "arrowKeys": "左箭头：向左转。",
+    "wasdKeys": "右箭头：向右转。",
+    "mouseControl": "空格键：射击。",
+    "spacebarShoot": "空格键射击",
+    "gameObjective": "游戏目标",
+    "objectiveDescription": "摧毁目标数量的汽车以完成每个关卡并通过各个区域。",
+    "objectiveTitle": "游戏目标",
+    "objective1": "🚗 摧毁目标数量的汽车以完成关卡。",
+    "objective2": "🚲 避免撞到自行车！这会扣分。",
+    "scoringSystem": "计分系统",
+    "scoringTitle": "计分如何运作",
+    "scoring1": "✅ 汽车给予正分",
+    "scoring2": "❌ 自行车给予负分",
+    "scoring3": "🏆 每周分数在排行榜上竞争",
+    "carPoints": "汽车：+10分",
+    "bicyclePoints": "自行车：-5分（避开它们！）",
+    "comboBonus": "连续击中的连击奖励",
+    "weeklyLeaderboard": "每周分数在全球排行榜上竞争",
+    "destroyersTitle": "毁灭者",
+    "destroyerStatsTitle": "毁灭者特性",
+    "destroyerStats1": "💨 射速：武器射击的速度",
+    "destroyerStats2": "💥 伤害：每次射击造成的伤害",
+    "destroyerStats3": "⚡ 特殊：独特能力如穿透或范围伤害",
+    "fireRateExplain": "射速：武器射击的速度",
+    "damageExplain": "伤害：每次射击造成的伤害",
+    "specialExplain": "特殊：独特能力如穿透或范围伤害",
+    "superSkillsTitle": "超级技能",
+    "superSkills1": "🎯 击中10辆汽车以充能你的超级技能",
+    "superSkills2": "🔥 每个毁灭者都有独特的超级技能",
+    "superSkills3": "💫 超级技能可以清空整个屏幕",
+    "superSkillExplain": "10次成功击中后激活的强大能力",
+    "uniquePerDestroyer": "每个毁灭者都有独特的超级技能",
+    "progressionTitle": "游戏进展",
+    "progression1": "🔓 完成关卡以解锁新的",
+    "progression2": "💰 赚取金币购买新毁灭者",
+    "progression3": "🛒 为毁灭者购买超级技能",
+    "leaderboardTitle": "排行榜竞争",
+    "leaderboard1": "📅 排行榜显示当前日历周内获得的分数。",
+    "leaderboard2": "🥇 在每周排行榜上竞争",
+    "gameProgress": "游戏进度",
+    "progressExplain": "完成关卡以解锁新区域和毁灭者",
+    "coinsExplain": "通过完成关卡赚取金币",
+    "shopExplain": "花费金币购买拥有更好武器的新毁灭者",
+    "livesSystem": "生命系统",
+    "livesExplain": "你从5条生命开始。失败一个关卡失去一条生命。",
+    "newGameExplain": "当所有生命耗尽时，开始新游戏（从上一轮分数扣除50%费用）",
+    "basics": {
+      "title": "游戏基础",
+      "objective": "游戏目标",
+      "objectiveContent": "摧毁目标数量的汽车以完成每个关卡。",
+      "controls": "控制",
+      "controlsContent": "使用方向键或触摸控制来移动和射击。"
+    },
+    "destroyers": {
+      "title": "毁灭者与武器",
+      "types": "毁灭者类型",
+      "typesContent": "每个毁灭者都有独特的属性和能力。",
+      "superSkills": "超级技能",
+      "superSkillsContent": "10次成功击中后激活的强大能力。"
+    },
+    "strategy": {
+      "title": "策略与技巧",
+      "scoring": "计分系统",
+      "scoringContent": "汽车给予正分，自行车给予负分。",
+      "progression": "进度",
+      "progressionContent": "完成关卡以解锁新的并赚取升级金币。"
+    },
+    "tips": {
+      "carTarget": "每个关卡都有特定的汽车目标",
+      "bicyclePenalty": "摧毁自行车会降低你的分数",
+      "levelProgression": "完成关卡以解锁新的",
+      "mobileControls": "移动：点击左/右转向，中央射击",
+      "desktopControls": "桌面：方向键转向，空格键射击",
+      "continuousMovement": "按住以连续移动",
+      "fireRateDesc": "射速：武器射击的速度",
+      "damageDesc": "伤害：每次射击造成的伤害",
+      "specialDesc": "特殊：独特能力如穿透或范围伤害",
+      "chargeSuper": "击中10辆汽车以充能你的超级技能",
+      "uniqueSuper": "每个毁灭者都有独特的超级技能",
+      "superPower": "超级技能可以清空整个屏幕",
+      "carsPositive": "汽车给予正分",
+      "bicyclesNegative": "自行车给予负分",
+      "comboMultiplier": "连击增加倍数",
+      "weeklyCompetition": "每周分数在排行榜上竞争",
+      "completeLevels": "完成关卡以解锁新的",
+      "earnCoins": "赚取金币购买新毁灭者",
+      "purchaseSkills": "为毁灭者购买超级技能",
+      "weeklyLeaderboards": "在每周排行榜上竞争"
+    },
+    "gameRules": "游戏规则",
+    "objective": "目标",
+    "scoring": "得分",
+    "destroyerStats": "毁灭者属性",
+    "progressShop": "进度与商店",
+    "noResults": "没有找到符合您搜索的帮助主题。",
+    "clearSearch": "清除搜索"
   },
   "system": {
     "loading": "加载中...",
@@ -264,62 +390,8 @@
       "description": "清空屏幕的核爆炸"
     }
   },
-  "help": {
-    "title": "游戏帮助与指南",
-    "search": "Search help...",
-    "basics": {
-      "title": "游戏基础",
-      "objective": "游戏目标",
-      "objectiveContent": "摧毁目标数量的汽车以完成每个关卡。",
-      "controls": "控制",
-      "controlsContent": "使用方向键或触摸控制来移动和射击。"
-    },
-    "destroyers": {
-      "title": "毁灭者与武器",
-      "types": "毁灭者类型",
-      "typesContent": "每个毁灭者都有独特的属性和能力。",
-      "superSkills": "Super Skills",
-      "superSkillsContent": "Powerful abilities that activate after 10 successful hits."
-    },
-    "strategy": {
-      "title": "Strategy & Tips",
-      "scoring": "Scoring System",
-      "scoringContent": "Cars give positive points, bicycles give negative points.",
-      "progression": "Progression",
-      "progressionContent": "完成关卡以解锁新关卡并赚取升级硬币。"
-    },
-    "tips": {
-      "carTarget": "每个关卡都有特定的汽车目标",
-      "bicyclePenalty": "摧毁自行车会降低你的分数",
-      "levelProgression": "Complete levels to unlock new ones",
-      "mobileControls": "Mobile: Tap left/right to steer, center to shoot",
-      "desktopControls": "Desktop: Arrow keys to steer, spacebar to shoot",
-      "continuousMovement": "Hold to move continuously",
-      "fireRateDesc": "射速：武器射击的速度",
-      "damageDesc": "伤害：每次射击造成的伤害",
-      "specialDesc": "特殊：独特能力，如穿透或范围伤害",
-      "chargeSuper": "击中10辆车来充能你的超级技能",
-      "uniqueSuper": "每个毁灭者都有独特的超级技能",
-      "superPower": "超级技能可以清空整个屏幕",
-      "carsPositive": "Cars give positive points",
-      "bicyclesNegative": "Bicycles give negative points",
-      "comboMultiplier": "Combo hits increase multiplier",
-      "weeklyCompetition": "每周分数在排行榜上竞争",
-      "completeLevels": "完成关卡以解锁新关卡",
-      "earnCoins": "赚取金币来购买新的毁灭者",
-      "purchaseSkills": "为毁灭者购买超级技能",
-      "weeklyLeaderboards": "Compete on weekly leaderboards"
-    },
-    "gameRules": "游戏规则",
-    "objective": "目标",
-    "scoring": "得分",
-    "destroyerStats": "毁灭者属性",
-    "progressShop": "进度与商店",
-    "noResults": "没有找到符合您搜索的帮助主题。",
-    "clearSearch": "清除搜索"
-  },
   "achievements": {
-    "title": "Achievement Unlocked!"
+    "title": "成就解锁！"
   },
   "destroyers": {
     "standard": {
