@@ -698,15 +698,12 @@ const IntroAnimation = ({ onComplete }) => {
     };
     
     console.log('🎮 About to call initializeCanvas');
-    // Add a small delay to debounce multiple rapid calls
-    const initTimer = setTimeout(() => {
-      if (mounted) {
-        animationRequestTime = requestAnimationFrame(initializeCanvas);
-      }
-    }, 50);
+    // Call initializeCanvas directly without delay for Safari
+    if (mounted) {
+      initializeCanvas();
+    }
     return () => { 
       mounted = false;
-      clearTimeout(initTimer);
       if (failsafeTimer) clearTimeout(failsafeTimer);
       if (animationRequestTime) cancelAnimationFrame(animationRequestTime); 
       if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); 

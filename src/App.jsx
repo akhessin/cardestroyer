@@ -8547,8 +8547,22 @@ const App = () => {
       const container = scrollContainerRef.current;
       let isScrolling = false;
       let rafId = null;
+      let scrollEndTimer = null;
       
       const handleScroll = () => {
+        // Mark as scrolling
+        isScrolling = true;
+        
+        // Clear scroll end timer
+        if (scrollEndTimer) {
+          clearTimeout(scrollEndTimer);
+        }
+        
+        // Set timer to detect scroll end
+        scrollEndTimer = setTimeout(() => {
+          isScrolling = false;
+        }, 150);
+        
         // Cancel any pending animation frame
         if (rafId) {
           cancelAnimationFrame(rafId);
@@ -8557,11 +8571,15 @@ const App = () => {
         // Use requestAnimationFrame for better performance
         rafId = requestAnimationFrame(() => {
           const currentScrollTop = container.scrollTop;
-          lastScrollPositionRef.current = currentScrollTop;
+          const previousScrollTop = lastScrollPositionRef.current;
           
           // Only restore if we detect an unexpected jump to top
-          if (!isScrolling && currentScrollTop === 0 && lastScrollPositionRef.current > 100) {
-            container.scrollTop = lastScrollPositionRef.current;
+          if (currentScrollTop === 0 && previousScrollTop > 100) {
+            // Force restore position
+            container.scrollTop = previousScrollTop;
+          } else {
+            // Update the stored position only if not restoring
+            lastScrollPositionRef.current = currentScrollTop;
           }
         });
       };
@@ -8571,10 +8589,10 @@ const App = () => {
       };
       
       const handleTouchEnd = () => {
-        // Delay resetting the flag to avoid false positives
-        setTimeout(() => {
+        // Use requestAnimationFrame for smoother transition
+        requestAnimationFrame(() => {
           isScrolling = false;
-        }, 300);
+        });
       };
       
       container.addEventListener('scroll', handleScroll, { passive: true });
@@ -8587,6 +8605,9 @@ const App = () => {
         container.removeEventListener('touchend', handleTouchEnd);
         if (rafId) {
           cancelAnimationFrame(rafId);
+        }
+        if (scrollEndTimer) {
+          clearTimeout(scrollEndTimer);
         }
       };
     }, [isSafari]);

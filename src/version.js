@@ -8,7 +8,10 @@ export const VERSION_HISTORY = [
     version: '1.2.65',
     date: '2025-07-04',
     changes: [
-      // Add your changes here
+      'Fixed intro animation black screen on Safari mobile by removing timing delays',
+      'Fixed scroll position restoration logic in ScreenWrapper',
+      'Improved scroll detection to prevent false positives',
+      'Removed unnecessary setTimeout calls that were causing timing issues'
     ]
   },
   {
