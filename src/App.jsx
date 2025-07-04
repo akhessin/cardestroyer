@@ -37,7 +37,7 @@ const db = initializeFirestore(app, {
 });
 
 const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : '1:697751104520:web:ad679042e60851f21175bd';
-console.log('🚀 Car Destroyer App Started - Debug Version 1.2.54-debug');
+console.log(`🚀 Car Destroyer App Started - Version ${APP_VERSION}`);
 
 // Enhanced Safari CORS workaround
 if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
@@ -8553,8 +8553,7 @@ const App = () => {
         height: '100vh',
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        position: 'relative',
-        overflow: 'hidden'
+        position: 'relative'
       }}>
         {/* Fixed header */}
         <div 
