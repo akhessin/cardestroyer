@@ -7019,9 +7019,9 @@ const App = () => {
   
   // Debug leaderboard state changes
   useEffect(() => {
-    console.log('📊 onlineLeaderboard state changed:', onlineLeaderboard.length, 'entries');
+    // console.log('📊 onlineLeaderboard state changed:', onlineLeaderboard.length, 'entries');
     if (onlineLeaderboard.length > 0) {
-      console.log('📊 Sample entry:', onlineLeaderboard[0]);
+      // console.log('📊 Sample entry:', onlineLeaderboard[0]);
     }
   }, [onlineLeaderboard]);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(false);
@@ -7675,16 +7675,16 @@ const App = () => {
     // For guest accounts, use guestUUID as userId for leaderboard
     const effectiveUserId = userId || playerData?.guestUUID;
     if (currentScreen !== 'leaderboard') { 
-      console.log('📊 Not on leaderboard screen, skipping fetch');
+      // console.log('📊 Not on leaderboard screen, skipping fetch');
       return; 
     }
     setIsLoadingLeaderboard(true);
     const currentWeekId = getWeekId();
     const collectionPath = getLeaderboardCollectionPath(currentWeekId);
-    console.log("Fetching leaderboard for:", { currentWeekId, collectionPath, effectiveUserId });
+    // console.log("Fetching leaderboard for:", { currentWeekId, collectionPath, effectiveUserId });
     const q = query(collection(db, collectionPath), orderBy("totalScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
     const unsubscribe = onSnapshot(q, async (querySnapshot) => {
-      console.log(`Leaderboard snapshot received: ${querySnapshot.size} entries`);
+      // console.log(`Leaderboard snapshot received: ${querySnapshot.size} entries`);
       console.log('📊 Snapshot metadata:', {
         fromCache: querySnapshot.metadata.fromCache,
         hasPendingWrites: querySnapshot.metadata.hasPendingWrites,
@@ -7692,7 +7692,7 @@ const App = () => {
         empty: querySnapshot.empty
       });
       if (querySnapshot.empty) {
-        console.log("No leaderboard entries found for week:", currentWeekId);
+        // console.log("No leaderboard entries found for week:", currentWeekId);
         setOnlineLeaderboard([]);
         setIsLoadingLeaderboard(false);
         return;
@@ -7711,8 +7711,8 @@ const App = () => {
       });
       
       // Debug logging
-      console.log(`📊 Leaderboard: Processed ${newBoard.length} entries`);
-      console.log('📊 Leaderboard entries:', newBoard.map(e => ({ name: e.name, score: e.totalScore })));
+      // console.log(`📊 Leaderboard: Processed ${newBoard.length} entries`);
+      // console.log('📊 Leaderboard entries:', newBoard.map(e => ({ name: e.name, score: e.totalScore })));
       
       // Fetch trophy data before state updates
       const tempTrophiesMap = {}; if (userIdsOnBoard.length > 0) { try { const trophyPromises = userIdsOnBoard.map(uid => getDoc(doc(db, getPlayerTrophyDocPath(uid)))); const trophySnaps = await Promise.all(trophyPromises); trophySnaps.forEach((snap, index) => { const entryUserId = userIdsOnBoard[index]; tempTrophiesMap[entryUserId] = snap.exists() ? snap.data().trophies || 0 : 0; }); } catch (e) {console.error("Trophy fetch error (snapshot):",e)} }
@@ -8540,65 +8540,59 @@ const App = () => {
   const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
     return (
       <div 
-        className="bg-gradient-dark"
+        className="flex flex-col h-screen bg-gradient-dark"
         style={{
-          display: 'grid',
-          gridTemplateRows: 'auto 1fr',
-          height: '100vh',
           height: '100dvh', // Dynamic viewport height for mobile
-          position: 'relative',
-          overflow: 'hidden'
+          minHeight: '100vh', // Fallback for browsers that don't support dvh
+          maxWidth: '100vw', // Prevent horizontal overflow
+          overflowX: 'hidden' // Hide any horizontal overflow
         }}
       >
-        {/* Sticky header - not fixed positioned */}
+        {/* Header - flex-shrink-0 to prevent compression */}
         <div 
-          className="w-full flex items-center justify-between p-3 md:p-4 glass-dark shadow-2xl z-50 sticky top-0" 
+          className="flex-shrink-0 flex items-center justify-between p-3 md:p-4 glass-dark shadow-2xl z-50" 
           style={{
             paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`,
-            gridRow: '1'
+            maxWidth: '100vw',
+            overflowX: 'hidden'
           }}
         >
           <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
             {t('buttons.back')}
           </Button3D>
-          <h2 className="text-2xl md:text-3xl font-bungee font-bold text-white text-center truncate px-2"
+          <h2 className="text-2xl md:text-3xl font-bungee font-bold text-white text-center truncate px-2 flex-1 mx-2"
               style={{ 
                 textShadow: '2px 2px 0px #FF4757, 4px 4px 0px rgba(255, 71, 87, 0.3)',
                 filter: 'drop-shadow(0 0 10px rgba(255, 71, 87, 0.4))'
               }}>{title}</h2>
-          <div className="pr-2">
+          <div className="flex-shrink-0">
             <LanguageSelector onManualChange={setIsManualLanguageChange} />
           </div>
         </div>
         
-        {/* Scrollable content area */}
+        {/* Optional screen-specific content */}
+        {screenSpecificContent && (
+          <div className="flex-shrink-0" style={{ maxWidth: '100vw', overflowX: 'hidden' }}>
+            {screenSpecificContent}
+          </div>
+        )}
+        
+        {/* Main scrollable content - flex-1 to take remaining space */}
         <div 
+          className={`flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
           style={{
-            gridRow: '2',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0 // Critical for Firefox
+            maxWidth: '100vw',
+            WebkitOverflowScrolling: 'touch',
+            // iOS Safari scroll optimizations
+            '-webkit-transform': 'translateZ(0)',
+            '-webkit-backface-visibility': 'hidden',
+            'backface-visibility': 'hidden',
+            'transform': 'translateZ(0)',
+            // Prevent bounce effect going beyond content
+            'overscrollBehavior': 'contain'
           }}
         >
-          {screenSpecificContent && (
-            <div className="flex-shrink-0">
-              {screenSpecificContent}
-            </div>
-          )}
-          <div 
-            className={`overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
-            style={{
-              flex: '1 1 auto',
-              WebkitOverflowScrolling: 'touch',
-              scrollBehavior: 'smooth',
-              // iOS Safari optimizations
-              '-webkit-transform': 'translateZ(0)',
-              'willChange': 'scroll-position'
-            }}
-          >
-            {children}
-          </div>
+          {children}
         </div>
       </div>
     );
@@ -9052,7 +9046,7 @@ const App = () => {
         // Translations already checked above - show game immediately
         if (currentLevel === null || currentLevel < 1) { setCurrentScreen('menu'); return <div className="text-red-500 p-10">{t('errors.levelNotSelected')}</div>; }
         let gameProps = { key: gameInstanceKey, gameInstanceKey: gameInstanceKey, level: currentLevel, selectedDestroyerId: playerData.selectedDestroyer, onGameEnd: handleGameEnd, updateCoins: updateCoins, initialTarget: getLevelTarget(currentLevel), initialTime: GAME_DURATION, playerLives: playerData.playerLives, onAbortRequest: handleAbortGameRequest, destroyersData: DESTROYERS_DATA, playerData: playerData };
-        return ( <div className="w-screen bg-gray-900 flex flex-col overflow-hidden" style={{ height: '100dvh', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} > <GameCanvas {...gameProps} /> </div> );
+        return ( <div className="w-full bg-gray-900 flex flex-col overflow-hidden" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} > <GameCanvas {...gameProps} /> </div> );
       }
       case 'shop': {
         // Wait for translations to load before showing shop to prevent raw translation keys
@@ -9352,10 +9346,6 @@ const App = () => {
           </ScreenWrapper> );
         }
       case 'leaderboard': {
-        console.log('📊 Leaderboard screen opened');
-        console.log('Current state:', { isLoadingLeaderboard, onlineLeaderboardLength: onlineLeaderboard.length });
-        console.log('📊 Full leaderboard array:', onlineLeaderboard);
-        console.log('📊 First 3 entries:', onlineLeaderboard.slice(0, 3));
         const currentWeekIdForDisplay = getWeekId(); const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay);
         const effectiveUserId = userId || playerData?.guestUUID; // Use guestUUID for guest accounts
         return (

@@ -330,35 +330,36 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
           )}
         </div>
 
-        <div className={embedded ? "p-6 h-[70vh] overflow-y-auto" : "p-6 h-[calc(90vh-120px)] overflow-y-auto"}>
+        <div className={embedded ? "p-4 sm:p-6 h-[70vh] overflow-y-auto overflow-x-hidden" : "p-4 sm:p-6 h-[calc(90vh-120px)] overflow-y-auto overflow-x-hidden"}>
           {/* Search */}
-          <div className="mb-6">
+          <div className="mb-6 max-w-full">
             <input
               type="text"
               placeholder={t ? t('help.search') : 'Search help topics...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              style={{ maxWidth: '100%' }}
             />
           </div>
 
           {/* Direct Content Display - No sidebar, no complexity */}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2">
             {filteredSections.map((section) => (
-              <GlassCard key={section.id} className="p-6">
-                <h3 className={`text-xl font-bold mb-4 ${section.color}`}>
+              <GlassCard key={section.id} className="p-4 sm:p-6 overflow-hidden">
+                <h3 className={`text-lg sm:text-xl font-bold mb-4 ${section.color} break-words`}>
                   {section.title}
                 </h3>
                 
                 <div className="space-y-4">
                   {section.content.map((contentItem, index) => (
                     <div key={index}>
-                      <h4 className="text-lg font-semibold text-white mb-2">
+                      <h4 className="text-base sm:text-lg font-semibold text-white mb-2 break-words">
                         {contentItem.subtitle}
                       </h4>
                       <ul className="space-y-1">
                         {contentItem.items.map((item, itemIndex) => (
-                          <li key={itemIndex} className="text-gray-300 text-sm leading-relaxed">
+                          <li key={itemIndex} className="text-gray-300 text-sm leading-relaxed break-words">
                             {item}
                           </li>
                         ))}

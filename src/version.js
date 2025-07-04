@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.59';
+export const APP_VERSION = '1.2.60';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.60',
+    date: '2025-07-04',
+    changes: [
+      'Fixed mobile Safari width issues by ensuring maxWidth: 100vw on all containers',
+      'Removed console.logs from leaderboard to prevent re-renders and reloads',
+      'Applied EpicLevelSelect pattern to ScreenWrapper for consistent mobile behavior',
+      'Fixed header layout with flex-1 on title and flex-shrink-0 on language selector',
+      'Improved iOS Safari scrolling with overscrollBehavior: contain'
+    ]
+  },
   {
     version: '1.2.59',
     date: '2025-07-04',
