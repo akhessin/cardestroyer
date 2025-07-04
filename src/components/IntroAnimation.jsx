@@ -328,6 +328,11 @@ const IntroAnimation = ({ onComplete }) => {
           console.log('🎮 Animation running - time:', p);
         }
         
+        // Check for Safari and reduce effects when car is near the end
+        const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+        const carProgress = carX / cssWidth;
+        const reduceEffects = isSafari && carProgress > 0.7;
+        
         // Clear and set gradient background
         ctx.clearRect(0, 0, cssWidth, cssHeight);
         const bgGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
@@ -337,8 +342,11 @@ const IntroAnimation = ({ onComplete }) => {
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, cssWidth, cssHeight);
         
-        // Update and draw particles
-        particles.forEach(particle => {
+        // Update and draw particles (skip some on Safari when car is near end)
+        const particleSkip = reduceEffects ? 3 : 1;
+        particles.forEach((particle, index) => {
+          if (reduceEffects && index % particleSkip !== 0) return;
+          
           particle.x += particle.speedX;
           particle.y += particle.speedY;
           
@@ -366,10 +374,12 @@ const IntroAnimation = ({ onComplete }) => {
             ctx.closePath();
             ctx.fill();
           } else {
-            // Draw dot with glow
+            // Draw dot with reduced glow on Safari
             ctx.fillStyle = particle.color;
-            ctx.shadowColor = particle.color;
-            ctx.shadowBlur = particle.size * 2;
+            if (!reduceEffects) {
+              ctx.shadowColor = particle.color;
+              ctx.shadowBlur = particle.size * 2;
+            }
             ctx.beginPath();
             ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
             ctx.fill();
@@ -422,10 +432,16 @@ const IntroAnimation = ({ onComplete }) => {
         // Car movement with glow effect
         if (carX < cssWidth + carW * 1.5) carX += carS;
         
-        // Car glow
+        // Car glow (reduced on Safari)
         ctx.save();
-        ctx.shadowColor = '#FF4757';
-        ctx.shadowBlur = 30;
+        if (!reduceEffects) {
+          ctx.shadowColor = '#FF4757';
+          ctx.shadowBlur = 30;
+        } else {
+          // Minimal shadow for Safari performance
+          ctx.shadowColor = '#FF4757';
+          ctx.shadowBlur = 10;
+        }
         drwC(ctx, carX, rY - carH * 0.7);
         ctx.restore();
         
@@ -485,21 +501,29 @@ const IntroAnimation = ({ onComplete }) => {
           ctx.font = `700 ${Math.min(120, cssWidth / 8)}px Bungee, cursive`; 
           ctx.textAlign = 'center'; 
           
-          // Draw multiple shadow layers for depth
-          ctx.fillStyle = '#FF6B6B';
-          ctx.fillText('CAR', 6, -cssHeight * 0.05 + 6); 
-          ctx.fillText('DESTROYER', 6, cssHeight * 0.05 + 6);
-          
-          ctx.fillStyle = '#FF4757';
-          ctx.fillText('CAR', 3, -cssHeight * 0.05 + 3); 
-          ctx.fillText('DESTROYER', 3, cssHeight * 0.05 + 3);
+          // Draw shadow layers (reduced on Safari)
+          if (!reduceEffects) {
+            ctx.fillStyle = '#FF6B6B';
+            ctx.fillText('CAR', 6, -cssHeight * 0.05 + 6); 
+            ctx.fillText('DESTROYER', 6, cssHeight * 0.05 + 6);
+            
+            ctx.fillStyle = '#FF4757';
+            ctx.fillText('CAR', 3, -cssHeight * 0.05 + 3); 
+            ctx.fillText('DESTROYER', 3, cssHeight * 0.05 + 3);
+          }
           
           // Main text in white
           ctx.fillStyle = '#FFFFFF';
-          ctx.shadowColor = "#FF4757"; 
-          ctx.shadowBlur = 20; 
-          ctx.shadowOffsetX = 0; 
-          ctx.shadowOffsetY = 0;
+          if (!reduceEffects) {
+            ctx.shadowColor = "#FF4757"; 
+            ctx.shadowBlur = 20; 
+            ctx.shadowOffsetX = 0; 
+            ctx.shadowOffsetY = 0;
+          } else {
+            // Minimal shadow for Safari
+            ctx.shadowColor = "#FF4757"; 
+            ctx.shadowBlur = 5;
+          }
           
           ctx.fillText('CAR', 0, -cssHeight * 0.05); 
           ctx.fillText('DESTROYER', 0, cssHeight * 0.05); 
@@ -590,7 +614,15 @@ const IntroAnimation = ({ onComplete }) => {
   
   return (
     <div className="fixed inset-0 bg-black flex items-center justify-center z-[100] cursor-pointer" onClick={hSI}>
-      <canvas ref={canvasRef} className="block w-full h-full"></canvas>
+      <canvas 
+        ref={canvasRef} 
+        className="block w-full h-full"
+        style={{
+          willChange: 'transform',
+          transform: 'translate3d(0, 0, 0)',
+          WebkitBackfaceVisibility: 'hidden'
+        }}
+      ></canvas>
     </div>
   );
 };

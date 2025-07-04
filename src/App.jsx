@@ -37,7 +37,7 @@ const db = initializeFirestore(app, {
 });
 
 const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : '1:697751104520:web:ad679042e60851f21175bd';
-console.log('🚀 Car Destroyer App Started - Debug Version 1.2.50-debug');
+console.log('🚀 Car Destroyer App Started - Debug Version 1.2.54-debug');
 
 // Enhanced Safari CORS workaround
 if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
@@ -8531,20 +8531,36 @@ const App = () => {
 
   const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
     const headerRef = useRef(null);
-    const [headerHeight, setHeaderHeight] = useState(0);
+    const [headerHeight, setHeaderHeight] = useState(80); // Fixed default height
 
     useEffect(() => {
       if (headerRef.current) {
-        setHeaderHeight(headerRef.current.offsetHeight);
+        const height = headerRef.current.offsetHeight;
+        setHeaderHeight(height);
       }
     }, []);
 
     return (
-      <div className="flex flex-col bg-gradient-dark" style={{height: '100dvh', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)'}}>
-        <div ref={headerRef} className="w-full flex items-center justify-between p-3 md:p-4 flex-shrink-0 glass-dark shadow-2xl fixed top-0 left-0 right-0 z-50" style={{paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`, WebkitTransform: 'translateZ(0)'}}>
-            <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
-              {t('buttons.back')}
-            </Button3D>
+      <div className="flex flex-col bg-gradient-dark" style={{
+        height: '100vh',
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        {/* Fixed header */}
+        <div 
+          ref={headerRef} 
+          className="w-full flex items-center justify-between p-3 md:p-4 flex-shrink-0 glass-dark shadow-2xl fixed top-0 left-0 right-0 z-50" 
+          style={{
+            paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`,
+            transform: 'translate3d(0, 0, 0)',
+            WebkitBackfaceVisibility: 'hidden'
+          }}
+        >
+          <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
+            {t('buttons.back')}
+          </Button3D>
           <h2 className="text-2xl md:text-3xl font-bungee font-bold text-white text-center truncate px-2"
               style={{ 
                 textShadow: '2px 2px 0px #FF4757, 4px 4px 0px rgba(255, 71, 87, 0.3)',
@@ -8554,9 +8570,22 @@ const App = () => {
             <LanguageSelector onManualChange={setIsManualLanguageChange} />
           </div>
         </div>
-        <div style={{paddingTop: headerHeight || 60}}>
+        
+        {/* Content area using flexbox */}
+        <div className="flex flex-col flex-1" style={{
+          marginTop: headerHeight,
+          position: 'relative'
+        }}>
           {screenSpecificContent}
-          <div className={`overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} style={{WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', WebkitTransform: 'translateZ(0)', height: `calc(100dvh - ${headerHeight || 60}px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`}}>
+          <div 
+            className={`flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
+            style={{
+              WebkitOverflowScrolling: 'auto', // Changed from 'touch' to prevent momentum scrolling issues
+              position: 'relative',
+              transform: 'translate3d(0, 0, 0)',
+              WebkitBackfaceVisibility: 'hidden'
+            }}
+          >
             {children}
           </div>
         </div>

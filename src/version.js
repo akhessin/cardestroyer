@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.53';
+export const APP_VERSION = '1.2.54';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.54',
+    date: '2025-07-04',
+    changes: [
+      'Fixed mobile Safari scroll-up issue on destroyer, bestenliste, and spielhilfe pages',
+      'Optimized desktop Safari performance in intro animation',
+      'Replaced dynamic height calculations with stable flexbox layout in ScreenWrapper',
+      'Reduced visual effects for Safari browsers to improve FPS',
+      'Changed WebkitOverflowScrolling from touch to auto to prevent momentum scrolling conflicts'
+    ]
+  },
   {
     version: '1.2.53',
     date: '2025-07-04',
