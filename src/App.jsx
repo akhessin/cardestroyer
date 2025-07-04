@@ -9194,12 +9194,12 @@ const App = () => {
                       </div>
                       <div>
                         <p className="text-sm text-gray-400">{t('shop.yourBalance')}</p>
-                        <p className="text-2xl font-bold text-yellow-400">{playerData.coins.toLocaleString()}</p>
+                        <p className="text-xl font-bold text-white">{playerData.coins.toLocaleString()} {t('shop.coins')}</p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-400">{t('shop.collection')}</p>
-                      <p className="text-lg font-bold text-white">{playerData.ownedDestroyers.length}/{DESTROYERS_DATA.length}</p>
+                      <p className="text-xl font-bold text-white">{playerData.ownedDestroyers.length}/{DESTROYERS_DATA.length}</p>
                     </div>
                   </div>
                 </div>
@@ -9285,11 +9285,6 @@ const App = () => {
                                   </div>
                                   <div className="flex-1">
                                     <h3 className="font-bold text-white">{destroyer.name}</h3>
-                                    {!isOwned && (
-                                      <p className="text-xs text-gray-400">
-                                        {t('shop.coins')}: {destroyer.cost}
-                                      </p>
-                                    )}
                                   </div>
                                 </div>
 
@@ -9332,19 +9327,16 @@ const App = () => {
                                 
                                 {/* Action Buttons */}
                                 {isOwned ? (
-                                  <Button3D
-                                    onClick={() => handleSelectDestroyer(destroyer.id)}
-                                    disabled={isSelected}
-                                    variant={isSelected ? 'gray' : 'primary'}
-                                    size="sm"
-                                    className="w-full"
-                                  >
-                                    {isSelected ? (
-                                      <><CheckCircle className="w-4 h-4 mr-1" /> {t('shop.selected')}</>
-                                    ) : (
-                                      <><Play className="w-4 h-4 mr-1" /> {t('shop.select')}</>
-                                    )}
-                                  </Button3D>
+                                  !isSelected && (
+                                    <Button3D
+                                      onClick={() => handleSelectDestroyer(destroyer.id)}
+                                      variant="primary"
+                                      size="sm"
+                                      className="w-full"
+                                    >
+                                      <Play className="w-4 h-4 mr-1" /> {t('shop.select')}
+                                    </Button3D>
+                                  )
                                 ) : (
                                   <Button3D
                                     onClick={() => handleBuyDestroyer(destroyer.id)}
