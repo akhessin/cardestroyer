@@ -1,9 +1,16 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.52';
+export const APP_VERSION = '1.2.53';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.53',
+    date: '2025-07-04',
+    changes: [
+
+    ]
+  },
   {
     version: '1.2.52',
     date: '2025-07-04',
