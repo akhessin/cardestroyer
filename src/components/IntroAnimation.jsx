@@ -331,7 +331,7 @@ const IntroAnimation = ({ onComplete }) => {
         // Check for Safari and reduce effects when car is near the end
         const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
         const carProgress = carX / cssWidth;
-        const reduceEffects = isSafari && carProgress > 0.7;
+        const reduceEffects = isSafari && carProgress > 0.8; // Changed from 0.7 to 0.8 to reduce effect later
         
         // Clear and set gradient background
         ctx.clearRect(0, 0, cssWidth, cssHeight);
@@ -430,7 +430,17 @@ const IntroAnimation = ({ onComplete }) => {
         ctx.setLineDash([]);
         
         // Car movement with glow effect
-        if (carX < cssWidth + carW * 1.5) carX += carS;
+        if (carX < cssWidth + carW * 1.5) {
+          carX += carS;
+        } else if (!hasCompleted) {
+          // Ensure animation completes when car is off screen
+          console.log('🎮 IntroAnimation - Car reached end, completing animation');
+          setHasCompleted(true);
+          animR = false;
+          if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current);
+          onComplete();
+          return;
+        }
         
         // Car glow (reduced on Safari)
         ctx.save();

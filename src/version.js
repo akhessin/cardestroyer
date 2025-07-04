@@ -1479,14 +1479,10 @@ export const VERSION_HISTORY = [
 ];
 
 // Get the current version info
-export const getCurrentVersion = () => ({
-  version: "1.2.60",
-  changes: [
-    "🔇 SAFARI CORS FIX: Comprehensive error suppression for Safari console",
-    "📄 Created dedicated safari-cors-fix.js loaded before all other scripts",
-    "🎯 Intercepts console.error, console.warn, console.log, and window.onerror",
-    "🦁 Specifically targets Firebase streaming CORS errors in Safari",
-    "✨ Also catches unhandledrejection events to prevent any error leakage",
-    "🧹 Removed duplicate error suppression code from App.jsx to avoid conflicts"
-  ]
-});
+export const getCurrentVersion = () => {
+  const currentVersionEntry = VERSION_HISTORY.find(v => v.version === APP_VERSION);
+  return currentVersionEntry || {
+    version: APP_VERSION,
+    changes: []
+  };
+};
