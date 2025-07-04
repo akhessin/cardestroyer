@@ -396,55 +396,55 @@
   "destroyers": {
     "standard": {
       "name": "标准型",
-      "description": "平衡属性的基础毁灭者"
+      "description": "可靠的基础毁灭者，属性平衡。非常适合新手学习基础知识并取得首次胜利。"
     },
     "double": {
       "name": "双重射击",
-      "description": "同时发射两枚炮弹"
+      "description": "同时发射两枚炮弹，双倍火力！非常适合中距离作战和对多个目标造成持续伤害。"
     },
     "spread": {
       "name": "散射",
-      "description": "发射散射炮弹"
+      "description": "以宽阔的模式发射弹幕。完美对抗车辆群和最大区域覆盖！"
     },
     "mega": {
       "name": "巨型毁灭者",
-      "description": "强力射击带范围伤害"
+      "description": "强大的爆炸带来巨大的范围伤害！一次摧毁多辆车辆 - 缓慢但破坏力惊人。"
     },
     "hyper": {
       "name": "超速",
-      "description": "极快的射击速度"
+      "description": "极快的射击速度用弹雨压倒敌人。伤害较低，但威胁持续不断！"
     },
     "laser": {
       "name": "激光束",
-      "description": "持续激光伤害"
+      "description": "持续的激光伤害穿透直线上的所有车辆。精准与穿透力的完美结合！"
     },
     "sniper": {
       "name": "狙击手",
-      "description": "高伤害精准射击"
+      "description": "高伤害的精准射击一击消灭目标。经验丰富的战略家的战术武器！"
     },
     "plasma": {
       "name": "等离子炮",
-      "description": "能量弹带溅射伤害"
+      "description": "能量弹在撞击时爆炸造成溅射伤害。科学与毁灭的结合！"
     },
     "frost": {
       "name": "冰霜爆破器",
-      "description": "冻结并减速车辆"
+      "description": "冻结车辆并大幅减速。以冰冷的精准控制战场！"
     },
     "gravity": {
       "name": "重力枪",
-      "description": "将车辆拉到一起"
+      "description": "用无形的力量将车辆拉到一起。操纵战斗的物理规律为你所用！"
     },
     "lightning": {
       "name": "闪电风暴",
-      "description": "车辆间的连锁闪电"
+      "description": "连锁闪电在车辆间跳跃，在整个区域造成电击破坏！"
     },
     "ferrara": {
       "name": "法拉利地狱",
-      "description": "燃烧弹带火焰伤害"
+      "description": "燃烧弹点燃道路！经过的一切都会燃烧 - 留下毁灭的火焰痕迹！"
     },
     "nuke": {
       "name": "核毁灭者",
-      "description": "大规模爆炸伤害"
+      "description": "最大爆炸伤害在巨大半径内摧毁一切。完全统治的终极毁灭武器！"
     }
   },
   "accessories": {

@@ -9285,38 +9285,47 @@ const App = () => {
                                   </div>
                                   <div className="flex-1">
                                     <h3 className="font-bold text-white">{destroyer.name}</h3>
-                                    <p className="text-xs ${
-                                      isOwned ? 'text-green-400' : 'text-gray-400'
-                                    }">
-                                      {isOwned ? `✓ ${t('shop.owned')}` : t('shop.unlockLevel', { level: Math.floor(destroyer.cost / 100) })}
-                                    </p>
+                                    {!isOwned && (
+                                      <p className="text-xs text-gray-400">
+                                        {t('shop.coins')}: {destroyer.cost}
+                                      </p>
+                                    )}
                                   </div>
                                 </div>
 
+                                {/* Description */}
+                                <div className="mb-3 p-3 bg-gray-800/30 rounded-lg">
+                                  <p className="text-xs text-gray-300 leading-relaxed">
+                                    {t(`destroyers.${destroyer.id}.description`)}
+                                  </p>
+                                </div>
+
                                 {/* Stats */}
-                                <div className="grid grid-cols-3 gap-2 mb-3">
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
-                                    <div className="text-xs text-gray-400">{t('shop.fireRate')}</div>
-                                    <div className={`font-bold ${
+                                <div className="grid grid-cols-2 gap-3 mb-3">
+                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
+                                    <div className="text-xs text-gray-400 mb-1">{t('shop.fireRate')}</div>
+                                    <div className={`font-bold text-lg ${
                                       destroyer.fireRate >= 1 ? 'text-green-400' : 'text-red-400'
                                     }`}>
                                       {destroyer.fireRate}x
                                     </div>
+                                    <div className="text-xs text-gray-500">
+                                      {destroyer.fireRate >= 3 ? t('shop.fireRateMegaFast') : 
+                                       destroyer.fireRate >= 1.5 ? t('shop.fireRateFast') :
+                                       destroyer.fireRate >= 0.8 ? t('shop.fireRateNormal') : t('shop.fireRateSlow')}
+                                    </div>
                                   </div>
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
-                                    <div className="text-xs text-gray-400">{t('shop.damage')}</div>
-                                    <div className={`font-bold ${
+                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
+                                    <div className="text-xs text-gray-400 mb-1">{t('shop.damage')}</div>
+                                    <div className={`font-bold text-lg ${
                                       destroyer.damage >= 1 ? 'text-green-400' : 'text-red-400'
                                     }`}>
                                       {destroyer.damage}x
                                     </div>
-                                  </div>
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-2">
-                                    <div className="text-xs text-gray-400">{t('shop.special')}</div>
-                                    <div className={`font-bold ${
-                                      destroyer.hasSpecial ? 'text-blue-400' : 'text-gray-500'
-                                    }`}>
-                                      {destroyer.hasSpecial ? '✨' : '❌'}
+                                    <div className="text-xs text-gray-500">
+                                      {destroyer.damage >= 2 ? t('shop.damageBrutal') :
+                                       destroyer.damage >= 1.5 ? t('shop.damageStrong') :
+                                       destroyer.damage >= 0.9 ? t('shop.damageNormal') : t('shop.damageWeak')}
                                     </div>
                                   </div>
                                 </div>
@@ -9360,12 +9369,17 @@ const App = () => {
                                         ? 'bg-purple-600/20 border-purple-400' 
                                         : 'bg-gray-700/30 border-gray-600'
                                     }`}>
-                                      <div className="flex items-center justify-between mb-1">
-                                        <div className="flex items-center gap-1">
-                                          <Sparkles className="w-3 h-3 text-purple-400" />
-                                          <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
+                                      <div className="mb-2">
+                                        <div className="flex items-center justify-between mb-1">
+                                          <div className="flex items-center gap-1">
+                                            <Sparkles className="w-3 h-3 text-purple-400" />
+                                            <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
+                                          </div>
+                                          {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
                                         </div>
-                                        {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
+                                        <p className="text-xs text-gray-400 leading-relaxed">
+                                          {t(skillData.description)}
+                                        </p>
                                       </div>
                                       {!hasSkill && (
                                         <Button3D

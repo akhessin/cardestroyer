@@ -415,55 +415,55 @@
   "destroyers": {
     "standard": {
       "name": "Estándar",
-      "description": "Destructor básico con estadísticas equilibradas"
+      "description": "Destructor básico confiable con atributos equilibrados. Perfecto para principiantes para aprender los fundamentos y lograr sus primeras victorias."
     },
     "double": {
       "name": "Disparo Doble",
-      "description": "Dispara dos proyectiles a la vez"
+      "description": "¡Dispara dos proyectiles simultáneamente para doble poder de fuego! Ideal para distancias medias y daño consistente contra múltiples objetivos."
     },
     "spread": {
       "name": "Disparo Disperso",
-      "description": "Dispara una dispersión de proyectiles"
+      "description": "Dispara una ráfaga de proyectiles en patrón amplio. ¡Perfecto contra grupos de vehículos y para máxima cobertura de área!"
     },
     "mega": {
       "name": "Mega Destructor",
-      "description": "Disparos potentes con daño de área"
+      "description": "¡Explosiones poderosas con daño de área masivo! Destruye múltiples vehículos de una vez - lento pero devastadoramente efectivo."
     },
     "hyper": {
       "name": "Híper Velocidad",
-      "description": "Velocidad de disparo extremadamente rápida"
+      "description": "Velocidad de disparo extremadamente rápida abruma a los enemigos con una lluvia de proyectiles. ¡Menor daño, pero amenaza constante!"
     },
     "laser": {
       "name": "Rayo Láser",
-      "description": "Daño láser continuo"
+      "description": "Daño láser continuo que perfora todos los vehículos en línea recta. ¡Precisión y poder de penetración unidos!"
     },
     "sniper": {
       "name": "Francotirador",
-      "description": "Disparos de precisión con alto daño"
+      "description": "Disparos precisos de alto daño eliminan objetivos de un golpe. ¡El arma táctica para estrategas experimentados!"
     },
     "plasma": {
       "name": "Cañón de Plasma",
-      "description": "Proyectiles de energía con daño de salpicadura"
+      "description": "Proyectiles energéticos que explotan al impacto causando daño de salpicadura. ¡Donde la ciencia se encuentra con la destrucción!"
     },
     "frost": {
       "name": "Congelador",
-      "description": "Congela y ralentiza vehículos"
+      "description": "Congela vehículos y los ralentiza dramáticamente. ¡Controla el campo de batalla con precisión helada!"
     },
     "gravity": {
       "name": "Arma de Gravedad",
-      "description": "Atrae vehículos"
+      "description": "Atrae vehículos entre sí con fuerza invisible. ¡Manipula la física del combate a tu favor!"
     },
     "lightning": {
       "name": "Tormenta Eléctrica",
-      "description": "Rayos en cadena entre vehículos"
+      "description": "¡Rayos en cadena saltan entre vehículos causando destrucción eléctrica en toda la zona!"
     },
     "ferrara": {
       "name": "Ferrara Inferno",
-      "description": "Proyectiles ardientes con daño de fuego"
+      "description": "¡Proyectiles ardientes incendian la carretera! Todo lo que pase por encima arde - ¡deja rastros llameantes de destrucción!"
     },
     "nuke": {
       "name": "Destructor Nuclear",
-      "description": "Daño de explosión masiva"
+      "description": "Daño de explosión máximo aniquila todo en un radio enorme. ¡El arma definitiva de destrucción para dominación total!"
     }
   },
   "accessories": {

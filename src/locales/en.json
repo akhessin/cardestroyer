@@ -301,55 +301,55 @@
   "destroyers": {
     "standard": {
       "name": "Standard",
-      "description": "Basic destroyer with balanced stats"
+      "description": "Reliable basic destroyer with balanced attributes. Perfect for beginners to learn the fundamentals and achieve their first victories."
     },
     "double": {
       "name": "Double Shot",
-      "description": "Fires two projectiles at once"
+      "description": "Fires two projectiles simultaneously for double firepower! Ideal for medium distances and consistent damage against multiple targets."
     },
     "spread": {
       "name": "Spread Shot",
-      "description": "Fires a spread of projectiles"
+      "description": "Unleashes a barrage of projectiles in a wide pattern! Perfect against vehicle groups and for maximum area coverage."
     },
     "mega": {
       "name": "Mega Destroyer",
-      "description": "Powerful shots with area damage"
+      "description": "Powerful explosions with massive area damage! Destroys multiple vehicles at once - slow but devastatingly effective."
     },
     "hyper": {
       "name": "Hyper Speed",
-      "description": "Extremely fast fire rate"
+      "description": "Extremely fast fire rate overwhelms enemies with a hail of projectiles! Lower damage but constant threat."
     },
     "laser": {
       "name": "Laser Beam",
-      "description": "Continuous laser damage"
+      "description": "Continuous laser damage pierces through all vehicles in a line! Precision and penetration power combined."
     },
     "sniper": {
       "name": "Sniper",
-      "description": "High damage precision shots"
+      "description": "Precise high-damage shots eliminate targets with one hit! The tactical weapon for experienced strategists."
     },
     "plasma": {
       "name": "Plasma Cannon",
-      "description": "Energy projectiles with splash damage"
+      "description": "Energetic projectiles explode on impact causing splash damage! Where science meets destruction."
     },
     "frost": {
       "name": "Frost Blaster",
-      "description": "Freezes and slows vehicles"
+      "description": "Freezes vehicles and slows them dramatically! Control the battlefield with ice-cold precision."
     },
     "gravity": {
       "name": "Gravity Gun",
-      "description": "Pulls vehicles together"
+      "description": "Pulls vehicles together with invisible force! Manipulate the physics of battle to your advantage."
     },
     "lightning": {
       "name": "Lightning Storm",
-      "description": "Chain lightning between vehicles"
+      "description": "Chain lightning jumps between vehicles causing electric destruction throughout the zone!"
     },
     "ferrara": {
       "name": "Ferrara Inferno",
-      "description": "Burning projectiles with fire damage"
+      "description": "Fiery projectiles set the road ablaze! Everything that passes over burns - leave burning trails of annihilation!"
     },
     "nuke": {
       "name": "Nuclear Destroyer",
-      "description": "Massive explosion damage"
+      "description": "Maximum explosion damage annihilates everything in a huge radius! The ultimate destruction weapon for total dominance."
     }
   },
   "superSkills": {

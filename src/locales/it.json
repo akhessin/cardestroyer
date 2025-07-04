@@ -396,55 +396,55 @@
   "destroyers": {
     "standard": {
       "name": "Standard",
-      "description": "Distruttore base con statistiche bilanciate"
+      "description": "Distruttore base affidabile con attributi bilanciati. Perfetto per i principianti per imparare i fondamentali e ottenere le prime vittorie."
     },
     "double": {
       "name": "Doppio Colpo",
-      "description": "Spara due proiettili contemporaneamente"
+      "description": "Spara due proiettili simultaneamente per doppia potenza di fuoco! Ideale per distanze medie e danni costanti contro bersagli multipli."
     },
     "spread": {
       "name": "Colpo Disperso",
-      "description": "Spara una dispersione di proiettili"
+      "description": "Spara una raffica di proiettili in ampio schema. Perfetto contro gruppi di veicoli e per massima copertura d'area!"
     },
     "mega": {
       "name": "Mega Distruttore",
-      "description": "Colpi potenti con danni ad area"
+      "description": "Esplosioni potenti con danni ad area massicci! Distrugge più veicoli contemporaneamente - lento ma devastantemente efficace."
     },
     "hyper": {
       "name": "Iper Velocità",
-      "description": "Velocità di fuoco estremamente rapida"
+      "description": "Velocità di fuoco estremamente rapida che travolge i nemici con una pioggia di proiettili. Danni minori, ma minaccia costante!"
     },
     "laser": {
       "name": "Raggio Laser",
-      "description": "Danno laser continuo"
+      "description": "Danno laser continuo che perfora tutti i veicoli in linea retta. Precisione e potenza penetrante unite!"
     },
     "sniper": {
       "name": "Cecchino",
-      "description": "Colpi di precisione ad alto danno"
+      "description": "Colpi di precisione ad alto danno eliminano i bersagli con un colpo. L'arma tattica per strateghi esperti!"
     },
     "plasma": {
       "name": "Cannone al Plasma",
-      "description": "Proiettili energetici con danni a spruzzo"
+      "description": "Proiettili energetici che esplodono all'impatto causando danni a spruzzo. Dove la scienza incontra la distruzione!"
     },
     "frost": {
       "name": "Blaster Gelo",
-      "description": "Congela e rallenta i veicoli"
+      "description": "Congela i veicoli e li rallenta drasticamente. Controlla il campo di battaglia con precisione glaciale!"
     },
     "gravity": {
       "name": "Arma Gravitazionale",
-      "description": "Attira i veicoli insieme"
+      "description": "Attira i veicoli insieme con forza invisibile. Manipola la fisica del combattimento a tuo vantaggio!"
     },
     "lightning": {
       "name": "Tempesta di Fulmini",
-      "description": "Fulmini a catena tra i veicoli"
+      "description": "Fulmini a catena saltano tra i veicoli causando distruzione elettrica in tutta la zona!"
     },
     "ferrara": {
       "name": "Ferrara Inferno",
-      "description": "Proiettili infuocati con danni da fuoco"
+      "description": "Proiettili infuocati incendiano la strada! Tutto ciò che passa sopra brucia - lascia tracce fiammeggianti di distruzione!"
     },
     "nuke": {
       "name": "Distruttore Nucleare",
-      "description": "Danni da esplosione massiva"
+      "description": "Danni da esplosione massimi annientano tutto in un raggio enorme. L'arma definitiva di distruzione per dominio totale!"
     }
   },
   "accessories": {

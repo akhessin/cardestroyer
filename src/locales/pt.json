@@ -396,55 +396,55 @@
   "destroyers": {
     "standard": {
       "name": "Padrão",
-      "description": "Destruidor básico com estatísticas equilibradas"
+      "description": "Destruidor básico confiável com atributos equilibrados. Perfeito para iniciantes aprenderem os fundamentos e alcançarem suas primeiras vitórias."
     },
     "double": {
       "name": "Tiro Duplo",
-      "description": "Dispara dois projéteis de uma vez"
+      "description": "Dispara dois projéteis simultaneamente para poder de fogo duplo! Ideal para distâncias médias e dano consistente contra múltiplos alvos."
     },
     "spread": {
       "name": "Tiro Disperso",
-      "description": "Dispara uma dispersão de projéteis"
+      "description": "Dispara uma rajada de projéteis em padrão amplo. Perfeito contra grupos de veículos e para máxima cobertura de área!"
     },
     "mega": {
       "name": "Mega Destruidor",
-      "description": "Tiros poderosos com dano em área"
+      "description": "Explosões poderosas com dano de área massivo! Destrói múltiplos veículos de uma vez - lento mas devastadoramente eficaz."
     },
     "hyper": {
       "name": "Hiper Velocidade",
-      "description": "Taxa de disparo extremamente rápida"
+      "description": "Taxa de disparo extremamente rápida sobrecarrega inimigos com chuva de projéteis. Dano menor, mas ameaça constante!"
     },
     "laser": {
       "name": "Raio Laser",
-      "description": "Dano laser contínuo"
+      "description": "Dano laser contínuo que perfura todos os veículos em linha reta. Precisão e poder de penetração unidos!"
     },
     "sniper": {
       "name": "Franco-atirador",
-      "description": "Tiros de precisão com alto dano"
+      "description": "Tiros precisos de alto dano eliminam alvos com um disparo. A arma tática para estrategistas experientes!"
     },
     "plasma": {
       "name": "Canhão de Plasma",
-      "description": "Projéteis de energia com dano de respingo"
+      "description": "Projéteis energéticos explodem no impacto causando dano de respingo. Onde a ciência encontra a destruição!"
     },
     "frost": {
       "name": "Congelador",
-      "description": "Congela e desacelera veículos"
+      "description": "Congela veículos e os desacelera drasticamente. Controle o campo de batalha com precisão gelada!"
     },
     "gravity": {
       "name": "Arma de Gravidade",
-      "description": "Atrai veículos juntos"
+      "description": "Atrai veículos juntos com força invisível. Manipule a física do combate a seu favor!"
     },
     "lightning": {
       "name": "Tempestade de Raios",
-      "description": "Raios em cadeia entre veículos"
+      "description": "Raios em cadeia saltam entre veículos causando destruição elétrica em toda a zona!"
     },
     "ferrara": {
       "name": "Ferrara Inferno",
-      "description": "Projéteis ardentes com dano de fogo"
+      "description": "Projéteis ardentes incendeiam a estrada! Tudo que passa por cima queima - deixe rastros flamejantes de destruição!"
     },
     "nuke": {
       "name": "Destruidor Nuclear",
-      "description": "Dano de explosão massiva"
+      "description": "Dano de explosão máximo aniquila tudo em raio gigantesco. A arma definitiva de destruição para dominação total!"
     }
   },
   "accessories": {

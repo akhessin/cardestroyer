@@ -396,55 +396,55 @@
   "destroyers": {
     "standard": {
       "name": "Standard",
-      "description": "Distrugător de bază cu statistici echilibrate"
+      "description": "Distrugător de bază fiabil cu atribute echilibrate. Perfect pentru începători să învețe fundamentele și să obțină primele victorii."
     },
     "double": {
       "name": "Foc Dublu",
-      "description": "Trage două proiectile simultan"
+      "description": "Trage două proiectile simultan pentru putere de foc dublă! Ideal pentru distanțe medii și daune constante împotriva țintelor multiple."
     },
     "spread": {
       "name": "Foc Împrăștiat",
-      "description": "Trage o împrăștiere de proiectile"
+      "description": "Trage o rafală de proiectile în tipar larg. Perfect împotriva grupurilor de vehicule și pentru acoperire maximă a zonei!"
     },
     "mega": {
       "name": "Mega Distrugător",
-      "description": "Lovituri puternice cu daune de zonă"
+      "description": "Explozii puternice cu daune de zonă masive! Distruge mai multe vehicule dintr-o lovitură - lent dar devastator de eficient."
     },
     "hyper": {
       "name": "Hiper Viteză",
-      "description": "Rata de foc extrem de rapidă"
+      "description": "Rata de foc extrem de rapidă copleșește inamicii cu o ploaie de proiectile. Daune mai mici, dar amenințare constantă!"
     },
     "laser": {
       "name": "Rază Laser",
-      "description": "Daune laser continue"
+      "description": "Daune laser continue care pătrund prin toate vehiculele în linie dreaptă. Precizie și putere de penetrare unite!"
     },
     "sniper": {
       "name": "Lunetist",
-      "description": "Lovituri de precizie cu daune mari"
+      "description": "Lovituri precise cu daune mari elimină țintele dintr-o lovitură. Arma tactică pentru strategii experimentați!"
     },
     "plasma": {
       "name": "Tun cu Plasmă",
-      "description": "Proiectile energetice cu daune de împroșcare"
+      "description": "Proiectile energetice care explodează la impact cauzând daune de împroșcare. Unde știința întâlnește distrugerea!"
     },
     "frost": {
       "name": "Aruncător de Gheață",
-      "description": "Îngheață și încetinește vehiculele"
+      "description": "Îngheață vehiculele și le încetinește dramatic. Controlează câmpul de luptă cu precizie glacială!"
     },
     "gravity": {
       "name": "Armă Gravitațională",
-      "description": "Atrage vehiculele împreună"
+      "description": "Atrage vehiculele împreună cu forță invizibilă. Manipulează fizica luptei în avantajul tău!"
     },
     "lightning": {
       "name": "Furtună de Fulgere",
-      "description": "Fulgere în lanț între vehicule"
+      "description": "Fulgere în lanț sar între vehicule cauzând distrugere electrică în toată zona!"
     },
     "ferrara": {
       "name": "Ferrara Infern",
-      "description": "Proiectile arzătoare cu daune de foc"
+      "description": "Proiectile arzătoare incendiază drumul! Tot ce trece peste arde - lasă urme înflăcărate de distrugere!"
     },
     "nuke": {
       "name": "Distrugător Nuclear",
-      "description": "Daune de explozie masivă"
+      "description": "Daune de explozie maxime anihilează totul într-o rază uriașă. Arma supremă de distrugere pentru dominație totală!"
     }
   },
   "accessories": {

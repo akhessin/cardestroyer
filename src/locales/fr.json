@@ -415,55 +415,55 @@
   "destroyers": {
     "standard": {
       "name": "Standard",
-      "description": "Destructeur de base avec des statistiques équilibrées"
+      "description": "Destructeur de base fiable avec des attributs équilibrés. Parfait pour les débutants pour apprendre les fondamentaux et remporter leurs premières victoires."
     },
     "double": {
       "name": "Double Tir",
-      "description": "Tire deux projectiles à la fois"
+      "description": "Tire deux projectiles simultanément pour une double puissance de feu ! Idéal pour les distances moyennes et des dégâts constants contre plusieurs cibles."
     },
     "spread": {
       "name": "Tir Dispersé",
-      "description": "Tire une dispersion de projectiles"
+      "description": "Tire une salve de projectiles en motif large. Parfait contre les groupes de véhicules et pour une couverture de zone maximale !"
     },
     "mega": {
       "name": "Méga Destructeur",
-      "description": "Tirs puissants avec dégâts de zone"
+      "description": "Explosions puissantes avec dégâts de zone massifs ! Détruit plusieurs véhicules d'un coup - lent mais terriblement efficace."
     },
     "hyper": {
       "name": "Hyper Vitesse",
-      "description": "Cadence de tir extrêmement rapide"
+      "description": "Cadence de tir extrêmement rapide qui submerge les ennemis avec une pluie de projectiles. Dégâts plus faibles, mais menace constante !"
     },
     "laser": {
       "name": "Rayon Laser",
-      "description": "Dégâts laser continus"
+      "description": "Dégâts laser continus qui transpercent tous les véhicules en ligne droite. Précision et puissance de pénétration réunies !"
     },
     "sniper": {
       "name": "Sniper",
-      "description": "Tirs de précision à dégâts élevés"
+      "description": "Tirs de précision à dégâts élevés qui éliminent les cibles d'un coup. L'arme tactique pour les stratèges expérimentés !"
     },
     "plasma": {
       "name": "Canon à Plasma",
-      "description": "Projectiles d'énergie avec dégâts d'éclaboussure"
+      "description": "Projectiles énergétiques qui explosent à l'impact causant des dégâts d'éclaboussure. Quand la science rencontre la destruction !"
     },
     "frost": {
       "name": "Blaster Givre",
-      "description": "Gèle et ralentit les véhicules"
+      "description": "Gèle les véhicules et les ralentit dramatiquement. Contrôlez le champ de bataille avec une précision glaciale !"
     },
     "gravity": {
       "name": "Arme à Gravité",
-      "description": "Attire les véhicules ensemble"
+      "description": "Attire les véhicules ensemble avec une force invisible. Manipulez la physique du combat à votre avantage !"
     },
     "lightning": {
       "name": "Tempête d'Éclairs",
-      "description": "Éclairs en chaîne entre véhicules"
+      "description": "Des éclairs en chaîne bondissent entre les véhicules causant une destruction électrique dans toute la zone !"
     },
     "ferrara": {
       "name": "Ferrara Inferno",
-      "description": "Projectiles brûlants avec dégâts de feu"
+      "description": "Des projectiles enflammés mettent le feu à la route ! Tout ce qui passe dessus brûle - laissez des traces brûlantes de destruction !"
     },
     "nuke": {
       "name": "Destructeur Nucléaire",
-      "description": "Dégâts d'explosion massive"
+      "description": "Dégâts d'explosion maximaux qui anéantissent tout dans un rayon gigantesque. L'arme ultime de destruction pour une domination totale !"
     }
   },
   "accessories": {
