@@ -8538,31 +8538,24 @@ const App = () => {
   };
 
   const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
-    const headerRef = useRef(null);
-    const [headerHeight, setHeaderHeight] = useState(80); // Fixed default height
-
-    useEffect(() => {
-      if (headerRef.current) {
-        const height = headerRef.current.offsetHeight;
-        setHeaderHeight(height);
-      }
-    }, []);
-
     return (
-      <div className="flex flex-col bg-gradient-dark" style={{
-        height: '100vh',
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        position: 'relative'
-      }}>
-        {/* Fixed header */}
+      <div 
+        className="bg-gradient-dark"
+        style={{
+          display: 'grid',
+          gridTemplateRows: 'auto 1fr',
+          height: '100vh',
+          height: '100dvh', // Dynamic viewport height for mobile
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Sticky header - not fixed positioned */}
         <div 
-          ref={headerRef} 
-          className="w-full flex items-center justify-between p-3 md:p-4 flex-shrink-0 glass-dark shadow-2xl fixed top-0 left-0 right-0 z-50" 
+          className="w-full flex items-center justify-between p-3 md:p-4 glass-dark shadow-2xl z-50 sticky top-0" 
           style={{
             paddingTop: `calc(env(safe-area-inset-top, 0px) + 0.75rem)`,
-            transform: 'translate3d(0, 0, 0)',
-            WebkitBackfaceVisibility: 'hidden'
+            gridRow: '1'
           }}
         >
           <Button3D onClick={() => setCurrentScreen('menu')} variant="gray" size="sm" icon={<ArrowLeft />}>
@@ -8578,19 +8571,30 @@ const App = () => {
           </div>
         </div>
         
-        {/* Content area using flexbox */}
-        <div className="flex flex-col flex-1" style={{
-          marginTop: headerHeight,
-          position: 'relative'
-        }}>
-          {screenSpecificContent}
+        {/* Scrollable content area */}
+        <div 
+          style={{
+            gridRow: '2',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0 // Critical for Firefox
+          }}
+        >
+          {screenSpecificContent && (
+            <div className="flex-shrink-0">
+              {screenSpecificContent}
+            </div>
+          )}
           <div 
-            className={`flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
+            className={`overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-4 ${contentClassName} pb-20 md:pb-4`} 
             style={{
-              WebkitOverflowScrolling: 'auto', // Changed from 'touch' to prevent momentum scrolling issues
-              position: 'relative',
-              transform: 'translate3d(0, 0, 0)',
-              WebkitBackfaceVisibility: 'hidden'
+              flex: '1 1 auto',
+              WebkitOverflowScrolling: 'touch',
+              scrollBehavior: 'smooth',
+              // iOS Safari optimizations
+              '-webkit-transform': 'translateZ(0)',
+              'willChange': 'scroll-position'
             }}
           >
             {children}

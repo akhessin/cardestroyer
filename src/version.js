@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.58';
+export const APP_VERSION = '1.2.59';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.59',
+    date: '2025-07-04',
+    changes: [
+      'Complete redesign of ScreenWrapper component using modern CSS Grid',
+      'Removed all scroll-blocking CSS from global styles (position: fixed, overflow: hidden)',
+      'Implemented state-of-the-art scrolling with CSS Grid layout',
+      'Added iOS Safari optimizations with dynamic viewport height (dvh)',
+      'Fixed scrolling issues on Destroyer/Shop page once and for all'
+    ]
+  },
   {
     version: '1.2.58',
     date: '2025-07-04',

@@ -34,21 +34,18 @@
 */
 html,
 body {
-  margin: 0; /* Ensure no default margins */
-  padding: 0; /* Ensure no default padding */
+  margin: 0;
+  padding: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden; /* Prevents scrolling of the entire page */
-  position: fixed;  /* Crucial for preventing iPad scroll/bounce and layout shifts */
-  overscroll-behavior-y: none; /* Disables pull-to-refresh and overscroll bounce vertically */
-  overscroll-behavior-x: none; /* Disables overscroll bounce horizontally */
-  /* background-color: #111827; */ /* Tailwind's gray-900. Your App.jsx likely handles this. */
+  min-height: 100vh; /* Use min-height instead of height */
+  /* Remove position: fixed and overflow: hidden to allow scrolling */
+  overscroll-behavior: contain; /* Better than none - prevents scroll chaining but allows scrolling */
 }
 
-#root { /* Assuming your React app mounts to <div id="root"></div> in public/index.html */
+#root {
   width: 100%;
-  height: 100%;
-  overflow: hidden; /* Ensure the root div also doesn't scroll */
+  min-height: 100vh; /* Use min-height instead of height */
+  /* Remove overflow: hidden to allow scrolling */
 }
 
 /*
@@ -218,6 +215,21 @@ canvas {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
+}
+
+/* iOS Safari scrolling optimizations */
+.custom-scrollbar {
+  -webkit-overflow-scrolling: touch;
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Ensure proper scrolling behavior */
+.overflow-y-auto {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Coin flip animation */
