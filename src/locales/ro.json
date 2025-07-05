@@ -322,6 +322,7 @@
     "nameRequiredMessage": "Te rog introdu un nume nou.",
     "nameTooLong": "Eroare: Nume prea lung",
     "nameTooLongMessage": "Numele poate avea max. 15 caractere.",
+    "nameInvalidCharacters": "Sunt permise doar litere, cifre și spații",
     "nameUnchanged": "Info",
     "nameUnchangedMessage": "Noul nume este același cu cel vechi. Nicio schimbare efectuată.",
     "nameChanged": "Numele tău de jucător a fost schimbat în \"{name}\". {cost} monede au fost deduse.",

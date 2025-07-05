@@ -322,6 +322,7 @@
     "nameRequiredMessage": "新しい名前を入力してください。",
     "nameTooLong": "エラー：名前が長すぎます",
     "nameTooLongMessage": "名前は最大15文字までです。",
+    "nameInvalidCharacters": "文字、数字、スペースのみ使用可能",
     "nameUnchanged": "情報",
     "nameUnchangedMessage": "新しい名前は前と同じです。変更はありません。",
     "nameChanged": "プレイヤー名が「{name}」に変更されました。{cost} コインが引かれました。",

@@ -322,6 +322,7 @@
     "nameRequiredMessage": "请输入一个新名称。",
     "nameTooLong": "错误：名称太长",
     "nameTooLongMessage": "名称最多可有15个字符。",
+    "nameInvalidCharacters": "只允许字母、数字和空格",
     "nameUnchanged": "信息",
     "nameUnchangedMessage": "新名称与旧名称相同。未进行任何更改。",
     "nameChanged": "您的玩家名称已更改为\"{name}\"。已扣除 {cost} 金币。",

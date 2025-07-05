@@ -452,6 +452,7 @@
     "nameRequiredMessage": "Please enter a new name.",
     "nameTooLong": "Error: Name Too Long",
     "nameTooLongMessage": "Name can be max 15 characters.",
+    "nameInvalidCharacters": "Only letters, numbers, and spaces allowed",
     "nameUnchanged": "Info",
     "nameUnchangedMessage": "The new name is the same as the old one. No change made.",
     "nameChanged": "Your player name has been changed to \"{name}\". {cost} coins were deducted.",

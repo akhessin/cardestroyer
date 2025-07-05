@@ -6808,7 +6808,17 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
               </div>
               <div>
                 <p className="text-slate-300 text-sm">{t('levelSelect.currentlyUsing')}</p>
-                <p className="text-white font-bold text-lg">{selectedDestroyer?.name || 'Standard'}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-white font-bold text-lg">{selectedDestroyer?.name || 'Standard'}</p>
+                  {playerData.ownedSuperSkills?.includes(playerData.selectedDestroyer) && (
+                    <div className="flex items-center gap-1 bg-purple-600/20 border border-purple-400/50 rounded-full px-2 py-0.5">
+                      <Sparkles className="w-3 h-3 text-purple-400" />
+                      <span className="text-xs font-semibold text-purple-300">
+                        {SUPER_SKILLS[playerData.selectedDestroyer] ? t(SUPER_SKILLS[playerData.selectedDestroyer].name) : t('shop.superSkill')}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <button 
@@ -8465,6 +8475,9 @@ const App = () => {
 
   const handleInitiateNameChange = () => {
     closeModal();
+    
+    // Clear the input for fresh start
+    setNameChangeInput('');
 
     const { nameChangeCount = 0, coins, playerName } = playerData;
     let cost = 0;
@@ -8484,24 +8497,109 @@ const App = () => {
     }
 
     const currentName = playerName || "";
-    setNameChangeInput(currentName);
 
-    const content = (
-        <div>
-            <p className="mb-1">{t('system.currentName')} <span className="font-semibold">{currentName || t('system.noName')}</span></p>
-            <p className="mb-1">{t('system.costForChange', { cost })} <span className="font-semibold text-yellow-400">{cost} <Coins size={16} className="inline mb-1"/></span></p>
-            <p className="mb-3">{t('system.remainingChanges', { changes: changesLeft - 1, plural: (changesLeft - 1) !== 1 ? 's' : '' })}</p>
-            <input
-                type="text"
-                value={nameChangeInput}
-                onChange={(e) => setNameChangeInput(e.target.value)}
-                className="mt-2 p-2 w-full rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
-                maxLength={15}
-                placeholder={t('system.newPlayerName')}
-                autoFocus
-            />
-        </div>
-    );
+    const NameChangeContent = () => {
+        const [localInput, setLocalInput] = React.useState(nameChangeInput);
+        const [suggestions, setSuggestions] = React.useState([]);
+        const [isChecking, setIsChecking] = React.useState(false);
+        const [error, setError] = React.useState('');
+
+        const validateNameInput = (input) => {
+            if (!input || input.trim().length === 0) {
+                return '';
+            }
+            if (input.length > 15) {
+                return t('system.nameTooLongMessage');
+            }
+            if (!/^[a-zA-Z0-9\s]+$/.test(input)) {
+                return t('system.nameInvalidCharacters') || 'Only letters, numbers, and spaces allowed';
+            }
+            return '';
+        };
+
+        const handleInputChange = (e) => {
+            const value = e.target.value;
+            setLocalInput(value);
+            setNameChangeInput(value);
+            window._currentNameChangeInput = value; // Store current value globally
+            setSuggestions([]); // Clear suggestions when typing
+            setError(validateNameInput(value));
+        };
+        
+        const handleSuggestionClick = (suggestion) => {
+            setLocalInput(suggestion);
+            setNameChangeInput(suggestion);
+            window._currentNameChangeInput = suggestion; // Store current value globally
+            setSuggestions([]);
+            setError('');
+        };
+        
+        // Store setSuggestions and setError in refs so they can be accessed from outside
+        React.useEffect(() => {
+            window._nameChangeSuggestionsSetter = setSuggestions;
+            window._nameChangeErrorSetter = setError;
+            window._currentNameChangeInput = localInput; // Initialize with current value
+            return () => {
+                delete window._nameChangeSuggestionsSetter;
+                delete window._nameChangeErrorSetter;
+                delete window._currentNameChangeInput;
+            };
+        }, [localInput]);
+        
+        return (
+            <div>
+                <p className="mb-1">{t('system.currentName')} <span className="font-semibold">{currentName || t('system.noName')}</span></p>
+                <p className="mb-1">{t('system.costForChange', { cost })} <span className="font-semibold text-yellow-400">{cost} <Coins size={16} className="inline mb-1"/></span></p>
+                <p className="mb-3">{t('system.remainingChanges', { changes: changesLeft - 1, plural: (changesLeft - 1) !== 1 ? 's' : '' })}</p>
+                
+                <div className="relative">
+                    <input
+                        type="text"
+                        value={localInput}
+                        onChange={handleInputChange}
+                        className={`mt-2 p-2 pr-12 w-full rounded bg-gray-800 text-white border ${
+                            error ? 'border-red-500' : 'border-gray-600'
+                        } focus:border-yellow-500 outline-none`}
+                        maxLength={15}
+                        placeholder={t('system.newPlayerName')}
+                        autoFocus
+                    />
+                    <div className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 mt-1">
+                        {localInput.length}/15
+                    </div>
+                </div>
+                
+                {error && (
+                    <p className="text-red-400 text-sm mt-1">{error}</p>
+                )}
+                
+                {isChecking && (
+                    <p className="text-yellow-400 text-sm mt-2 animate-pulse">{t('system.loading')}</p>
+                )}
+                
+                {/* Name Suggestions */}
+                {suggestions.length > 0 && (
+                    <div className="mt-3 p-3 bg-gray-700/50 rounded-lg border border-gray-600">
+                        <p className="text-sm text-yellow-400 mb-2">{t('system.guest.nameTaken')}</p>
+                        <p className="text-xs text-gray-300 mb-2">{t('system.guest.nameTakenMessage', { name: localInput })}</p>
+                        <div className="space-y-2">
+                            {suggestions.map((suggestion, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => handleSuggestionClick(suggestion)}
+                                    className="w-full text-left p-2 bg-gray-600/50 hover:bg-gray-600 rounded transition-colors text-white text-sm hover:scale-105 transform transition-all"
+                                >
+                                    {t('system.guest.useSuggestion', { suggested: suggestion })}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const content = <NameChangeContent />;
 
     showModal(
         t('system.changePlayerName'),
@@ -8512,13 +8610,17 @@ const App = () => {
                 color: "green",
                 icon: <CheckCircle />,
                 onClick: async () => {
-                    const newName = nameChangeInput.trim();
+                    const newName = (window._currentNameChangeInput || nameChangeInput || '').trim();
                     if (!newName || newName.length === 0) {
-                        setModal(prev => ({...prev, title: t('system.nameRequired'), content: <><p className="text-red-400 mb-2">{t('system.nameRequiredMessage')}</p>{content}</>}));
+                        if (window._nameChangeErrorSetter) {
+                            window._nameChangeErrorSetter(t('system.nameRequiredMessage'));
+                        }
                         return;
                     }
                      if (newName.length > 15) {
-                        setModal(prev => ({...prev, title: t('system.nameTooLong'), content: <><p className="text-red-400 mb-2">{t('system.nameTooLongMessage')}</p>{content}</>}));
+                        if (window._nameChangeErrorSetter) {
+                            window._nameChangeErrorSetter(t('system.nameTooLongMessage'));
+                        }
                         return;
                     }
                     if (newName === currentName) {
@@ -8537,20 +8639,27 @@ const App = () => {
                     // Check if the new name is available
                     const isNameAvailable = await checkNameAvailability(newName);
                     if (!isNameAvailable) {
+                        // Set error message explaining name is taken
+                        if (window._nameChangeErrorSetter) {
+                            window._nameChangeErrorSetter(t('system.guest.nameTaken'));
+                        }
+                        
+                        // Generate name suggestions
+                        const nameSuggestions = await generateNameSuggestions(newName);
+                        
+                        // Update suggestions in the component
+                        if (window._nameChangeSuggestionsSetter) {
+                            window._nameChangeSuggestionsSetter(nameSuggestions);
+                        }
+                        
                         setModal(prev => ({
                             ...prev, 
-                            title: t('system.nameTaken'), 
-                            content: (
-                                <>
-                                    <p className="text-red-400 mb-2">{t('system.nameTakenMessage')}</p>
-                                    {content}
-                                </>
-                            ),
                             actions: prev.actions.map((action, idx) => 
                                 idx === 0 ? { ...action, isLoading: false, disabled: false } : action
                             )
                         }));
-                         return;
+                        
+                        return;
                     }
 
                     setPlayerData(prevPData => ({
@@ -9385,9 +9494,16 @@ const App = () => {
                                     className="w-full"
                                   >
                                     {canAfford ? (
-                                      <><ShoppingCart className="w-4 h-4 mr-1" /> {t('shop.buyAction')}</>
+                                      <span className="inline-flex items-center gap-1">
+                                        <ShoppingCart className="w-4 h-4" />
+                                        {t('shop.buyAction')}
+                                      </span>
                                     ) : (
-                                      <><Lock className="w-4 h-4 mr-1" /> {destroyer.cost} <Coins className="w-3 h-3 ml-1" /></>
+                                      <span className="inline-flex items-center gap-1">
+                                        <Lock className="w-4 h-4" />
+                                        {destroyer.cost}
+                                        <Coins className="w-3 h-3" />
+                                      </span>
                                     )}
                                   </Button3D>
                                 )}
@@ -9420,8 +9536,11 @@ const App = () => {
                                           size="xs"
                                           className="w-full mt-2"
                                         >
-                                          <Sparkles className="w-3 h-3 mr-1" />
-                                          {skillData.cost} <Coins className="w-3 h-3 ml-1" />
+                                          <span className="inline-flex items-center gap-1">
+                                            <Sparkles className="w-3 h-3" />
+                                            {skillData.cost}
+                                            <Coins className="w-3 h-3" />
+                                          </span>
                                         </Button3D>
                                       )}
                                     </div>

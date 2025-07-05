@@ -322,6 +322,7 @@
     "nameRequiredMessage": "Por favor, digite um novo nome.",
     "nameTooLong": "Erro: Nome muito longo",
     "nameTooLongMessage": "O nome pode ter no máx. 15 caracteres.",
+    "nameInvalidCharacters": "Apenas letras, números e espaços são permitidos",
     "nameUnchanged": "Info",
     "nameUnchangedMessage": "O novo nome é o mesmo que o anterior. Nenhuma mudança feita.",
     "nameChanged": "Seu nome de jogador foi alterado para \"{name}\". {cost} moedas foram deduzidas.",

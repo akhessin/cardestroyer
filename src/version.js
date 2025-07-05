@@ -1,9 +1,87 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.76';
+export const APP_VERSION = '1.2.84';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.84',
+    date: '2025-07-05',
+    changes: [
+      'Added missing translation for invalid character error message',
+      'All 10 languages now show proper error when special characters are entered',
+      'Fixed untranslated "system.nameInvalidCharacters" message',
+      'Verified no other translation keys are missing'
+    ]
+  },
+  {
+    version: '1.2.83',
+    date: '2025-07-05',
+    changes: [
+      'Fixed critical closure bug preventing name change validation',
+      'Name change now properly detects when entered name is taken',
+      'Error messages and suggestions now work correctly for taken names',
+      'Fixed onClick handler reading empty value instead of typed input'
+    ]
+  },
+  {
+    version: '1.2.82',
+    date: '2025-07-05',
+    changes: [
+      'Added clear error message when chosen name is already taken',
+      'Name change now shows "Name already taken" instead of generic error',
+      'Suggestions appear with proper explanation when name is occupied',
+      'Consistent experience with new user registration flow'
+    ]
+  },
+  {
+    version: '1.2.81',
+    date: '2025-07-05',
+    changes: [
+      'Fixed name change input persistence when validation errors occur',
+      'Input value no longer lost when showing error messages',
+      'Improved error handling to show inline errors instead of recreating modal',
+      'Fixed "Name required" error even when name was entered'
+    ]
+  },
+  {
+    version: '1.2.80',
+    date: '2025-07-05',
+    changes: [
+      'Complete overhaul of name change functionality with better UX',
+      'Added name suggestions when chosen name is taken (like onboarding)',
+      'Added real-time validation with clear error messages',
+      'Added character counter and invalid character detection',
+      'Fixed state sync issues causing "Name required" errors'
+    ]
+  },
+  {
+    version: '1.2.79',
+    date: '2025-07-05',
+    changes: [
+      'Fixed critical React hooks error preventing name change modal from opening',
+      'Removed illegal useRef call from inside event handler function',
+      'Name change functionality now works properly again'
+    ]
+  },
+  {
+    version: '1.2.78',
+    date: '2025-07-05',
+    changes: [
+      'Level select now shows actual super skill name instead of generic text',
+      'Fixed buy button in destroyer shop to display icon and text on single line',
+      'Fixed name change validation error by using ref for immediate input access'
+    ]
+  },
+  {
+    version: '1.2.77',
+    date: '2025-07-05',
+    changes: [
+      'Fixed destroyer shop buttons to display icon, amount, and coin on single line',
+      'Added super skill indicator on level selection page next to destroyer name',
+      'Fixed name change modal input field not accepting typing by using local state component'
+    ]
+  },
   {
     version: '1.2.76',
     date: '2025-07-04',
