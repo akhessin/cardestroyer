@@ -7995,6 +7995,8 @@ const App = () => {
 
   const handleAbortGameRequest = useCallback((unpauseCallback) => { showModal( t('modal.quitGame'),  t('modal.quitGameMessage'),  [ { label: t('modal.yesQuit'), color: "red", icon: <LogOut />, onClick: () => { closeModal(); setCurrentScreen('menu'); } }, { label: t('modal.noContine'), icon: <Play />, onClick: () => { closeModal(); if(unpauseCallback) unpauseCallback(); } } ], 0, () => { if(unpauseCallback) unpauseCallback(); }  ); }, [showModal, closeModal, setCurrentScreen, t]);
   
+  const [showConfetti, setShowConfetti] = useState(false);
+  
   const handleBuySuperSkill = useCallback(async (destroyerId) => {
     const skillData = SUPER_SKILLS[destroyerId];
     if (!skillData) return;
@@ -8047,10 +8049,6 @@ const App = () => {
       );
     }
   }, [playerData, userId, showModal, closeModal, setPlayerData, t, DESTROYERS_DATA, showToast, setShowConfetti]);
-  
-  const [showConfetti, setShowConfetti] = useState(false);
-  
-
   
   const handleBuyDestroyer = useCallback((destroyerId) => { 
     const d = DESTROYERS_DATA.find(x => x.id === destroyerId); 
