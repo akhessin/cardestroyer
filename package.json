@@ -22,7 +22,9 @@
     "i18n:detect": "node src/scripts/detect-untranslated.js",
     "i18n:cleanup": "node src/scripts/cleanup-translations.js",
     "i18n:extract": "node src/scripts/extract-translations.js",
-    "i18n:check": "npm run i18n:validate && npm run i18n:detect"
+    "i18n:check": "npm run i18n:validate && npm run i18n:detect",
+    "deploy:all": "./deploy.sh",
+    "deploy:quick": "npm run build && firebase deploy --only hosting && git add -A && git commit -m 'Deploy to production' && git push origin main"
   },
   "dependencies": {
     "firebase": "^11.9.1",

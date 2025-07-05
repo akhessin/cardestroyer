@@ -57,6 +57,12 @@ This project uses semantic versioning (MAJOR.MINOR.PATCH):
 ### Deployment Commands
 
 ```bash
+# Deploy to both Firebase and GitHub (recommended)
+npm run deploy:all
+
+# Quick deploy (auto-commit with generic message)
+npm run deploy:quick
+
 # Deploy patch version (bug fixes)
 npm run deploy:patch
 
