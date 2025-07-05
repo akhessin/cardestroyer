@@ -8031,16 +8031,13 @@ const App = () => {
         }
       }
       
-      showModal(
-        t('shop.purchaseSuccess'), 
-        t('shop.superSkillPurchased', { 
-          skill: t(skillData.name), 
-          destroyer: DESTROYERS_DATA.find(d => d.id === destroyerId)?.name || destroyerId 
-        }),
-        [{label: t('buttons.ok'), onClick: closeModal}],
-        3000,
-        null
-      );
+      // Show purchase feedback with toast
+      showToast(t('shop.superSkillPurchased', { 
+        skill: t(skillData.name), 
+        destroyer: DESTROYERS_DATA.find(d => d.id === destroyerId)?.name || destroyerId 
+      }), 'success');
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
     } else {
       showModal(
         t('system.notEnoughCoins'), 
@@ -8049,7 +8046,7 @@ const App = () => {
         3000
       );
     }
-  }, [playerData, userId, showModal, closeModal, setPlayerData, t, DESTROYERS_DATA]);
+  }, [playerData, userId, showModal, closeModal, setPlayerData, t, DESTROYERS_DATA, showToast, setShowConfetti]);
   
   const [showConfetti, setShowConfetti] = useState(false);
   
@@ -9385,7 +9382,7 @@ const App = () => {
                                   <Button3D
                                     onClick={() => handleBuyDestroyer(destroyer.id)}
                                     disabled={!canAfford}
-                                    variant={canAfford ? 'green' : 'gray'}
+                                    variant={canAfford ? 'success' : 'secondary'}
                                     size="sm"
                                     className="w-full"
                                   >
@@ -9421,7 +9418,7 @@ const App = () => {
                                         <Button3D
                                           onClick={() => handleBuySuperSkill(destroyer.id)}
                                           disabled={playerData.coins < skillData.cost}
-                                          variant={playerData.coins >= skillData.cost ? 'purple' : 'gray'}
+                                          variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
                                           size="xs"
                                           className="w-full mt-2"
                                         >
@@ -9891,16 +9888,7 @@ const App = () => {
     <div className="App bg-gradient-dark w-full min-h-screen text-white selection:bg-red-500 selection:text-white">
       <Modal isOpen={modal.isOpen} title={modal.title} onClose={modal.onClose} actions={modal.actions}> {modal.content} </Modal>
       
-      {/* Toast Notifications */}
-      {toasts.map(toast => (
-        <Toast 
-          key={toast.id}
-          message={toast.message}
-          type={toast.type}
-          duration={toast.duration}
-          position="top-center"
-        />
-      ))}
+      {/* Toast Notifications removed - rendered at the end of the component */}
       
       {/* Confetti Animation */}
       <Confetti active={showConfetti} particles={80} />

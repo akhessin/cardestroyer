@@ -23,7 +23,9 @@ export const Button3D = ({
     accent: 'bg-gradient-accent text-gray-900',
     success: 'bg-gradient-to-r from-green-500 to-green-600 text-white',
     danger: 'bg-gradient-to-r from-red-500 to-red-600 text-white',
-    gray: 'bg-gradient-to-r from-gray-600 to-gray-700 text-white'
+    gray: 'bg-gradient-to-r from-gray-600 to-gray-700 text-white',
+    purple: 'bg-gradient-to-r from-purple-500 to-purple-600 text-white',
+    green: 'bg-gradient-to-r from-green-500 to-green-600 text-white'
   };
   
   const sizes = {

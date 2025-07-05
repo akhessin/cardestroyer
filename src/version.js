@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.2.74';
+export const APP_VERSION = '1.2.75';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.2.75',
+    date: '2025-07-04',
+    changes: [
+      'Fixed duplicate toast notifications when purchasing destroyers',
+      'Harmonized purchase notifications - all purchases now use toast notifications',
+      'Improved button visibility in destroyer shop with better color contrast',
+      'Changed disabled buttons from gray to secondary variant for better visibility',
+      'Fixed button text alignment issues',
+      'Added confetti animation for super skill purchases'
+    ]
+  },
   {
     version: '1.2.74',
     date: '2025-07-04',
