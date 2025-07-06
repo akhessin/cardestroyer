@@ -244,7 +244,8 @@ gameTimeMsRef.current = 0;
 ## Update After Mistakes
 When Claude makes an error, add it here to prevent recurrence:
 - [Date] - [Issue] - [Solution]
+- 2025-07-06 - Mirage effect using undefined cssHeight in game loop - Use cssCanvasHeight (defined in game loop) instead of cssHeight
 
 ---
-Last Updated: 2025-07-05
-Version: 1.2.84
+Last Updated: 2025-07-06
+Version: 1.3.7

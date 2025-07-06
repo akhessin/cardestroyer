@@ -124,7 +124,8 @@
     "beTheFirst": "Γίνε ο πρώτος στον πίνακα!",
     "champions": "Πρωταθλητές",
     "allPlayers": "Όλοι οι Παίκτες",
-    "champion": "Πρωταθλητής"
+    "champion": "Πρωταθλητής",
+    "weeklyChampion": "Εβδομαδιαίος Πρωταθλητής"
   },
   "instructions": {
     "title": "Πώς να παίξετε",

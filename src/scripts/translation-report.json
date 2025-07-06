@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-07-06T19:23:32.375Z",
-  "totalKeys": 387,
+  "timestamp": "2025-07-06T23:37:23.900Z",
+  "totalKeys": 388,
   "languages": [
     "de",
     "en",
@@ -246,6 +246,7 @@
     "leaderboard.points",
     "leaderboard.title",
     "leaderboard.weekPeriod",
+    "leaderboard.weeklyChampion",
     "levelSelect.cars",
     "levelSelect.changeDestroyer",
     "levelSelect.cityDesc",

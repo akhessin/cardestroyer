@@ -124,7 +124,8 @@
     "beTheFirst": "Soyez le premier au classement!",
     "champions": "Champions",
     "allPlayers": "Tous les Joueurs",
-    "champion": "Champion"
+    "champion": "Champion",
+    "weeklyChampion": "Champion Hebdomadaire"
   },
   "instructions": {
     "title": "Comment jouer",

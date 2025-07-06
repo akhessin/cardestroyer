@@ -89,6 +89,22 @@ ${variants[variant]}
         if (p.isGravity) {
           vehiclesRef.current.forEach(v => {
             if (v.type !==
+&& vehicle.y < cssCanvasHeight * 0.6) {
+            const mirageOffset = Math.sin(timestamp / 1500 + idx) * 30;
+            const mirageY = vehicle.y - 50 - mirageOffset;
+            const mirageOpacity = 0.15 + Math.sin(timestamp / 2000 + idx * 2) * 0.1;
+            
+            ctx.save();
+            ctx.globalAlpha = mirageOpacity;
+            
+            // Apply heat wave distortion
+            ctx.translate(vehicle.x + vehicle.width/2, mirageY + vehicle.height/2);
+            ctx.scale(1, -0.8); // Inverted and slightly compressed
+            ctx.translate(-(vehicle.x + vehicle.width/2), -(mirageY + vehicle.height/2));
+            
+            // Draw simplified vehicle shape as mirage
+            const mirageGrad = ctx.createLinearGradient(vehicle.x, mirageY, vehicle.x, mirageY + vehicle.height);
+            mirageGrad.addColorStop(0,
 )
                                 }`}
                             >
@@ -226,15 +242,10 @@ ${variants[variant]}
                                        destroyer.fireRate >= 1.5 ? t(
 ) carsSpawnedThisLevelRef.current++;
         }
-
-        let vehicleWidth, vehicleHeight, vehicleColor, vehicleSpeedMultiplier;
-        const randomHue = Math.random() * 360;
-
-        // Apply adaptive scale to vehicle sizes
-        const vehicleScale = Math.max(0.9, Math.min(1.4, cssCanvasWidth / 800));
         
-        switch(vehicleTypeToSpawn) {
-            case
+        // Add emergency vehicles in City Lights theme (levels 1-5)
+        if (level >= 1 && level <= 5 && Math.random() < 0.15) {
+            vehicleTypeToSpawn = Math.random() < 0.5 ?
 ) return;
 
         let vehicleTypeToSpawn =
@@ -259,6 +270,14 @@ ${variants[variant]}
                             }
                         } catch (error) {
                             console.error("Error updating name in current week
+) {
+                // Ambulance specific rendering
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle =
+) {
+                // Police car specific rendering
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle =
 ) {
                 // Quad shot - 4 projectiles
                 projectilesRef.current.push({...baseProj, id: `${baseProj.id}-1`, x: player.x + player.width / 2 - projWidth * 2 - spacing * 1.5});
@@ -289,8 +308,7 @@ ${variants[variant]}
                 roofHeight = height * 0.25; roofY = y - roofHeight * 0.4; roofWidth = width * 0.65; roofX = x + (width - roofWidth) / 2;
                 ctx.fillStyle = roofColor; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
                 ctx.fillStyle = windowColor; ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.1, roofWidth * 0.8, roofHeight * 0.8);
-            } else { // sedan, suv
-                if (type ===
+            } else if (type ===
 ) {
                 roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.9; roofX = x + (width-roofWidth)/2;
                 ctx.fillStyle = roofColor; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
@@ -1457,6 +1475,37 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           const flameGrad = ctx.createRadialGradient(flameX, flameY, 0, flameX, flameY, flameSize);
           flameGrad.addColorStop(0,
 );
+        
+        ctx.fillStyle = searchlightGrad;
+        ctx.beginPath();
+        ctx.moveTo(heliX - 5, heliY + 5);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle - 0.3) * 150, height);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle + 0.3) * 150, height);
+        ctx.lineTo(heliX + 5, heliY + 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      
+      // BETWEEN ROADS AREA
+      if (roadsRef.current.length > 1) {
+        for (let i = 0; i < roadsRef.current.length - 1; i++) {
+          const road1 = roadsRef.current[i];
+          const road2 = roadsRef.current[i + 1];
+          const gapStart = road1.y + road1.height;
+          const gapEnd = road2.y;
+          const gapHeight = gapEnd - gapStart;
+          
+          if (gapHeight > 20) {
+            // Clear, simple street lamps
+            for (let l = 0; l < 3; l++) {
+              const lampX = (l * 500 + i * 250) % width;
+              const lampY = gapStart + gapHeight * 0.2;
+              
+              ctx.save();
+              // Lamp post - simple and clear
+              ctx.fillStyle =
+);
           
           ctx.fillStyle = centerGrad;
           ctx.beginPath();
@@ -1493,7 +1542,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Magical runes that glow
         for (let r = 0; r < 4; r++) {
-          const runeX = (r + 1) * cssWidth / 5;
+          const runeX = (r + 1) * width / 5;
           const runeY = bottomAreaY + 40;
           const glowIntensity = Math.sin(timestamp / 600 + r * 2) * 0.5 + 0.5;
           
@@ -1520,8 +1569,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.save();
       ctx.globalAlpha = 0.1;
       for (let d = 0; d < 3; d++) {
-        const distortX = (d * 400 + timestamp / 100) % cssWidth;
-        const distortY = cssHeight / 2;
+        const distortX = (d * 400 + timestamp / 100) % width;
+        const distortY = height / 2;
         
         const distortGrad = ctx.createRadialGradient(distortX, distortY, 0, distortX, distortY, 100);
         distortGrad.addColorStop(0,
@@ -1629,6 +1678,16 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             ctx.fillStyle =
 );
             
+            ctx.fillStyle = mirageGrad;
+            ctx.fillRect(vehicle.x, mirageY, vehicle.width, vehicle.height);
+            
+            // Add shimmer effect
+            for (let s = 0; s < 3; s++) {
+              const shimmerX = vehicle.x + (s / 3) * vehicle.width;
+              const shimmerWave = Math.sin((shimmerX + timestamp / 100) / 20) * 3;
+              ctx.strokeStyle =
+);
+            
             ctx.fillStyle = nebulaGrad;
             ctx.fillRect(nebulaX - 150, nebulaY - 150, 300, 300);
           }
@@ -1637,7 +1696,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Pulsating stars
         for (let i = 0; i < 100; i++) {
-          const starX = (i * 97) % cssWidth;
+          const starX = (i * 97) % width;
           const starY = (i * 43) % skyHeight;
           const pulse = Math.sin(timestamp / 200 + i) * 0.5 + 0.5;
           const size = 1 + (i % 3) + pulse;
@@ -1732,15 +1791,216 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                         setShowOnboarding(true);
                         setOnboardingStep(
 );
+                    ctx.fillStyle = flameGrad;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(flameX - 3, fireY);
+                    ctx.quadraticCurveTo(
+                      flameX - 5, fireY - flameH/2,
+                      flameX, fireY - flameH
+                    );
+                    ctx.quadraticCurveTo(
+                      flameX + 5, fireY - flameH/2,
+                      flameX + 3, fireY
+                    );
+                    ctx.fill();
+                  }
+                  
+                  // Smoke
+                  ctx.globalAlpha = 0.3;
+                  for (let sm = 0; sm < 5; sm++) {
+                    const smokeY = fireY - 20 - sm * 8 - (timestamp / 50) % 20;
+                    const smokeX = fireX + Math.sin(sm + timestamp / 300) * 5;
+                    ctx.fillStyle =
+);
+                    flameGrad.addColorStop(0.5,
+);
+                    flameGrad.addColorStop(1,
+);
+                  bushGrad.addColorStop(0.5,
+);
+                  bushGrad.addColorStop(1,
+);
+                  ctx.fillStyle = bushGrad;
+                  
+                  // Spiky desert plant shape
+                  for (let s = 0; s < 12; s++) {
+                    const spikeAngle = (s / 12) * Math.PI * 2;
+                    const spikeLength = 15 + Math.sin(s * 2) * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(bushX, bushY);
+                    ctx.lineTo(
+                      bushX + Math.cos(spikeAngle) * spikeLength,
+                      bushY + Math.sin(spikeAngle) * spikeLength * 0.7
+                    );
+                    ctx.lineTo(
+                      bushX + Math.cos(spikeAngle + 0.1) * (spikeLength - 5),
+                      bushY + Math.sin(spikeAngle + 0.1) * (spikeLength - 5) * 0.7
+                    );
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Ancient ruins / adventure elements based on level
+                if (level === 8 || level === 9) {
+                  // Pyramid ruins
+                  const pyramidX = width * 0.7;
+                  const pyramidY = gapStart + gapHeight * 0.2;
+                  const pyramidW = 120;
+                  const pyramidH = gapHeight * 0.7;
+                  
+                  ctx.save();
+                  // Pyramid shadow
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = duneGrad;
+                  
+                  // Smooth dune shape
+                  ctx.beginPath();
+                  ctx.moveTo(duneX - duneW/2, duneY);
+                  ctx.quadraticCurveTo(
+                    duneX - duneW/4, duneY - duneH * 0.8,
+                    duneX, duneY - duneH
+                  );
+                  ctx.quadraticCurveTo(
+                    duneX + duneW/3, duneY - duneH * 0.6,
+                    duneX + duneW/2, duneY
+                  );
+                  ctx.lineTo(duneX - duneW/2, duneY);
+                  ctx.fill();
+                  
+                  // Wind-blown sand particles
+                  ctx.globalAlpha = 0.3;
+                  for (let s = 0; s < 10; s++) {
+                    const sandX = duneX - duneW/2 + (s * 20 + timestamp / 50) % duneW;
+                    const sandY = duneY - duneH + Math.sin(sandX / 30 + timestamp / 1000) * 10;
+                    ctx.fillStyle =
+);
+                  ctx.fillStyle = machineGrad;
+                  ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
+                  
+                  // Screen - reduced glow
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = poleGrad;
+                  ctx.fillRect(lightX - 5, lightY, 10, gapHeight * 0.8);
+                  
+                  // Futuristic light housing - reduced glow
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = pyramidGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(pyramidX, pyramidY);
+                  ctx.lineTo(pyramidX - pyramidW/2, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + pyramidW/2, pyramidY + pyramidH);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Pyramid entrance
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = rockGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(rockX - 25, rockY);
+                  ctx.lineTo(rockX - 20, rockY - 25);
+                  ctx.lineTo(rockX - 5, rockY - 30);
+                  ctx.lineTo(rockX + 10, rockY - 28);
+                  ctx.lineTo(rockX + 25, rockY - 15);
+                  ctx.lineTo(rockX + 30, rockY);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Rock texture lines
+                  ctx.strokeStyle =
+);
+                  ctx.fillStyle = tentGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(campX, campY - 20);
+                  ctx.lineTo(campX - 40, campY + 30);
+                  ctx.lineTo(campX + 40, campY + 30);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Tent entrance
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = terminalGrad;
+                  ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
+                  
+                  // Screen
+                  ctx.fillStyle =
+);
+                  ctx.fillStyle = waterGrad;
+                  
+                  ctx.beginPath();
+                  ctx.ellipse(oasisX, oasisY, 60, 25, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Water ripples
+                  ctx.strokeStyle =
+);
+                  duneGrad.addColorStop(0.5,
+);
+                  duneGrad.addColorStop(1,
+);
+                  machineGrad.addColorStop(0.5,
+);
+                  machineGrad.addColorStop(1,
+);
+                  poleGrad.addColorStop(0.3,
+);
+                  poleGrad.addColorStop(0.5,
+);
+                  poleGrad.addColorStop(0.7,
+);
+                  poleGrad.addColorStop(1,
+);
+                  pyramidGrad.addColorStop(0.5,
+);
+                  pyramidGrad.addColorStop(1,
+);
+                  rockGrad.addColorStop(0.5,
+);
+                  rockGrad.addColorStop(1,
+);
+                  tentGrad.addColorStop(1,
+);
+                  terminalGrad.addColorStop(0.5,
+);
+                  terminalGrad.addColorStop(1,
+);
+                  waterGrad.addColorStop(0.5,
+);
+                  waterGrad.addColorStop(1,
+);
                 beamGrad.addColorStop(0.5,
 );
                 beamGrad.addColorStop(1,
+);
+                ctx.fillStyle = reflectionGrad;
+                
+                ctx.fillRect(-vehicle.width/2, 0, vehicle.width, vehicle.height * 0.5);
+                
+                // Add ripple effect
+                const ripplePhase = (timestamp / 500 + idx) % (Math.PI * 2);
+                ctx.strokeStyle =
 );
                 fireGrad.addColorStop(0.5,
 );
                 fireGrad.addColorStop(0.7,
 );
                 fireGrad.addColorStop(1,
+);
+                reflectionGrad.addColorStop(1,
+);
+                sunGrad.addColorStop(0.4,
+);
+                sunGrad.addColorStop(1,
 );
               barrelGrad.addColorStop(0.5,
 );
@@ -1751,6 +2011,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               bushGrad.addColorStop(1,
 );
               cabinGrad.addColorStop(1,
+);
+              cloudGrad.addColorStop(0.5,
+);
+              cloudGrad.addColorStop(1,
+);
+              coronaGrad.addColorStop(1,
 );
               ctx.fillStyle = barrelGrad;
               
@@ -1782,6 +2048,43 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               // Snow-covered roof
               ctx.fillStyle =
 );
+              ctx.fillStyle = cloudGrad;
+              
+              // Cloud shape
+              for (let j = 0; j < 5; j++) {
+                const puffX = cloudX + j * 20 - 40;
+                const puffY = cloudY + Math.sin(j + timestamp / 2000) * 8;
+                const puffSize = 25 + Math.sin(j * 2) * 10;
+                ctx.beginPath();
+                ctx.arc(puffX, puffY, puffSize, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+            
+            // Vultures circling
+            for (let i = 0; i < 3; i++) {
+              const angle = (timestamp / 3000 + i * Math.PI * 2 / 3) % (Math.PI * 2);
+              const vultureX = width * 0.3 + Math.cos(angle) * 80;
+              const vultureY = skyHeight * 0.6 + Math.sin(angle) * 30;
+              
+              ctx.save();
+              ctx.fillStyle =
+);
+              ctx.fillStyle = coronaGrad;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, sunSize * 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Moon at night
+              const moonX = width * 0.8;
+              const moonY = skyHeight * 0.3;
+              
+              // Moon glow
+              ctx.globalAlpha = 0.3;
+              const glowGrad = ctx.createRadialGradient(moonX, moonY, 30, moonX, moonY, 80);
+              glowGrad.addColorStop(0,
+);
               ctx.fillStyle = driftGrad;
               
               ctx.beginPath();
@@ -1795,7 +2098,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Winter cabin/ski lodge silhouettes
             for (let c = 0; c < 2; c++) {
-              const cabinX = (c * 600 + i * 300) % cssWidth;
+              const cabinX = (c * 600 + i * 300) % width;
               const cabinY = gapStart + gapHeight * 0.3;
               const cabinW = 60 * (0.8 + c * 0.2);
               const cabinH = 40 * (0.8 + c * 0.2);
@@ -1805,10 +2108,45 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               const cabinGrad = ctx.createLinearGradient(cabinX, cabinY, cabinX, cabinY + cabinH);
               cabinGrad.addColorStop(0,
 );
-              ctx.fillStyle = machineGrad;
-              ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
+              ctx.fillStyle = glowGrad;
+              ctx.beginPath();
+              ctx.arc(moonX, moonY, 80, 0, Math.PI * 2);
+              ctx.fill();
               
-              // Screen - reduced glow
+              // Moon surface
+              ctx.globalAlpha = 1;
+              const moonGrad = ctx.createRadialGradient(moonX - 10, moonY - 10, 0, moonX, moonY, 35);
+              moonGrad.addColorStop(0,
+);
+              ctx.fillStyle = holoGrad;
+              ctx.beginPath();
+              ctx.arc(holoX, holoY, holoSize, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Rotating holographic shape
+              ctx.save();
+              ctx.translate(holoX, holoY);
+              ctx.rotate(holoTime);
+              ctx.strokeStyle =
+);
+              ctx.fillStyle = icicleGrad;
+              
+              ctx.beginPath();
+              ctx.moveTo(icicleX - 5, icicleBaseY);
+              ctx.quadraticCurveTo(icicleX - 3, icicleBaseY + icicleLength * 0.7, icicleX, icicleBaseY + icicleLength);
+              ctx.quadraticCurveTo(icicleX + 3, icicleBaseY + icicleLength * 0.7, icicleX + 5, icicleBaseY);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Ice shine
+              ctx.fillStyle =
+);
+              ctx.fillStyle = moonGrad;
+              ctx.beginPath();
+              ctx.arc(moonX, moonY, 35, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Moon craters
               ctx.fillStyle =
 );
               ctx.fillStyle = pipeGrad;
@@ -1816,12 +2154,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               
               // Pipe segments
               ctx.strokeStyle =
-);
-              ctx.fillStyle = poleGrad;
-              ctx.fillRect(lightX - 5, lightY, 10, gapHeight * 0.8);
-              
-              // Futuristic light housing - reduced glow
-              ctx.fillStyle =
 );
               ctx.fillStyle = poleGrad;
               ctx.fillRect(lightX - 6, lightY, 12, gapHeight * 0.8);
@@ -1845,12 +2177,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.fill();
               
               // Hazard stripes
-              ctx.fillStyle =
-);
-              ctx.fillStyle = terminalGrad;
-              ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
-              
-              // Screen
               ctx.fillStyle =
 );
               ctx.fillStyle = treeGrad;
@@ -1892,9 +2218,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
               driftGrad.addColorStop(1,
 );
-              machineGrad.addColorStop(0.5,
+              glowGrad.addColorStop(1,
 );
-              machineGrad.addColorStop(1,
+              holoGrad.addColorStop(0.5,
+);
+              holoGrad.addColorStop(1,
+);
+              icicleGrad.addColorStop(0.5,
+);
+              icicleGrad.addColorStop(1,
+);
+              moonGrad.addColorStop(0.7,
+);
+              moonGrad.addColorStop(1,
 );
               orbGrad.addColorStop(0.3,
 );
@@ -1921,10 +2257,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               tankGrad.addColorStop(0.5,
 );
               tankGrad.addColorStop(1,
-);
-              terminalGrad.addColorStop(0.5,
-);
-              terminalGrad.addColorStop(1,
 );
               trailGrad.addColorStop(0.7,
 );
@@ -1975,6 +2307,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               const trailGrad = ctx.createRadialGradient(trailX, trailY, 0, trailX, trailY, 5);
               trailGrad.addColorStop(0,
 );
+              }
+              
+              ctx.fillStyle = sunGrad;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, sunSize, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Sun corona effect
+              ctx.globalAlpha = 0.3;
+              const coronaGrad = ctx.createRadialGradient(sunX, sunY, sunSize, sunX, sunY, sunSize * 1.5);
+              coronaGrad.addColorStop(0, sunProgress < 0.7 ?
+);
               } else if (layer === 1) {
                 // Inner layer - bright orange/yellow
                 fireGrad.addColorStop(0,
@@ -1989,9 +2333,17 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               } else if (layer === 2) {
                 beamGrad.addColorStop(0,
 );
+              } else if (sunProgress < 0.7) {
+                // Noon sun
+                sunGrad.addColorStop(0,
+);
               } else {
                 // Core - white hot
                 fireGrad.addColorStop(0,
+);
+              } else {
+                // Setting sun
+                sunGrad.addColorStop(0,
 );
               } else {
                 beamGrad.addColorStop(0,
@@ -2003,6 +2355,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             bodyGrad.addColorStop(0.7,
 );
             bodyGrad.addColorStop(1,
+);
+            buildGrad.addColorStop(1,
 );
             bulletGrad.addColorStop(0.5, proj.color);
             bulletGrad.addColorStop(1, proj.color);
@@ -2016,6 +2370,24 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             ctx.shadowBlur = 0;
             ctx.fillStyle =
 );
+            coronaGrad.addColorStop(1,
+);
+            ctx.fillStyle = buildGrad;
+            ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
+            
+            // Neon strips
+            if (((i*11)%10) < 5) { 
+              ctx.fillStyle = [
+);
+            ctx.fillStyle = coronaGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Dynamic sun rays
+            ctx.strokeStyle =
+);
             ctx.fillStyle = highlightGrad;
             ctx.fillRect(x + width * 0.1, y + 2, width * 0.8, height * 0.3);
             
@@ -2023,39 +2395,67 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             // Headlights (on the front - right side when moving right)
             ctx.fillStyle = vehicle.speed > 0 ?
 );
+            ctx.fillStyle = iceGrad;
+            
+            // Irregular ice shape
+            ctx.beginPath();
+            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+              const radius = chunkSize * (0.7 + ((i + angle * 10) % 30) / 100); // Deterministic radius
+              const x = Math.cos(angle) * radius;
+              const y = Math.sin(angle) * radius;
+              if (angle === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            
+            // Ice shine
+            ctx.fillStyle =
+);
             ctx.fillStyle = lavaGrad;
             
             // Flowing lava with waves
             ctx.beginPath();
             ctx.moveTo(0, gapStart);
-            for (let x = 0; x <= cssWidth; x += 20) {
+            for (let x = 0; x <= width; x += 20) {
               const waveY = gapStart + 10 + Math.sin((x + timestamp / 200) * 0.02) * 5;
               ctx.lineTo(x, waveY);
             }
-            ctx.lineTo(cssWidth, gapEnd);
+            ctx.lineTo(width, gapEnd);
             ctx.lineTo(0, gapEnd);
             ctx.closePath();
             ctx.fill();
             
             // Lava bubbles
             for (let b = 0; b < 5; b++) {
-              const bubbleX = (b * 200 + timestamp / 50) % cssWidth;
+              const bubbleX = (b * 200 + timestamp / 50) % width;
               const bubbleY = gapStart + gapHeight / 2 + Math.sin(timestamp / 500 + b) * 10;
               
               ctx.save();
               ctx.fillStyle =
 );
             ctx.fillStyle = sandGrad;
-            ctx.fillRect(0, gapStart, cssWidth, gapHeight);
+            ctx.fillRect(0, gapStart, width, gapHeight);
             
             // Beach umbrellas
             for (let u = 0; u < 2; u++) {
-              const umbrellaX = (u * 400 + i * 200) % cssWidth;
+              const umbrellaX = (u * 400 + i * 200) % width;
               const umbrellaY = gapStart + gapHeight * 0.5;
               
               ctx.save();
               // Umbrella pole
               ctx.fillStyle =
+);
+            ctx.fillStyle = sunGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 60, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Sun corona
+            ctx.save();
+            ctx.globalAlpha = 0.4;
+            const coronaGrad = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 100);
+            coronaGrad.addColorStop(0,
 );
             deathrayGlow.addColorStop(0.2,
 );
@@ -2087,6 +2487,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
             highlightGrad.addColorStop(1,
 );
+            iceGrad.addColorStop(0.5,
+);
+            iceGrad.addColorStop(1,
+);
             if (level >= 12) availableCarTypes.push(
 );
             if (level >= 2) availableCarTypes.push(
@@ -2113,6 +2517,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
             mainLaserGrad.addColorStop(1,
 );
+            mirageGrad.addColorStop(0.5,
+);
+            mirageGrad.addColorStop(1,
+);
             sandGrad.addColorStop(1,
 );
             setTimeout(() => {
@@ -2134,6 +2542,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             sniperGrad.addColorStop(0.8,
 );
             sniperGrad.addColorStop(1,
+);
+            sunGrad.addColorStop(0.4,
+);
+            sunGrad.addColorStop(1,
 );
             }
             
@@ -2157,10 +2569,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
           centerGrad.addColorStop(1,
 );
-          cloudGrad.addColorStop(0.5,
-);
-          cloudGrad.addColorStop(1,
-);
           ctx.fillStyle = bottomGrad;
           ctx.beginPath();
           ctx.arc(snowmanX, snowmanY, 20, 0, Math.PI * 2);
@@ -2176,28 +2584,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           // Can lid
           ctx.fillStyle =
 );
-          ctx.fillStyle = cloudGrad;
+          ctx.fillStyle = cyberGrad;
+          ctx.fillRect(0, 0, width, height);
           
-          // Cloud shape
-          for (let j = 0; j < 5; j++) {
-            const puffX = cloudX + j * 20 - 40;
-            const puffY = cloudY + Math.sin(j + timestamp / 2000) * 8;
-            const puffSize = 25 + Math.sin(j * 2) * 10;
-            ctx.beginPath();
-            ctx.arc(puffX, puffY, puffSize, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-        
-        // Vultures circling
-        for (let i = 0; i < 3; i++) {
-          const angle = (timestamp / 3000 + i * Math.PI * 2 / 3) % (Math.PI * 2);
-          const vultureX = cssWidth * 0.3 + Math.cos(angle) * 80;
-          const vultureY = skyHeight * 0.6 + Math.sin(angle) * 30;
-          
-          ctx.save();
-          ctx.fillStyle =
+          // SKY AREA (above all roads)
+          if (skyHeight > 0) {
+            // Static subtle grid overlay in sky
+            ctx.save();
+            ctx.strokeStyle =
 );
           ctx.fillStyle = dustGrad;
           
@@ -2216,7 +2610,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Dying sun with radiation
         ctx.save();
-        const dyingSunX = cssWidth * 0.8;
+        const dyingSunX = width * 0.8;
         const dyingSunY = skyHeight * 0.3;
         const dyingSunGrad = ctx.createRadialGradient(dyingSunX, dyingSunY, 0, dyingSunX, dyingSunY, 60);
         dyingSunGrad.addColorStop(0,
@@ -2229,15 +2623,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           // Eyes
           ctx.fillStyle =
 );
-          ctx.fillStyle = holoGrad;
-          ctx.beginPath();
-          ctx.arc(holoX, holoY, holoSize, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = lakeGrad;
+          ctx.fillRect(0, lakeY, width, lakeHeight);
           
-          // Rotating holographic shape
-          ctx.save();
-          ctx.translate(holoX, holoY);
-          ctx.rotate(holoTime);
+          // Ice cracks
           ctx.strokeStyle =
 );
           ctx.fillStyle = meterGrad;
@@ -2257,14 +2646,22 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           const headGrad = ctx.createRadialGradient(snowmanX - 2, snowmanY - 43, 0, snowmanX, snowmanY - 40, 10);
           headGrad.addColorStop(0,
 );
+          ctx.fillStyle = moonGrad;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Simple moon details
+          ctx.fillStyle =
+);
           ctx.fillStyle = smogGrad;
-          ctx.fillRect(0, smogY, cssWidth, 40);
+          ctx.fillRect(0, smogY, width, 40);
           ctx.restore();
         }
         
         // Industrial sun obscured by pollution
         ctx.save();
-        const indSunX = cssWidth * 0.7;
+        const indSunX = width * 0.7;
         const indSunY = skyHeight * 0.3;
         ctx.globalAlpha = 0.4;
         const sunGrad = ctx.createRadialGradient(indSunX, indSunY, 0, indSunX, indSunY, 50);
@@ -2272,14 +2669,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
           ctx.fillStyle = snowGrad;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth + 200; x += 15) {
+          for (let x = 0; x <= width + 200; x += 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             const snowLine = peakHeight + 20 + layer * 8;
             if (x === 0) ctx.moveTo(x, snowLine);
             else ctx.lineTo(x, snowLine);
           }
-          for (let x = cssWidth + 200; x >= 0; x -= 15) {
+          for (let x = width + 200; x >= 0; x -= 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             ctx.lineTo(x, peakHeight);
@@ -2292,8 +2689,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Subtle northern lights
         ctx.save();
         ctx.globalAlpha = 0.15;
-        const auroraGrad = ctx.createLinearGradient(0, 0, cssWidth, skyHeight * 0.5);
+        const auroraGrad = ctx.createLinearGradient(0, 0, width, skyHeight * 0.5);
         auroraGrad.addColorStop(0,
+);
+          cyberGrad.addColorStop(0.3,
+);
+          cyberGrad.addColorStop(0.6,
+);
+          cyberGrad.addColorStop(1,
 );
           dustGrad.addColorStop(0.5,
 );
@@ -2319,13 +2722,17 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
           headGrad.addColorStop(1,
 );
-          holoGrad.addColorStop(0.5,
+          lakeGrad.addColorStop(0.5,
 );
-          holoGrad.addColorStop(1,
+          lakeGrad.addColorStop(1,
 );
           meterGrad.addColorStop(1,
 );
           middleGrad.addColorStop(1,
+);
+          moonGrad.addColorStop(0.5,
+);
+          moonGrad.addColorStop(1,
 );
           orbGrad.addColorStop(0.3,
 );
@@ -2355,10 +2762,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
         auroraGrad.addColorStop(1,
 );
-        buildGrad.addColorStop(1,
-);
-        coronaGrad.addColorStop(1,
-);
         craterGlow.addColorStop(0.3,
 );
         craterGlow.addColorStop(0.6,
@@ -2370,52 +2773,22 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Simple aurora band
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        for (let x = 0; x <= cssWidth; x += 20) {
+        for (let x = 0; x <= width; x += 20) {
           const waveY = skyHeight * 0.3 + Math.sin((x + timestamp) / 300) * 20;
           ctx.lineTo(x, waveY);
         }
-        ctx.lineTo(cssWidth, 0);
+        ctx.lineTo(width, 0);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Snow-covered pine trees between roads
-            for (let t = 0; t < 5; t++) {
-              const treeX = (t * 250 + i * 100) % cssWidth;
-              const treeY = gapStart + gapHeight * 0.7;
-              const treeScale = 0.8 + (t % 3) * 0.2;
-              
-              // Tree shadow on snow
-              ctx.save();
-              ctx.globalAlpha = 0.3;
-              ctx.fillStyle =
-);
-        ctx.fillStyle = buildGrad;
-        ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
         
-        // Neon strips
-        if (((i*11)%10) < 5) { 
-          ctx.fillStyle = [
-);
-        ctx.fillStyle = coronaGrad;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // Avalanche warnings and falling ice chunks
+        const avalancheActive = Math.sin(timestamp / 10000) > 0.7; // Periodic avalanche events
         
-        // Dynamic sun rays
-        ctx.strokeStyle =
+        if (avalancheActive) {
+          // Warning sign
+          ctx.save();
+          ctx.fillStyle =
 );
         ctx.fillStyle = craterGlow;
         ctx.fillRect(volcanoX - 60, volcanoY - volcanoHeight * 0.9 - 60, 120, 120);
@@ -2440,7 +2813,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle =
 );
         ctx.fillStyle = energyGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Aurora-like radiation waves
         for (let w = 0; w < 3; w++) {
@@ -2448,7 +2821,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.save();
           ctx.globalAlpha = 0.3;
           
-          const waveGrad = ctx.createLinearGradient(0, waveY, cssWidth, waveY);
+          const waveGrad = ctx.createLinearGradient(0, waveY, width, waveY);
           const colorPhase = (timestamp / 2000 + w) % 3;
           const colors = [
             [
@@ -2460,11 +2833,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle =
 );
         ctx.fillStyle = floorGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Bioluminescent plants
         for (let p = 0; p < 8; p++) {
-          const plantX = (p * 120) % cssWidth;
+          const plantX = (p * 120) % width;
           const plantY = bottomAreaY + 20;
           const pulse = Math.sin(timestamp / 400 + p) * 0.5 + 0.5;
           
@@ -2473,11 +2846,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.strokeStyle =
 );
         ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Fire geysers
         for (let i = 0; i < 3; i++) {
-          const geyserX = (i + 1) * cssWidth / 4;
+          const geyserX = (i + 1) * width / 4;
           const geyserHeight = 30 + Math.sin(timestamp / 500 + i * 2) * 20;
           
           const fireGrad = ctx.createLinearGradient(geyserX, bottomAreaY, geyserX, bottomAreaY - geyserHeight);
@@ -2490,7 +2863,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle =
 );
         ctx.fillStyle = oceanGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Animated waves
         for (let w = 0; w < 3; w++) {
@@ -2518,23 +2891,17 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Broken windows/holes
         ctx.fillStyle =
 );
-        ctx.fillStyle = sandGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 50);
-        
-        // Sand texture
-        ctx.fillStyle =
-);
         ctx.fillStyle = sidewalkGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 40);
+        ctx.fillRect(0, bottomAreaY, width, 40);
         
         // Sidewalk texture lines
         ctx.strokeStyle =
 );
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, cssWidth, skyHeight);
+        ctx.fillRect(0, 0, width, skyHeight);
       
         // Simple moon
-        const moonX = cssWidth * 0.8 + Math.sin(timestamp / 50000) * 20;
+        const moonX = width * 0.8 + Math.sin(timestamp / 50000) * 20;
         const moonY = skyHeight * 0.3;
         const moonRadius = 30;
         
@@ -2542,19 +2909,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.shadowColor =
 );
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, cssWidth, skyHeight);
+        ctx.fillRect(0, 0, width, skyHeight);
         
         // Volcano in background
-        const volcanoX = cssWidth * 0.7;
+        const volcanoX = width * 0.7;
         const volcanoY = skyHeight;
-        const volcanoWidth = cssWidth * 0.4;
+        const volcanoWidth = width * 0.4;
         const volcanoHeight = skyHeight * 0.9;
         
         // Volcano shape
         ctx.fillStyle =
 );
         ctx.fillStyle = snowGroundGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 60);
+        ctx.fillRect(0, bottomAreaY, width, 60);
         
         // Snow texture
         ctx.fillStyle =
@@ -2575,22 +2942,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Industrial crane silhouettes in sky
         for (let i = 0; i < 3; i++) {
-          const craneX = cssWidth * (0.2 + i * 0.3);
+          const craneX = width * (0.2 + i * 0.3);
           const craneY = skyHeight * 0.7;
           
           ctx.save();
           ctx.fillStyle =
-);
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 60, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Sun corona
-        ctx.save();
-        ctx.globalAlpha = 0.4;
-        const coronaGrad = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 100);
-        coronaGrad.addColorStop(0,
 );
         ctx.fillStyle = tailGrad;
         ctx.beginPath();
@@ -2664,9 +3020,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
 );
         ruinGrad.addColorStop(1,
 );
-        sandGrad.addColorStop(0.5,
-);
-        sandGrad.addColorStop(1,
+        searchlightGrad.addColorStop(1,
 );
         sidewalkGrad.addColorStop(0.5,
 );
@@ -2683,8 +3037,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         sunGlow.addColorStop(0.5,
 );
         sunGlow.addColorStop(1,
-);
-        sunGrad.addColorStop(0.4,
 );
         sunGrad.addColorStop(0.5,
 );
@@ -2742,33 +3094,49 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       baseGrad.addColorStop(1,
 );
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
-      // SKY AREA
-      if (skyHeight > 0) {
+      // Dynamic blizzard visibility effect
+      const blizzardIntensity = (Math.sin(timestamp / 12000) + 1) * 0.3; // Varies from 0 to 0.6
       
-        // Setting sun positioned in sky
+      if (blizzardIntensity > 0.1) {
         ctx.save();
-        const sunX = cssWidth * 0.7;
-        const sunY = skyHeight * 0.5;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
-        sunGrad.addColorStop(0,
+        // White-out effect
+        ctx.fillStyle = `rgba(240, 248, 255, ${blizzardIntensity})`;
+        ctx.fillRect(0, 0, width, height);
+        
+        // Heavy snow particles (capped at 30 for performance)
+        for (let s = 0; s < Math.min(30, 100 * blizzardIntensity); s++) {
+          const snowX = (s * 30 + timestamp / 5) % (width + 50) - 25;
+          const snowY = (s * 20 + timestamp / 10) % (height + 50) - 25;
+          const snowSize = 3 + ((s * 7) % 5); // Deterministic size
+          const drift = Math.sin((snowY + timestamp) / 100) * 20;
+          
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + ((s * 13) % 40) / 100})`; // Deterministic opacity
+          ctx.beginPath();
+          ctx.arc(snowX + drift, snowY, snowSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        // Wind streaks
+        ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
+        ctx.lineWidth = 2;
+        for (let w = 0; w < 10; w++) {
+          const streakY = ((w * 137) % 100) / 100 * height; // Deterministic Y
+          const streakLength = 50 + ((w * 23) % 100); // Deterministic length
+          
+          ctx.beginPath();
+          ctx.moveTo(0, streakY);
+          ctx.lineTo(streakLength, streakY + (((w * 17) % 20) - 10)); // Deterministic angle
+          ctx.stroke();
+        }
+        
+        // Visibility warning - disabled for cleaner visuals
+        /* if (blizzardIntensity > 0.4) {
+          ctx.fillStyle =
 );
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      
-      // SKY AREA
-      if (skyHeight > 0) {
-      
-        // Winter sun in sky
-        ctx.save();
-        const winterSunX = cssWidth * 0.3;
-        const winterSunY = skyHeight * 0.4;
-        const sunGlow = ctx.createRadialGradient(winterSunX, winterSunY, 0, winterSunX, winterSunY, 70);
-        sunGlow.addColorStop(0,
-);
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
@@ -2777,7 +3145,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         skyGrad.addColorStop(0,
 );
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Dark ash-filled sky
       if (skyHeight > 0) {
@@ -2785,7 +3153,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         skyGrad.addColorStop(0,
 );
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Nebula clouds and cosmic phenomena
       if (skyHeight > 0) {
@@ -2796,36 +3164,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.globalAlpha = 0.3 - layer * 0.1;
           
           for (let n = 0; n < 5; n++) {
-            const nebulaX = ((n * 200 + timestamp / (100 * parallaxSpeed)) % (cssWidth + 400)) - 200;
+            const nebulaX = ((n * 200 + timestamp / (100 * parallaxSpeed)) % (width + 400)) - 200;
             const nebulaY = skyHeight * (0.2 + layer * 0.2);
             
             const nebulaGrad = ctx.createRadialGradient(nebulaX, nebulaY, 0, nebulaX, nebulaY, 150);
             const colors = [
               [
 );
-      ctx.fillStyle = cyberGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      
-      // SKY AREA (above all roads)
-      if (skyHeight > 0) {
-        // Static subtle grid overlay in sky
-        ctx.save();
-        ctx.strokeStyle =
-);
       ctx.fillStyle = hazeGrad;
-      ctx.fillRect(0, cssHeight * 0.5, cssWidth, cssHeight * 0.2);
+      ctx.fillRect(0, height * 0.5, width, height * 0.2);
       ctx.restore();
       break; 
     }
     case
-);
-      ctx.fillStyle = moonGrad;
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
-      ctx.fill();
-      
-      // Simple moon details
-      ctx.fillStyle =
 );
       ctx.fillStyle = platGrad;
       ctx.beginPath();
@@ -2845,12 +3196,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       switch(destroyerType?.id) {
         case
 );
-      cyberGrad.addColorStop(0.3,
-);
-      cyberGrad.addColorStop(0.6,
-);
-      cyberGrad.addColorStop(1,
-);
       hazeGrad.addColorStop(0.5,
 );
       hazeGrad.addColorStop(1,
@@ -2860,10 +3205,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         if (guestSession.accountType ===
 );
       localStorage.removeItem(
-);
-      moonGrad.addColorStop(0.5,
-);
-      moonGrad.addColorStop(1,
 );
       platGrad.addColorStop(1,
 );
@@ -3020,13 +3361,13 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       apocGrad.addColorStop(1,
 ); 
       ctx.fillStyle = apocGrad; 
-      ctx.fillRect(0, 0, cssWidth, cssHeight); 
+      ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
         // Dust storm clouds in sky
         for (let i = 0; i < 4; i++) {
-          const cloudX = (i * 350 + timestamp / 1200) % (cssWidth + 300) - 150;
+          const cloudX = (i * 350 + timestamp / 1200) % (width + 300) - 150;
           const cloudY = skyHeight * (0.2 + i * 0.15);
           
           ctx.save();
@@ -3035,7 +3376,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           dustGrad.addColorStop(0,
 ); 
       ctx.fillStyle = indGrad; 
-      ctx.fillRect(0, 0, cssWidth, cssHeight); 
+      ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
@@ -3060,12 +3401,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       baseGrad.addColorStop(1,
 ); // Deep forest floor
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Magical aurora and floating elements
       if (skyHeight > 0) {
         // Mystical moon with phases
-        const moonX = cssWidth * 0.8;
+        const moonX = width * 0.8;
         const moonY = skyHeight * 0.3;
         const moonPhase = Math.sin(timestamp / 10000);
         
@@ -3075,13 +3416,13 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         moonGlow.addColorStop(0,
 ); // Deep ocean
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Sunrise/sunset with dynamic time
       if (skyHeight > 0) {
         // Dynamic sun position based on timestamp
         const sunProgress = (timestamp / 50000) % 1; // Full day cycle
-        const sunX = cssWidth * (0.1 + sunProgress * 0.8);
+        const sunX = width * (0.1 + sunProgress * 0.8);
         const sunY = skyHeight * (0.3 + Math.sin(sunProgress * Math.PI) * -0.2);
         
         // Sun glow
@@ -3867,6 +4208,16 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
               [
                 { 
                   label: t(
+)}`;
+          }
+          
+          // Sky gradient transitions from dawn to noon to dusk to night
+          const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
+          
+          if (timePhase < 0.25) {
+            // Dawn (level 6) - cool blues to warm oranges
+            const dawn = timePhase * 4;
+            baseGrad.addColorStop(0, lerpColor(
 )}`; };
 const getPreviousWeekId = (currentWeekId) => { const [yearStr, weekNumStr] = currentWeekId.split(
 + Math.random().toString(36).substr(2, 9);
@@ -4638,6 +4989,19 @@ export const PremiumScreenWrapper = ({
   // Debug leaderboard state changes
   useEffect(() => {
     // console.log(
+, dawn));
+            baseGrad.addColorStop(0.3, lerpColor(
+, dawn));
+            baseGrad.addColorStop(0.6, lerpColor(
+, dawn));
+            baseGrad.addColorStop(0.8, lerpColor(
+, dawn));
+            baseGrad.addColorStop(1, lerpColor(
+, dawn));
+          } else if (timePhase < 0.5) {
+            // Morning to Noon (level 7-8) - bright desert day
+            const noon = (timePhase - 0.25) * 4;
+            baseGrad.addColorStop(0, lerpColor(
 , duration = 3000) => {
     const id = Date.now();
     setToasts(prev => [...prev, { id, message, type, duration }]);
@@ -4650,6 +5014,19 @@ export const PremiumScreenWrapper = ({
 
   const [loadingStartTime] = useState(Date.now()); // Track when loading started
   const [currentScreen, setCurrentScreenRaw] = useState(
+, dusk));
+            baseGrad.addColorStop(0.3, lerpColor(
+, dusk));
+            baseGrad.addColorStop(0.6, lerpColor(
+, dusk));
+            baseGrad.addColorStop(0.8, lerpColor(
+, dusk));
+            baseGrad.addColorStop(1, lerpColor(
+, dusk));
+          } else {
+            // Night (level 10) - mysterious desert night
+            const night = (timePhase - 0.75) * 4;
+            baseGrad.addColorStop(0, lerpColor(
 , e);
                             // Continue anyway
                         }
@@ -4859,7 +5236,7 @@ const SUPER_SKILLS = {
             
             // Clear newspaper stands
             for (let n = 0; n < 2; n++) {
-              const standX = (n * 700 + i * 350) % cssWidth;
+              const standX = (n * 700 + i * 350) % width;
               const standY = gapStart + gapHeight * 0.6;
               
               ctx.save();
@@ -4871,7 +5248,43 @@ const SUPER_SKILLS = {
       
       break; 
     }
-    case
+        case
+, night));
+            baseGrad.addColorStop(0.3, lerpColor(
+, night));
+            baseGrad.addColorStop(0.6, lerpColor(
+, night));
+            baseGrad.addColorStop(0.8, lerpColor(
+, night));
+            baseGrad.addColorStop(1, lerpColor(
+, night));
+          }
+          
+          ctx.fillStyle = baseGrad;
+          ctx.fillRect(0, 0, width, height);
+          
+          // SKY AREA
+          if (skyHeight > 0) {
+          
+            // Setting sun positioned in sky
+            ctx.save();
+            const sunX = width * 0.7;
+            const sunY = skyHeight * 0.5;
+            const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
+            sunGrad.addColorStop(0,
+, noon));
+            baseGrad.addColorStop(0.3, lerpColor(
+, noon));
+            baseGrad.addColorStop(0.6, lerpColor(
+, noon));
+            baseGrad.addColorStop(0.8, lerpColor(
+, noon));
+            baseGrad.addColorStop(1, lerpColor(
+, noon));
+          } else if (timePhase < 0.75) {
+            // Afternoon to Dusk (level 9) - golden hour
+            const dusk = (timePhase - 0.5) * 4;
+            baseGrad.addColorStop(0, lerpColor(
 , onlineLeaderboard[0]);
     }
   }, [onlineLeaderboard]);
@@ -4881,11 +5294,6 @@ const SUPER_SKILLS = {
   const [lastLeaderboardDoc, setLastLeaderboardDoc] = useState(null);
   const [hasMoreLeaderboard, setHasMoreLeaderboard] = useState(true);
   const [nameChangeInput, setNameChangeInput] = useState(
-, opacity: Math.random()*0.05 + 0.02, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
-
-  const setupCanvasAndPlayer = useCallback((isNewGameInstance = false) => {
-    const canvas = canvasRef.current; if (!canvas) return;
-    const ctx = canvas.getContext(
 , sessionSummary);
     };
   }, []);
@@ -4903,7 +5311,7 @@ const SUPER_SKILLS = {
             
             // Cargo containers
             for (let c = 0; c < 2; c++) {
-              const containerX = (c * 600 + i * 300) % cssWidth;
+              const containerX = (c * 600 + i * 300) % width;
               const containerY = gapStart + gapHeight * 0.6;
               const containerW = 100;
               const containerH = gapHeight * 0.35;
@@ -4911,34 +5319,61 @@ const SUPER_SKILLS = {
               ctx.save();
               // Container body
               const containerColors = [
-, signX, signY - 25);
-              }
-              ctx.restore();
-            }
-            
-            // Small Joshua trees
-            for (let j = 0; j < 2; j++) {
-              const treeX = (j * 800 + i * 400) % cssWidth;
-              const treeY = gapStart + gapHeight * 0.6;
-              
-              ctx.save();
-              ctx.fillStyle =
-, signX, signY - 30);
-              } else {
-                // Desert ahead
-                ctx.font =
-, signX, signY - 35);
-                ctx.fillText(
 , standX, standY - 8);
               
               // Legs
               ctx.fillStyle =
 , terminalX + 8, terminalY + 15);
-              ctx.fillText(
+                  ctx.fillText(
 , terminalX + 8, terminalY + 25);
-              
-              // Keypad
-              ctx.fillStyle =
+                  
+                  // Keypad
+                  ctx.fillStyle =
+, width / 2, 30);
+        } */
+        
+        ctx.restore();
+      }
+      
+      // SKY AREA
+      if (skyHeight > 0) {
+      
+        // Winter sun in sky
+        ctx.save();
+        const winterSunX = width * 0.3;
+        const winterSunY = skyHeight * 0.4;
+        const sunGlow = ctx.createRadialGradient(winterSunX, winterSunY, 0, winterSunX, winterSunY, 70);
+        sunGlow.addColorStop(0,
+, width / 2, skyHeight * 0.9);
+          
+          // Flashing border
+          const flashAlpha = 0.3 + Math.sin(timestamp / 100) * 0.3;
+          ctx.strokeStyle = `rgba(255, 0, 0, ${flashAlpha})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(5, 5, width - 10, skyHeight - 10);
+          ctx.restore();
+          
+          // Falling ice chunks from mountains
+          for (let i = 0; i < 8; i++) {
+            const chunkX = ((i * 137) % 100) / 100 * width; // Deterministic X
+            const chunkY = (timestamp / 20 + i * 100) % (height + 100) - 50;
+            const chunkSize = 10 + ((i * 23) % 20); // Deterministic size
+            const rotation = (timestamp / 100 + i) % (Math.PI * 2);
+            
+            ctx.save();
+            ctx.translate(chunkX, chunkY);
+            ctx.rotate(rotation);
+            
+            // Ice chunk with gradient
+            const iceGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, chunkSize);
+            iceGrad.addColorStop(0,
+, x + width/2, roofY + roofHeight/2 + height * 0.05);
+                
+                // Flashing lights (alternating red and blue)
+                const lightPhase = Math.floor(timestamp / 150) % 2;
+                ctx.shadowBlur = 20;
+                if (lightPhase === 0) {
+                    ctx.shadowColor =
 , {
           playerName: data.playerName,
           customUserId: data.customUserId,
@@ -5600,40 +6035,7 @@ export const VirtualizedList = ({
 : vehicleWidth = Math.round(45 * vehicleScale); vehicleHeight = Math.round(25 * vehicleScale); vehicleColor = `hsl(${120 + Math.random() * 60}, 80%, 55%)`; vehicleSpeedMultiplier = 0.8 + Math.random() * 0.4; break;
             case
 : vehicleWidth = Math.round(50 * vehicleScale); vehicleHeight = Math.round(26 * vehicleScale); vehicleColor = `hsl(${randomHue}, 80%, 60%)`; vehicleSpeedMultiplier = 1.1; break;
-            default: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
-        }
-
-        const speed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
-        const direction = Math.random() < 0.5 ? 1 : -1;
-        const newVehicleId = vehicleIdCounterRef.current++;
-        vehiclesRef.current.push({ 
-          id: newVehicleId, 
-          type: vehicleTypeToSpawn, 
-          x: direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50, 
-          y: road.y + (road.height / 2) - (vehicleHeight / 2), 
-          width: vehicleWidth, 
-          height: vehicleHeight, 
-          color: vehicleColor, 
-          speed: speed * direction, 
-          roadIndex, 
-          slowed: false, 
-          slowTimer: 0, 
-          originalSpeed: speed * direction, 
-          opacity: 1, 
-          roofColor: null,
-          lean: 0, // For movement animation
-          prevX: 0 // Track previous position for lean calculation
-        });
-    };
-    const spawnIntervalTime = Math.max(250, 1300 - level * 45);
-    const spawnVehicleInterval = setInterval(spawnVehicle, spawnIntervalTime);
-    return () => { isGameActive = false; clearInterval(spawnVehicleInterval); };
-  }, [level, gameTimeMsRef, carsDestroyedRef]);
-
-
-  useEffect(() => {
-    const canvas = canvasRef.current; if (!canvas) return;
-    const ctx = canvas.getContext(
+            case
 : vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
             case
 : vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = `hsl(${randomHue}, 65%, 55%)`; vehicleSpeedMultiplier = 0.9; break;
@@ -5913,44 +6315,99 @@ export const VirtualizedList = ({
           { 
             id:
 : {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - deep space
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0,
 : {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - mystical forest atmosphere
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0,
 : {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - sunrise to ocean blue
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0,
 : {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient with fiery colors
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0,
 : { 
-      // Base gradient for desert scene
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      baseGrad.addColorStop(0,
+          // Desert Adventures Theme - Complete Immersive Experience
+          // Ensure variables are in local scope to prevent bundling issues
+          const width = cssWidth;
+          const height = cssHeight;
+          
+          // Dynamic time of day based on level (6-10)
+          const timePhase = (level - 6) / 4; // 0 to 1 from level 6 to 10
+          
+          // Helper function for color interpolation - must be defined before use
+          function lerpColor(color1, color2, t) {
+            const r1 = parseInt(color1.slice(1, 3), 16);
+            const g1 = parseInt(color1.slice(3, 5), 16);
+            const b1 = parseInt(color1.slice(5, 7), 16);
+            const r2 = parseInt(color2.slice(1, 3), 16);
+            const g2 = parseInt(color2.slice(3, 5), 16);
+            const b2 = parseInt(color2.slice(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * t);
+            const g = Math.round(g1 + (g2 - g1) * t);
+            const b = Math.round(b1 + (b2 - b1) * t);
+            
+            return `#${r.toString(16).padStart(2,
 : { 
-      // Base gradient for entire scene
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      baseGrad.addColorStop(0,
+          // Ensure variables are in local scope to prevent bundling issues
+          const width = cssWidth;
+          const height = cssHeight;
+          
+          // Cyberpunk gradient sky
+          const cyberGrad = ctx.createLinearGradient(0, 0, 0, height);
+          cyberGrad.addColorStop(0,
 : { 
+          // Ensure variables are in local scope to prevent bundling issues
+          const width = cssWidth;
+          const height = cssHeight;
+          
       // Base winter gradient
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0,
 : { 
-      // Cyberpunk gradient sky
-      const cyberGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      cyberGrad.addColorStop(0,
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
+      // Base gradient for entire scene
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
+      baseGrad.addColorStop(0,
 : { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Industrial smoggy sky
-      const indGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      const indGrad = ctx.createLinearGradient(0, 0, 0, height); 
       indGrad.addColorStop(0,
 : { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Post-apocalyptic sky
-      const apocGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      const apocGrad = ctx.createLinearGradient(0, 0, 0, height); 
       apocGrad.addColorStop(0,
 ;
 
@@ -6067,7 +6524,7 @@ export const VirtualizedList = ({
         
         // Broken satellite pieces
         for (let i = 0; i < 2; i++) {
-          const satX = (i * 700 + timestamp / 300) % (cssWidth + 200) - 100;
+          const satX = (i * 700 + timestamp / 300) % (width + 200) - 100;
           const satY = skyHeight * (0.1 + i * 0.2);
           
           ctx.save();
@@ -6096,10 +6553,10 @@ export const VirtualizedList = ({
       
       // Factory complexes with smokestacks
       for (let i = 0; i < 12; i++) { 
-        const silX = (i * 83 + timestamp / 700) % (cssWidth + 120) - 60; 
-        const silH = ((i * 31) % 30 + 15) / 100 * cssHeight; 
+        const silX = (i * 83 + timestamp / 700) % (width + 120) - 60; 
+        const silH = ((i * 31) % 30 + 15) / 100 * height; 
         const silW = ((i * 67) % 70 + 40); 
-        const silY = cssHeight - silH - cssHeight * 0.2;
+        const silY = height - silH - height * 0.2;
         
         // Factory building
         const factGrad = ctx.createLinearGradient(silX, silY, silX, silY + silH);
@@ -6246,13 +6703,6 @@ export const VirtualizedList = ({
             ctx.strokeStyle =
 ;
               
-              // Main trunk
-              ctx.fillRect(treeX - 5, treeY, 10, 30);
-              
-              // Branches
-              ctx.strokeStyle =
-;
-              
               ctx.beginPath();
               ctx.moveTo(startX, startY);
               ctx.quadraticCurveTo(arcMidX, arcMidY, endX, endY);
@@ -6260,6 +6710,311 @@ export const VirtualizedList = ({
               
               // Middle layer
               ctx.strokeStyle =
+;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(snakeX, snakeY);
+                  for (let s = 0; s < 8; s++) {
+                    const sx = snakeX - s * 8;
+                    const sy = snakeY + Math.sin(timestamp / 200 + s * 0.5) * 5;
+                    ctx.lineTo(sx, sy);
+                  }
+                  ctx.stroke();
+                  
+                  // Snake pattern
+                  ctx.strokeStyle =
+;
+                      ctx.beginPath();
+                      ctx.arc(pos.x + 5, pos.y - 25, 4, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.beginPath();
+                      ctx.arc(pos.x + 15, pos.y - 28, 4, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  });
+                  ctx.restore();
+                }
+                
+                // Desert wildlife (animated)
+                // Scorpion
+                if (((i + level) % 3) === 0) {
+                  const scorpionX = (timestamp / 80) % width;
+                  const scorpionY = gapStart + gapHeight * 0.9;
+                  
+                  ctx.save();
+                  ctx.fillStyle =
+;
+                    const countdown = 9 - Math.floor((timestamp / 300 + t * 3) % 10);
+                    ctx.fillText(countdown.toString(), lightX, lightY + 63);
+                    ctx.restore();
+                  }
+                  
+                  ctx.restore();
+                }
+                
+                // Reduced number of objects for better clarity
+                
+                // Vending machines
+                for (let v = 0; v < 2; v++) {
+                  const vendingX = (v * 600 + i * 300) % width;
+                  const vendingY = gapStart + gapHeight * 0.5;
+                  const vendingW = 40;
+                  const vendingH = gapHeight * 0.45;
+                  
+                  ctx.save();
+                  // Machine body
+                  const machineGrad = ctx.createLinearGradient(vendingX, vendingY, vendingX + vendingW, vendingY);
+                  machineGrad.addColorStop(0,
+;
+                    const frondAngles = [
+                      -Math.PI/3, -Math.PI/6, 0, Math.PI/6, Math.PI/3
+                    ];
+                    
+                    frondAngles.forEach(angle => {
+                      ctx.save();
+                      ctx.translate(pos.x + 10, pos.y - 30);
+                      ctx.rotate(angle);
+                      
+                      // Frond shape
+                      ctx.beginPath();
+                      ctx.moveTo(0, 0);
+                      ctx.quadraticCurveTo(20, -5, 40, 0);
+                      ctx.quadraticCurveTo(30, 5, 35, 10);
+                      ctx.quadraticCurveTo(15, 5, 0, 0);
+                      ctx.fill();
+                      ctx.restore();
+                    });
+                    
+                    // Coconuts
+                    if (idx % 2 === 0) {
+                      ctx.fillStyle =
+;
+                    ctx.beginPath();
+                    ctx.arc(
+                      pyramidX + 40 + Math.cos(sparkleAngle) * sparkleR,
+                      pyramidY + pyramidH - 20 + Math.sin(sparkleAngle) * sparkleR,
+                      2, 0, Math.PI * 2
+                    );
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Oasis with palm trees (level 7 and 10)
+                if (level === 7 || level === 10) {
+                  const oasisX = width * 0.3;
+                  const oasisY = gapStart + gapHeight * 0.6;
+                  
+                  ctx.save();
+                  // Water pool
+                  const waterGrad = ctx.createRadialGradient(
+                    oasisX, oasisY, 0,
+                    oasisX, oasisY, 60
+                  );
+                  waterGrad.addColorStop(0,
+;
+                    ctx.beginPath();
+                    ctx.arc(cactusX, cactusY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Flower petals
+                    for (let p = 0; p < 6; p++) {
+                      const petalAngle = (p / 6) * Math.PI * 2;
+                      ctx.beginPath();
+                      ctx.arc(
+                        cactusX + Math.cos(petalAngle) * 4,
+                        cactusY - 5 + Math.sin(petalAngle) * 4,
+                        3, 0, Math.PI * 2
+                      );
+                      ctx.fill();
+                    }
+                  }
+                  ctx.restore();
+                }
+                
+                // Dynamic sand dunes with wind patterns
+                for (let d = 0; d < 4; d++) {
+                  const duneX = (d * 400 + i * 200) % width;
+                  const duneY = gapStart + gapHeight * 0.7;
+                  const duneW = 200 + Math.sin(d * 2) * 50;
+                  const duneH = gapHeight * 0.3;
+                  
+                  ctx.save();
+                  // Dune gradient
+                  const duneGrad = ctx.createLinearGradient(
+                    duneX - duneW/2, duneY,
+                    duneX + duneW/2, duneY - duneH
+                  );
+                  duneGrad.addColorStop(0,
+;
+                    ctx.beginPath();
+                    ctx.arc(sandX, sandY - s * 2, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Desert rocks and boulders
+                for (let r = 0; r < 3; r++) {
+                  const rockX = (r * 500 + i * 250) % width;
+                  const rockY = gapStart + gapHeight * 0.8;
+                  
+                  ctx.save();
+                  // Rock shadow
+                  ctx.fillStyle =
+;
+                    ctx.beginPath();
+                    ctx.arc(smokeX, smokeY, 3 + sm, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Heat shimmer effect (for noon levels)
+                if (level === 7 || level === 8) {
+                  ctx.save();
+                  ctx.globalAlpha = 0.1;
+                  for (let h = 0; h < 5; h++) {
+                    const shimmerY = gapStart + gapHeight * (0.6 + h * 0.08);
+                    const shimmerPhase = timestamp / 500 + h;
+                    
+                    ctx.strokeStyle =
+;
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.2, roofY - 5, 5, 0, Math.PI * 2);
+                    ctx.arc(x + width * 0.8, roofY - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.5);
+                ctx.fillRect(roofX + roofWidth * 0.6, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.5);
+            } else if (type ===
+;
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.3, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowColor =
+;
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.7, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+            } else { // sedan, suv
+                if (type ===
+;
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.7, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.shadowColor =
+;
+                    ctx.fillStyle =
+;
+                    ctx.font =
+;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, shimmerY);
+                    for (let x = 0; x < width; x += 10) {
+                      ctx.lineTo(x, shimmerY + Math.sin(x / 50 + shimmerPhase) * 3);
+                    }
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                  
+              }
+            }
+          }
+          
+          // Desert-themed particles based on time of day
+          const particleCount = level === 10 ? 40 : 30; // More particles at night for stars
+          for (let i = 0; i < particleCount; i++) {
+            const px = (i * 73 + timestamp / 800) % width;
+            const py = (i * 137 + timestamp / 1500) % height;
+            
+            ctx.save();
+            if (level === 10 && i < 20) {
+              // Stars for night level
+              ctx.fillStyle =
+;
+                    ctx.lineWidth = 8;
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y + 40);
+                    ctx.quadraticCurveTo(
+                      pos.x + 5, pos.y,
+                      pos.x + 10, pos.y - 30
+                    );
+                    ctx.stroke();
+                    
+                    // Palm fronds
+                    ctx.fillStyle =
+;
+                    ctx.shadowBlur = 20;
+                    ctx.fillStyle =
+;
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle =
+;
+                    ctx.shadowBlur = 8;
+                  } else {
+                    ctx.fillStyle =
+;
+                    ctx.shadowColor =
+;
+                    ctx.textAlign =
+;
+                  const adTexts = [
+;
+                  ctx.beginPath();
+                  ctx.arc(24, -10, 2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+                
+                // Desert snake
+                if (((i + level) % 4) === 1) {
+                  const snakeX = width - (timestamp / 60) % (width + 200);
+                  const snakeY = gapStart + gapHeight * 0.85;
+                  
+                  ctx.save();
+                  ctx.strokeStyle =
+;
+                  ctx.beginPath();
+                  ctx.arc(snakeX + 5, snakeY, 4, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Eyes
+                  ctx.fillStyle =
+;
+                  ctx.beginPath();
+                  ctx.arc(snakeX + 6, snakeY - 2, 1, 0, Math.PI * 2);
+                  ctx.arc(snakeX + 6, snakeY + 2, 1, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+                
+                // Adventure camp (level 6 and 9)
+                if (level === 6 || level === 9) {
+                  const campX = width * 0.5;
+                  const campY = gapStart + gapHeight * 0.4;
+                  
+                  ctx.save();
+                  // Tent
+                  const tentGrad = ctx.createLinearGradient(
+                    campX - 40, campY + 30,
+                    campX, campY - 20
+                  );
+                  tentGrad.addColorStop(0,
 ;
                   ctx.beginPath();
                   ctx.arc(steamX, steamY, 3 + st, 0, Math.PI * 2);
@@ -6271,13 +7026,183 @@ export const VirtualizedList = ({
             
             // Warning signs - reduced and spaced
             for (let w = 0; w < 2; w++) {
-              const signX = (w * 600 + i * 300) % cssWidth;
+              const signX = (w * 600 + i * 300) % width;
               const signY = gapStart + gapHeight * 0.3;
               const signSize = 30;
               
               ctx.save();
               // Sign post
               ctx.fillStyle =
+;
+                  ctx.beginPath();
+                  ctx.ellipse(bushX, bushY + 5, 25, 8, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Desert bush
+                  const bushGrad = ctx.createRadialGradient(
+                    bushX, bushY - 10, 0,
+                    bushX, bushY, 20
+                  );
+                  bushGrad.addColorStop(0,
+;
+                  ctx.beginPath();
+                  ctx.ellipse(rockX, rockY + 10, 35, 10, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Main rock body
+                  const rockGrad = ctx.createRadialGradient(
+                    rockX - 10, rockY - 20, 0,
+                    rockX, rockY, 30
+                  );
+                  rockGrad.addColorStop(0,
+;
+                  ctx.beginPath();
+                  ctx.moveTo(campX, campY);
+                  ctx.lineTo(campX - 15, campY + 30);
+                  ctx.lineTo(campX + 15, campY + 30);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Campfire
+                  const fireX = campX - 60;
+                  const fireY = campY + 25;
+                  
+                  // Fire logs
+                  ctx.strokeStyle =
+;
+                  ctx.beginPath();
+                  ctx.moveTo(pyramidX - pyramidW/2 - 10, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + pyramidW/2 + 10, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + 10, pyramidY);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Main pyramid
+                  const pyramidGrad = ctx.createLinearGradient(
+                    pyramidX - pyramidW/2, pyramidY + pyramidH,
+                    pyramidX, pyramidY
+                  );
+                  pyramidGrad.addColorStop(0,
+;
+                  ctx.fillRect(
+                    pyramidX - 15,
+                    pyramidY + pyramidH - 40,
+                    30, 40
+                  );
+                  
+                  // Hieroglyphs
+                  ctx.strokeStyle =
+;
+                  ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
+                  
+                  // Simple text/logo instead of scan lines
+                  ctx.fillStyle =
+;
+                  ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
+                  
+                  // Simple frame without excessive glow
+                  ctx.strokeStyle =
+;
+                  ctx.fillRect(cactusX - 12, cactusY, 24, cactusH);
+                  
+                  // Trunk top (rounded)
+                  ctx.beginPath();
+                  ctx.arc(cactusX, cactusY, 12, Math.PI, 0);
+                  ctx.fill();
+                  
+                  // Left arm
+                  if (c % 2 === 0) {
+                    ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.4, 30, 15);
+                    ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.2, 15, cactusH * 0.3);
+                    // Arm top
+                    ctx.beginPath();
+                    ctx.arc(cactusX - 32.5, cactusY + cactusH * 0.2, 7.5, Math.PI, 0);
+                    ctx.fill();
+                  }
+                  
+                  // Right arm
+                  ctx.fillRect(cactusX + 10, cactusY + cactusH * 0.5, 30, 15);
+                  ctx.fillRect(cactusX + 25, cactusY + cactusH * 0.3, 15, cactusH * 0.3);
+                  // Arm top
+                  ctx.beginPath();
+                  ctx.arc(cactusX + 32.5, cactusY + cactusH * 0.3, 7.5, Math.PI, 0);
+                  ctx.fill();
+                  
+                  // Cactus ridges/lines
+                  ctx.strokeStyle =
+;
+                  ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
+                  
+                  // Simple tech frame
+                  ctx.strokeStyle =
+;
+                  ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
+                  
+                  // Interface elements
+                  ctx.fillStyle =
+;
+                  ctx.fillRect(terminalX - 3, terminalY + terminalH - 5, terminalW + 6, 5);
+                  
+                  // Terminal body
+                  const terminalGrad = ctx.createLinearGradient(terminalX, terminalY, terminalX, terminalY + terminalH);
+                  terminalGrad.addColorStop(0,
+;
+                  ctx.fillRect(vendingX + 10, vendingY + vendingH * 0.85, vendingW - 20, vendingH * 0.1);
+                  ctx.restore();
+                }
+                
+                // Street terminals - better spacing
+                for (let t = 0; t < 2; t++) {
+                  const terminalX = (t * 700 + i * 350) % width; // More spacing
+                  const terminalY = gapStart + gapHeight * 0.5;
+                  const terminalW = 35;
+                  const terminalH = gapHeight * 0.4;
+                  
+                  ctx.save();
+                  // Terminal base
+                  ctx.fillStyle =
+;
+                  ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
+                  
+                  // Product slots
+                  ctx.fillStyle =
+;
+                  ctx.fillText(
+;
+                  ctx.font =
+;
+                  ctx.lineWidth = 1.5;
+                  ctx.globalAlpha = 0.8;
+                  
+                  // Create tumbleweed with random branches
+                  for (let b = 0; b < 20; b++) {
+                    const angle1 = (b / 20) * Math.PI * 2;
+                    const angle2 = angle1 + Math.PI / 10;
+                    const radius = 15 + Math.sin(b * 3) * 5;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(
+                      Math.cos(angle1) * radius,
+                      Math.sin(angle1) * radius
+                    );
+                    ctx.lineTo(
+                      Math.cos(angle2) * (radius - 5),
+                      Math.sin(angle2) * (radius - 5)
+                    );
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                
+                // Desert bushes and shrubs
+                for (let b = 0; b < 3; b++) {
+                  const bushX = (b * 450 + i * 225) % width;
+                  const bushY = gapStart + gapHeight * 0.75;
+                  
+                  ctx.save();
+                  // Bush shadow
+                  ctx.fillStyle =
 ;
                   ctx.lineWidth = 1;
                   ctx.beginPath();
@@ -6293,7 +7218,7 @@ export const VirtualizedList = ({
             
             // Radiation signs
             for (let r = 0; r < 2; r++) {
-              const signX = (r * 600 + i * 300) % cssWidth;
+              const signX = (r * 600 + i * 300) % width;
               const signY = gapStart + gapHeight * 0.3;
               const signSize = 35;
               
@@ -6301,32 +7226,233 @@ export const VirtualizedList = ({
               // Sign post (tilted)
               ctx.fillStyle =
 ;
+                  ctx.lineWidth = 1;
+                  for (let h = 0; h < 3; h++) {
+                    ctx.beginPath();
+                    ctx.moveTo(pyramidX - 30 + h * 30, pyramidY + pyramidH/2);
+                    ctx.lineTo(pyramidX - 25 + h * 30, pyramidY + pyramidH/2 + 10);
+                    ctx.stroke();
+                  }
+                  
+                  // Treasure sparkle near pyramid
+                  ctx.save();
+                  ctx.globalAlpha = 0.8;
+                  const sparkleTime = timestamp / 500;
+                  for (let sp = 0; sp < 5; sp++) {
+                    const sparkleAngle = (sp / 5) * Math.PI * 2 + sparkleTime;
+                    const sparkleR = 5 + Math.sin(sparkleTime * 2) * 3;
+                    ctx.fillStyle =
+;
+                  ctx.lineWidth = 1;
+                  for (let rip = 0; rip < 3; rip++) {
+                    const rippleSize = 20 + (timestamp / 100 + rip * 20) % 40;
+                    ctx.globalAlpha = 0.4 - rippleSize / 100;
+                    ctx.beginPath();
+                    ctx.ellipse(oasisX, oasisY, rippleSize, rippleSize * 0.4, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                  }
+                  ctx.globalAlpha = 1;
+                  
+                  // Palm trees around oasis
+                  const palmPositions = [
+                    { x: oasisX - 70, y: oasisY - 20 },
+                    { x: oasisX + 70, y: oasisY - 15 },
+                    { x: oasisX - 30, y: oasisY - 40 }
+                  ];
+                  
+                  palmPositions.forEach((pos, idx) => {
+                    // Palm trunk
+                    ctx.strokeStyle =
+;
+                  ctx.lineWidth = 1;
+                  for (let t = 0; t < 4; t++) {
+                    ctx.beginPath();
+                    ctx.moveTo(rockX - 20 + t * 10, rockY - t * 5);
+                    ctx.lineTo(rockX + 20 - t * 5, rockY - t * 3);
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                
+                // Tumbleweeds rolling across
+                for (let t = 0; t < 2; t++) {
+                  const baseX = (t * 800 + timestamp / 40) % (width + 100) - 50;
+                  const tumbleweedX = baseX + Math.sin(timestamp / 500 + t) * 20;
+                  const tumbleweedY = gapStart + gapHeight * 0.85 + Math.sin(baseX / 50) * 10;
+                  const rotation = (timestamp / 300 + t) % (Math.PI * 2);
+                  
+                  ctx.save();
+                  ctx.translate(tumbleweedX, tumbleweedY);
+                  ctx.rotate(rotation);
+                  
+                  // Tumbleweed structure
+                  ctx.strokeStyle =
+;
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(-5, -5);
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(-5, 5);
+                  ctx.stroke();
+                  
+                  // Tail with stinger
+                  ctx.beginPath();
+                  ctx.moveTo(16, 0);
+                  ctx.quadraticCurveTo(20, -8, 24, -10);
+                  ctx.stroke();
+                  ctx.fillStyle =
+;
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
+                  
+                  // Billboard content - cyberpunk ads
+                  ctx.fillStyle =
+;
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(lightX - 12, lightY - 7, 24, 35);
+                  
+                  // Dynamic light states with enhanced cyber effects
+                  const lightState = Math.floor(timestamp / 3000 + t) % 3;
+                  
+                  // Red light (top) - cleaner design
+                  ctx.save();
+                  if (lightState === 0) {
+                    ctx.fillStyle =
+;
+                  ctx.lineWidth = 2;
+                  for (let r = 0; r < 3; r++) {
+                    ctx.beginPath();
+                    ctx.moveTo(cactusX - 8 + r * 8, cactusY);
+                    ctx.lineTo(cactusX - 8 + r * 8, cactusY + cactusH);
+                    ctx.stroke();
+                  }
+                  
+                  // Cactus flowers (occasional)
+                  if (c % 3 === 0) {
+                    ctx.fillStyle =
+;
+                  ctx.lineWidth = 4;
+                  ctx.beginPath();
+                  ctx.moveTo(fireX - 10, fireY);
+                  ctx.lineTo(fireX + 10, fireY);
+                  ctx.moveTo(fireX - 8, fireY - 3);
+                  ctx.lineTo(fireX + 8, fireY + 3);
+                  ctx.stroke();
+                  
+                  // Animated fire
+                  for (let f = 0; f < 3; f++) {
+                    const flameX = fireX + (f - 1) * 5;
+                    const flameH = 15 + Math.sin(timestamp / 100 + f) * 5;
+                    
+                    const flameGrad = ctx.createLinearGradient(
+                      flameX, fireY,
+                      flameX, fireY - flameH
+                    );
+                    flameGrad.addColorStop(0,
+;
+                  ctx.lineWidth = 4;
+                  ctx.setLineDash([5, 5]);
+                  ctx.beginPath();
+                  ctx.moveTo(snakeX, snakeY);
+                  for (let s = 0; s < 8; s++) {
+                    const sx = snakeX - s * 8;
+                    const sy = snakeY + Math.sin(timestamp / 200 + s * 0.5) * 5;
+                    ctx.lineTo(sx, sy);
+                  }
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                  
+                  // Snake head
+                  ctx.fillStyle =
+;
+                  ctx.lineWidth = 6;
+                  ctx.lineCap =
+;
+                  ctx.textAlign =
+;
+                  ctx.translate(scorpionX, scorpionY);
+                  
+                  // Body segments
+                  for (let seg = 0; seg < 5; seg++) {
+                    ctx.beginPath();
+                    ctx.arc(seg * 4, Math.sin(timestamp / 200 + seg) * 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  
+                  // Pincers
+                  ctx.strokeStyle =
+;
+                  for (let k = 0; k < 9; k++) {
+                    const kx = terminalX + 5 + (k % 3) * 10;
+                    const ky = terminalY + terminalH * 0.6 + Math.floor(k / 3) * 10;
+                    ctx.fillRect(kx, ky, 8, 8);
+                  }
+                  ctx.restore();
+                }
+              }
+            }
+          }
+          
+          break; 
+    }
+    case
+;
+                  for (let s = 0; s < 3; s++) {
+                    ctx.fillRect(vendingX + 5, vendingY + vendingH * 0.4 + s * 12, vendingW - 10, 8);
+                  }
+                  
+                  // Dispenser
+                  ctx.fillStyle =
+;
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 12, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Green light (bottom) - cleaner design
+                  ctx.save();
+                  if (lightState === 2) {
+                    ctx.fillStyle =
+;
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 2, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Yellow light (middle) - cleaner design
+                  ctx.save();
+                  if (lightState === 1) {
+                    ctx.fillStyle =
+;
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 22, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Digital countdown display with holographic effect
+                  if (lightState === 2) {
+                    ctx.save();
+                    ctx.shadowColor =
+;
                 // Smooth pulsing instead of strobe
                 ctx.globalAlpha = 0.7 + Math.sin(timestamp / 500) * 0.2;
               } else {
                 ctx.fillStyle =
 ;
-                const countdown = 9 - Math.floor((timestamp / 300 + t * 3) % 10);
-                ctx.fillText(countdown.toString(), lightX, lightY + 63);
-                ctx.restore();
-              }
-              
-              ctx.restore();
-            }
-            
-            // Reduced number of objects for better clarity
-            
-            // Vending machines
-            for (let v = 0; v < 2; v++) {
-              const vendingX = (v * 600 + i * 300) % cssWidth;
-              const vendingY = gapStart + gapHeight * 0.5;
-              const vendingW = 40;
-              const vendingH = gapHeight * 0.45;
-              
-              ctx.save();
-              // Machine body
-              const machineGrad = ctx.createLinearGradient(vendingX, vendingY, vendingX + vendingW, vendingY);
-              machineGrad.addColorStop(0,
+                const crossSize = Math.min(roofWidth, roofHeight) * 0.4;
+                const crossX = roofX + roofWidth/2;
+                const crossY = roofY + roofHeight/2;
+                ctx.fillRect(crossX - crossSize/2, crossY - crossSize/6, crossSize, crossSize/3);
+                ctx.fillRect(crossX - crossSize/6, crossY - crossSize/2, crossSize/3, crossSize);
+                
+                // Flashing lights
+                const flashPhase = Math.sin(timestamp / 100) > 0;
+                if (flashPhase) {
+                    ctx.shadowColor =
 ;
                 ctx.beginPath();
                 ctx.arc(0, 0, 2, 0, Math.PI * 2);
@@ -6342,29 +7468,50 @@ export const VirtualizedList = ({
       // Subtle dust haze on horizon instead of radioactive glow
       ctx.save();
       ctx.globalAlpha = 0.15;
-      const hazeGrad = ctx.createLinearGradient(0, cssHeight * 0.5, 0, cssHeight * 0.7);
+      const hazeGrad = ctx.createLinearGradient(0, height * 0.5, 0, height * 0.7);
       hazeGrad.addColorStop(0,
 ;
                 ctx.beginPath();
-                ctx.arc(cactusX, cactusY - 5, 4, 0, Math.PI * 2);
+                ctx.arc(aircraftX + 5, aircraftY, 1.5, 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
             }
             
-            // Clear tumbleweeds (static, not rolling)
-            for (let t = 0; t < 2; t++) {
-              const weedX = (t * 700 + i * 350) % cssWidth;
-              const weedY = gapStart + gapHeight * 0.7;
+            // Simplified data visualization
+            ctx.save();
+            ctx.globalAlpha = 0.1;
+            for (let s = 0; s < 3; s++) {
+              const streamX = width * (0.2 + s * 0.3);
+              const streamStartY = 0;
+              const streamEndY = skyHeight * 0.6;
               
-              ctx.save();
-              ctx.fillStyle =
+              ctx.strokeStyle =
 ;
                 ctx.beginPath();
-                ctx.arc(cactusX, cactusY - 5, 8, 0, Math.PI * 2);
+                ctx.arc(icicleX, dropY, 2, 0, Math.PI * 2);
                 ctx.fill();
-                // Flower center
-                ctx.fillStyle =
+                
+                // Water drop tail
+                ctx.beginPath();
+                ctx.moveTo(icicleX, dropY - 2);
+                ctx.lineTo(icicleX - 1, dropY - 4);
+                ctx.lineTo(icicleX + 1, dropY - 4);
+                ctx.closePath();
+                ctx.fill();
+              }
+              
+              ctx.restore();
+            }
+          }
+        }
+      }
+      
+      // BOTTOM AREA
+      if (bottomAreaY < height - touchControlsHeight) {
+        // Snow-covered ground
+        const snowGroundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 60);
+        snowGroundGrad.addColorStop(0,
 ;
                 ctx.beginPath();
                 ctx.arc(leafX + Math.random() * 6 - 3, leafY, 2, 0, Math.PI * 2);
@@ -6389,6 +7536,33 @@ export const VirtualizedList = ({
                 ctx.fillText(
 ;
                 ctx.font =
+;
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(px, py % (skyHeight || height/2));
+                ctx.lineTo(nextPx, nextPy);
+                ctx.stroke();
+              }
+            } else {
+              // Sand particles for day levels
+              ctx.fillStyle =
+;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(0, vehicle.height * 0.25, 20 + Math.sin(ripplePhase) * 10, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.restore();
+              }
+            }
+          });
+          
+          ctx.restore();
+        }
+      }
+      break; 
+    }
+        case
 ;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
@@ -6432,17 +7606,10 @@ export const VirtualizedList = ({
       }
       
       // BOTTOM AREA - Forest floor with magical elements
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Forest floor gradient
-        const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         floorGrad.addColorStop(0,
-;
-                ctx.shadowBlur = 8;
-                ctx.fillStyle =
-;
-                ctx.shadowBlur = 8;
-              } else {
-                ctx.fillStyle =
 ;
                 ctx.shadowColor =
 ;
@@ -6472,8 +7639,6 @@ export const VirtualizedList = ({
               ctx.fillRect(castleX + 10, castleY - 15, 10, 15);
               // Flag
               ctx.fillStyle =
-;
-              const adTexts = [
 ;
               const snowLevels = [
                 { y: -75, width: 8 },
@@ -6510,13 +7675,21 @@ export const VirtualizedList = ({
             
             // Snow drifts
             for (let d = 0; d < 3; d++) {
-              const driftX = (d * 350 + i * 150) % cssWidth;
+              const driftX = (d * 350 + i * 150) % width;
               const driftY = gapStart + gapHeight * 0.8;
               
               ctx.save();
               ctx.globalAlpha = 0.9;
               const driftGrad = ctx.createLinearGradient(driftX - 50, driftY - 20, driftX + 50, driftY);
               driftGrad.addColorStop(0,
+;
+              ctx.beginPath();
+              ctx.arc(aircraftX, aircraftY, 2, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Blinking light
+              if (Math.sin(timestamp / 200 + i) > 0) {
+                ctx.fillStyle =
 ;
               ctx.beginPath();
               ctx.arc(arcMidX, arcMidY, sparkSize, 0, 2*Math.PI);
@@ -6536,29 +7709,29 @@ export const VirtualizedList = ({
             
             // Space debris
             for (let d = 0; d < 10; d++) {
-              const debrisX = (d * 80 + timestamp / 60) % cssWidth;
+              const debrisX = (d * 80 + timestamp / 60) % width;
               const debrisY = gapStart + gapHeight / 2 + Math.sin(timestamp / 500 + d) * 10;
               
               ctx.save();
               ctx.strokeStyle =
 ;
               ctx.beginPath();
-              ctx.arc(treeX - 20, treeY - 10, 5, 0, Math.PI * 2);
+              ctx.arc(moonX - 10, moonY - 5, 5, 0, Math.PI * 2);
               ctx.fill();
               ctx.beginPath();
-              ctx.arc(treeX + 15, treeY - 15, 5, 0, Math.PI * 2);
+              ctx.arc(moonX + 8, moonY + 8, 3, 0, Math.PI * 2);
               ctx.fill();
-              ctx.restore();
+              ctx.beginPath();
+              ctx.arc(moonX - 5, moonY + 10, 4, 0, Math.PI * 2);
+              ctx.fill();
             }
+            ctx.restore();
           }
+          
+          break;
         }
-      }
-      
-      // BOTTOM AREA
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
-        // Desert sand/dirt ground
-        const sandGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 50);
-        sandGrad.addColorStop(0,
+        
+        case
 ;
               ctx.beginPath();
               ctx.arc(wheelCenterX, wheelCenterY, wheelRadius * 0.15, 0, Math.PI * 2);
@@ -6662,9 +7835,9 @@ export const VirtualizedList = ({
       }
       
       // BOTTOM AREA - Ocean waves
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Ocean water
-        const oceanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const oceanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         oceanGrad.addColorStop(0,
 ;
               ctx.beginPath();
@@ -6703,6 +7876,19 @@ export const VirtualizedList = ({
               const debrisColors = [
 ;
               ctx.beginPath();
+              ctx.moveTo(icicleX - 2, icicleBaseY + 5);
+              ctx.lineTo(icicleX - 1, icicleBaseY + icicleLength * 0.6);
+              ctx.lineTo(icicleX + 1, icicleBaseY + icicleLength * 0.6);
+              ctx.lineTo(icicleX, icicleBaseY + 5);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Dripping water drop
+              if (dripPhase < 5) {
+                const dropY = icicleBaseY + icicleLength + dripPhase * 10;
+                ctx.fillStyle =
+;
+              ctx.beginPath();
               ctx.moveTo(rockX - 10, rockY - 10);
               ctx.lineTo(rockX - 8, rockY - 12);
               ctx.lineTo(rockX + 5, rockY - 14);
@@ -6714,15 +7900,18 @@ export const VirtualizedList = ({
               ctx.fill();
               ctx.restore();
             }
-          }
-        }
-      }
-      
-      // BOTTOM AREA
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
-        // Snow-covered ground
-        const snowGroundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 60);
-        snowGroundGrad.addColorStop(0,
+            
+            // Dynamic icicles that drip and reform
+            for (let ic = 0; ic < 6; ic++) {
+              const icicleX = (ic * 200 + i * 100) % width;
+              const icicleBaseY = gapStart + 10;
+              const icicleLength = 20 + Math.sin(timestamp / 2000 + ic) * 10;
+              const dripPhase = (timestamp / 1000 + ic * 2) % 10;
+              
+              ctx.save();
+              // Main icicle
+              const icicleGrad = ctx.createLinearGradient(icicleX, icicleBaseY, icicleX, icicleBaseY + icicleLength);
+              icicleGrad.addColorStop(0,
 ;
               ctx.beginPath();
               ctx.moveTo(rockX - 15, rockY);
@@ -6745,27 +7934,6 @@ export const VirtualizedList = ({
               
               // Warning symbol
               ctx.fillStyle =
-;
-              ctx.beginPath();
-              ctx.moveTo(signX - 25, signY - 20);
-              ctx.lineTo(signX + 25, signY - 20);
-              ctx.lineTo(signX + 25, signY - 50);
-              ctx.lineTo(signX - 25, signY - 50);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Sign border
-              ctx.strokeStyle =
-;
-              ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
-              
-              // Simple text/logo instead of scan lines
-              ctx.fillStyle =
-;
-              ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
-              
-              // Simple frame without excessive glow
-              ctx.strokeStyle =
 ;
               ctx.fillRect(boxX + 10, boxY + 5, 5, 8);
               ctx.fillRect(boxX + boxW - 15, boxY + 5, 5, 8);
@@ -6795,41 +7963,13 @@ export const VirtualizedList = ({
                 const smokeX = cabinX + cabinW/4 + 4 + Math.sin(s + timestamp / 500) * 5;
                 ctx.fillStyle =
 ;
-              ctx.fillRect(cactusX - 12, cactusY, 24, cactusH);
-              
-              // Trunk top (rounded)
-              ctx.beginPath();
-              ctx.arc(cactusX, cactusY, 12, Math.PI, 0);
-              ctx.fill();
-              
-              // Left arm
-              if (c % 2 === 0) {
-                ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.4, 30, 15);
-                ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.2, 15, cactusH * 0.3);
-                // Arm top
-                ctx.beginPath();
-                ctx.arc(cactusX - 32.5, cactusY + cactusH * 0.2, 7.5, Math.PI, 0);
-                ctx.fill();
-              }
-              
-              // Right arm
-              ctx.fillRect(cactusX + 10, cactusY + cactusH * 0.5, 30, 15);
-              ctx.fillRect(cactusX + 25, cactusY + cactusH * 0.3, 15, cactusH * 0.3);
-              // Arm top
-              ctx.beginPath();
-              ctx.arc(cactusX + 32.5, cactusY + cactusH * 0.3, 7.5, Math.PI, 0);
-              ctx.fill();
-              
-              // Cactus spines (simple lines)
-              ctx.strokeStyle =
-;
               ctx.fillRect(coneX - 18, coneY, 36, 3);
               ctx.restore();
             }
             
             // Tool boxes
             for (let b = 0; b < 2; b++) {
-              const boxX = (b * 450 + i * 225) % cssWidth;
+              const boxX = (b * 450 + i * 225) % width;
               const boxY = gapStart + gapHeight * 0.6;
               const boxW = 50;
               const boxH = 25;
@@ -6842,11 +7982,6 @@ export const VirtualizedList = ({
               
               // Lamp head
               ctx.fillStyle =
-;
-              ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
-              
-              // Simple tech frame
-              ctx.strokeStyle =
 ;
               ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
               
@@ -6903,19 +8038,14 @@ export const VirtualizedList = ({
       }
           
       // BOTTOM AREA (below player)
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
-        // Sidewalk
+      if (bottomAreaY < height - touchControlsHeight) {
+        // Sidewalk with rain effect
         const sidewalkGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 40);
         sidewalkGrad.addColorStop(0,
 ;
               ctx.fillRect(signX + signSize/2 - 2, signY + signSize, 4, gapHeight * 0.4);
               
               // Warning triangle
-              ctx.fillStyle =
-;
-              ctx.fillRect(signX - 3, signY, 6, gapHeight * 0.4);
-              
-              // Yellow warning sign
               ctx.fillStyle =
 ;
               ctx.fillRect(signX, signY, signSize, signSize);
@@ -6930,7 +8060,7 @@ export const VirtualizedList = ({
             
             // Clear bike racks
             for (let b = 0; b < 2; b++) {
-              const rackX = (b * 500 + i * 250) % cssWidth;
+              const rackX = (b * 500 + i * 250) % width;
               const rackY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -6952,17 +8082,6 @@ export const VirtualizedList = ({
               ctx.fillRect(tankX - tankR, tankY + tankH * 0.4, tankR * 2, 10);
               ctx.fillStyle =
 ;
-              ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
-              
-              // Interface elements
-              ctx.fillStyle =
-;
-              ctx.fillRect(terminalX - 3, terminalY + terminalH - 5, terminalW + 6, 5);
-              
-              // Terminal body
-              const terminalGrad = ctx.createLinearGradient(terminalX, terminalY, terminalX, terminalY + terminalH);
-              terminalGrad.addColorStop(0,
-;
               ctx.fillRect(treeX - 20, treeY, 40, treeHeight);
               
               // Tree face
@@ -6973,60 +8092,50 @@ export const VirtualizedList = ({
               // Umbrella top (striped)
               const colors = [
 ;
-              ctx.fillRect(vendingX + 10, vendingY + vendingH * 0.85, vendingW - 20, vendingH * 0.1);
-              ctx.restore();
-            }
-            
-            // Street terminals - better spacing
-            for (let t = 0; t < 2; t++) {
-              const terminalX = (t * 700 + i * 350) % cssWidth; // More spacing
-              const terminalY = gapStart + gapHeight * 0.5;
-              const terminalW = 35;
-              const terminalH = gapHeight * 0.4;
-              
-              ctx.save();
-              // Terminal base
-              ctx.fillStyle =
-;
-              ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
-              
-              // Product slots
-              ctx.fillStyle =
-;
               ctx.fillText(
 ;
               ctx.fillText([
 ;
               ctx.font =
 ;
-              ctx.lineWidth = 1.5;
-              ctx.shadowColor =
-;
-              ctx.lineWidth = 1;
-              
-              // Simple circular tumbleweed
+              ctx.globalAlpha = 0.4;
               ctx.beginPath();
-              ctx.arc(weedX, weedY, 20, 0, Math.PI * 2);
+              ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          
+          // Dynamic sun/moon positioning based on time phase
+          if (skyHeight > 0) {
+            ctx.save();
+            if (timePhase < 0.75) {
+              // Sun during day (moves across sky)
+              const sunProgress = timePhase / 0.75; // 0 to 1 during day
+              const sunX = width * (0.1 + sunProgress * 0.8);
+              const sunY = skyHeight * (0.8 - Math.sin(sunProgress * Math.PI) * 0.6);
+              
+              // Sun size changes with time
+              const sunSize = 50 + (1 - Math.abs(sunProgress - 0.5) * 2) * 20;
+              
+              const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunSize);
+              if (sunProgress < 0.3) {
+                // Morning sun
+                sunGrad.addColorStop(0,
+;
+              ctx.globalAlpha = 0.8 + Math.sin(i + timestamp / 1000) * 0.2;
+              ctx.beginPath();
+              ctx.arc(px, py % (skyHeight || height/2), 1 + (i % 3) * 0.5, 0, Math.PI * 2);
               ctx.fill();
               
-              // Tumbleweed texture
-              for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 6) {
-                ctx.beginPath();
-                ctx.moveTo(weedX + Math.cos(angle) * 10, weedY + Math.sin(angle) * 10);
-                ctx.lineTo(weedX + Math.cos(angle) * 20, weedY + Math.sin(angle) * 20);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-            
-            // Desert road signs
-            for (let s = 0; s < 2; s++) {
-              const signX = (s * 500 + i * 250) % cssWidth;
-              const signY = gapStart + gapHeight * 0.5;
-              
-              ctx.save();
-              // Sign post
-              ctx.fillStyle =
+              // Constellation lines (occasional)
+              if (i % 5 === 0 && i < 15) {
+                const nextPx = ((i + 1) * 73 + timestamp / 800) % width;
+                const nextPy = ((i + 1) * 137 + timestamp / 1500) % (skyHeight || height/2);
+                ctx.strokeStyle =
+;
+              ctx.lineWidth = 1.5;
+              ctx.shadowColor =
 ;
               ctx.lineWidth = 1;
               const glassX = wreckX + wreckW * 0.3;
@@ -7042,7 +8151,7 @@ export const VirtualizedList = ({
             
             // Makeshift barricades - reduced
             for (let b = 0; b < 2; b++) {
-              const barrierX = (b * 700 + i * 350) % cssWidth;
+              const barrierX = (b * 700 + i * 350) % width;
               const barrierY = gapStart + gapHeight * 0.4;
               
               ctx.save();
@@ -7056,6 +8165,44 @@ export const VirtualizedList = ({
                 ctx.fillStyle = [
 ;
               ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(shimmerX, mirageY + shimmerWave);
+              ctx.lineTo(shimmerX, mirageY + vehicle.height + shimmerWave);
+              ctx.stroke();
+            }
+            
+            ctx.restore();
+          }
+        });
+        ctx.restore();
+      }
+      
+      // Add subtle projectile trails for some weapons
+      projectilesRef.current.forEach(proj => {
+        if ((proj.shape ===
+;
+              ctx.lineWidth = 1;
+              ctx.setLineDash([20, 10]);
+              
+              ctx.beginPath();
+              ctx.moveTo(streamX, streamStartY);
+              ctx.lineTo(streamX, streamEndY);
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+          
+          // Static billboard silhouettes
+          for (let i = 0; i < 3; i++) {
+            const adX = width * (0.1 + i * 0.4);
+            const adY = height * 0.15;
+            
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle =
+;
+              ctx.lineWidth = 1;
               ctx.translate(debrisX, debrisY);
               ctx.rotate(timestamp / 1000 + d);
               ctx.strokeRect(-3, -3, 6, 6);
@@ -7066,9 +8213,9 @@ export const VirtualizedList = ({
       }
       
       // BOTTOM AREA - Cosmic radiation and energy fields
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Energy field base
-        const energyGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const energyGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         energyGrad.addColorStop(0,
 ;
               ctx.lineWidth = 1;
@@ -7084,7 +8231,7 @@ export const VirtualizedList = ({
             
             // Snow-covered rocks
             for (let r = 0; r < 4; r++) {
-              const rockX = (r * 300 + i * 150) % cssWidth;
+              const rockX = (r * 300 + i * 150) % width;
               const rockY = gapStart + gapHeight * 0.75;
               
               ctx.save();
@@ -7116,22 +8263,6 @@ export const VirtualizedList = ({
               if (p % 2 === 0) {
                 ctx.fillStyle =
 ;
-              ctx.lineWidth = 1;
-              for (let s = 0; s < 5; s++) {
-                ctx.beginPath();
-                ctx.moveTo(cactusX - 12, cactusY + s * cactusH/5);
-                ctx.lineTo(cactusX - 14, cactusY + s * cactusH/5);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(cactusX + 12, cactusY + s * cactusH/5);
-                ctx.lineTo(cactusX + 14, cactusY + s * cactusH/5);
-                ctx.stroke();
-              }
-              
-              // Cactus flower on top
-              if (c === 1) {
-                ctx.fillStyle =
-;
               ctx.lineWidth = 2;
               
               // Irregular asteroid shape
@@ -7160,7 +8291,7 @@ export const VirtualizedList = ({
             
             // Glowing mushrooms
             for (let m = 0; m < 5; m++) {
-              const mushX = (m * 100 + i * 50) % cssWidth;
+              const mushX = (m * 100 + i * 50) % width;
               const mushY = gapEnd - 10;
               const glowColor = [
 ;
@@ -7177,12 +8308,6 @@ export const VirtualizedList = ({
 ;
               ctx.lineWidth = 2;
               ctx.shadowColor =
-;
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              
-              // Sign text/symbol
-              ctx.fillStyle =
 ;
               ctx.lineWidth = 2;
               ctx.stroke();
@@ -7211,7 +8336,7 @@ export const VirtualizedList = ({
             
             // Rusted barrels
             for (let b = 0; b < 3; b++) {
-              const barrelX = (b * 450 + i * 225) % cssWidth;
+              const barrelX = (b * 450 + i * 225) % width;
               const barrelY = gapStart + gapHeight * 0.6;
               const barrelR = 15;
               const barrelH = 25;
@@ -7220,23 +8345,6 @@ export const VirtualizedList = ({
               // Barrel body
               const barrelGrad = ctx.createLinearGradient(barrelX - barrelR, barrelY, barrelX + barrelR, barrelY);
               barrelGrad.addColorStop(0,
-;
-              ctx.lineWidth = 2;
-              ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
-              
-              // Billboard content - cyberpunk ads
-              ctx.fillStyle =
-;
-              ctx.lineWidth = 2;
-              ctx.strokeRect(lightX - 12, lightY - 7, 24, 35);
-              
-              // Dynamic light states with enhanced cyber effects
-              const lightState = Math.floor(timestamp / 3000 + t) % 3;
-              
-              // Red light (top) - cleaner design
-              ctx.save();
-              if (lightState === 0) {
-                ctx.fillStyle =
 ;
               ctx.lineWidth = 2;
               for (let i = 0; i < 5; i++) {
@@ -7362,23 +8470,6 @@ export const VirtualizedList = ({
               // Bright core
               ctx.strokeStyle =
 ;
-              ctx.lineWidth = 6;
-              // Left branch
-              ctx.beginPath();
-              ctx.moveTo(treeX, treeY + 10);
-              ctx.lineTo(treeX - 15, treeY);
-              ctx.lineTo(treeX - 20, treeY - 10);
-              ctx.stroke();
-              // Right branch
-              ctx.beginPath();
-              ctx.moveTo(treeX, treeY + 5);
-              ctx.lineTo(treeX + 12, treeY - 5);
-              ctx.lineTo(treeX + 15, treeY - 15);
-              ctx.stroke();
-              
-              // Spiky leaves at ends
-              ctx.fillStyle =
-;
               ctx.lineWidth = 8;
               ctx.shadowColor =
 ;
@@ -7410,7 +8501,7 @@ export const VirtualizedList = ({
             
             // Mutated plants - reduced and static
             for (let p = 0; p < 3; p++) {
-              const plantX = (p * 500 + i * 250) % cssWidth;
+              const plantX = (p * 500 + i * 250) % width;
               const plantY = gapStart + gapHeight * 0.8;
               
               ctx.save();
@@ -7426,7 +8517,7 @@ export const VirtualizedList = ({
             
             // Clear mailboxes
             for (let m = 0; m < 2; m++) {
-              const mailboxX = (m * 600 + i * 300) % cssWidth;
+              const mailboxX = (m * 600 + i * 300) % width;
               const mailboxY = gapStart + gapHeight * 0.5;
               
               ctx.save();
@@ -7443,12 +8534,38 @@ export const VirtualizedList = ({
             
             // Fairy circles
             for (let f = 0; f < 2; f++) {
-              const circleX = (f * 300 + i * 150 + 50) % cssWidth;
+              const circleX = (f * 300 + i * 150 + 50) % width;
               const circleY = gapStart + gapHeight / 2;
               const circleRadius = 30 + Math.sin(timestamp / 1000 + f) * 5;
               
               ctx.save();
               ctx.strokeStyle =
+;
+              ctx.shadowBlur = 10;
+              
+              // Draw geometric shape
+              ctx.beginPath();
+              for (let p = 0; p < 6; p++) {
+                const angle = (p / 6) * Math.PI * 2;
+                const x = Math.cos(angle) * holoSize * 0.6;
+                const y = Math.sin(angle) * holoSize * 0.6;
+                if (p === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.closePath();
+              ctx.stroke();
+              
+              ctx.restore();
+              ctx.restore();
+            }
+            
+            // Distant aircraft lights
+            for (let i = 0; i < 4; i++) {
+              const aircraftX = (i * 400 + timestamp / 200) % (width + 200) - 100;
+              const aircraftY = skyHeight * (0.1 + (i % 2) * 0.2);
+              
+              ctx.save();
+              ctx.fillStyle =
 ;
               ctx.shadowBlur = 10;
               ctx.beginPath();
@@ -7489,7 +8606,7 @@ export const VirtualizedList = ({
             
             // Frozen bushes
             for (let b = 0; b < 3; b++) {
-              const bushX = (b * 400 + i * 200) % cssWidth;
+              const bushX = (b * 400 + i * 200) % width;
               const bushY = gapStart + gapHeight * 0.6;
               
               ctx.save();
@@ -7537,9 +8654,9 @@ export const VirtualizedList = ({
       }
       
       // BOTTOM AREA - Volcanic rock and fire
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Volcanic ground
-        const groundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const groundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         groundGrad.addColorStop(0,
 ;
               ctx.shadowBlur = 20;
@@ -7579,6 +8696,43 @@ export const VirtualizedList = ({
 ;
               ctx.textAlign =
 ;
+              ctx.translate(vultureX, vultureY);
+              ctx.rotate(angle + Math.PI / 2);
+              
+              // Vulture body
+              ctx.beginPath();
+              ctx.moveTo(0, -5);
+              ctx.lineTo(-15, 0);
+              ctx.lineTo(-12, 3);
+              ctx.lineTo(0, 0);
+              ctx.lineTo(12, 3);
+              ctx.lineTo(15, 0);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          
+          // BETWEEN ROADS AREA
+          if (roadsRef.current.length > 1) {
+            for (let i = 0; i < roadsRef.current.length - 1; i++) {
+              const road1 = roadsRef.current[i];
+              const road2 = roadsRef.current[i + 1];
+              const gapStart = road1.y + road1.height;
+              const gapEnd = road2.y;
+              const gapHeight = gapEnd - gapStart;
+              
+              if (gapHeight > 20) {
+                // Clear saguaro cacti - iconic desert plants
+                for (let c = 0; c < 3; c++) {
+                  const cactusX = (c * 600 + i * 300) % width;
+                  const cactusY = gapStart + gapHeight * 0.3;
+                  const cactusH = gapHeight * 0.6;
+                  
+                  ctx.save();
+                  // Main trunk
+                  ctx.fillStyle =
+;
               for (let h = 0; h < 5; h++) {
                 const holeX = wreckX + Math.random() * wreckW;
                 const holeY = wreckY + Math.random() * wreckH;
@@ -7590,21 +8744,6 @@ export const VirtualizedList = ({
               
               // Rust patches
               ctx.fillStyle =
-;
-              for (let k = 0; k < 9; k++) {
-                const kx = terminalX + 5 + (k % 3) * 10;
-                const ky = terminalY + terminalH * 0.6 + Math.floor(k / 3) * 10;
-                ctx.fillRect(kx, ky, 8, 8);
-              }
-              ctx.restore();
-            }
-          }
-        }
-      }
-      
-      break; 
-    }
-    case
 ;
               for (let l = 0; l < 3; l++) {
                 const leafX = plantX + (l - 1) * 15;
@@ -7648,10 +8787,10 @@ export const VirtualizedList = ({
               ctx.strokeStyle =
 ;
               for (let rust = 0; rust < 5; rust++) {
-                const rustX = containerX + Math.random() * containerW;
-                const rustY = containerY + Math.random() * containerH;
+                const rustX = containerX + ((rust * 37 + c * 13) % 100) / 100 * containerW;
+                const rustY = containerY + ((rust * 61 + c * 7) % 100) / 100 * containerH;
                 ctx.beginPath();
-                ctx.arc(rustX, rustY, Math.random() * 5 + 2, 0, Math.PI * 2);
+                ctx.arc(rustX, rustY, 2 + ((rust * 11 + c) % 4), 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
@@ -7659,7 +8798,7 @@ export const VirtualizedList = ({
             
             // Storage tanks
             for (let t = 0; t < 2; t++) {
-              const tankX = (t * 500 + i * 250) % cssWidth;
+              const tankX = (t * 500 + i * 250) % width;
               const tankY = gapStart + gapHeight * 0.4;
               const tankR = 30;
               const tankH = gapHeight * 0.5;
@@ -7668,13 +8807,6 @@ export const VirtualizedList = ({
               // Tank body
               const tankGrad = ctx.createLinearGradient(tankX - tankR, tankY, tankX + tankR, tankY);
               tankGrad.addColorStop(0,
-;
-              for (let s = 0; s < 3; s++) {
-                ctx.fillRect(vendingX + 5, vendingY + vendingH * 0.4 + s * 12, vendingW - 10, 8);
-              }
-              
-              // Dispenser
-              ctx.fillStyle =
 ;
               for (let s = 0; s < 8; s++) {
                 if (s % 2 === 0) {
@@ -7685,48 +8817,11 @@ export const VirtualizedList = ({
               // Tank label
               ctx.fillStyle =
 ;
-              if (s === 0) {
-                // Snake crossing
-                ctx.font =
-;
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 12, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Green light (bottom) - cleaner design
-              ctx.save();
-              if (lightState === 2) {
-                ctx.fillStyle =
-;
               }
               ctx.beginPath();
               ctx.arc(lightX, lightY + 14, 6, 0, Math.PI * 2);
               ctx.fill();
               ctx.strokeStyle =
-;
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 2, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Yellow light (middle) - cleaner design
-              ctx.save();
-              if (lightState === 1) {
-                ctx.fillStyle =
-;
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 22, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Digital countdown display with holographic effect
-              if (lightState === 2) {
-                ctx.save();
-                ctx.shadowColor =
 ;
               }
               ctx.beginPath();
@@ -7747,7 +8842,7 @@ export const VirtualizedList = ({
             
             // Debris piles
             for (let d = 0; d < 3; d++) {
-              const debrisX = (d * 400 + i * 200) % cssWidth;
+              const debrisX = (d * 400 + i * 200) % width;
               const debrisY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -7824,26 +8919,41 @@ export const VirtualizedList = ({
 ;
             const handlebarColor =
 ;
+            const messages = [
+;
             const spokeColor =
 ;
             const windowColor =
 ;
             ctx.beginPath();
-            ctx.arc(aircraftX + 5, aircraftY, 1.5, 0, Math.PI * 2);
+            ctx.arc(-chunkSize/3, -chunkSize/3, chunkSize/4, 0, Math.PI * 2);
             ctx.fill();
+            
+            ctx.restore();
           }
-          ctx.restore();
         }
-        
-        // Simplified data visualization
-        ctx.save();
-        ctx.globalAlpha = 0.1;
-        for (let s = 0; s < 3; s++) {
-          const streamX = cssWidth * (0.2 + s * 0.3);
-          const streamStartY = 0;
-          const streamEndY = skyHeight * 0.6;
+      }
+      
+      // BETWEEN ROADS AREA
+      if (roadsRef.current.length > 1) {
+        for (let i = 0; i < roadsRef.current.length - 1; i++) {
+          const road1 = roadsRef.current[i];
+          const road2 = roadsRef.current[i + 1];
+          const gapStart = road1.y + road1.height;
+          const gapEnd = road2.y;
+          const gapHeight = gapEnd - gapStart;
           
-          ctx.strokeStyle =
+          if (gapHeight > 20) {
+            // Snow-covered pine trees between roads
+            for (let t = 0; t < 5; t++) {
+              const treeX = (t * 250 + i * 100) % width;
+              const treeY = gapStart + gapHeight * 0.7;
+              const treeScale = 0.8 + (t % 3) * 0.2;
+              
+              // Tree shadow on snow
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              ctx.fillStyle =
 ;
             ctx.beginPath();
             ctx.arc(blimpX - 70, blimpY, 3, 0, Math.PI * 2);
@@ -7855,7 +8965,7 @@ export const VirtualizedList = ({
         
         // Flocks of birds avoiding pollution
         for (let flock = 0; flock < 2; flock++) {
-          const flockX = (flock * 600 + timestamp / 120) % (cssWidth + 200) - 100;
+          const flockX = (flock * 600 + timestamp / 120) % (width + 200) - 100;
           const flockY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + flock) * 30;
           
           ctx.save();
@@ -7920,7 +9030,7 @@ export const VirtualizedList = ({
           if (gapHeight > 20) {
             // Industrial pipes - reduced quantity and better spacing
             for (let p = 0; p < 3; p++) {
-              const pipeX = (p * 400 + i * 200) % cssWidth; // Better spacing
+              const pipeX = (p * 400 + i * 200) % width; // Better spacing
               const pipeY = gapStart + gapHeight * 0.5;
               const pipeLength = 80;
               
@@ -7928,6 +9038,34 @@ export const VirtualizedList = ({
               // Main pipe
               const pipeGrad = ctx.createLinearGradient(pipeX, pipeY - 10, pipeX, pipeY + 10);
               pipeGrad.addColorStop(0,
+;
+            ctx.beginPath();
+            ctx.arc(vehicleX - 5, vehicleY + 4, 3, 0, Math.PI * 2);
+            ctx.arc(vehicleX + 35, vehicleY + 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          
+          // BETWEEN ROADS AREA
+          if (roadsRef.current.length > 1) {
+            for (let i = 0; i < roadsRef.current.length - 1; i++) {
+              const road1 = roadsRef.current[i];
+              const road2 = roadsRef.current[i + 1];
+              const gapStart = road1.y + road1.height;
+              const gapEnd = road2.y;
+              const gapHeight = gapEnd - gapStart;
+              
+              if (gapHeight > 20) {
+                // Holographic billboards - reduced quantity and improved spacing
+                for (let b = 0; b < 2; b++) {
+                  const billboardX = (b * 500 + i * 250) % width; // Better spacing
+                  const billboardY = gapStart + gapHeight * 0.25;
+                  const billboardW = 70;
+                  const billboardH = gapHeight * 0.5;
+                  
+                  ctx.save();
+                  // Dark base for better contrast
+                  ctx.fillStyle =
 ;
             ctx.beginPath();
             ctx.ellipse(x + width * 0.05, y + height * 0.5, width * 0.04, height * 0.1, 0, 0, Math.PI * 2);
@@ -7961,6 +9099,16 @@ export const VirtualizedList = ({
             break;
             
           case
+;
+            ctx.fillRect(adX, adY, 80, 40);
+            
+            // Simple billboard lights
+            ctx.strokeStyle =
+;
+            ctx.fillRect(buildingX - 5, billboardY, buildingW + 10, 12);
+            
+            // Animated text on billboard
+            ctx.fillStyle =
 ;
             ctx.fillRect(leftPedalX - 4, leftPedalY - 2, 8, 4);
             ctx.fillRect(rightPedalX - 4, rightPedalY - 2, 8, 4);
@@ -8007,6 +9155,8 @@ export const VirtualizedList = ({
             // Highlights and reflections
             const highlightGrad = ctx.createLinearGradient(x, y, x, y + height * 0.4);
             highlightGrad.addColorStop(0,
+;
+            ctx.font =
 ;
             ctx.lineJoin =
 ;
@@ -8058,21 +9208,48 @@ export const VirtualizedList = ({
             
           case
 ;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(shrubX, shrubY);
-            ctx.lineTo(shrubX + Math.cos(angle) * length, shrubY + Math.sin(angle) * length * 0.5);
-            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.strokeRect(adX, adY, 80, 40);
+            ctx.restore();
           }
-        }
-        
-        // Lizards
-        for (let i = 0; i < 2; i++) {
-          const lizardX = (i * 500 + 250 + timestamp / 800) % (cssWidth + 100) - 50;
-          const lizardY = bottomAreaY + 35;
           
+          // Normal moon with subtle tech tint
           ctx.save();
-          ctx.fillStyle =
+          const moonX = width * 0.8;
+          const moonY = height * 0.2;
+          const moonGrad = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
+          moonGrad.addColorStop(0,
+;
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 8; i++) {
+              const y = (i * 60) % skyHeight;
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(width, y);
+              ctx.stroke();
+            }
+            for (let i = 0; i < 12; i++) {
+              const x = (i * 60) % width;
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, skyHeight);
+              ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Massive holographic projections in sky
+            for (let i = 0; i < 3; i++) {
+              const holoX = width * (0.2 + i * 0.3);
+              const holoY = skyHeight * 0.4;
+              const holoSize = 80 + i * 20;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              const holoTime = timestamp / 2000 + i * 2;
+              
+              // Subtle hologram effect
+              const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, holoSize);
+              holoGrad.addColorStop(0,
 ;
             ctx.lineWidth = 2;
             ctx.setLineDash([2, 2]);
@@ -8087,6 +9264,28 @@ export const VirtualizedList = ({
 ;
             ctx.lineWidth = 2;
             ctx.shadowColor =
+;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 20; i++) {
+              const angle = (i / 20) * Math.PI * 2 + timestamp / 5000;
+              const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
+              ctx.beginPath();
+              ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
+              ctx.lineTo(sunX + Math.cos(angle) * rayLength, sunY + Math.sin(angle) * rayLength);
+              ctx.stroke();
+            }
+            ctx.restore();
+          
+            // Desert clouds in sky
+            for (let i = 0; i < 6; i++) {
+              const cloudX = (i * 220 + timestamp / 1200) % (width + 200) - 100;
+              const cloudY = skyHeight * (0.2 + i * 0.1);
+              ctx.save();
+              ctx.globalAlpha = 0.6;
+            
+              // Cloud gradient
+              const cloudGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 40);
+              cloudGrad.addColorStop(0,
 ;
             ctx.lineWidth = 3;
             // Left pedal
@@ -8126,7 +9325,7 @@ export const VirtualizedList = ({
         }
         
         // Comet
-        const cometX = (timestamp / 30) % (cssWidth + 200) - 100;
+        const cometX = (timestamp / 30) % (width + 200) - 100;
         const cometY = skyHeight * 0.3 + Math.sin(timestamp / 1000) * 20;
         
         ctx.save();
@@ -8337,7 +9536,15 @@ export const VirtualizedList = ({
             // Rocket nose cone
             ctx.fillStyle =
 ;
+            ctx.shadowBlur = 6;
+            ctx.fillRect(vehicleX, vehicleY, 30, 8);
+            
+            // Vehicle lights
+            ctx.fillStyle =
+;
             ctx.shadowColor =
+;
+            ctx.textAlign =
 ;
             for (let s = 0; s < 3; s++) {
               const sparkAngle = Math.random() * Math.PI * 2;
@@ -8426,25 +9633,6 @@ export const VirtualizedList = ({
             }
             return
 ;
-          // Body
-          ctx.beginPath();
-          ctx.ellipse(lizardX, lizardY, 15, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Head
-          ctx.beginPath();
-          ctx.arc(lizardX + 12, lizardY - 2, 5, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Tail
-          ctx.strokeStyle =
-;
-          // Shrub branches
-          for (let b = 0; b < 12; b++) {
-            const angle = (b / 12) * Math.PI * 2;
-            const length = 15 + Math.random() * 10;
-            ctx.strokeStyle =
-;
           const particleCount = Math.floor(width / 15);
           for (let i = 0; i < particleCount; i++) {
             const px = x + (i + 0.5) * (width / particleCount) + Math.sin(timestamp / 300 + i) * 3;
@@ -8470,39 +9658,17 @@ export const VirtualizedList = ({
           const windowCols = Math.floor(buildingW / 8);
           for (let r = 0; r < windowRows; r++) {
             for (let c = 0; c < windowCols; c++) {
-              if (Math.random() > 0.3) {
+              if (((i + r * 3 + c * 7) % 10) > 3) { // Deterministic window pattern
                 ctx.fillRect(buildingX + 4 + c * 8, buildingY + 4 + r * 10, 3, 4);
               }
             }
           }
-        }
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
           
-          if (gapHeight > 20) {
-            // Clear, simple street lamps
-            for (let l = 0; l < 3; l++) {
-              const lampX = (l * 500 + i * 250) % cssWidth;
-              const lampY = gapStart + gapHeight * 0.2;
-              
-              ctx.save();
-              // Lamp post - simple and clear
-              ctx.fillStyle =
-;
-          ctx.beginPath();
-          ctx.arc(aircraftX, aircraftY, 2, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Blinking light
-          if (Math.sin(timestamp / 200 + i) > 0) {
+          // Animated billboard on some buildings
+          if (i % 5 === 0 && buildingW > 25) {
+            ctx.save();
+            // Billboard frame
+            const billboardY = buildingY - 15;
             ctx.fillStyle =
 ;
           ctx.beginPath();
@@ -8513,35 +9679,23 @@ export const VirtualizedList = ({
           ctx.fillStyle =
 ;
           ctx.beginPath();
-          ctx.arc(skullX - 5, skullY - 3, 4, 0, Math.PI * 2);
+          ctx.arc(moonX - 15, moonY - 10, 8, 0, Math.PI * 2);
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(skullX + 5, skullY - 3, 4, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Nose
-          ctx.beginPath();
-          ctx.moveTo(skullX, skullY);
-          ctx.lineTo(skullX - 2, skullY + 4);
-          ctx.lineTo(skullX + 2, skullY + 4);
-          ctx.closePath();
+          ctx.arc(moonX + 10, moonY + 12, 12, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-        }
-        
-        // Desert shrubs
-        for (let i = 0; i < 6; i++) {
-          const shrubX = (i * 200 + timestamp / 1500) % (cssWidth + 100) - 50;
-          const shrubY = bottomAreaY + 20;
           
-          ctx.fillStyle =
-;
-          ctx.beginPath();
-          ctx.arc(skullX, skullY, 12, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Eye sockets
-          ctx.fillStyle =
+          // Cyberpunk buildings
+          for (let i = 0; i < 25; i++) { 
+            const buildingX = (i * 61 + timestamp / 600) % (width + 80) - 40; 
+            const buildingH = ((i * 41) % 60 + 30) / 100 * height; 
+            const buildingW = ((i * 57) % 30 + 20); 
+            const buildingY = height - buildingH - height * 0.2;
+            
+            // Building with gradient
+            const buildGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
+            buildGrad.addColorStop(0,
 ;
           ctx.beginPath();
           ctx.arc(smokeX, smokeY, smokeSize, 0, Math.PI * 2);
@@ -8568,6 +9722,27 @@ export const VirtualizedList = ({
           ctx.fill();
           
           // Gondola
+          ctx.fillStyle =
+;
+          ctx.beginPath();
+          ctx.ellipse(puddleX - puddleWidth/3, puddleY, 10, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        
+        // Fire hydrants
+        for (let i = 0; i < 4; i++) {
+          const hydrantX = (i * 300 + timestamp / 1000) % (width + 100) - 50;
+          const hydrantY = bottomAreaY + 15;
+          
+          // Hydrant body
+          ctx.fillStyle =
+;
+          ctx.beginPath();
+          ctx.ellipse(puddleX, puddleY, puddleWidth, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Reflection shimmer
           ctx.fillStyle =
 ;
           ctx.beginPath();
@@ -8672,7 +9847,7 @@ export const VirtualizedList = ({
         
         // Trash cans
         for (let i = 0; i < 3; i++) {
-          const trashX = (i * 400 + 200 + timestamp / 1200) % (cssWidth + 100) - 50;
+          const trashX = (i * 400 + 200 + timestamp / 1200) % (width + 100) - 50;
           const trashY = bottomAreaY + 10;
           
           // Can body
@@ -8724,9 +9899,9 @@ export const VirtualizedList = ({
           ctx.fillRect(starX, starY, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5);
         }
         
-        // Simple city skyline
+        // Enhanced city skyline with animated billboards
         for (let i = 0; i < 20; i++) {
-          const buildingX = ((i * 60 + timestamp / 1000) % (cssWidth + 100)) - 50;
+          const buildingX = ((i * 60 + timestamp / 1000) % (width + 100)) - 50;
           const buildingH = 30 + (i * 31) % 50;
           const buildingW = 20 + (i * 17) % 20;
           const buildingY = skyHeight - buildingH;
@@ -8786,31 +9961,42 @@ export const VirtualizedList = ({
         ctx.save();
         ctx.globalAlpha = 0.3;
         for (let a = 0; a < 3; a++) {
-          const auroraGrad = ctx.createLinearGradient(0, 0, cssWidth, 0);
+          const auroraGrad = ctx.createLinearGradient(0, 0, width, 0);
           const colorShift = (timestamp / 3000 + a) % 3;
           const colors = [
             [
 ;
           ctx.lineWidth = 1;
-          ctx.setLineDash([20, 10]);
+          for (let c = 0; c < 5; c++) {
+            const crackX1 = Math.random() * width;
+            const crackX2 = crackX1 + (Math.random() - 0.5) * 100;
+            const crackY1 = lakeY + Math.random() * lakeHeight;
+            const crackY2 = lakeY + Math.random() * lakeHeight;
+            
+            ctx.beginPath();
+            ctx.moveTo(crackX1, crackY1);
+            ctx.lineTo(crackX2, crackY2);
+            ctx.stroke();
+          }
           
-          ctx.beginPath();
-          ctx.moveTo(streamX, streamStartY);
-          ctx.lineTo(streamX, streamEndY);
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
-      
-      // Static billboard silhouettes
-      for (let i = 0; i < 3; i++) {
-        const adX = cssWidth * (0.1 + i * 0.4);
-        const adY = cssHeight * 0.15;
-        
-        ctx.save();
-        ctx.globalAlpha = 0.3;
-        ctx.fillStyle =
+          // Vehicle reflections on ice
+          vehiclesRef.current.forEach((vehicle, idx) => {
+            // Only reflect vehicles that are close enough to the lake
+            if (vehicle.y > height * 0.5 && vehicle.y < lakeY - 50) {
+              const reflectionY = lakeY + (lakeY - vehicle.y) * 0.1;
+              const reflectionOpacity = 0.3 - (Math.abs(vehicle.y - lakeY) / 200) * 0.2;
+              
+              if (reflectionOpacity > 0) {
+                ctx.save();
+                ctx.globalAlpha = reflectionOpacity;
+                
+                // Flip and distort reflection
+                ctx.translate(vehicle.x + vehicle.width/2, reflectionY);
+                ctx.scale(1, -0.4);
+                
+                // Simplified vehicle shape
+                const reflectionGrad = ctx.createLinearGradient(0, 0, 0, vehicle.height);
+                reflectionGrad.addColorStop(0,
 ;
           ctx.lineWidth = 1;
           for (let i = 0; i < 3; i++) {
@@ -8829,9 +10015,14 @@ export const VirtualizedList = ({
         
         ctx.restore();
       });
-      // Add subtle projectile trails for some weapons
-      projectilesRef.current.forEach(proj => {
-        if ((proj.shape ===
+      
+      // Mirage vehicle ghosts for desert levels
+      if (level >= 6 && level <= 10) {
+        ctx.save();
+        // Create mirage ghosts of some vehicles
+        vehiclesRef.current.forEach((vehicle, idx) => {
+          // Only create mirages for some vehicles, not all
+          if (idx % 3 === 0 && vehicle.type !==
 ;
           ctx.lineWidth = 1;
           for (let i = 0; i < 8; i++) {
@@ -8874,7 +10065,7 @@ export const VirtualizedList = ({
         
         // Distant sailboats on horizon
         for (let i = 0; i < 3; i++) {
-          const boatX = (i * 300 + 100) % cssWidth;
+          const boatX = (i * 300 + 100) % width;
           const boatY = skyHeight - 5;
           
           ctx.save();
@@ -8889,7 +10080,7 @@ export const VirtualizedList = ({
         
         // Parking meters
         for (let i = 0; i < 5; i++) {
-          const meterX = (i * 250 + 100 + timestamp / 900) % (cssWidth + 100) - 50;
+          const meterX = (i * 250 + 100 + timestamp / 900) % (width + 100) - 50;
           const meterY = bottomAreaY + 5;
           
           // Pole
@@ -8897,7 +10088,7 @@ export const VirtualizedList = ({
 ;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth; x += 10) {
+          for (let x = 0; x <= width; x += 10) {
             const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -8974,34 +10165,12 @@ export const VirtualizedList = ({
         
         // Cargo airships/blimps
         for (let i = 0; i < 2; i++) {
-          const blimpX = (i * 800 + timestamp / 150) % (cssWidth + 300) - 150;
+          const blimpX = (i * 800 + timestamp / 150) % (width + 300) - 150;
           const blimpY = skyHeight * (0.2 + i * 0.2);
           
           ctx.save();
           // Blimp body
           ctx.fillStyle =
-;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(lizardX - 15, lizardY);
-          ctx.quadraticCurveTo(lizardX - 25, lizardY + 5, lizardX - 30, lizardY);
-          ctx.stroke();
-          
-          // Legs
-          ctx.lineWidth = 2;
-          for (let l = 0; l < 4; l++) {
-            const legX = lizardX - 8 + l * 6;
-            ctx.beginPath();
-            ctx.moveTo(legX, lizardY + 3);
-            ctx.lineTo(legX + (l < 2 ? -3 : 3), lizardY + 8);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
-      break; 
-    }
-    case
 ;
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -9030,33 +10199,7 @@ export const VirtualizedList = ({
 ;
           ctx.shadowBlur = 10;
           
-          // Draw geometric shape
-          ctx.beginPath();
-          for (let p = 0; p < 6; p++) {
-            const angle = (p / 6) * Math.PI * 2;
-            const x = Math.cos(angle) * holoSize * 0.6;
-            const y = Math.sin(angle) * holoSize * 0.6;
-            if (p === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-          ctx.stroke();
-          
-          ctx.restore();
-          ctx.restore();
-        }
-        
-        // Distant aircraft lights
-        for (let i = 0; i < 4; i++) {
-          const aircraftX = (i * 400 + timestamp / 200) % (cssWidth + 200) - 100;
-          const aircraftY = skyHeight * (0.1 + (i % 2) * 0.2);
-          
-          ctx.save();
-          ctx.fillStyle =
-;
-          ctx.shadowBlur = 10;
-          
-          const lightningX = Math.random() * cssWidth;
+          const lightningX = Math.random() * width;
           ctx.beginPath();
           ctx.moveTo(lightningX, 0);
           let currentX = lightningX;
@@ -9082,7 +10225,7 @@ export const VirtualizedList = ({
         
         // Ash particles
         for (let i = 0; i < 50; i++) {
-          const ashX = (i * 31 + timestamp / 50) % (cssWidth + 20) - 10;
+          const ashX = (i * 31 + timestamp / 50) % (width + 20) - 10;
           const ashY = (i * 17 + timestamp / 30) % skyHeight;
           ctx.fillStyle =
 ;
@@ -9126,7 +10269,7 @@ export const VirtualizedList = ({
         
         // Static debris particles (no rotation)
         for (let i = 0; i < 4; i++) {
-          const debrisX = (i * 300 + timestamp / 600) % (cssWidth + 100) - 50;
+          const debrisX = (i * 300 + timestamp / 600) % (width + 100) - 50;
           const debrisY = skyHeight * 0.6 + Math.sin(timestamp / 1500 + i) * 15;
           
           ctx.save();
@@ -9141,7 +10284,7 @@ export const VirtualizedList = ({
         
         // Distant galaxies
         for (let g = 0; g < 3; g++) {
-          const galaxyX = (g * 300 + 100) % cssWidth;
+          const galaxyX = (g * 300 + 100) % width;
           const galaxyY = skyHeight * (0.2 + g * 0.2);
           const rotation = timestamp / 5000 + g;
           
@@ -9161,43 +10304,6 @@ export const VirtualizedList = ({
           ctx.strokeStyle =
 ;
           ctx.textAlign =
-;
-          ctx.translate(vultureX, vultureY);
-          ctx.rotate(angle + Math.PI / 2);
-          
-          // Vulture body
-          ctx.beginPath();
-          ctx.moveTo(0, -5);
-          ctx.lineTo(-15, 0);
-          ctx.lineTo(-12, 3);
-          ctx.lineTo(0, 0);
-          ctx.lineTo(12, 3);
-          ctx.lineTo(15, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Clear saguaro cacti - iconic desert plants
-            for (let c = 0; c < 3; c++) {
-              const cactusX = (c * 600 + i * 300) % cssWidth;
-              const cactusY = gapStart + gapHeight * 0.3;
-              const cactusH = gapHeight * 0.6;
-              
-              ctx.save();
-              // Main trunk
-              ctx.fillStyle =
 ;
           for (let b = 0; b < 3; b++) {
             ctx.beginPath();
@@ -9230,7 +10336,7 @@ export const VirtualizedList = ({
       ctx.globalAlpha = 0.1;
       ctx.fillStyle =
 ;
-          for (let x = 0; x <= cssWidth; x += 30) {
+          for (let x = 0; x <= width; x += 30) {
             const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
             if (Math.sin((x / 50) + wavePhase) > 0.7) {
               ctx.beginPath();
@@ -9243,7 +10349,7 @@ export const VirtualizedList = ({
         
         // Palm trees swaying with wind
         for (let p = 0; p < 4; p++) {
-          const palmX = (p + 1) * cssWidth / 5;
+          const palmX = (p + 1) * width / 5;
           const palmY = bottomAreaY;
           const sway = Math.sin(timestamp / 2000 + p) * 10;
           
@@ -9298,7 +10404,7 @@ export const VirtualizedList = ({
         
         // Mutated flying creatures - reduced animation
         for (let i = 0; i < 2; i++) {
-          const creatureX = (i * 700 + timestamp / 800) % (cssWidth + 200) - 100;
+          const creatureX = (i * 700 + timestamp / 800) % (width + 200) - 100;
           const creatureY = skyHeight * 0.4 + Math.sin(timestamp / 3000 + i * 2) * 15;
           
           ctx.save();
@@ -9316,7 +10422,7 @@ export const VirtualizedList = ({
       
         // Simple starfield
         for (let i = 0; i < 100; i++) {
-          const starX = (i * 97) % cssWidth;
+          const starX = (i * 97) % width;
           const starY = (i * 43) % skyHeight;
           const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
           ctx.fillStyle =
@@ -9328,7 +10434,7 @@ export const VirtualizedList = ({
         
         // Floating wisps
         for (let w = 0; w < 15; w++) {
-          const wispX = (w * 80 + timestamp / 50) % (cssWidth + 100) - 50;
+          const wispX = (w * 80 + timestamp / 50) % (width + 100) - 50;
           const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30;
           const wispSize = 3 + Math.sin(timestamp / 500 + w) * 2;
           
@@ -9367,40 +10473,12 @@ export const VirtualizedList = ({
         
         // Seabirds with flocking behavior
         for (let i = 0; i < 8; i++) {
-          const birdBaseX = (i * 150 + timestamp / 40) % (cssWidth + 100) - 50;
+          const birdBaseX = (i * 150 + timestamp / 40) % (width + 100) - 50;
           const birdY = skyHeight * 0.4 + Math.sin(timestamp / 800 + i) * 20;
           const wingFlap = Math.sin(timestamp / 100 + i) * 0.3;
           
           ctx.save();
           ctx.strokeStyle =
-;
-        ctx.beginPath();
-        ctx.arc(vehicleX - 5, vehicleY + 4, 3, 0, Math.PI * 2);
-        ctx.arc(vehicleX + 35, vehicleY + 4, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Holographic billboards - reduced quantity and improved spacing
-            for (let b = 0; b < 2; b++) {
-              const billboardX = (b * 500 + i * 250) % cssWidth; // Better spacing
-              const billboardY = gapStart + gapHeight * 0.25;
-              const billboardW = 70;
-              const billboardH = gapHeight * 0.5;
-              
-              ctx.save();
-              // Dark base for better contrast
-              ctx.fillStyle =
 ;
         ctx.beginPath();
         ctx.arc(winterSunX, winterSunY, 30, 0, Math.PI * 2);
@@ -9424,12 +10502,12 @@ export const VirtualizedList = ({
           ctx.beginPath();
           ctx.moveTo(0, skyHeight);
           
-          for (let x = 0; x <= cssWidth + 200; x += 15) {
+          for (let x = 0; x <= width + 200; x += 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             ctx.lineTo(x, peakHeight);
           }
-          ctx.lineTo(cssWidth, skyHeight);
+          ctx.lineTo(width, skyHeight);
           ctx.closePath();
           ctx.fill();
           
@@ -9476,91 +10554,42 @@ export const VirtualizedList = ({
         // White dashed center line
         ctx.fillStyle =
 ;
-        ctx.fillRect(adX, adY, 80, 40);
+        ctx.fillRect(heliX - 20, heliY - 10, 40, 15);
         
-        // Simple billboard lights
+        // Rotor blur
         ctx.strokeStyle =
 ;
         ctx.lineWidth = 1;
-        ctx.strokeRect(adX, adY, 80, 40);
-        ctx.restore();
-      }
-      
-      // Normal moon with subtle tech tint
-      ctx.save();
-      const moonX = cssWidth * 0.8;
-      const moonY = cssHeight * 0.2;
-      const moonGrad = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
-      moonGrad.addColorStop(0,
-;
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 8; i++) {
-          const y = (i * 60) % skyHeight;
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(cssWidth, y);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 12; i++) {
-          const x = (i * 60) % cssWidth;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, skyHeight);
-          ctx.stroke();
-        }
-        ctx.restore();
-        
-        // Massive holographic projections in sky
-        for (let i = 0; i < 3; i++) {
-          const holoX = cssWidth * (0.2 + i * 0.3);
-          const holoY = skyHeight * 0.4;
-          const holoSize = 80 + i * 20;
-          
-          ctx.save();
-          ctx.globalAlpha = 0.3;
-          const holoTime = timestamp / 2000 + i * 2;
-          
-          // Subtle hologram effect
-          const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, holoSize);
-          holoGrad.addColorStop(0,
-;
-        ctx.lineWidth = 1;
-        for (let i = 0; i < cssWidth; i += 60) {
+        for (let i = 0; i < width; i += 60) {
           ctx.beginPath();
           ctx.moveTo(i, bottomAreaY);
           ctx.lineTo(i, bottomAreaY + 40);
           ctx.stroke();
         }
         
-        // Fire hydrants
-        for (let i = 0; i < 4; i++) {
-          const hydrantX = (i * 300 + timestamp / 1000) % (cssWidth + 100) - 50;
-          const hydrantY = bottomAreaY + 15;
+        // Rain puddles with reflections
+        for (let p = 0; p < 5; p++) {
+          const puddleX = (p * 200 + 50) % width;
+          const puddleY = bottomAreaY + 20;
+          const puddleWidth = 40 + Math.sin(p * 2) * 20;
           
-          // Hydrant body
+          ctx.save();
+          // Puddle
           ctx.fillStyle =
 ;
         ctx.lineWidth = 2;
-        for (let i = 0; i < 20; i++) {
-          const angle = (i / 20) * Math.PI * 2 + timestamp / 5000;
-          const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
-          ctx.beginPath();
-          ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
-          ctx.lineTo(sunX + Math.cos(angle) * rayLength, sunY + Math.sin(angle) * rayLength);
-          ctx.stroke();
-        }
-        ctx.restore();
-      
-        // Desert clouds in sky
-        for (let i = 0; i < 6; i++) {
-          const cloudX = (i * 220 + timestamp / 1200) % (cssWidth + 200) - 100;
-          const cloudY = skyHeight * (0.2 + i * 0.1);
-          ctx.save();
-          ctx.globalAlpha = 0.6;
+        ctx.beginPath();
+        ctx.arc(heliX, heliY - 12, 25, 0, Math.PI * 2);
+        ctx.stroke();
         
-          // Cloud gradient
-          const cloudGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 40);
-          cloudGrad.addColorStop(0,
+        // Searchlight
+        const searchlightAngle = Math.sin(timestamp / 800) * 0.5;
+        const searchlightGrad = ctx.createLinearGradient(
+          heliX, heliY + 5,
+          heliX + Math.sin(searchlightAngle) * 150, 
+          cssHeight
+        );
+        searchlightGrad.addColorStop(0,
 ;
         ctx.shadowBlur = 20;
         ctx.beginPath();
@@ -9581,7 +10610,7 @@ export const VirtualizedList = ({
           if (gapHeight > 20) {
             // Asteroid belt
             for (let a = 0; a < 5; a++) {
-              const asteroidX = (a * 150 + i * 75 + timestamp / 80) % cssWidth;
+              const asteroidX = (a * 150 + i * 75 + timestamp / 80) % width;
               const asteroidY = gapStart + gapHeight * (0.3 + (a % 3) * 0.2);
               const asteroidSize = 15 + (a % 4) * 5;
               
@@ -9589,12 +10618,6 @@ export const VirtualizedList = ({
               ctx.fillStyle =
 ;
         ctx.shadowBlur = 30;
-        ctx.fillStyle =
-;
-        ctx.shadowBlur = 6;
-        ctx.fillRect(vehicleX, vehicleY, 30, 8);
-        
-        // Vehicle lights
         ctx.fillStyle =
 ;
         ctx.shadowColor =
@@ -9620,7 +10643,7 @@ export const VirtualizedList = ({
           if (gapHeight > 20) {
             // Rusted car wrecks - reduced quantity
             for (let w = 0; w < 2; w++) {
-              const wreckX = (w * 600 + i * 300) % cssWidth;
+              const wreckX = (w * 600 + i * 300) % width;
               const wreckY = gapStart + gapHeight * 0.6;
               const wreckW = 70;
               const wreckH = gapHeight * 0.35;
@@ -9631,11 +10654,11 @@ export const VirtualizedList = ({
               wreckGrad.addColorStop(0,
 ;
         for (let i = 0; i < 100; i++) {
-          const sparkleX = Math.random() * cssWidth;
-          const sparkleY = bottomAreaY + Math.random() * 60;
-          const sparkleSize = Math.random() * 2;
+          const sparkleX = ((i * 137) % 100) / 100 * width; // Deterministic X
+          const sparkleY = bottomAreaY + ((i * 73) % 60); // Deterministic Y
+          const sparkleSize = ((i * 11) % 20) / 10; // Deterministic size (0-2)
           ctx.save();
-          ctx.globalAlpha = Math.random() * 0.7;
+          ctx.globalAlpha = 0.2 + ((i * 17) % 50) / 100; // Deterministic alpha (0.2-0.7)
           ctx.beginPath();
           ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
           ctx.fill();
@@ -9644,14 +10667,14 @@ export const VirtualizedList = ({
         
         // Ski equipment racks
         for (let i = 0; i < 3; i++) {
-          const rackX = (i * 400 + timestamp / 1500) % (cssWidth + 100) - 50;
+          const rackX = (i * 400 + timestamp / 1500) % (width + 100) - 50;
           const rackY = bottomAreaY + 20;
           
           // Rack posts
           ctx.fillStyle =
 ;
         for (let i = 0; i < 10; i++) {
-          const footX = (i * 100 + timestamp / 500) % cssWidth;
+          const footX = (i * 100 + timestamp / 500) % width;
           const footY = bottomAreaY + 10 + Math.sin(i) * 5;
           ctx.beginPath();
           ctx.ellipse(footX, footY, 8, 4, Math.PI / 6, 0, Math.PI * 2);
@@ -9660,27 +10683,16 @@ export const VirtualizedList = ({
           ctx.ellipse(footX + 15, footY + 5, 8, 4, -Math.PI / 6, 0, Math.PI * 2);
           ctx.fill();
         }
-      }
-      break; 
-    }
-    case
-;
-        for (let i = 0; i < 200; i++) {
-          const sandX = Math.random() * cssWidth;
-          const sandY = bottomAreaY + Math.random() * 50;
-          ctx.beginPath();
-          ctx.arc(sandX, sandY, Math.random() * 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
         
-        // Desert skulls
-        for (let i = 0; i < 3; i++) {
-          const skullX = (i * 400 + timestamp / 2000) % (cssWidth + 100) - 50;
-          const skullY = bottomAreaY + 25;
-          
+        // Frozen lake section with reflections
+        const lakeY = bottomAreaY + 50;
+        const lakeHeight = 30;
+        
+        if (lakeY < height) {
           ctx.save();
-          // Skull
-          ctx.fillStyle =
+          // Frozen lake surface
+          const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeHeight);
+          lakeGrad.addColorStop(0,
 ;
         for (let i = 0; i < 20; i++) {
           const x = Math.random() * cssCanvasWidth;
@@ -9692,7 +10704,7 @@ export const VirtualizedList = ({
         ctx.fillStyle =
 ;
         for (let i = 0; i < 30; i++) {
-          const ashX = (i * 40 + timestamp / 500) % cssWidth;
+          const ashX = (i * 40 + timestamp / 500) % width;
           const ashY = (i * 25 + timestamp / 300) % skyHeight;
           const ashSize = 2 + Math.random() * 2;
           ctx.beginPath();
@@ -9703,10 +10715,10 @@ export const VirtualizedList = ({
       
       // Ruined structures
       for (let i = 0; i < 8; i++) { 
-        const ruinX = (i * 101 + timestamp / 800) % (cssWidth + 90) - 45; 
-        const ruinH = ((i * 47) % 25 + 10) / 100 * cssHeight; 
+        const ruinX = (i * 101 + timestamp / 800) % (width + 90) - 45; 
+        const ruinH = ((i * 47) % 25 + 10) / 100 * height; 
         const ruinW = ((i * 59) % 50 + 20); 
-        const ruinBaseY = cssHeight - cssHeight * 0.2;
+        const ruinBaseY = height - height * 0.2;
         
         // Ruin shadow
         ctx.fillStyle =
@@ -9742,7 +10754,7 @@ export const VirtualizedList = ({
 ;
         for (let w = 0; w < 3; w++) {
           for (let h = 0; h < 4; h++) {
-            if (Math.random() > 0.3) {
+            if (((i + w * 5 + h * 13) % 10) > 3) { // Deterministic window pattern
               ctx.fillRect(silX + 10 + w * 20, silY + 10 + h * 15, 10, 8);
             }
           }
@@ -9770,6 +10782,17 @@ export const VirtualizedList = ({
 
   useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; backgroundParticlesRef.current = [];  let particleCount = 0; let particleType =
 ;
+        }
+
+        let vehicleWidth, vehicleHeight, vehicleColor, vehicleSpeedMultiplier;
+        const randomHue = Math.random() * 360;
+
+        // Apply adaptive scale to vehicle sizes
+        const vehicleScale = Math.max(0.9, Math.min(1.4, cssCanvasWidth / 800));
+        
+        switch(vehicleTypeToSpawn) {
+            case
+;
         } else {
             let availableCarTypes = [
 ;
@@ -9792,25 +10815,6 @@ export const VirtualizedList = ({
             setError(
 ;
       ctx.beginPath();
-      ctx.arc(moonX - 15, moonY - 10, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(moonX + 10, moonY + 12, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      
-      // Cyberpunk buildings
-      for (let i = 0; i < 25; i++) { 
-        const buildingX = (i * 61 + timestamp / 600) % (cssWidth + 80) - 40; 
-        const buildingH = ((i * 41) % 60 + 30) / 100 * cssHeight; 
-        const buildingW = ((i * 57) % 30 + 20); 
-        const buildingY = cssHeight - buildingH - cssHeight * 0.2;
-        
-        // Building with gradient
-        const buildGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
-        buildGrad.addColorStop(0,
-;
-      ctx.beginPath();
       ctx.arc(p_player.x + p_player.width/2, p_player.y + p_player.height * 0.3, p_player.width * 0.15, 0, Math.PI * 2);
       ctx.fill();
       
@@ -9827,7 +10831,7 @@ export const VirtualizedList = ({
       // Weapon glow effect
       ctx.shadowColor = destroyerType?.projectileColor ||
 ;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       ctx.restore();
       
       break;
@@ -9838,8 +10842,8 @@ export const VirtualizedList = ({
       ctx.fillStyle = destroyerType?.projectileColor ||
 ;
       for (let f = 0; f < 5; f++) {
-        const fogX = (f * 200 + timestamp / 30) % (cssWidth + 200) - 100;
-        const fogY = cssHeight - 100 + Math.sin(timestamp / 1000 + f) * 20;
+        const fogX = (f * 200 + timestamp / 30) % (width + 200) - 100;
+        const fogY = height - 100 + Math.sin(timestamp / 1000 + f) * 20;
         
         ctx.beginPath();
         ctx.arc(fogX, fogY, 100, 0, Math.PI * 2);
@@ -9852,8 +10856,8 @@ export const VirtualizedList = ({
     default: ctx.fillStyle =
 ;
       for (let i = 0; i < 20; i++) {
-        const causticX = (i * 100 + timestamp / 20) % cssWidth;
-        const causticY = (i * 80) % cssHeight;
+        const causticX = (i * 100 + timestamp / 20) % width;
+        const causticY = (i * 80) % height;
         const size = 20 + Math.sin(timestamp / 500 + i) * 10;
         ctx.beginPath();
         ctx.arc(causticX, causticY, size, 0, Math.PI * 2);
@@ -9989,6 +10993,14 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
         
         // Moon markings
         ctx.fillStyle =
+; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Police text
+                ctx.fillStyle =
+; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Red cross symbol
+                ctx.fillStyle =
 ; ctx.fillRect(0, 0, cssWidth, cssHeight); } drawBackgroundParticles(ctx, particlesRef.current, cssWidth, cssHeight); };
 
 const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, initialTime, playerLives, onAbortRequest, gameInstanceKey, destroyersData, playerData }) => {
@@ -10004,6 +11016,43 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     if (isVersionOutdated) {
       showModal(
         t(
+; vehicleSpeedMultiplier = 1.3; break;
+            case
+; vehicleSpeedMultiplier = 1.4; break;
+            default: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
+        }
+
+        const speed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
+        const direction = Math.random() < 0.5 ? 1 : -1;
+        const newVehicleId = vehicleIdCounterRef.current++;
+        vehiclesRef.current.push({ 
+          id: newVehicleId, 
+          type: vehicleTypeToSpawn, 
+          x: direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50, 
+          y: road.y + (road.height / 2) - (vehicleHeight / 2), 
+          width: vehicleWidth, 
+          height: vehicleHeight, 
+          color: vehicleColor, 
+          speed: speed * direction, 
+          roadIndex, 
+          slowed: false, 
+          slowTimer: 0, 
+          originalSpeed: speed * direction, 
+          opacity: 1, 
+          roofColor: null,
+          lean: 0, // For movement animation
+          prevX: 0 // Track previous position for lean calculation
+        });
+    };
+    const spawnIntervalTime = Math.max(250, 1300 - level * 45);
+    const spawnVehicleInterval = setInterval(spawnVehicle, spawnIntervalTime);
+    return () => { isGameActive = false; clearInterval(spawnVehicleInterval); };
+  }, [level, gameTimeMsRef, carsDestroyedRef]);
+
+
+  useEffect(() => {
+    const canvas = canvasRef.current; if (!canvas) return;
+    const ctx = canvas.getContext(
 >
 
                 <button 
@@ -10998,7 +12047,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           ctx.strokeStyle = waveGrad;
           ctx.lineWidth = 5;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth; x += 5) {
+          for (let x = 0; x <= width; x += 5) {
             const y = waveY + Math.sin((x / 100) + timestamp / 500 + w) * 15;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -11009,7 +12058,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         
         // Floating energy orbs
         for (let o = 0; o < 5; o++) {
-          const orbX = (o * 200 + timestamp / 40) % cssWidth;
+          const orbX = (o * 200 + timestamp / 40) % width;
           const orbY = bottomAreaY + 20 + Math.sin(timestamp / 800 + o) * 15;
           const orbSize = 10 + Math.sin(timestamp / 300 + o) * 3;
           
@@ -11026,11 +12075,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           ctx.fillStyle = auroraGrad;
           ctx.beginPath();
           ctx.moveTo(0, skyHeight * (0.2 + a * 0.1));
-          for (let x = 0; x <= cssWidth; x += 20) {
+          for (let x = 0; x <= width; x += 20) {
             const y = skyHeight * (0.2 + a * 0.1) + Math.sin((x / 100) + timestamp / 1000 + a) * 20;
             ctx.lineTo(x, y);
           }
-          ctx.lineTo(cssWidth, 0);
+          ctx.lineTo(width, 0);
           ctx.lineTo(0, 0);
           ctx.closePath();
           ctx.fill();
@@ -11050,7 +12099,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           if (gapHeight > 20) {
             // Ancient trees with faces
             for (let t = 0; t < 3; t++) {
-              const treeX = (t * 250 + i * 100) % cssWidth;
+              const treeX = (t * 250 + i * 100) % width;
               const treeY = gapStart;
               const treeHeight = gapHeight * 0.9;
               
@@ -11166,26 +12215,26 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
 ];
                             const gradients = [
 ];
+                  ctx.fillText(adTexts[b % adTexts.length], billboardX + billboardW/2, billboardY + billboardH/2);
+                  
+                  ctx.restore();
+                }
+                
+                // Enhanced Futuristic traffic lights
+                for (let t = 0; t < 3; t++) {
+                  const lightX = (t * 450 + i * 225) % width;
+                  const lightY = gapStart + gapHeight * 0.15; // Higher position for visibility
+                  
+                  ctx.save();
+                  // Sleek holographic pole
+                  const poleGrad = ctx.createLinearGradient(lightX - 5, lightY, lightX + 5, lightY);
+                  poleGrad.addColorStop(0,
+];
               ctx.fillStyle = containerColors[c % containerColors.length];
               ctx.fillRect(containerX, containerY, containerW, containerH);
               
               // Container ridges
               ctx.strokeStyle =
-];
-              ctx.fillText(adTexts[b % adTexts.length], billboardX + billboardW/2, billboardY + billboardH/2);
-              
-              ctx.restore();
-            }
-            
-            // Enhanced Futuristic traffic lights
-            for (let t = 0; t < 3; t++) {
-              const lightX = (t * 450 + i * 225) % cssWidth;
-              const lightY = gapStart + gapHeight * 0.15; // Higher position for visibility
-              
-              ctx.save();
-              // Sleek holographic pole
-              const poleGrad = ctx.createLinearGradient(lightX - 5, lightY, lightX + 5, lightY);
-              poleGrad.addColorStop(0,
 ];
               for (let p = 0; p < 8; p++) {
                 ctx.fillStyle = debrisColors[p % debrisColors.length];
@@ -11216,7 +12265,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             
             // Industrial warning lights and signals
             for (let t = 0; t < 3; t++) {
-              const lightX = (t * 400 + i * 200) % cssWidth;
+              const lightX = (t * 400 + i * 200) % width;
               const lightY = gapStart + gapHeight * 0.15;
               
               ctx.save();
@@ -11237,11 +12286,25 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             
             // Sandcastles
             for (let s = 0; s < 2; s++) {
-              const castleX = (s * 500 + i * 250 + 100) % cssWidth;
+              const castleX = (s * 500 + i * 250 + 100) % width;
               const castleY = gapStart + gapHeight * 0.7;
               
               ctx.save();
               ctx.fillStyle =
+];
+            const messageIndex = Math.floor(timestamp / 2000) % messages.length;
+            ctx.fillText(messages[messageIndex], buildingX + buildingW/2, billboardY + 9);
+            ctx.restore();
+          }
+        }
+        
+        // Helicopter with searchlight
+        const heliX = (timestamp / 30) % (width + 200) - 100;
+        const heliY = skyHeight * 0.5 + Math.sin(timestamp / 1000) * 20;
+        
+        ctx.save();
+        // Helicopter body
+        ctx.fillStyle =
 ];
             if (level >= 3) availableCarTypes.push(
 ];
@@ -11259,7 +12322,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         
         // Snowmen
         for (let i = 0; i < 2; i++) {
-          const snowmanX = (i * 600 + 300 + timestamp / 2000) % (cssWidth + 100) - 50;
+          const snowmanX = (i * 600 + 300 + timestamp / 2000) % (width + 100) - 50;
           const snowmanY = bottomAreaY + 35;
           
           ctx.save();
@@ -11319,32 +12382,37 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     // Screen shake disabled for smoother experience
     // if (vehicleType !==
 ][Math.floor(((i*7)%5))]; 
-          ctx.shadowColor = ctx.fillStyle; 
-          ctx.shadowBlur = 20; 
-          const neonY = buildingY + ((i*29) % (buildingH-20)); 
-          ctx.fillRect(buildingX + ((i*13)%(buildingW-5)), neonY, 5, Math.min(15,((i*19)%10)+5)); 
+              ctx.shadowColor = ctx.fillStyle; 
+              ctx.shadowBlur = 20; 
+              const neonY = buildingY + ((i*29) % (buildingH-20)); 
+              ctx.fillRect(buildingX + ((i*13)%(buildingW-5)), neonY, 5, Math.min(15,((i*19)%10)+5)); 
+              
+              // Vertical neon
+              if (i % 3 === 0) {
+                ctx.fillRect(buildingX + buildingW/2 - 2, buildingY, 4, buildingH);
+              }
+              ctx.shadowBlur = 0; 
+            } 
+          } 
           
-          // Vertical neon
-          if (i % 3 === 0) {
-            ctx.fillRect(buildingX + buildingW/2 - 2, buildingY, 4, buildingH);
-          }
-          ctx.shadowBlur = 0; 
-        } 
-      } 
-      
-      // Flying vehicles in sky
-      for (let i = 0; i < 4; i++) {
-        const vehicleX = (i * 300 + timestamp / 300) % (cssWidth + 100) - 50;
-        const vehicleY = cssHeight * 0.1 + i * 30;
-        
-        ctx.save();
-        ctx.fillStyle =
+          // Flying vehicles in sky
+          for (let i = 0; i < 4; i++) {
+            const vehicleX = (i * 300 + timestamp / 300) % (width + 100) - 50;
+            const vehicleY = height * 0.1 + i * 30;
+            
+            ctx.save();
+            ctx.fillStyle =
 ][Math.floor(Math.random() * 3)];
                 ctx.fillRect(scrapX, scrapY, scrapW, scrapH);
                 
                 // Barbed wire
                 if (s % 2 === 0) {
                   ctx.strokeStyle =
+][Math.floor(Math.random()*4)], opacity: Math.random()*0.6 + 0.4, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
+
+  const setupCanvasAndPlayer = useCallback((isNewGameInstance = false) => {
+    const canvas = canvasRef.current; if (!canvas) return;
+    const ctx = canvas.getContext(
 ][m % 3];
               
               ctx.save();
@@ -11356,7 +12424,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             
             // Safety cones - reduced quantity
             for (let c = 0; c < 2; c++) {
-              const coneX = (c * 500 + i * 250) % cssWidth;
+              const coneX = (c * 500 + i * 250) % width;
               const coneY = gapStart + gapHeight * 0.7;
               
               ctx.save();
