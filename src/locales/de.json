@@ -489,6 +489,9 @@
     "neonCity": "Neon City",
     "industrialDistrict": "Fabrikviertel",
     "wasteland": "Ödnis",
-    "volcanicZone": "Vulkanzone"
+    "volcanicZone": "Vulkanzone",
+    "coastalParadise": "Küstenparadies",
+    "cosmicNebula": "Kosmischer Nebel",
+    "enchantedForest": "Verzauberter Wald"
   }
 }

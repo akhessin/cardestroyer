@@ -1,0 +1,85 @@
+{
+  "hooks": {
+    "beforeWrite": {
+      "description": "Prevent accidental overwrites of critical files",
+      "command": "echo 'Checking file safety...'",
+      "files": [
+        "src/version.js",
+        "firebase.json",
+        ".firebaserc"
+      ]
+    },
+    "beforeEdit": {
+      "description": "Validate edits to critical game files",
+      "command": "echo 'Validating edit...'",
+      "patterns": [
+        "**/App.jsx"
+      ],
+      "message": "⚠️  Editing App.jsx - Remember: 60fps is critical!"
+    },
+    "beforeBash": {
+      "description": "Prevent dangerous commands",
+      "blockedCommands": [
+        "rm -rf",
+        "git push --force",
+        "firebase projects:delete"
+      ],
+      "warningCommands": [
+        "git reset --hard",
+        "npm install"
+      ]
+    },
+    "afterRead": {
+      "description": "Add context reminders when reading key files",
+      "files": {
+        "App.jsx": "Remember: This file is 11,000+ lines for performance reasons. Use refs for real-time values.",
+        "version.js": "Check VERSION_HISTORY for recent changes and deployment notes.",
+        "firebase.json": "Do not modify hosting configuration without testing."
+      }
+    },
+    "beforeDeploy": {
+      "description": "Ensure deployment safety",
+      "command": "./scripts/pre-deploy-check.sh",
+      "abortOnFailure": true
+    }
+  },
+  "rules": {
+    "protectedFiles": [
+      ".env",
+      ".env.local",
+      ".env.production",
+      "firebase-service-account.json"
+    ],
+    "requireConfirmation": [
+      "DELETE operations in Firestore",
+      "Modifying game constants (TOTAL_LEVELS, GAME_DURATION)",
+      "Changing Firebase security rules"
+    ],
+    "autoBackup": {
+      "beforeMajorChanges": true,
+      "files": [
+        "src/App.jsx",
+        "src/version.js",
+        "package.json"
+      ]
+    }
+  },
+  "reminders": {
+    "performance": {
+      "trigger": "editing game loop",
+      "message": "⚡ Performance check: Will this maintain 60fps?"
+    },
+    "safari": {
+      "trigger": "adding new features",
+      "message": "🌐 Safari check: Test on iOS Safari before deploying"
+    },
+    "translations": {
+      "trigger": "adding UI text",
+      "message": "🌍 Translation check: Add to all 10 language files"
+    },
+    "particles": {
+      "trigger": "particle system changes",
+      "message": "🎨 Particle limit: Max 500 active particles"
+    }
+  }
+}

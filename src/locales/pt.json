@@ -55,10 +55,27 @@
     "changeDestroyer": "Mudar",
     "destroyTargets": "Destruir",
     "cars": "carros",
-    "levelsComplete": "completos"
+    "levelsComplete": "completos",
+    "zones": {
+      "city": "Ruas da Cidade",
+      "highway": "Estradas",
+      "mountain": "Montanhas",
+      "space": "Estação Espacial"
+    },
+    "cityDesc": "Navegue pelas ruas movimentadas da cidade e destrua veículos inimigos!",
+    "highwayDesc": "Corra em estradas rápidas e supere obstáculos perigosos!",
+    "mountainDesc": "Domine passagens difíceis de montanha com curvas acentuadas e rochas!",
+    "spaceDesc": "Explore estações espaciais futurísticas com ameaças alienígenas!"
   },
   "shop": {
     "title": "Loja",
+    "subtitle": "Escolha seu companheiro de batalha perfeito!",
+    "owned": "Possuído",
+    "description": "Descrição",
+    "stats": "Estatísticas",
+    "abilities": "Habilidades",
+    "cost": "Custo",
+    "unlockLevel": "Desbloqueia no Nível {level}",
     "selected": "Selecionado",
     "buy": "Comprar",
     "select": "Selecionar",
@@ -138,7 +155,8 @@
     "loadingFailed": "Falha ao carregar",
     "unknownError": "Erro desconhecido",
     "authError": "Erro de autenticação",
-    "levelNotSelected": "Erro: Nível não selecionado."
+    "levelNotSelected": "Erro: Nível não selecionado.",
+    "notEnoughCoins": "Moedas insuficientes"
   },
   "buttons": {
     "ok": "OK",
@@ -307,7 +325,7 @@
     "gameOverMessage": "Todas as vidas perdidas. Sua pontuação para esta semana: {weekScore}. Pontos desta rodada: {sessionScore}. Seu resultado semanal foi atualizado na classificação.",
     "levelFailedMessage": "Objetivo ({target} carros) não alcançado. {destroyed} destruídos. {lives} vidas restantes. Pontuação esta semana: {weekScore}.",
     "purchasedMessage": "{destroyer} comprado e selecionado.",
-    "notEnoughCoins": "Moedas insuficientes",
+    "notEnoughCoins": "Moedas Insuficientes",
     "notEnoughCoinsMessage": "Você precisa de {cost} moedas. Você tem {coins}.",
     "alreadyOwnedMessage": "{destroyer} já é seu.",
     "limitReached": "Limite atingido",
@@ -339,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "Super Habilidades",
     "rapidFire": {
       "name": "Fogo Rápido",
       "description": "Triplica a velocidade de tiro por 5 segundos"
@@ -470,6 +489,9 @@
     "neonCity": "Cidade Neon",
     "industrialDistrict": "Distrito Industrial",
     "wasteland": "Terra Desolada",
-    "volcanicZone": "Zona Vulcânica"
+    "volcanicZone": "Zona Vulcânica",
+    "coastalParadise": "Paraíso Costeiro",
+    "cosmicNebula": "Nebulosa Cósmica",
+    "enchantedForest": "Floresta Encantada"
   }
 }

@@ -55,13 +55,30 @@
     "changeDestroyer": "Schimbă",
     "destroyTargets": "Distruge",
     "cars": "mașini",
-    "levelsComplete": "complete"
+    "levelsComplete": "complete",
+    "zones": {
+      "city": "Străzile Orașului",
+      "highway": "Drumuri de Autostradă",
+      "mountain": "Trecători Montane",
+      "space": "Stație Spațială"
+    },
+    "cityDesc": "Navighează prin străzile aglomerate ale orașului și distruge vehiculele inamice!",
+    "highwayDesc": "Alergă pe autostrăzi rapide și depășește obstacole periculoase!",
+    "mountainDesc": "Stăpânește trecătorile montane dificile cu curbe abrupte și stânci!",
+    "spaceDesc": "Explorează stații spațiale futuriste cu amenințări extraterestre!"
   },
   "shop": {
     "title": "Magazin",
+    "subtitle": "Alege-ți companionul perfect de luptă!",
     "selected": "Selectat",
     "buy": "Cumpără",
     "select": "Selectează",
+    "owned": "Deținut",
+    "description": "Descriere",
+    "stats": "Statistici",
+    "abilities": "Abilități",
+    "cost": "Cost",
+    "unlockLevel": "Se deblochează la nivelul {level}",
     "superSkillPurchased": "Super abilitate {skill} cumpărată!",
     "fireRate": "Rată de foc",
     "damage": "Daune",
@@ -138,7 +155,8 @@
     "loadingFailed": "Încărcare eșuată",
     "unknownError": "Eroare necunoscută",
     "authError": "Eroare de autentificare",
-    "levelNotSelected": "Eroare: Nivel neselectat."
+    "levelNotSelected": "Eroare: Nivel neselectat.",
+    "notEnoughCoins": "Monede insuficiente"
   },
   "buttons": {
     "ok": "OK",
@@ -339,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "Super Abilități",
     "rapidFire": {
       "name": "Foc Rapid",
       "description": "Triplează viteza de tras pentru 5 secunde"
@@ -470,6 +489,9 @@
     "neonCity": "Orașul Neon",
     "industrialDistrict": "Districtul Industrial",
     "wasteland": "Pustietate",
-    "volcanicZone": "Zona Vulcanică"
+    "volcanicZone": "Zona Vulcanică",
+    "coastalParadise": "Paradis de Coastă",
+    "cosmicNebula": "Nebuloasă Cosmică",
+    "enchantedForest": "Pădure Fermecată"
   }
 }

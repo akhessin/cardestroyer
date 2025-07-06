@@ -55,13 +55,25 @@
     "changeDestroyer": "更换",
     "destroyTargets": "摧毁",
     "cars": "汽车",
-    "levelsComplete": "已完成"
+    "levelsComplete": "已完成",
+    "zones": {
+      "city": "城市街道",
+      "highway": "高速公路",
+      "mountain": "山地通道",
+      "space": "空间站"
+    },
+    "cityDesc": "穿越繁忙的城市街道，摧毁敌方车辆！",
+    "highwayDesc": "在高速公路上疾驰，克服危险的障碍！",
+    "mountainDesc": "征服陡峭弯道和岩石的艰难山路！",
+    "spaceDesc": "探索充满外星威胁的未来空间站！"
   },
   "shop": {
     "title": "商店",
+    "subtitle": "选择你的完美战斗伙伴！",
     "selected": "已选择",
     "buy": "购买",
     "select": "选择",
+    "owned": "已拥有",
     "superSkillPurchased": "{skill}超级技能已购买！",
     "fireRate": "射速",
     "damage": "伤害",
@@ -70,6 +82,11 @@
     "activatesAfter": "{hits}次击中后激活",
     "availableDestroyers": "可用的毁灭者",
     "yourCollection": "你的收藏",
+    "description": "描述",
+    "stats": "属性",
+    "abilities": "能力",
+    "cost": "费用",
+    "unlockLevel": "在第 {level} 关解锁",
     "new": "新!",
     "buyAction": "购买",
     "fireRateMegaFast": "超级快!",
@@ -138,7 +155,8 @@
     "loadingFailed": "加载失败",
     "unknownError": "未知错误",
     "authError": "认证错误",
-    "levelNotSelected": "错误：未选择关卡。"
+    "levelNotSelected": "错误：未选择关卡。",
+    "notEnoughCoins": "金币不足"
   },
   "buttons": {
     "ok": "确定",
@@ -339,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "超级技能",
     "rapidFire": {
       "name": "速射",
       "description": "5秒内射击速度提升三倍"
@@ -470,6 +489,9 @@
     "neonCity": "霓虹城市",
     "industrialDistrict": "工业区",
     "wasteland": "荒地",
-    "volcanicZone": "火山地带"
+    "volcanicZone": "火山地带",
+    "coastalParadise": "海岸天堂",
+    "cosmicNebula": "宇宙星云",
+    "enchantedForest": "魔法森林"
   }
 }

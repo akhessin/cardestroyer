@@ -1,0 +1,250 @@
+# Car Destroyer - Claude Code Guide
+
+## Project Overview
+Car Destroyer is a fast-paced arcade game where players destroy cars while avoiding bicycles. Built with React and Firebase, featuring 13 unique destroyers, 35 levels, weekly leaderboards, and support for 10 languages.
+
+**Critical Performance Requirement**: Game MUST maintain 60fps during gameplay.
+
+## Quick Commands
+
+### Essential Commands
+```bash
+npm run dev              # Start development server
+npm run build            # Build for production
+npm run deploy:all       # Deploy to Firebase + GitHub (RECOMMENDED)
+npm run deploy:quick     # Quick deploy with auto-commit
+npm run i18n:check       # Validate all translations
+```
+
+### Version Management
+```bash
+npm run deploy:patch     # Bug fixes (1.2.X)
+npm run deploy:minor     # New features (1.X.0)
+npm run deploy:major     # Breaking changes (X.0.0)
+```
+
+## Architecture Overview
+
+### Core Structure
+- **Single File Design**: `src/App.jsx` (11,000+ lines) - All game logic in one file for performance
+- **Why?**: Minimizes module loading overhead, ensures consistent 60fps gameplay
+- **Trade-off**: Harder to navigate but faster runtime performance
+
+### Key Components
+```
+GameCanvas (lines 5300-6600)     # Core game loop and rendering
+GameHeader (lines 6475-6609)     # Real-time UI with 60fps updates  
+Shop (lines 9200-9500)           # Destroyer and super skill purchasing
+Leaderboard (lines 9600-10000)   # Weekly competition system
+IntroAnimation                   # Smooth onboarding experience
+```
+
+### State Management Pattern
+```javascript
+// Game uses refs for real-time values (60fps requirement)
+const gameRefs = useRef({
+  carsDestroyed: 0,
+  timeRemaining: 30,
+  score: 0,
+  superSkillHits: 0
+});
+
+// UI reads from refs with requestAnimationFrame
+useEffect(() => {
+  const updateDisplay = () => {
+    setDisplayValues({
+      score: gameRefs.current.score
+    });
+    requestAnimationFrame(updateDisplay);
+  };
+}, []);
+```
+
+## Common Mistakes to Avoid
+
+### 1. State vs Refs
+❌ **WRONG**: Using React state for gameplay values
+```javascript
+const [score, setScore] = useState(0); // Causes lag
+```
+
+✅ **CORRECT**: Using refs for real-time updates
+```javascript
+scoreRef.current += 10; // Instant, no re-renders
+```
+
+### 2. Firebase + Safari
+**Issue**: Safari throws CORS errors with Firebase
+**Solution**: Errors are suppressed in safari-polyfill.js - ignore console warnings
+
+### 3. Translation Keys
+**Always** check all 10 language files when adding UI text:
+```
+src/locales/en.json, de.json, es.json, fr.json, it.json, 
+pt.json, el.json, ro.json, zh.json, ja.json
+```
+
+### 4. Performance Killers
+- Screen shake effects (disabled for smooth gameplay)
+- Too many particles (limit: 500 active)
+- Unoptimized collision detection
+- State updates during game loop
+
+## Deployment Checklist
+
+### Pre-Deployment MUST DO:
+1. ✓ Run `npm run i18n:check` - All languages complete?
+2. ✓ Test intro animation on Safari mobile
+3. ✓ Verify 60fps maintained during gameplay
+4. ✓ Check name change functionality works
+5. ✓ Test super skills activation
+6. ✓ Verify leaderboard updates
+7. ✓ Build locally first: `npm run build`
+
+### Deployment Commands
+```bash
+# ALWAYS use this for production:
+npm run deploy:all
+
+# This handles:
+# - Version bumping
+# - Changelog update  
+# - Git commits with proper messages
+# - Firebase deployment
+# - GitHub push
+```
+
+## Game-Specific Patterns
+
+### Adding a New Destroyer
+1. Add to `DESTROYERS_DATA_BASE` array (line ~350)
+2. Add translations to all 10 language files
+3. Add super skill definition to `SUPER_SKILLS` object
+4. Test weapon mechanics in game loop
+5. Verify shop display and purchase flow
+
+### Adding a New Level
+1. Update `TOTAL_LEVELS` constant (currently 35)
+2. Add level to appropriate theme in `LEVEL_THEMES`
+3. Adjust `getLevelTarget()` for difficulty
+4. Test road generation with `getNumberOfRoads()`
+
+### Translation Workflow
+```bash
+# After adding new keys:
+npm run i18n:validate    # Check structure
+npm run i18n:detect      # Find missing translations
+```
+
+## Firebase Integration
+
+### Key Collections
+```
+leaderboard_weekly/{weekId}/entries    # Weekly scores
+player_trophies/{userId}               # Trophy counts
+global_name_registry                   # Name availability
+```
+
+### Common Issues
+- **Permission Errors**: Check Firestore rules
+- **Offline Mode**: Persistence enabled by default
+- **Name Conflicts**: 4-week availability window
+
+## Performance Guidelines
+
+### Particle System
+- Max particles: 500 (combined gameplay + background)
+- Particle pooling implemented for efficiency
+- Background particles vary by level (15-40)
+
+### Rendering Optimizations
+- Canvas uses `desynchronized: true`
+- Image smoothing enabled for quality
+- Device pixel ratio considered
+- Transform3d for hardware acceleration
+
+### Memory Management
+- Refs cleared on unmount
+- Event listeners properly removed
+- Animation frames cancelled
+- Touch events cleaned up
+
+## Testing Patterns
+
+### Quick Gameplay Test
+```javascript
+// In console during dev:
+gameRefs.current.carsDestroyed = 11;  // Near victory
+gameRefs.current.timeRemaining = 5000; // 5 seconds left
+```
+
+### Super Skill Testing
+```javascript
+// Force activation:
+superSkillHitsRef.current = 10;
+activateSuperSkill();
+```
+
+### Level Jumping
+```javascript
+// In console:
+playerData.unlockedLevels = Array.from({length: 35}, (_, i) => i + 1);
+```
+
+## Safari-Specific Considerations
+
+1. **Intro Animation**: May show black screen - fixed with explicit frame rendering
+2. **Touch Events**: Special handling for iOS Safari
+3. **CORS Errors**: Suppressed but Firebase still works
+4. **Scroll Issues**: Fixed positioning avoided
+
+## Debug Commands
+
+### Check Current State
+```javascript
+console.log({
+  score: scoreRef.current,
+  cars: carsDestroyedRef.current,
+  time: gameTimeMsRef.current,
+  particles: particlesRef.current.length
+});
+```
+
+### Force Win/Loss
+```javascript
+// Win:
+carsDestroyedRef.current = targetCarsForLevelRef.current;
+
+// Loss:
+gameTimeMsRef.current = 0;
+```
+
+## Known Issues & Workarounds
+
+1. **Name Change Modal**: Uses local state component to avoid closure issues
+2. **Super Skill Display**: Must check ownedSuperSkills array
+3. **Button Text Overflow**: Wrapped in flex containers
+4. **Leaderboard Flicker**: Sequential animation delays applied
+
+## Productivity Tips
+
+### Maximize Efficiency
+- Use thinking modes appropriately (think, think hard, ultrathink)
+- Batch related tasks in single sessions
+- Keep CLAUDE.md updated with learnings
+- Use slash commands for common operations
+- Reference specific line numbers when discussing code
+
+### Session Management
+- Start with `/project:context-prime`
+- Use `/compact` after major features
+- Clear context when switching between unrelated tasks
+- Run multiple instances for parallel work
+
+## Update After Mistakes
+When Claude makes an error, add it here to prevent recurrence:
+- [Date] - [Issue] - [Solution]
+
+---
+Last Updated: 2025-07-05
+Version: 1.2.84

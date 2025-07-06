@@ -55,13 +55,25 @@
     "changeDestroyer": "Cambia",
     "destroyTargets": "Distruggi",
     "cars": "auto",
-    "levelsComplete": "completati"
+    "levelsComplete": "completati",
+    "zones": {
+      "city": "Strade Cittadine",
+      "highway": "Autostrade",
+      "mountain": "Passi Montani",
+      "space": "Stazione Spaziale"
+    },
+    "cityDesc": "Naviga tra le trafficate strade cittadine e distruggi i veicoli nemici!",
+    "highwayDesc": "Corri su autostrade veloci e supera ostacoli pericolosi!",
+    "mountainDesc": "Padroneggia difficili passi montani con curve ripide e rocce!",
+    "spaceDesc": "Esplora stazioni spaziali futuristiche con minacce aliene!"
   },
   "shop": {
     "title": "Negozio",
+    "subtitle": "Scegli il tuo compagno di battaglia perfetto!",
     "selected": "Selezionato",
     "buy": "Compra",
     "select": "Seleziona",
+    "owned": "Posseduto",
     "superSkillPurchased": "Super abilità {skill} acquistata!",
     "fireRate": "Cadenza",
     "damage": "Danno",
@@ -70,6 +82,11 @@
     "activatesAfter": "Si attiva dopo {hits} colpi",
     "availableDestroyers": "Distruttori disponibili",
     "yourCollection": "La tua collezione",
+    "description": "Descrizione",
+    "stats": "Statistiche",
+    "abilities": "Abilità",
+    "cost": "Costo",
+    "unlockLevel": "Si sblocca al Livello {level}",
     "new": "NUOVO!",
     "buyAction": "ACQUISTA",
     "fireRateMegaFast": "Mega veloce!",
@@ -138,7 +155,8 @@
     "loadingFailed": "Caricamento fallito",
     "unknownError": "Errore sconosciuto",
     "authError": "Errore di autenticazione",
-    "levelNotSelected": "Errore: Livello non selezionato."
+    "levelNotSelected": "Errore: Livello non selezionato.",
+    "notEnoughCoins": "Monete insufficienti"
   },
   "buttons": {
     "ok": "OK",
@@ -339,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "Super Abilità",
     "rapidFire": {
       "name": "Fuoco Rapido",
       "description": "Triplica la velocità di tiro per 5 secondi"
@@ -470,6 +489,9 @@
     "neonCity": "Città Neon",
     "industrialDistrict": "Distretto Industriale",
     "wasteland": "Landa Desolata",
-    "volcanicZone": "Zona Vulcanica"
+    "volcanicZone": "Zona Vulcanica",
+    "coastalParadise": "Paradiso Costiero",
+    "cosmicNebula": "Nebulosa Cosmica",
+    "enchantedForest": "Foresta Incantata"
   }
 }

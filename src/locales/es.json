@@ -357,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "Super Habilidades",
     "rapidFire": {
       "name": "Fuego Rápido",
       "description": "Triplica la velocidad de disparo por 5 segundos"
@@ -488,6 +489,9 @@
     "neonCity": "Ciudad Neón",
     "industrialDistrict": "Distrito Industrial",
     "wasteland": "Tierra Baldía",
-    "volcanicZone": "Zona Volcánica"
+    "volcanicZone": "Zona Volcánica",
+    "coastalParadise": "Paraíso Costero",
+    "cosmicNebula": "Nebulosa Cósmica",
+    "enchantedForest": "Bosque Encantado"
   }
 }

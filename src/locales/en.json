@@ -489,6 +489,9 @@
     "neonCity": "Neon City",
     "industrialDistrict": "Industrial District",
     "wasteland": "Wasteland",
-    "volcanicZone": "Volcanic Zone"
+    "volcanicZone": "Volcanic Zone",
+    "coastalParadise": "Coastal Paradise",
+    "cosmicNebula": "Cosmic Nebula",
+    "enchantedForest": "Enchanted Forest"
   }
 }

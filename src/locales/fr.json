@@ -357,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "Super Compétences",
     "rapidFire": {
       "name": "Tir Rapide",
       "description": "Triple la cadence de tir pendant 5 secondes"
@@ -488,6 +489,9 @@
     "neonCity": "Ville Néon",
     "industrialDistrict": "Quartier Industriel",
     "wasteland": "Terres Désolées",
-    "volcanicZone": "Zone Volcanique"
+    "volcanicZone": "Zone Volcanique",
+    "coastalParadise": "Paradis Côtier",
+    "cosmicNebula": "Nébuleuse Cosmique",
+    "enchantedForest": "Forêt Enchantée"
   }
 }

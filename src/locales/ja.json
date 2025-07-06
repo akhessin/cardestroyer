@@ -55,13 +55,25 @@
     "changeDestroyer": "変更",
     "destroyTargets": "破壊",
     "cars": "車",
-    "levelsComplete": "完了"
+    "levelsComplete": "完了",
+    "zones": {
+      "city": "シティストリート",
+      "highway": "ハイウェイロード",
+      "mountain": "マウンテンパス",
+      "space": "スペースステーション"
+    },
+    "cityDesc": "賑やかな街中を進み、敵の車両を破壊しよう！",
+    "highwayDesc": "高速道路でレースし、危険な障害物を乗り越えよう！",
+    "mountainDesc": "急カーブと岩がある難しい山道をマスターしよう！",
+    "spaceDesc": "エイリアンの脅威がある未来的な宇宙ステーションを探索しよう！"
   },
   "shop": {
     "title": "ショップ",
+    "subtitle": "完璧な戦闘パートナーを選ぼう！",
     "selected": "選択中",
     "buy": "購入",
     "select": "選択",
+    "owned": "所有済み",
     "superSkillPurchased": "{skill}スーパースキルを購入しました！",
     "fireRate": "発射速度",
     "damage": "ダメージ",
@@ -70,6 +82,11 @@
     "activatesAfter": "{hits}回命中後に発動",
     "availableDestroyers": "利用可能な破壊者",
     "yourCollection": "あなたのコレクション",
+    "description": "説明",
+    "stats": "ステータス",
+    "abilities": "能力",
+    "cost": "コスト",
+    "unlockLevel": "レベル {level} でアンロック",
     "new": "新着!",
     "buyAction": "購入する",
     "fireRateMegaFast": "メガ高速!",
@@ -138,7 +155,8 @@
     "loadingFailed": "読み込み失敗",
     "unknownError": "不明なエラー",
     "authError": "認証エラー",
-    "levelNotSelected": "エラー：レベルが選択されていません。"
+    "levelNotSelected": "エラー：レベルが選択されていません。",
+    "notEnoughCoins": "コイン不足"
   },
   "buttons": {
     "ok": "はい",
@@ -339,6 +357,7 @@
     }
   },
   "superSkills": {
+    "title": "スーパースキル",
     "rapidFire": {
       "name": "ラピッドファイア",
       "description": "5秒間射撃速度が3倍になる"
@@ -470,6 +489,9 @@
     "neonCity": "ネオンシティ",
     "industrialDistrict": "工業地区",
     "wasteland": "荒れ地",
-    "volcanicZone": "火山地帯"
+    "volcanicZone": "火山地帯",
+    "coastalParadise": "海岸の楽園",
+    "cosmicNebula": "宇宙星雲",
+    "enchantedForest": "魔法の森"
   }
 }

@@ -24,7 +24,10 @@
     "i18n:extract": "node src/scripts/extract-translations.js",
     "i18n:check": "npm run i18n:validate && npm run i18n:detect",
     "deploy:all": "./deploy.sh",
-    "deploy:quick": "npm run build && firebase deploy --only hosting && git add -A && git commit -m 'Deploy to production' && git push origin main"
+    "deploy:quick": "npm run build && firebase deploy --only hosting && git add -A && git commit -m 'Deploy to production' && git push origin main",
+    "check:predeploy": "./scripts/pre-deploy-check.sh",
+    "rollback": "./scripts/rollback.sh",
+    "health:check": "node scripts/health-check.js"
   },
   "dependencies": {
     "firebase": "^11.9.1",

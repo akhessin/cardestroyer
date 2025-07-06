@@ -367,10 +367,13 @@ const getLevelTarget = (level) => {
   if (level <= 20) return 16 + Math.floor((level - 10) / 2); // 16-21 cars for levels 11-20
   if (level <= 30) return 21 + Math.floor((level - 20) / 3); // 21-24 cars for levels 21-30
   if (level <= 35) return 25 + Math.floor((level - 30) * 2); // 27-35 cars for levels 31-35
-  return 35; // Cap at 35 for any higher levels
+  if (level <= 40) return 36 + Math.floor((level - 35) * 2); // 38-46 cars for levels 36-40
+  if (level <= 45) return 47 + Math.floor((level - 40) * 2); // 49-57 cars for levels 41-45
+  if (level <= 50) return 58 + Math.floor((level - 45) * 2); // 60-68 cars for levels 46-50
+  return 68; // Cap at 68 for any higher levels
 };
 const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
-const TOTAL_LEVELS = 35; const GAME_DURATION = 30;
+const TOTAL_LEVELS = 50; const GAME_DURATION = 30;
 const LEADERBOARD_PAGE_SIZE = 10;
 
 // Super Skills definitions
@@ -765,6 +768,9 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
   else if (level >= 21 && level <= 25) bgType = 'industrialZone'; 
   else if (level >= 26 && level <= 30) bgType = 'apocalypticWasteland';
   else if (level >= 31 && level <= 35) bgType = 'volcano';
+  else if (level >= 36 && level <= 40) bgType = 'coastalParadise';
+  else if (level >= 41 && level <= 45) bgType = 'cosmicNebula';
+  else if (level >= 46 && level <= 50) bgType = 'enchantedForest';
   
   // Store the background type for projectile contrast
   if (backgroundTypeRef) backgroundTypeRef.current = bgType;
@@ -3639,6 +3645,804 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       break;
     }
+    case 'coastalParadise': {
+      // Base gradient - sunrise to ocean blue
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0, '#FFE5B4'); // Peach sky
+      baseGrad.addColorStop(0.2, '#87CEEB'); // Sky blue
+      baseGrad.addColorStop(0.5, '#40E0D0'); // Turquoise
+      baseGrad.addColorStop(0.8, '#1E90FF'); // Dodger blue
+      baseGrad.addColorStop(1, '#006994'); // Deep ocean
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // SKY AREA - Sunrise/sunset with dynamic time
+      if (skyHeight > 0) {
+        // Dynamic sun position based on timestamp
+        const sunProgress = (timestamp / 50000) % 1; // Full day cycle
+        const sunX = cssWidth * (0.1 + sunProgress * 0.8);
+        const sunY = skyHeight * (0.3 + Math.sin(sunProgress * Math.PI) * -0.2);
+        
+        // Sun glow
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 100);
+        if (sunProgress < 0.3 || sunProgress > 0.7) {
+          // Sunrise/sunset colors
+          sunGlow.addColorStop(0, '#FFD700');
+          sunGlow.addColorStop(0.3, '#FFA500');
+          sunGlow.addColorStop(0.6, '#FF6347');
+          sunGlow.addColorStop(1, 'rgba(255, 99, 71, 0)');
+        } else {
+          // Midday sun
+          sunGlow.addColorStop(0, '#FFFFED');
+          sunGlow.addColorStop(0.5, '#FFFF99');
+          sunGlow.addColorStop(1, 'rgba(255, 255, 153, 0)');
+        }
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Sun core
+        ctx.fillStyle = '#FFD700';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 35, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Seabirds with flocking behavior
+        for (let i = 0; i < 8; i++) {
+          const birdBaseX = (i * 150 + timestamp / 40) % (cssWidth + 100) - 50;
+          const birdY = skyHeight * 0.4 + Math.sin(timestamp / 800 + i) * 20;
+          const wingFlap = Math.sin(timestamp / 100 + i) * 0.3;
+          
+          ctx.save();
+          ctx.strokeStyle = '#333333';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          // Bird body (simple V shape)
+          ctx.moveTo(birdBaseX - 10, birdY + wingFlap * 5);
+          ctx.lineTo(birdBaseX, birdY);
+          ctx.lineTo(birdBaseX + 10, birdY + wingFlap * 5);
+          ctx.stroke();
+          ctx.restore();
+        }
+        
+        // Distant sailboats on horizon
+        for (let i = 0; i < 3; i++) {
+          const boatX = (i * 300 + 100) % cssWidth;
+          const boatY = skyHeight - 5;
+          
+          ctx.save();
+          // Boat hull
+          ctx.fillStyle = '#8B4513';
+          ctx.beginPath();
+          ctx.moveTo(boatX - 8, boatY);
+          ctx.lineTo(boatX - 5, boatY + 3);
+          ctx.lineTo(boatX + 5, boatY + 3);
+          ctx.lineTo(boatX + 8, boatY);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Sail
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(boatX, boatY);
+          ctx.lineTo(boatX - 1, boatY - 15);
+          ctx.lineTo(boatX + 8, boatY - 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      
+      // BETWEEN ROADS - Beach elements
+      if (roadsRef.current.length > 1) {
+        for (let i = 0; i < roadsRef.current.length - 1; i++) {
+          const road1 = roadsRef.current[i];
+          const road2 = roadsRef.current[i + 1];
+          const gapStart = road1.y + road1.height;
+          const gapEnd = road2.y;
+          const gapHeight = gapEnd - gapStart;
+          
+          if (gapHeight > 20) {
+            // Sandy beach texture
+            const sandGrad = ctx.createLinearGradient(0, gapStart, 0, gapEnd);
+            sandGrad.addColorStop(0, '#F4E4C1');
+            sandGrad.addColorStop(1, '#D2B48C');
+            ctx.fillStyle = sandGrad;
+            ctx.fillRect(0, gapStart, cssWidth, gapHeight);
+            
+            // Beach umbrellas
+            for (let u = 0; u < 2; u++) {
+              const umbrellaX = (u * 400 + i * 200) % cssWidth;
+              const umbrellaY = gapStart + gapHeight * 0.5;
+              
+              ctx.save();
+              // Umbrella pole
+              ctx.fillStyle = '#8B4513';
+              ctx.fillRect(umbrellaX - 2, umbrellaY, 4, gapHeight * 0.4);
+              
+              // Umbrella top (striped)
+              const colors = ['#FF6B6B', '#FFFFFF'];
+              for (let s = 0; s < 8; s++) {
+                ctx.fillStyle = colors[s % 2];
+                ctx.beginPath();
+                ctx.arc(umbrellaX, umbrellaY - 10, 25, (s * Math.PI / 4), ((s + 1) * Math.PI / 4));
+                ctx.lineTo(umbrellaX, umbrellaY - 10);
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+            
+            // Sandcastles
+            for (let s = 0; s < 2; s++) {
+              const castleX = (s * 500 + i * 250 + 100) % cssWidth;
+              const castleY = gapStart + gapHeight * 0.7;
+              
+              ctx.save();
+              ctx.fillStyle = '#DEB887';
+              // Main tower
+              ctx.fillRect(castleX - 10, castleY - 20, 20, 20);
+              // Side towers
+              ctx.fillRect(castleX - 20, castleY - 15, 10, 15);
+              ctx.fillRect(castleX + 10, castleY - 15, 10, 15);
+              // Flag
+              ctx.fillStyle = '#FF0000';
+              ctx.beginPath();
+              ctx.moveTo(castleX, castleY - 20);
+              ctx.lineTo(castleX, castleY - 30);
+              ctx.lineTo(castleX + 8, castleY - 27);
+              ctx.lineTo(castleX, castleY - 24);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+      }
+      
+      // BOTTOM AREA - Ocean waves
+      if (bottomAreaY < cssHeight) {
+        // Ocean water
+        const oceanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        oceanGrad.addColorStop(0, '#006994');
+        oceanGrad.addColorStop(0.5, '#0099CC');
+        oceanGrad.addColorStop(1, '#003F5C');
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        
+        // Animated waves
+        for (let w = 0; w < 3; w++) {
+          const waveY = bottomAreaY + w * 15;
+          const wavePhase = timestamp / 1000 + w * 0.5;
+          
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 0; x <= cssWidth; x += 10) {
+            const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          
+          // Wave foam
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+          for (let x = 0; x <= cssWidth; x += 30) {
+            const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
+            if (Math.sin((x / 50) + wavePhase) > 0.7) {
+              ctx.beginPath();
+              ctx.arc(x, y, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+        
+        // Palm trees swaying with wind
+        for (let p = 0; p < 4; p++) {
+          const palmX = (p + 1) * cssWidth / 5;
+          const palmY = bottomAreaY;
+          const sway = Math.sin(timestamp / 2000 + p) * 10;
+          
+          ctx.save();
+          // Tree trunk
+          ctx.fillStyle = '#8B4513';
+          ctx.beginPath();
+          ctx.moveTo(palmX - 5, palmY);
+          ctx.quadraticCurveTo(palmX + sway/4, palmY - 40, palmX + sway/2, palmY - 80);
+          ctx.lineTo(palmX + sway/2 + 5, palmY - 80);
+          ctx.quadraticCurveTo(palmX + sway/4 + 5, palmY - 40, palmX + 5, palmY);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Palm fronds
+          ctx.fillStyle = '#228B22';
+          for (let f = 0; f < 6; f++) {
+            const angle = (f / 6) * Math.PI * 2;
+            const frondLength = 30;
+            ctx.save();
+            ctx.translate(palmX + sway/2, palmY - 80);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(frondLength/2, -5, frondLength, 0);
+            ctx.quadraticCurveTo(frondLength/2, 5, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+      }
+      
+      // Caustic light patterns (water reflections)
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = '#FFFFFF';
+      for (let i = 0; i < 20; i++) {
+        const causticX = (i * 100 + timestamp / 20) % cssWidth;
+        const causticY = (i * 80) % cssHeight;
+        const size = 20 + Math.sin(timestamp / 500 + i) * 10;
+        ctx.beginPath();
+        ctx.arc(causticX, causticY, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      
+      break;
+    }
+    case 'cosmicNebula': {
+      // Base gradient - deep space
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0, '#000033');
+      baseGrad.addColorStop(0.3, '#000066');
+      baseGrad.addColorStop(0.6, '#330066');
+      baseGrad.addColorStop(1, '#000000');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // SKY AREA - Nebula clouds and cosmic phenomena
+      if (skyHeight > 0) {
+        // Nebula clouds with parallax
+        for (let layer = 0; layer < 3; layer++) {
+          const parallaxSpeed = 1 + layer * 0.5;
+          ctx.save();
+          ctx.globalAlpha = 0.3 - layer * 0.1;
+          
+          for (let n = 0; n < 5; n++) {
+            const nebulaX = ((n * 200 + timestamp / (100 * parallaxSpeed)) % (cssWidth + 400)) - 200;
+            const nebulaY = skyHeight * (0.2 + layer * 0.2);
+            
+            const nebulaGrad = ctx.createRadialGradient(nebulaX, nebulaY, 0, nebulaX, nebulaY, 150);
+            const colors = [
+              ['#FF00FF', '#FF66FF', '#FF99FF'], // Purple
+              ['#00FFFF', '#66FFFF', '#99FFFF'], // Cyan
+              ['#FF6600', '#FF9933', '#FFCC66'], // Orange
+              ['#0066FF', '#3399FF', '#66CCFF'], // Blue
+              ['#FF0066', '#FF3399', '#FF66CC']  // Pink
+            ][n % 5];
+            
+            nebulaGrad.addColorStop(0, colors[0]);
+            nebulaGrad.addColorStop(0.5, colors[1]);
+            nebulaGrad.addColorStop(1, 'transparent');
+            
+            ctx.fillStyle = nebulaGrad;
+            ctx.fillRect(nebulaX - 150, nebulaY - 150, 300, 300);
+          }
+          ctx.restore();
+        }
+        
+        // Pulsating stars
+        for (let i = 0; i < 100; i++) {
+          const starX = (i * 97) % cssWidth;
+          const starY = (i * 43) % skyHeight;
+          const pulse = Math.sin(timestamp / 200 + i) * 0.5 + 0.5;
+          const size = 1 + (i % 3) + pulse;
+          
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = '#FFFFFF';
+          ctx.shadowBlur = size * 2;
+          ctx.beginPath();
+          ctx.arc(starX, starY, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        
+        // Distant galaxies
+        for (let g = 0; g < 3; g++) {
+          const galaxyX = (g * 300 + 100) % cssWidth;
+          const galaxyY = skyHeight * (0.2 + g * 0.2);
+          const rotation = timestamp / 5000 + g;
+          
+          ctx.save();
+          ctx.translate(galaxyX, galaxyY);
+          ctx.rotate(rotation);
+          ctx.globalAlpha = 0.4;
+          
+          // Spiral galaxy
+          for (let arm = 0; arm < 3; arm++) {
+            ctx.rotate(Math.PI * 2 / 3);
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 3;
+            for (let t = 0; t < 30; t++) {
+              const r = t * 2;
+              const angle = t * 0.2;
+              const x = r * Math.cos(angle);
+              const y = r * Math.sin(angle) * 0.3;
+              if (t === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        
+        // Comet
+        const cometX = (timestamp / 30) % (cssWidth + 200) - 100;
+        const cometY = skyHeight * 0.3 + Math.sin(timestamp / 1000) * 20;
+        
+        ctx.save();
+        // Comet tail
+        const tailGrad = ctx.createLinearGradient(cometX, cometY, cometX - 100, cometY);
+        tailGrad.addColorStop(0, 'rgba(135, 206, 235, 0.8)');
+        tailGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = tailGrad;
+        ctx.beginPath();
+        ctx.moveTo(cometX, cometY);
+        ctx.lineTo(cometX - 100, cometY - 5);
+        ctx.lineTo(cometX - 100, cometY + 5);
+        ctx.closePath();
+        ctx.fill();
+        
+        // Comet head
+        ctx.fillStyle = '#87CEEB';
+        ctx.shadowColor = '#87CEEB';
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(cometX, cometY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      
+      // BETWEEN ROADS - Asteroid fields
+      if (roadsRef.current.length > 1) {
+        for (let i = 0; i < roadsRef.current.length - 1; i++) {
+          const road1 = roadsRef.current[i];
+          const road2 = roadsRef.current[i + 1];
+          const gapStart = road1.y + road1.height;
+          const gapEnd = road2.y;
+          const gapHeight = gapEnd - gapStart;
+          
+          if (gapHeight > 20) {
+            // Asteroid belt
+            for (let a = 0; a < 5; a++) {
+              const asteroidX = (a * 150 + i * 75 + timestamp / 80) % cssWidth;
+              const asteroidY = gapStart + gapHeight * (0.3 + (a % 3) * 0.2);
+              const asteroidSize = 15 + (a % 4) * 5;
+              
+              ctx.save();
+              ctx.fillStyle = '#696969';
+              ctx.strokeStyle = '#808080';
+              ctx.lineWidth = 2;
+              
+              // Irregular asteroid shape
+              ctx.beginPath();
+              for (let p = 0; p < 8; p++) {
+                const angle = (p / 8) * Math.PI * 2;
+                const radius = asteroidSize + Math.sin(a + p) * 5;
+                const x = asteroidX + Math.cos(angle) * radius;
+                const y = asteroidY + Math.sin(angle) * radius;
+                if (p === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              
+              // Crater details
+              ctx.fillStyle = '#595959';
+              ctx.beginPath();
+              ctx.arc(asteroidX - 3, asteroidY - 2, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Space debris
+            for (let d = 0; d < 10; d++) {
+              const debrisX = (d * 80 + timestamp / 60) % cssWidth;
+              const debrisY = gapStart + gapHeight / 2 + Math.sin(timestamp / 500 + d) * 10;
+              
+              ctx.save();
+              ctx.strokeStyle = '#C0C0C0';
+              ctx.lineWidth = 1;
+              ctx.translate(debrisX, debrisY);
+              ctx.rotate(timestamp / 1000 + d);
+              ctx.strokeRect(-3, -3, 6, 6);
+              ctx.restore();
+            }
+          }
+        }
+      }
+      
+      // BOTTOM AREA - Cosmic radiation and energy fields
+      if (bottomAreaY < cssHeight) {
+        // Energy field base
+        const energyGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        energyGrad.addColorStop(0, 'rgba(138, 43, 226, 0.3)');
+        energyGrad.addColorStop(0.5, 'rgba(75, 0, 130, 0.5)');
+        energyGrad.addColorStop(1, 'rgba(72, 61, 139, 0.3)');
+        ctx.fillStyle = energyGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        
+        // Aurora-like radiation waves
+        for (let w = 0; w < 3; w++) {
+          const waveY = bottomAreaY + w * 20;
+          ctx.save();
+          ctx.globalAlpha = 0.3;
+          
+          const waveGrad = ctx.createLinearGradient(0, waveY, cssWidth, waveY);
+          const colorPhase = (timestamp / 2000 + w) % 3;
+          const colors = [
+            ['#00FF00', '#00FF88', '#00FFFF'],
+            ['#FF00FF', '#FF88FF', '#FFAAFF'],
+            ['#FFFF00', '#FFFF88', '#FFFFAA']
+          ][Math.floor(colorPhase)];
+          
+          waveGrad.addColorStop(0, colors[0]);
+          waveGrad.addColorStop(0.5, colors[1]);
+          waveGrad.addColorStop(1, colors[2]);
+          
+          ctx.strokeStyle = waveGrad;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let x = 0; x <= cssWidth; x += 5) {
+            const y = waveY + Math.sin((x / 100) + timestamp / 500 + w) * 15;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        
+        // Floating energy orbs
+        for (let o = 0; o < 5; o++) {
+          const orbX = (o * 200 + timestamp / 40) % cssWidth;
+          const orbY = bottomAreaY + 20 + Math.sin(timestamp / 800 + o) * 15;
+          const orbSize = 10 + Math.sin(timestamp / 300 + o) * 3;
+          
+          ctx.save();
+          const orbGrad = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, orbSize);
+          orbGrad.addColorStop(0, '#FFFFFF');
+          orbGrad.addColorStop(0.3, '#00FFFF');
+          orbGrad.addColorStop(0.6, '#0088FF');
+          orbGrad.addColorStop(1, 'transparent');
+          
+          ctx.fillStyle = orbGrad;
+          ctx.beginPath();
+          ctx.arc(orbX, orbY, orbSize, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      
+      // Gravity distortion effect overlay
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      for (let d = 0; d < 3; d++) {
+        const distortX = (d * 400 + timestamp / 100) % cssWidth;
+        const distortY = cssHeight / 2;
+        
+        const distortGrad = ctx.createRadialGradient(distortX, distortY, 0, distortX, distortY, 100);
+        distortGrad.addColorStop(0, 'transparent');
+        distortGrad.addColorStop(0.5, '#FF00FF');
+        distortGrad.addColorStop(1, 'transparent');
+        
+        ctx.fillStyle = distortGrad;
+        ctx.fillRect(distortX - 100, distortY - 100, 200, 200);
+      }
+      ctx.restore();
+      
+      break;
+    }
+    case 'enchantedForest': {
+      // Base gradient - mystical forest atmosphere
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      baseGrad.addColorStop(0, '#1a0033'); // Deep purple night
+      baseGrad.addColorStop(0.3, '#2d1b69'); // Mystical purple
+      baseGrad.addColorStop(0.6, '#0f3d0f'); // Dark forest green
+      baseGrad.addColorStop(1, '#001a00'); // Deep forest floor
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // SKY AREA - Magical aurora and floating elements
+      if (skyHeight > 0) {
+        // Mystical moon with phases
+        const moonX = cssWidth * 0.8;
+        const moonY = skyHeight * 0.3;
+        const moonPhase = Math.sin(timestamp / 10000);
+        
+        ctx.save();
+        // Moon glow with magical colors
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
+        moonGlow.addColorStop(0, 'rgba(147, 112, 219, 0.8)'); // Medium purple
+        moonGlow.addColorStop(0.5, 'rgba(138, 43, 226, 0.4)'); // Blue violet
+        moonGlow.addColorStop(1, 'transparent');
+        ctx.fillStyle = moonGlow;
+        ctx.fillRect(moonX - 60, moonY - 60, 120, 120);
+        
+        // Moon itself
+        ctx.fillStyle = '#E6E6FA'; // Lavender
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 30, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Moon markings
+        ctx.fillStyle = 'rgba(147, 112, 219, 0.3)';
+        ctx.beginPath();
+        ctx.arc(moonX - 8, moonY - 5, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        
+        // Floating wisps
+        for (let w = 0; w < 15; w++) {
+          const wispX = (w * 80 + timestamp / 50) % (cssWidth + 100) - 50;
+          const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30;
+          const wispSize = 3 + Math.sin(timestamp / 500 + w) * 2;
+          
+          ctx.save();
+          ctx.globalAlpha = 0.6 + Math.sin(timestamp / 300 + w) * 0.3;
+          const wispGrad = ctx.createRadialGradient(wispX, wispY, 0, wispX, wispY, wispSize * 3);
+          wispGrad.addColorStop(0, '#FFFFFF');
+          wispGrad.addColorStop(0.3, '#87CEEB');
+          wispGrad.addColorStop(1, 'transparent');
+          
+          ctx.fillStyle = wispGrad;
+          ctx.beginPath();
+          ctx.arc(wispX, wispY, wispSize, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Wisp trail
+          ctx.strokeStyle = 'rgba(135, 206, 235, 0.3)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(wispX, wispY);
+          for (let t = 1; t < 10; t++) {
+            const trailX = wispX - t * 3;
+            const trailY = wispY + Math.sin((timestamp / 1000 + w * 2) - t * 0.1) * 5;
+            ctx.lineTo(trailX, trailY);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        
+        // Magical aurora
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        for (let a = 0; a < 3; a++) {
+          const auroraGrad = ctx.createLinearGradient(0, 0, cssWidth, 0);
+          const colorShift = (timestamp / 3000 + a) % 3;
+          const colors = [
+            ['#00FF00', '#00FF88', '#00FFFF'],
+            ['#FF00FF', '#FF88FF', '#8B008B'],
+            ['#FFD700', '#FFA500', '#FF6347']
+          ][Math.floor(colorShift)];
+          
+          auroraGrad.addColorStop(0, colors[0]);
+          auroraGrad.addColorStop(0.5, colors[1]);
+          auroraGrad.addColorStop(1, colors[2]);
+          
+          ctx.fillStyle = auroraGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, skyHeight * (0.2 + a * 0.1));
+          for (let x = 0; x <= cssWidth; x += 20) {
+            const y = skyHeight * (0.2 + a * 0.1) + Math.sin((x / 100) + timestamp / 1000 + a) * 20;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(cssWidth, 0);
+          ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      
+      // BETWEEN ROADS - Enchanted forest elements
+      if (roadsRef.current.length > 1) {
+        for (let i = 0; i < roadsRef.current.length - 1; i++) {
+          const road1 = roadsRef.current[i];
+          const road2 = roadsRef.current[i + 1];
+          const gapStart = road1.y + road1.height;
+          const gapEnd = road2.y;
+          const gapHeight = gapEnd - gapStart;
+          
+          if (gapHeight > 20) {
+            // Ancient trees with faces
+            for (let t = 0; t < 3; t++) {
+              const treeX = (t * 250 + i * 100) % cssWidth;
+              const treeY = gapStart;
+              const treeHeight = gapHeight * 0.9;
+              
+              ctx.save();
+              // Tree trunk
+              ctx.fillStyle = '#654321';
+              ctx.fillRect(treeX - 20, treeY, 40, treeHeight);
+              
+              // Tree face
+              ctx.fillStyle = '#543210';
+              // Eyes
+              ctx.beginPath();
+              ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 3, 0, Math.PI * 2);
+              ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 3, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Glowing eyes
+              ctx.fillStyle = '#00FF00';
+              ctx.shadowColor = '#00FF00';
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 1, 0, Math.PI * 2);
+              ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+              
+              // Mouth
+              ctx.strokeStyle = '#543210';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(treeX, treeY + treeHeight * 0.5, 10, 0, Math.PI);
+              ctx.stroke();
+              ctx.restore();
+            }
+            
+            // Glowing mushrooms
+            for (let m = 0; m < 5; m++) {
+              const mushX = (m * 100 + i * 50) % cssWidth;
+              const mushY = gapEnd - 10;
+              const glowColor = ['#00FF00', '#FF00FF', '#00FFFF'][m % 3];
+              
+              ctx.save();
+              // Mushroom stem
+              ctx.fillStyle = '#D3D3D3';
+              ctx.fillRect(mushX - 3, mushY - 8, 6, 8);
+              
+              // Mushroom cap with glow
+              ctx.fillStyle = glowColor;
+              ctx.shadowColor = glowColor;
+              ctx.shadowBlur = 15;
+              ctx.beginPath();
+              ctx.arc(mushX, mushY - 10, 8, Math.PI, 0);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Spots
+              ctx.fillStyle = '#FFFFFF';
+              ctx.shadowBlur = 0;
+              ctx.beginPath();
+              ctx.arc(mushX - 3, mushY - 12, 1, 0, Math.PI * 2);
+              ctx.arc(mushX + 3, mushY - 13, 1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Fairy circles
+            for (let f = 0; f < 2; f++) {
+              const circleX = (f * 300 + i * 150 + 50) % cssWidth;
+              const circleY = gapStart + gapHeight / 2;
+              const circleRadius = 30 + Math.sin(timestamp / 1000 + f) * 5;
+              
+              ctx.save();
+              ctx.strokeStyle = '#FFD700';
+              ctx.lineWidth = 2;
+              ctx.shadowColor = '#FFD700';
+              ctx.shadowBlur = 20;
+              ctx.globalAlpha = 0.6 + Math.sin(timestamp / 500 + f) * 0.2;
+              ctx.beginPath();
+              ctx.arc(circleX, circleY, circleRadius, 0, Math.PI * 2);
+              ctx.stroke();
+              
+              // Magical sparkles around circle
+              for (let s = 0; s < 8; s++) {
+                const angle = (s / 8) * Math.PI * 2 + timestamp / 1000;
+                const sparkleX = circleX + Math.cos(angle) * circleRadius;
+                const sparkleY = circleY + Math.sin(angle) * circleRadius;
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.shadowColor = '#FFFFFF';
+                ctx.shadowBlur = 5;
+                ctx.beginPath();
+                ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+        }
+      }
+      
+      // BOTTOM AREA - Forest floor with magical elements
+      if (bottomAreaY < cssHeight) {
+        // Forest floor gradient
+        const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        floorGrad.addColorStop(0, '#0f3d0f');
+        floorGrad.addColorStop(0.5, '#0a2e0a');
+        floorGrad.addColorStop(1, '#001a00');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        
+        // Bioluminescent plants
+        for (let p = 0; p < 8; p++) {
+          const plantX = (p * 120) % cssWidth;
+          const plantY = bottomAreaY + 20;
+          const pulse = Math.sin(timestamp / 400 + p) * 0.5 + 0.5;
+          
+          ctx.save();
+          // Plant stem
+          ctx.strokeStyle = '#228B22';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(plantX, plantY);
+          ctx.quadraticCurveTo(plantX + 10, plantY - 20, plantX + 5, plantY - 40);
+          ctx.stroke();
+          
+          // Glowing flower
+          const flowerGrad = ctx.createRadialGradient(plantX + 5, plantY - 40, 0, plantX + 5, plantY - 40, 15);
+          flowerGrad.addColorStop(0, '#FFFFFF');
+          flowerGrad.addColorStop(0.3, '#87CEEB');
+          flowerGrad.addColorStop(1, 'rgba(135, 206, 235, 0)');
+          
+          ctx.fillStyle = flowerGrad;
+          ctx.globalAlpha = 0.5 + pulse * 0.5;
+          ctx.beginPath();
+          ctx.arc(plantX + 5, plantY - 40, 10 + pulse * 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        
+        // Magical runes that glow
+        for (let r = 0; r < 4; r++) {
+          const runeX = (r + 1) * cssWidth / 5;
+          const runeY = bottomAreaY + 40;
+          const glowIntensity = Math.sin(timestamp / 600 + r * 2) * 0.5 + 0.5;
+          
+          ctx.save();
+          ctx.strokeStyle = '#9370DB';
+          ctx.lineWidth = 2;
+          ctx.shadowColor = '#9370DB';
+          ctx.shadowBlur = 20 * glowIntensity;
+          ctx.globalAlpha = 0.5 + glowIntensity * 0.5;
+          
+          // Draw mystical rune shapes
+          ctx.beginPath();
+          // Simple rune pattern
+          ctx.moveTo(runeX - 10, runeY - 10);
+          ctx.lineTo(runeX + 10, runeY - 10);
+          ctx.moveTo(runeX, runeY - 15);
+          ctx.lineTo(runeX, runeY + 5);
+          ctx.moveTo(runeX - 8, runeY - 5);
+          ctx.lineTo(runeX + 8, runeY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      
+      // Magical fog overlay
+      ctx.save();
+      ctx.fillStyle = 'rgba(138, 43, 226, 0.1)';
+      for (let f = 0; f < 5; f++) {
+        const fogX = (f * 200 + timestamp / 30) % (cssWidth + 200) - 100;
+        const fogY = cssHeight - 100 + Math.sin(timestamp / 1000 + f) * 20;
+        
+        ctx.beginPath();
+        ctx.arc(fogX, fogY, 100, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      
+      break;
+    }
     default: ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, cssWidth, cssHeight); } drawBackgroundParticles(ctx, particlesRef.current, cssWidth, cssHeight); };
 
 const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, initialTime, playerLives, onAbortRequest, gameInstanceKey, destroyersData, playerData }) => {
@@ -4032,7 +4836,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   };
   const createKonfetti = (cssWidth, cssHeight) => { for (let i = 0; i < 150; i++) { const life = 120 + Math.random() * 120; particlesRef.current.push({  x: Math.random() * cssWidth, y: Math.random() * -cssHeight * 0.5, size: Math.random() * 10 + 5, speedX: (Math.random() - 0.5) * 5, speedY: Math.random() * 4 + 3, color: `hsl(${Math.random() * 360}, 100%, 65%)`, life: life, initialLife: life, rotation: Math.random() * 360, rotationSpeed: (Math.random() - 0.5) * 6, isKonfetti: true, opacity: 1, }); } };
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; backgroundParticlesRef.current = [];  let particleCount = 0; let particleType = ''; const cssWidth = canvas.clientWidth; const cssHeight = canvas.clientHeight; if(cssWidth === 0 || cssHeight === 0) return; if (level >= 1 && level <= 5) { particleCount = 15; particleType = 'distantLight'; } else if (level >= 6 && level <= 10) { particleCount = 20; particleType = 'dust'; } else if (level >= 11 && level <= 15) { particleCount = 40; particleType = 'snow'; } else if (level >= 16 && level <= 20) { particleCount = 35; particleType = 'rain'; } else if (level >= 21 && level <= 25) { particleCount = 25; particleType = 'steam'; } else if (level >= 26 && level <= TOTAL_LEVELS) { particleCount = 25; particleType = 'dust'; }  for (let i = 0; i < particleCount; i++) { let p = { x: Math.random() * cssWidth, y: Math.random() * cssHeight, size: 0, vx: 0, vy: 0, color: '', opacity: 0, life: 0, initialLife: 0, type: particleType }; const initialLifeBase = 150;  if (particleType === 'distantLight') { const roadY = cssHeight * (0.6 + Math.random() * 0.15); const life = Math.random()*200 + initialLifeBase + 100; p = {...p, x: Math.random() * cssWidth, y: roadY, size: Math.random() * 1.5 + 0.5, vx: (Math.random() -0.5) * 0.05, vy: 0, color: ['#FFFFE0', '#FFDAB9', '#FFFACD'][Math.floor(Math.random()*3)], opacity: Math.random()*0.2 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'snow') { const life = Math.random()*150 + initialLifeBase; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: Math.random() * 0.2 + 0.05, color: 'rgba(255,255,255,0.7)', opacity: Math.random()*0.4 + 0.3, life: life, initialLife: life}; }  else if (particleType === 'rain') { const life = Math.random()*80 + initialLifeBase/2; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 0.8 + 0.3, vx: -0.1 - Math.random()*0.1, vy: Math.random() * 1.0 + 0.8, color: 'rgba(173,200,230,0.4)', opacity: Math.random()*0.3+0.4, life: life, initialLife: life}; }  else if (particleType === 'dust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 2.5 + 0.5, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.03, color: 'rgba(188, 170, 164, 0.2)', opacity: Math.random()*0.15 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'steam') { const life = Math.random()*100 + initialLifeBase/1.5; p = {...p, x: Math.random() * cssWidth, y: cssHeight + Math.random()*15, size: Math.random() * 12 + 8, vx: (Math.random() - 0.5) * 0.05, vy: -(Math.random() * 0.1 + 0.03), color: 'rgba(200,200,200,0.1)', opacity: Math.random()*0.05 + 0.02, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; backgroundParticlesRef.current = [];  let particleCount = 0; let particleType = ''; const cssWidth = canvas.clientWidth; const cssHeight = canvas.clientHeight; if(cssWidth === 0 || cssHeight === 0) return; if (level >= 1 && level <= 5) { particleCount = 15; particleType = 'distantLight'; } else if (level >= 6 && level <= 10) { particleCount = 20; particleType = 'dust'; } else if (level >= 11 && level <= 15) { particleCount = 40; particleType = 'snow'; } else if (level >= 16 && level <= 20) { particleCount = 35; particleType = 'rain'; } else if (level >= 21 && level <= 25) { particleCount = 25; particleType = 'steam'; } else if (level >= 26 && level <= 30) { particleCount = 25; particleType = 'dust'; } else if (level >= 31 && level <= 35) { particleCount = 30; particleType = 'ash'; } else if (level >= 36 && level <= 40) { particleCount = 20; particleType = 'seafoam'; } else if (level >= 41 && level <= 45) { particleCount = 35; particleType = 'stardust'; } else if (level >= 46 && level <= 50) { particleCount = 30; particleType = 'sparkles'; }  for (let i = 0; i < particleCount; i++) { let p = { x: Math.random() * cssWidth, y: Math.random() * cssHeight, size: 0, vx: 0, vy: 0, color: '', opacity: 0, life: 0, initialLife: 0, type: particleType }; const initialLifeBase = 150;  if (particleType === 'distantLight') { const roadY = cssHeight * (0.6 + Math.random() * 0.15); const life = Math.random()*200 + initialLifeBase + 100; p = {...p, x: Math.random() * cssWidth, y: roadY, size: Math.random() * 1.5 + 0.5, vx: (Math.random() -0.5) * 0.05, vy: 0, color: ['#FFFFE0', '#FFDAB9', '#FFFACD'][Math.floor(Math.random()*3)], opacity: Math.random()*0.2 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'snow') { const life = Math.random()*150 + initialLifeBase; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: Math.random() * 0.2 + 0.05, color: 'rgba(255,255,255,0.7)', opacity: Math.random()*0.4 + 0.3, life: life, initialLife: life}; }  else if (particleType === 'rain') { const life = Math.random()*80 + initialLifeBase/2; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 0.8 + 0.3, vx: -0.1 - Math.random()*0.1, vy: Math.random() * 1.0 + 0.8, color: 'rgba(173,200,230,0.4)', opacity: Math.random()*0.3+0.4, life: life, initialLife: life}; }  else if (particleType === 'dust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 2.5 + 0.5, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.03, color: 'rgba(188, 170, 164, 0.2)', opacity: Math.random()*0.15 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'steam') { const life = Math.random()*100 + initialLifeBase/1.5; p = {...p, x: Math.random() * cssWidth, y: cssHeight + Math.random()*15, size: Math.random() * 12 + 8, vx: (Math.random() - 0.5) * 0.05, vy: -(Math.random() * 0.1 + 0.03), color: 'rgba(200,200,200,0.1)', opacity: Math.random()*0.05 + 0.02, life: life, initialLife: life}; } else if (particleType === 'ash') { const life = Math.random()*150 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: -(Math.random() * 0.15 + 0.05), color: 'rgba(80, 80, 80, 0.6)', opacity: Math.random()*0.3 + 0.3, life: life, initialLife: life}; } else if (particleType === 'seafoam') { const life = Math.random()*120 + initialLifeBase; p = {...p, x: Math.random() * cssWidth, y: cssHeight * (0.7 + Math.random() * 0.2), size: Math.random() * 3 + 2, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.1, color: 'rgba(255, 255, 255, 0.8)', opacity: Math.random()*0.4 + 0.4, life: life, initialLife: life}; } else if (particleType === 'stardust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.05, color: ['#FFFFFF', '#87CEEB', '#FFD700', '#FF69B4'][Math.floor(Math.random()*4)], opacity: Math.random()*0.5 + 0.3, life: life, initialLife: life}; } else if (particleType === 'sparkles') { const life = Math.random()*100 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.15, color: ['#FFFFFF', '#FFD700', '#87CEEB', '#9370DB'][Math.floor(Math.random()*4)], opacity: Math.random()*0.6 + 0.4, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
 
   const setupCanvasAndPlayer = useCallback((isNewGameInstance = false) => {
     const canvas = canvasRef.current; if (!canvas) return;
@@ -6750,6 +7554,33 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       borderClass: "border-orange-500",
       icon: "🔥",
       gradient: "from-orange-500/20 to-red-800/20"
+    },
+    { 
+      name: "coastalParadise", 
+      levels: [36, 37, 38, 39, 40], 
+      color: "teal", 
+      bgClass: "from-teal-400 to-blue-600",
+      borderClass: "border-teal-400",
+      icon: "🏖️",
+      gradient: "from-teal-400/20 to-blue-600/20"
+    },
+    { 
+      name: "cosmicNebula", 
+      levels: [41, 42, 43, 44, 45], 
+      color: "indigo", 
+      bgClass: "from-indigo-600 to-purple-900",
+      borderClass: "border-indigo-400",
+      icon: "🌌",
+      gradient: "from-indigo-600/20 to-purple-900/20"
+    },
+    { 
+      name: "enchantedForest", 
+      levels: [46, 47, 48, 49, 50], 
+      color: "green", 
+      bgClass: "from-green-600 to-purple-700",
+      borderClass: "border-green-400",
+      icon: "🧚",
+      gradient: "from-green-600/20 to-purple-700/20"
     }
   ];
 
@@ -6780,7 +7611,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
             </div>
             <div className="text-right">
               <div className="text-3xl font-bold text-white">
-                {playerData.unlockedLevels.length}<span className="text-slate-400">/35</span>
+                {playerData.unlockedLevels.length}<span className="text-slate-400">/50</span>
               </div>
               <div className="text-slate-300 text-sm">{t('levelSelect.levelsCompleted')}</div>
             </div>
@@ -6788,7 +7619,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
           <div className="w-full bg-slate-700/50 rounded-full h-4 overflow-hidden">
             <div 
               className="bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-500 h-4 rounded-full transition-all duration-1000 ease-out shadow-lg"
-              style={{ width: (playerData.unlockedLevels.length / 35) * 100 + '%' }}
+              style={{ width: (playerData.unlockedLevels.length / 50) * 100 + '%' }}
             />
           </div>
         </div>
@@ -6835,7 +7666,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
         <div className="max-w-6xl mx-auto space-y-8">
           {LEVEL_THEMES.map((theme) => {
-            const themeLevels = theme.levels.filter(level => level <= 35);
+            const themeLevels = theme.levels.filter(level => level <= TOTAL_LEVELS);
             const themeUnlocked = themeLevels.some(level => playerData.unlockedLevels.includes(level));
             
             return (
