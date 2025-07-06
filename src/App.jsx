@@ -1166,6 +1166,22 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           // Dynamic time of day based on level (6-10)
           const timePhase = (level - 6) / 4; // 0 to 1 from level 6 to 10
           
+          // Helper function for color interpolation - must be defined before use
+          function lerpColor(color1, color2, t) {
+            const r1 = parseInt(color1.slice(1, 3), 16);
+            const g1 = parseInt(color1.slice(3, 5), 16);
+            const b1 = parseInt(color1.slice(5, 7), 16);
+            const r2 = parseInt(color2.slice(1, 3), 16);
+            const g2 = parseInt(color2.slice(3, 5), 16);
+            const b2 = parseInt(color2.slice(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * t);
+            const g = Math.round(g1 + (g2 - g1) * t);
+            const b = Math.round(b1 + (b2 - b1) * t);
+            
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+          }
+          
           // Sky gradient transitions from dawn to noon to dusk to night
           const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
           
@@ -1205,22 +1221,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
           ctx.fillStyle = baseGrad;
           ctx.fillRect(0, 0, width, height);
-          
-          // Helper function for color interpolation
-          function lerpColor(color1, color2, t) {
-            const r1 = parseInt(color1.slice(1, 3), 16);
-            const g1 = parseInt(color1.slice(3, 5), 16);
-            const b1 = parseInt(color1.slice(5, 7), 16);
-            const r2 = parseInt(color2.slice(1, 3), 16);
-            const g2 = parseInt(color2.slice(3, 5), 16);
-            const b2 = parseInt(color2.slice(5, 7), 16);
-            
-            const r = Math.round(r1 + (r2 - r1) * t);
-            const g = Math.round(g1 + (g2 - g1) * t);
-            const b = Math.round(b1 + (b2 - b1) * t);
-            
-            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-          }
           
           // SKY AREA
           if (skyHeight > 0) {
