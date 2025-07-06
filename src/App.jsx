@@ -836,7 +836,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.fillRect(starX, starY, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5);
         }
         
-        // Simple city skyline
+        // Enhanced city skyline with animated billboards
         for (let i = 0; i < 20; i++) {
           const buildingX = ((i * 60 + timestamp / 1000) % (cssWidth + 100)) - 50;
           const buildingH = 30 + (i * 31) % 50;
@@ -858,7 +858,61 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               }
             }
           }
+          
+          // Animated billboard on some buildings
+          if (i % 5 === 0 && buildingW > 25) {
+            ctx.save();
+            // Billboard frame
+            const billboardY = buildingY - 15;
+            ctx.fillStyle = '#222222';
+            ctx.fillRect(buildingX - 5, billboardY, buildingW + 10, 12);
+            
+            // Animated text on billboard
+            ctx.fillStyle = '#00FF00';
+            ctx.font = 'bold 8px Arial';
+            ctx.textAlign = 'center';
+            const messages = ['SCORE: ' + scoreRef.current, 'LEVEL ' + level, 'CARS: ' + carsDestroyedRef.current];
+            const messageIndex = Math.floor(timestamp / 2000) % messages.length;
+            ctx.fillText(messages[messageIndex], buildingX + buildingW/2, billboardY + 9);
+            ctx.restore();
+          }
         }
+        
+        // Helicopter with searchlight
+        const heliX = (timestamp / 30) % (cssWidth + 200) - 100;
+        const heliY = skyHeight * 0.5 + Math.sin(timestamp / 1000) * 20;
+        
+        ctx.save();
+        // Helicopter body
+        ctx.fillStyle = '#1a1a1a';
+        ctx.fillRect(heliX - 20, heliY - 10, 40, 15);
+        
+        // Rotor blur
+        ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(heliX, heliY - 12, 25, 0, Math.PI * 2);
+        ctx.stroke();
+        
+        // Searchlight
+        const searchlightAngle = Math.sin(timestamp / 800) * 0.5;
+        const searchlightGrad = ctx.createLinearGradient(
+          heliX, heliY + 5,
+          heliX + Math.sin(searchlightAngle) * 150, 
+          cssHeight
+        );
+        searchlightGrad.addColorStop(0, 'rgba(255, 255, 200, 0.8)');
+        searchlightGrad.addColorStop(1, 'rgba(255, 255, 200, 0.1)');
+        
+        ctx.fillStyle = searchlightGrad;
+        ctx.beginPath();
+        ctx.moveTo(heliX - 5, heliY + 5);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle - 0.3) * 150, cssHeight);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle + 0.3) * 150, cssHeight);
+        ctx.lineTo(heliX + 5, heliY + 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
       
       // BETWEEN ROADS AREA
@@ -986,7 +1040,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
       // BOTTOM AREA (below player)
       if (bottomAreaY < cssHeight - touchControlsHeight) {
-        // Sidewalk
+        // Sidewalk with rain effect
         const sidewalkGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 40);
         sidewalkGrad.addColorStop(0, '#4a4a4a');
         sidewalkGrad.addColorStop(0.5, '#5a5a5a');
@@ -1002,6 +1056,27 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.moveTo(i, bottomAreaY);
           ctx.lineTo(i, bottomAreaY + 40);
           ctx.stroke();
+        }
+        
+        // Rain puddles with reflections
+        for (let p = 0; p < 5; p++) {
+          const puddleX = (p * 200 + 50) % cssWidth;
+          const puddleY = bottomAreaY + 20;
+          const puddleWidth = 40 + Math.sin(p * 2) * 20;
+          
+          ctx.save();
+          // Puddle
+          ctx.fillStyle = 'rgba(100, 150, 200, 0.4)';
+          ctx.beginPath();
+          ctx.ellipse(puddleX, puddleY, puddleWidth, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Reflection shimmer
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.beginPath();
+          ctx.ellipse(puddleX - puddleWidth/3, puddleY, 10, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
         
         // Fire hydrants
@@ -1088,6 +1163,25 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       baseGrad.addColorStop(1, '#4a1a5a');
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // Dynamic sandstorm intensity overlay
+      const sandstormIntensity = Math.sin(timestamp / 8000) * 0.3 + 0.2; // Varies between 0.2 and 0.5
+      ctx.save();
+      ctx.fillStyle = `rgba(210, 180, 140, ${sandstormIntensity})`;
+      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // Sandstorm particles for additional atmosphere
+      for (let i = 0; i < 50; i++) {
+        const particleX = (i * 50 + timestamp / 10) % (cssWidth + 100) - 50;
+        const particleY = Math.random() * cssHeight;
+        const particleSize = Math.random() * 3 + 1;
+        
+        ctx.fillStyle = `rgba(188, 170, 164, ${0.2 + Math.random() * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
       
       // SKY AREA
       if (skyHeight > 0) {
@@ -1179,6 +1273,36 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.fill();
           ctx.restore();
         }
+        
+        // Mirage effects - shimmering heat waves
+        ctx.save();
+        for (let m = 0; m < 3; m++) {
+          const mirageX = cssWidth * (0.2 + m * 0.3);
+          const mirageY = skyHeight * 0.8;
+          const mirageWidth = 150;
+          const mirageHeight = 40;
+          
+          // Heat wave distortion
+          ctx.globalAlpha = 0.1 + Math.sin(timestamp / 1000 + m) * 0.05;
+          const mirageGrad = ctx.createLinearGradient(mirageX, mirageY, mirageX, mirageY + mirageHeight);
+          mirageGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          mirageGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.3)');
+          mirageGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = mirageGrad;
+          
+          // Wavy mirage shape
+          ctx.beginPath();
+          ctx.moveTo(mirageX - mirageWidth/2, mirageY);
+          for (let x = 0; x <= mirageWidth; x += 10) {
+            const waveY = mirageY + Math.sin((x + timestamp / 200) / 20) * 5;
+            ctx.lineTo(mirageX - mirageWidth/2 + x, waveY);
+          }
+          ctx.lineTo(mirageX + mirageWidth/2, mirageY + mirageHeight);
+          ctx.lineTo(mirageX - mirageWidth/2, mirageY + mirageHeight);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
       }
       
       // BETWEEN ROADS AREA
@@ -1254,28 +1378,48 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.restore();
             }
             
-            // Clear tumbleweeds (static, not rolling)
-            for (let t = 0; t < 2; t++) {
-              const weedX = (t * 700 + i * 350) % cssWidth;
+            // Dynamic rolling tumbleweeds
+            for (let t = 0; t < 3; t++) {
+              const weedBaseX = (t * 700 + timestamp / 15) % (cssWidth + 200) - 100;
               const weedY = gapStart + gapHeight * 0.7;
+              const rotation = (timestamp / 100 + t * 2) % (Math.PI * 2);
+              const bobAmount = Math.sin(timestamp / 200 + t) * 3;
               
               ctx.save();
+              ctx.translate(weedBaseX, weedY + bobAmount);
+              ctx.rotate(rotation);
+              
               ctx.fillStyle = '#D2B48C';
               ctx.strokeStyle = '#8B7355';
               ctx.lineWidth = 1;
               
-              // Simple circular tumbleweed
+              // Tumbleweed with more detailed texture
               ctx.beginPath();
-              ctx.arc(weedX, weedY, 20, 0, Math.PI * 2);
+              ctx.arc(0, 0, 20, 0, Math.PI * 2);
               ctx.fill();
               
-              // Tumbleweed texture
-              for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 6) {
+              // Radial tumbleweed texture
+              for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
                 ctx.beginPath();
-                ctx.moveTo(weedX + Math.cos(angle) * 10, weedY + Math.sin(angle) * 10);
-                ctx.lineTo(weedX + Math.cos(angle) * 20, weedY + Math.sin(angle) * 20);
+                ctx.moveTo(Math.cos(angle) * 5, Math.sin(angle) * 5);
+                ctx.lineTo(Math.cos(angle) * 20, Math.sin(angle) * 20);
+                ctx.stroke();
+                
+                // Cross branches
+                const crossAngle = angle + Math.PI / 16;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(crossAngle) * 10, Math.sin(crossAngle) * 10);
+                ctx.lineTo(Math.cos(crossAngle + Math.PI) * 10, Math.sin(crossAngle + Math.PI) * 10);
                 ctx.stroke();
               }
+              
+              // Shadow
+              ctx.restore();
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+              ctx.beginPath();
+              ctx.ellipse(weedBaseX, weedY + 20, 25, 8, 0, 0, Math.PI * 2);
+              ctx.fill();
               ctx.restore();
             }
             
@@ -1371,6 +1515,40 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         sandGrad.addColorStop(1, '#BC9A6A');
         ctx.fillStyle = sandGrad;
         ctx.fillRect(0, bottomAreaY, cssWidth, 50);
+        
+        // Dynamic shifting sand dunes
+        ctx.save();
+        for (let d = 0; d < 4; d++) {
+          const duneX = (d * 300 + timestamp / 50) % cssWidth;
+          const duneWidth = 150 + Math.sin(timestamp / 3000 + d) * 30;
+          const duneHeight = 30 + Math.sin(timestamp / 2000 + d * 2) * 10;
+          const duneY = bottomAreaY + 10;
+          
+          // Dune gradient
+          const duneGrad = ctx.createRadialGradient(duneX, duneY, 0, duneX, duneY, duneWidth / 2);
+          duneGrad.addColorStop(0, '#F4E4C1');
+          duneGrad.addColorStop(0.5, '#DEB887');
+          duneGrad.addColorStop(1, '#D2B48C');
+          ctx.fillStyle = duneGrad;
+          
+          // Draw dune shape
+          ctx.beginPath();
+          ctx.moveTo(duneX - duneWidth/2, duneY + duneHeight);
+          ctx.quadraticCurveTo(duneX, duneY - duneHeight/2, duneX + duneWidth/2, duneY + duneHeight);
+          ctx.lineTo(duneX + duneWidth/2, duneY + duneHeight);
+          ctx.lineTo(duneX - duneWidth/2, duneY + duneHeight);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Dune ridge highlight
+          ctx.strokeStyle = 'rgba(255, 228, 196, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(duneX - duneWidth/2, duneY + duneHeight);
+          ctx.quadraticCurveTo(duneX, duneY - duneHeight/2, duneX + duneWidth/2, duneY + duneHeight);
+          ctx.stroke();
+        }
+        ctx.restore();
         
         // Sand texture
         ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
@@ -1481,6 +1659,52 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
       
+      // Dynamic blizzard visibility effect
+      const blizzardIntensity = (Math.sin(timestamp / 12000) + 1) * 0.3; // Varies from 0 to 0.6
+      
+      if (blizzardIntensity > 0.1) {
+        ctx.save();
+        // White-out effect
+        ctx.fillStyle = `rgba(240, 248, 255, ${blizzardIntensity})`;
+        ctx.fillRect(0, 0, cssWidth, cssHeight);
+        
+        // Heavy snow particles
+        for (let s = 0; s < 100 * blizzardIntensity; s++) {
+          const snowX = (s * 30 + timestamp / 5) % (cssWidth + 50) - 25;
+          const snowY = (s * 20 + timestamp / 10) % (cssHeight + 50) - 25;
+          const snowSize = 3 + Math.random() * 5;
+          const drift = Math.sin((snowY + timestamp) / 100) * 20;
+          
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + Math.random() * 0.4})`;
+          ctx.beginPath();
+          ctx.arc(snowX + drift, snowY, snowSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        // Wind streaks
+        ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
+        ctx.lineWidth = 2;
+        for (let w = 0; w < 20; w++) {
+          const streakY = Math.random() * cssHeight;
+          const streakLength = 50 + Math.random() * 100;
+          
+          ctx.beginPath();
+          ctx.moveTo(0, streakY);
+          ctx.lineTo(streakLength, streakY + (Math.random() - 0.5) * 20);
+          ctx.stroke();
+        }
+        
+        // Visibility warning
+        if (blizzardIntensity > 0.4) {
+          ctx.fillStyle = 'rgba(255, 100, 100, 0.8)';
+          ctx.font = 'bold 20px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠ REDUCED VISIBILITY ⚠', cssWidth / 2, 30);
+        }
+        
+        ctx.restore();
+      }
+      
       // SKY AREA
       if (skyHeight > 0) {
       
@@ -1573,6 +1797,64 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+        
+        // Avalanche warnings and falling ice chunks
+        const avalancheActive = Math.sin(timestamp / 10000) > 0.7; // Periodic avalanche events
+        
+        if (avalancheActive) {
+          // Warning sign
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 0, 0, 0.8)';
+          ctx.font = 'bold 24px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠ AVALANCHE WARNING ⚠', cssWidth / 2, skyHeight * 0.9);
+          
+          // Flashing border
+          const flashAlpha = 0.3 + Math.sin(timestamp / 100) * 0.3;
+          ctx.strokeStyle = `rgba(255, 0, 0, ${flashAlpha})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(5, 5, cssWidth - 10, skyHeight - 10);
+          ctx.restore();
+          
+          // Falling ice chunks from mountains
+          for (let i = 0; i < 8; i++) {
+            const chunkX = Math.random() * cssWidth;
+            const chunkY = (timestamp / 20 + i * 100) % (cssHeight + 100) - 50;
+            const chunkSize = 10 + Math.random() * 20;
+            const rotation = (timestamp / 100 + i) % (Math.PI * 2);
+            
+            ctx.save();
+            ctx.translate(chunkX, chunkY);
+            ctx.rotate(rotation);
+            
+            // Ice chunk with gradient
+            const iceGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, chunkSize);
+            iceGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+            iceGrad.addColorStop(0.5, 'rgba(200, 230, 255, 0.8)');
+            iceGrad.addColorStop(1, 'rgba(150, 200, 255, 0.6)');
+            ctx.fillStyle = iceGrad;
+            
+            // Irregular ice shape
+            ctx.beginPath();
+            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+              const radius = chunkSize * (0.7 + Math.random() * 0.3);
+              const x = Math.cos(angle) * radius;
+              const y = Math.sin(angle) * radius;
+              if (angle === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            
+            // Ice shine
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.beginPath();
+            ctx.arc(-chunkSize/3, -chunkSize/3, chunkSize/4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+          }
+        }
       }
       
       // BETWEEN ROADS AREA
@@ -1820,6 +2102,58 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.fill();
               ctx.restore();
             }
+            
+            // Dynamic icicles that drip and reform
+            for (let ic = 0; ic < 6; ic++) {
+              const icicleX = (ic * 200 + i * 100) % cssWidth;
+              const icicleBaseY = gapStart + 10;
+              const icicleLength = 20 + Math.sin(timestamp / 2000 + ic) * 10;
+              const dripPhase = (timestamp / 1000 + ic * 2) % 10;
+              
+              ctx.save();
+              // Main icicle
+              const icicleGrad = ctx.createLinearGradient(icicleX, icicleBaseY, icicleX, icicleBaseY + icicleLength);
+              icicleGrad.addColorStop(0, 'rgba(200, 230, 255, 0.9)');
+              icicleGrad.addColorStop(0.5, 'rgba(150, 200, 255, 0.8)');
+              icicleGrad.addColorStop(1, 'rgba(100, 150, 200, 0.6)');
+              ctx.fillStyle = icicleGrad;
+              
+              ctx.beginPath();
+              ctx.moveTo(icicleX - 5, icicleBaseY);
+              ctx.quadraticCurveTo(icicleX - 3, icicleBaseY + icicleLength * 0.7, icicleX, icicleBaseY + icicleLength);
+              ctx.quadraticCurveTo(icicleX + 3, icicleBaseY + icicleLength * 0.7, icicleX + 5, icicleBaseY);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Ice shine
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+              ctx.beginPath();
+              ctx.moveTo(icicleX - 2, icicleBaseY + 5);
+              ctx.lineTo(icicleX - 1, icicleBaseY + icicleLength * 0.6);
+              ctx.lineTo(icicleX + 1, icicleBaseY + icicleLength * 0.6);
+              ctx.lineTo(icicleX, icicleBaseY + 5);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Dripping water drop
+              if (dripPhase < 5) {
+                const dropY = icicleBaseY + icicleLength + dripPhase * 10;
+                ctx.fillStyle = 'rgba(100, 150, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(icicleX, dropY, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Water drop tail
+                ctx.beginPath();
+                ctx.moveTo(icicleX, dropY - 2);
+                ctx.lineTo(icicleX - 1, dropY - 4);
+                ctx.lineTo(icicleX + 1, dropY - 4);
+                ctx.closePath();
+                ctx.fill();
+              }
+              
+              ctx.restore();
+            }
           }
         }
       }
@@ -1965,6 +2299,74 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.ellipse(footX + 15, footY + 5, 8, 4, -Math.PI / 6, 0, Math.PI * 2);
           ctx.fill();
         }
+        
+        // Frozen lake section with reflections
+        const lakeY = bottomAreaY + 50;
+        const lakeHeight = 30;
+        
+        if (lakeY < cssHeight) {
+          ctx.save();
+          // Frozen lake surface
+          const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeHeight);
+          lakeGrad.addColorStop(0, 'rgba(150, 200, 255, 0.8)');
+          lakeGrad.addColorStop(0.5, 'rgba(180, 220, 255, 0.6)');
+          lakeGrad.addColorStop(1, 'rgba(200, 230, 255, 0.4)');
+          ctx.fillStyle = lakeGrad;
+          ctx.fillRect(0, lakeY, cssWidth, lakeHeight);
+          
+          // Ice cracks
+          ctx.strokeStyle = 'rgba(100, 150, 200, 0.3)';
+          ctx.lineWidth = 1;
+          for (let c = 0; c < 5; c++) {
+            const crackX1 = Math.random() * cssWidth;
+            const crackX2 = crackX1 + (Math.random() - 0.5) * 100;
+            const crackY1 = lakeY + Math.random() * lakeHeight;
+            const crackY2 = lakeY + Math.random() * lakeHeight;
+            
+            ctx.beginPath();
+            ctx.moveTo(crackX1, crackY1);
+            ctx.lineTo(crackX2, crackY2);
+            ctx.stroke();
+          }
+          
+          // Vehicle reflections on ice
+          vehiclesRef.current.forEach((vehicle, idx) => {
+            // Only reflect vehicles that are close enough to the lake
+            if (vehicle.y > cssHeight * 0.5 && vehicle.y < lakeY - 50) {
+              const reflectionY = lakeY + (lakeY - vehicle.y) * 0.1;
+              const reflectionOpacity = 0.3 - (Math.abs(vehicle.y - lakeY) / 200) * 0.2;
+              
+              if (reflectionOpacity > 0) {
+                ctx.save();
+                ctx.globalAlpha = reflectionOpacity;
+                
+                // Flip and distort reflection
+                ctx.translate(vehicle.x + vehicle.width/2, reflectionY);
+                ctx.scale(1, -0.4);
+                
+                // Simplified vehicle shape
+                const reflectionGrad = ctx.createLinearGradient(0, 0, 0, vehicle.height);
+                reflectionGrad.addColorStop(0, 'rgba(100, 150, 200, 0.5)');
+                reflectionGrad.addColorStop(1, 'rgba(150, 200, 255, 0.2)');
+                ctx.fillStyle = reflectionGrad;
+                
+                ctx.fillRect(-vehicle.width/2, 0, vehicle.width, vehicle.height * 0.5);
+                
+                // Add ripple effect
+                const ripplePhase = (timestamp / 500 + idx) % (Math.PI * 2);
+                ctx.strokeStyle = 'rgba(200, 230, 255, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(0, vehicle.height * 0.25, 20 + Math.sin(ripplePhase) * 10, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.restore();
+              }
+            }
+          });
+          
+          ctx.restore();
+        }
       }
       break; 
     }
@@ -1977,6 +2379,35 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       cyberGrad.addColorStop(1, '#4d0080');
       ctx.fillStyle = cyberGrad;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
+      
+      // Dynamic rain effect with neon reflections
+      const rainIntensity = (Math.sin(timestamp / 15000) + 1) * 0.5; // Varies between 0 and 1
+      if (rainIntensity > 0.2) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(150, 200, 255, ${0.3 * rainIntensity})`;
+        ctx.lineWidth = 1;
+        
+        // Rain drops
+        for (let r = 0; r < 50 * rainIntensity; r++) {
+          const rainX = (r * 30 + timestamp / 2) % (cssWidth + 20) - 10;
+          const rainY = (r * 25 + timestamp) % (cssHeight + 100) - 50;
+          const rainLength = 15 + Math.random() * 10;
+          
+          ctx.beginPath();
+          ctx.moveTo(rainX, rainY);
+          ctx.lineTo(rainX - 2, rainY + rainLength);
+          ctx.stroke();
+        }
+        
+        // Wet surface effect at bottom
+        const wetGrad = ctx.createLinearGradient(0, cssHeight - 100, 0, cssHeight);
+        wetGrad.addColorStop(0, 'rgba(100, 150, 200, 0)');
+        wetGrad.addColorStop(0.5, `rgba(100, 150, 200, ${0.1 * rainIntensity})`);
+        wetGrad.addColorStop(1, `rgba(150, 200, 255, ${0.2 * rainIntensity})`);
+        ctx.fillStyle = wetGrad;
+        ctx.fillRect(0, cssHeight - 100, cssWidth, 100);
+        ctx.restore();
+      }
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
@@ -2157,24 +2588,72 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         } 
       } 
       
-      // Flying vehicles in sky
-      for (let i = 0; i < 4; i++) {
-        const vehicleX = (i * 300 + timestamp / 300) % (cssWidth + 100) - 50;
-        const vehicleY = cssHeight * 0.1 + i * 30;
+      // Flying vehicles in organized sky lanes
+      for (let lane = 0; lane < 3; lane++) {
+        const laneY = cssHeight * (0.05 + lane * 0.08);
+        const laneSpeed = 200 + lane * 100; // Different speeds per lane
+        const laneDirection = lane % 2 === 0 ? 1 : -1; // Alternating directions
         
+        // Lane markers
         ctx.save();
-        ctx.fillStyle = 'rgba(180, 0, 180, 0.5)';
-        ctx.shadowColor = 'rgba(180, 0, 180, 0.5)';
-        ctx.shadowBlur = 6;
-        ctx.fillRect(vehicleX, vehicleY, 30, 8);
-        
-        // Vehicle lights
-        ctx.fillStyle = 'rgba(0, 160, 160, 0.6)';
+        ctx.strokeStyle = `rgba(0, 255, 255, 0.1)`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([20, 20]);
         ctx.beginPath();
-        ctx.arc(vehicleX - 5, vehicleY + 4, 3, 0, Math.PI * 2);
-        ctx.arc(vehicleX + 35, vehicleY + 4, 3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(0, laneY);
+        ctx.lineTo(cssWidth, laneY);
+        ctx.stroke();
+        ctx.setLineDash([]);
         ctx.restore();
+        
+        // Vehicles in this lane
+        for (let v = 0; v < 3; v++) {
+          const baseX = v * 400;
+          const vehicleX = laneDirection > 0 
+            ? (baseX + timestamp / laneSpeed) % (cssWidth + 100) - 50
+            : cssWidth - ((baseX + timestamp / laneSpeed) % (cssWidth + 100) - 50);
+          
+          ctx.save();
+          // Vehicle body with gradient
+          const vehicleGrad = ctx.createLinearGradient(vehicleX, laneY, vehicleX + 40, laneY);
+          vehicleGrad.addColorStop(0, 'rgba(180, 0, 180, 0.7)');
+          vehicleGrad.addColorStop(0.5, 'rgba(200, 50, 200, 0.8)');
+          vehicleGrad.addColorStop(1, 'rgba(180, 0, 180, 0.7)');
+          ctx.fillStyle = vehicleGrad;
+          ctx.shadowColor = '#FF00FF';
+          ctx.shadowBlur = 10;
+          
+          // Futuristic vehicle shape
+          ctx.beginPath();
+          ctx.moveTo(vehicleX, laneY + 4);
+          ctx.lineTo(vehicleX + 10, laneY);
+          ctx.lineTo(vehicleX + 35, laneY);
+          ctx.lineTo(vehicleX + 40, laneY + 4);
+          ctx.lineTo(vehicleX + 35, laneY + 8);
+          ctx.lineTo(vehicleX + 10, laneY + 8);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Thruster glow
+          ctx.fillStyle = '#00FFFF';
+          ctx.shadowColor = '#00FFFF';
+          ctx.shadowBlur = 15;
+          const thrusterX = laneDirection > 0 ? vehicleX - 5 : vehicleX + 40;
+          ctx.beginPath();
+          ctx.arc(thrusterX, laneY + 4, 4, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Headlights/taillights
+          ctx.shadowBlur = 0;
+          if (laneDirection > 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillRect(vehicleX + 35, laneY + 2, 3, 4);
+          } else {
+            ctx.fillStyle = 'rgba(255, 0, 0, 0.9)';
+            ctx.fillRect(vehicleX + 2, laneY + 2, 3, 4);
+          }
+          ctx.restore();
+        }
       }
       
       // BETWEEN ROADS AREA
@@ -2204,16 +2683,46 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.lineWidth = 2;
               ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
               
-              // Billboard content - cyberpunk ads
+              // Billboard content - dynamic game stats and ads
               ctx.fillStyle = 'rgba(0, 80, 120, 0.4)';
               ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
               
-              // Simple text/logo instead of scan lines
-              ctx.fillStyle = 'rgba(0, 200, 255, 0.7)';
-              ctx.font = 'bold 14px monospace';
+              // Dynamic content based on billboard index
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 200, 255, 0.8)';
+              ctx.font = 'bold 12px monospace';
               ctx.textAlign = 'center';
-              const adTexts = ['TECH', 'CYBER', 'NEON', 'DATA'];
-              ctx.fillText(adTexts[b % adTexts.length], billboardX + billboardW/2, billboardY + billboardH/2);
+              
+              if (b === 0) {
+                // Score display
+                ctx.fillText('SCORE', billboardX + billboardW/2, billboardY + billboardH/3);
+                ctx.font = 'bold 16px monospace';
+                ctx.fillStyle = '#00FF00';
+                ctx.fillText(scoreRef.current.toString(), billboardX + billboardW/2, billboardY + billboardH/2 + 5);
+              } else {
+                // Rotating cyber ads
+                const adIndex = Math.floor(timestamp / 3000) % 4;
+                const ads = [
+                  { text: 'CYBER', subtitle: 'ENHANCE' },
+                  { text: 'NEON', subtitle: 'DREAMS' },
+                  { text: 'DATA', subtitle: 'STREAM' },
+                  { text: 'TECH', subtitle: 'FUTURE' }
+                ];
+                ctx.fillText(ads[adIndex].text, billboardX + billboardW/2, billboardY + billboardH/3);
+                ctx.font = '10px monospace';
+                ctx.fillStyle = '#FF00FF';
+                ctx.fillText(ads[adIndex].subtitle, billboardX + billboardW/2, billboardY + 2*billboardH/3);
+              }
+              
+              // Animated scan line
+              const scanY = billboardY + 5 + ((timestamp / 50) % (billboardH - 10));
+              ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(billboardX + 5, scanY);
+              ctx.lineTo(billboardX + billboardW - 5, scanY);
+              ctx.stroke();
+              ctx.restore();
               
               ctx.restore();
             }
@@ -2379,6 +2888,97 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             }
           }
         }
+      }
+      
+      // Cyberpunk pedestrians with augmentations
+      if (bottomAreaY < cssHeight) {
+        for (let p = 0; p < 5; p++) {
+          const pedX = (p * 200 + timestamp / 100) % (cssWidth + 100) - 50;
+          const pedY = bottomAreaY - 40;
+          const walkPhase = Math.sin(timestamp / 200 + p) * 0.5;
+          
+          ctx.save();
+          // Pedestrian silhouette
+          ctx.fillStyle = 'rgba(20, 20, 30, 0.8)';
+          
+          // Body
+          ctx.fillRect(pedX - 5, pedY, 10, 25);
+          
+          // Head
+          ctx.beginPath();
+          ctx.arc(pedX, pedY - 5, 5, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Legs animation
+          ctx.strokeStyle = 'rgba(20, 20, 30, 0.8)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(pedX, pedY + 25);
+          ctx.lineTo(pedX - 3 + walkPhase * 3, pedY + 35);
+          ctx.moveTo(pedX, pedY + 25);
+          ctx.lineTo(pedX + 3 - walkPhase * 3, pedY + 35);
+          ctx.stroke();
+          
+          // Cybernetic augmentations
+          const augmentationType = p % 4;
+          ctx.shadowBlur = 10;
+          
+          switch(augmentationType) {
+            case 0: // Glowing eyes
+              ctx.fillStyle = '#00FFFF';
+              ctx.shadowColor = '#00FFFF';
+              ctx.beginPath();
+              ctx.arc(pedX - 2, pedY - 5, 1, 0, Math.PI * 2);
+              ctx.arc(pedX + 2, pedY - 5, 1, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+            case 1: // Neon arm
+              ctx.strokeStyle = '#FF00FF';
+              ctx.shadowColor = '#FF00FF';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(pedX + 5, pedY + 5);
+              ctx.lineTo(pedX + 8, pedY + 15);
+              ctx.stroke();
+              break;
+            case 2: // Head implant
+              ctx.fillStyle = '#00FF00';
+              ctx.shadowColor = '#00FF00';
+              ctx.fillRect(pedX + 3, pedY - 7, 3, 3);
+              break;
+            case 3: // Chest glow
+              ctx.fillStyle = '#FFFF00';
+              ctx.shadowColor = '#FFFF00';
+              ctx.beginPath();
+              ctx.arc(pedX, pedY + 10, 3, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+          }
+          
+          ctx.restore();
+        }
+      }
+      
+      // Neon reflections on wet ground (if raining)
+      if (rainIntensity > 0.2 && vehiclesRef.current.length > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.3 * rainIntensity;
+        
+        // Reflect neon lights from buildings
+        const neonColors = ['#FF00FF', '#00FFFF', '#FFFF00', '#00FF00'];
+        for (let n = 0; n < 8; n++) {
+          const reflectX = (n * 150) % cssWidth;
+          const reflectY = cssHeight - 20;
+          const reflectColor = neonColors[n % neonColors.length];
+          
+          const reflectGrad = ctx.createRadialGradient(reflectX, reflectY, 0, reflectX, reflectY, 40);
+          reflectGrad.addColorStop(0, reflectColor);
+          reflectGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = reflectGrad;
+          ctx.fillRect(reflectX - 40, reflectY - 40, 80, 80);
+        }
+        
+        ctx.restore();
       }
       
       break; 
@@ -4579,7 +5179,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       case 'timeWarp':
         // Slow all vehicles
         vehiclesRef.current.forEach(v => {
-          if (v.type !== 'bicycle' && !v.slowed) {
+          if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police' && !v.slowed) {
             v.originalSpeed = v.speed;
             v.speed *= 0.1; // 10% speed
             v.slowed = true;
@@ -4612,7 +5212,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         // Instantly destroy 5 vehicles
         let destroyed = 0;
         vehiclesRef.current = vehiclesRef.current.filter(v => {
-          if (destroyed < 5 && v.type !== 'bicycle') {
+          if (destroyed < 5 && v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
             createVehicleHitEffect(v.x + v.width / 2, v.y + v.height / 2, v.type);
             scoreRef.current += 50;
             carsDestroyedRef.current += 1;
@@ -4651,7 +5251,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       case 'absoluteZero': {
         // Freeze entire screen
         vehiclesRef.current.forEach(v => {
-          if (v.type !== 'bicycle') {
+          if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
             v.frozen = true;
             v.originalSpeed = v.originalSpeed || v.speed;
             v.speed = 0;
@@ -4671,7 +5271,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       case 'thunderGod': {
         // Strike all vehicles with lightning
         vehiclesRef.current = vehiclesRef.current.filter(v => {
-          if (v.type !== 'bicycle') {
+          if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
             // Create lightning effect
             projectilesRef.current.push({
               id: `thunder-${Date.now()}-${v.id}`,
@@ -4720,7 +5320,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         // Destroy all vehicles
         vehiclesRef.current.forEach(v => {
           createVehicleHitEffect(v.x + v.width / 2, v.y + v.height / 2, v.type);
-          if (v.type !== 'bicycle') {
+          if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
             scoreRef.current += 30;
             carsDestroyedRef.current += 1;
           } else {
@@ -4943,7 +5543,12 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             if (level >= 6) availableCarTypes.push('suv');
 
             vehicleTypeToSpawn = availableCarTypes[Math.floor(Math.random() * availableCarTypes.length)];
-            if (vehicleTypeToSpawn !== 'bicycle') carsSpawnedThisLevelRef.current++;
+            if (vehicleTypeToSpawn !== 'bicycle' && vehicleTypeToSpawn !== 'ambulance' && vehicleTypeToSpawn !== 'police') carsSpawnedThisLevelRef.current++;
+        }
+        
+        // Add emergency vehicles in City Lights theme (levels 1-5)
+        if (level >= 1 && level <= 5 && Math.random() < 0.15) {
+            vehicleTypeToSpawn = Math.random() < 0.5 ? 'ambulance' : 'police';
         }
 
         let vehicleWidth, vehicleHeight, vehicleColor, vehicleSpeedMultiplier;
@@ -4959,6 +5564,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             case 'truck': vehicleWidth = Math.round(75 * vehicleScale); vehicleHeight = Math.round(40 * vehicleScale); vehicleColor = `hsl(${randomHue}, 60%, 50%)`; vehicleSpeedMultiplier = 0.7; break;
             case 'bus': vehicleWidth = Math.round(90 * vehicleScale); vehicleHeight = Math.round(45 * vehicleScale); vehicleColor = `hsl(${randomHue}, 75%, 65%)`; vehicleSpeedMultiplier = 0.55; break;
             case 'convertible': vehicleWidth = Math.round(50 * vehicleScale); vehicleHeight = Math.round(26 * vehicleScale); vehicleColor = `hsl(${randomHue}, 80%, 60%)`; vehicleSpeedMultiplier = 1.1; break;
+            case 'ambulance': vehicleWidth = Math.round(70 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = '#FFFFFF'; vehicleSpeedMultiplier = 1.3; break;
+            case 'police': vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(30 * vehicleScale); vehicleColor = '#000080'; vehicleSpeedMultiplier = 1.4; break;
             default: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
         }
 
@@ -5350,7 +5957,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             let closestVehicle = null;
             let closestDist = Infinity;
             vehiclesRef.current.forEach(v => {
-              if (v.type !== 'bicycle' && v.y < p.y) {
+              if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police' && v.y < p.y) {
                 const dist = Math.sqrt(Math.pow(v.x + v.width/2 - p.x - p.width/2, 2) + Math.pow(v.y + v.height/2 - p.y - p.height/2, 2));
                 if (dist < closestDist) {
                   closestDist = dist;
@@ -5371,7 +5978,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         // Gravity effect on vehicles
         if (p.isGravity) {
           vehiclesRef.current.forEach(v => {
-            if (v.type !== 'bicycle') {
+            if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
               const dist = Math.sqrt(Math.pow(v.x + v.width/2 - p.x - p.width/2, 2) + Math.pow(v.y + v.height/2 - p.y - p.height/2, 2));
               if (dist < p.pullRadius) {
                 const pullX = (p.x + p.width/2 - v.x - v.width/2) * p.pullStrength;
@@ -5525,14 +6132,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                     }
                   }
                 }
-              } else if (vehicle.type === 'bicycle') { 
+              } else if (vehicle.type === 'bicycle' || vehicle.type === 'ambulance' || vehicle.type === 'police') { 
                 scoreRef.current -= 15; 
                 bikesHitRef.current += 1;
               }
               
               // Remove hit vehicle
               // Laser destroys cars even though it pierces
-              if (!p.isPiercing || vehicle.type === 'bicycle' || p.shape === 'laser') {
+              if (!p.isPiercing || vehicle.type === 'bicycle' || vehicle.type === 'ambulance' || vehicle.type === 'police' || p.shape === 'laser') {
                 if (vehiclesRef.current && i >= 0 && i < vehiclesRef.current.length) {
                   vehiclesRef.current.splice(i, 1);
                 }
@@ -5659,7 +6266,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           const blackHoleStrength = 0.15;
           
           vehiclesRef.current.forEach(v => {
-            if (v.type !== 'bicycle') {
+            if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
               const dist = Math.sqrt(Math.pow(v.x + v.width/2 - blackHoleX, 2) + Math.pow(v.y + v.height/2 - blackHoleY, 2));
               if (dist < blackHoleRadius && dist > 20) { // Don't pull if too close to center
                 const pullX = (blackHoleX - v.x - v.width/2) * blackHoleStrength * (1 - dist/blackHoleRadius);
@@ -6388,6 +6995,79 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 roofHeight = height * 0.25; roofY = y - roofHeight * 0.4; roofWidth = width * 0.65; roofX = x + (width - roofWidth) / 2;
                 ctx.fillStyle = roofColor; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
                 ctx.fillStyle = windowColor; ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.1, roofWidth * 0.8, roofHeight * 0.8);
+            } else if (type === 'ambulance') {
+                // Ambulance specific rendering
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Red cross symbol
+                ctx.fillStyle = '#FF0000';
+                const crossSize = Math.min(roofWidth, roofHeight) * 0.4;
+                const crossX = roofX + roofWidth/2;
+                const crossY = roofY + roofHeight/2;
+                ctx.fillRect(crossX - crossSize/2, crossY - crossSize/6, crossSize, crossSize/3);
+                ctx.fillRect(crossX - crossSize/6, crossY - crossSize/2, crossSize/3, crossSize);
+                
+                // Flashing lights
+                const flashPhase = Math.sin(timestamp / 100) > 0;
+                if (flashPhase) {
+                    ctx.shadowColor = '#FF0000';
+                    ctx.shadowBlur = 20;
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.2, roofY - 5, 5, 0, Math.PI * 2);
+                    ctx.arc(x + width * 0.8, roofY - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.5);
+                ctx.fillRect(roofX + roofWidth * 0.6, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.5);
+            } else if (type === 'police') {
+                // Police car specific rendering
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Police text
+                ctx.fillStyle = '#000080';
+                ctx.font = 'bold ' + (height * 0.2) + 'px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('POLICE', x + width/2, roofY + roofHeight/2 + height * 0.05);
+                
+                // Flashing lights (alternating red and blue)
+                const lightPhase = Math.floor(timestamp / 150) % 2;
+                ctx.shadowBlur = 20;
+                if (lightPhase === 0) {
+                    ctx.shadowColor = '#FF0000';
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.3, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowColor = '#0000FF';
+                    ctx.fillStyle = '#0000FF';
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.7, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.shadowColor = '#0000FF';
+                    ctx.fillStyle = '#0000FF';
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.3, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowColor = '#FF0000';
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.arc(x + width * 0.7, roofY - 5, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
             } else { // sedan, suv
                 if (type === 'suv') { roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; }
                 ctx.fillStyle = roofColor; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
@@ -6505,6 +7185,53 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         
         ctx.restore();
       });
+      
+      // Mirage vehicle ghosts for desert levels
+      if (level >= 6 && level <= 10) {
+        ctx.save();
+        // Create mirage ghosts of some vehicles
+        vehiclesRef.current.forEach((vehicle, idx) => {
+          // Only create mirages for some vehicles, not all
+          if (idx % 3 === 0 && vehicle.type !== 'bicycle' && vehicle.y < cssHeight * 0.6) {
+            const mirageOffset = Math.sin(timestamp / 1500 + idx) * 30;
+            const mirageY = vehicle.y - 50 - mirageOffset;
+            const mirageOpacity = 0.15 + Math.sin(timestamp / 2000 + idx * 2) * 0.1;
+            
+            ctx.save();
+            ctx.globalAlpha = mirageOpacity;
+            
+            // Apply heat wave distortion
+            ctx.translate(vehicle.x + vehicle.width/2, mirageY + vehicle.height/2);
+            ctx.scale(1, -0.8); // Inverted and slightly compressed
+            ctx.translate(-(vehicle.x + vehicle.width/2), -(mirageY + vehicle.height/2));
+            
+            // Draw simplified vehicle shape as mirage
+            const mirageGrad = ctx.createLinearGradient(vehicle.x, mirageY, vehicle.x, mirageY + vehicle.height);
+            mirageGrad.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+            mirageGrad.addColorStop(0.5, 'rgba(200, 200, 200, 0.2)');
+            mirageGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            ctx.fillStyle = mirageGrad;
+            ctx.fillRect(vehicle.x, mirageY, vehicle.width, vehicle.height);
+            
+            // Add shimmer effect
+            for (let s = 0; s < 3; s++) {
+              const shimmerX = vehicle.x + (s / 3) * vehicle.width;
+              const shimmerWave = Math.sin((shimmerX + timestamp / 100) / 20) * 3;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(shimmerX, mirageY + shimmerWave);
+              ctx.lineTo(shimmerX, mirageY + vehicle.height + shimmerWave);
+              ctx.stroke();
+            }
+            
+            ctx.restore();
+          }
+        });
+        ctx.restore();
+      }
+      
       // Add subtle projectile trails for some weapons
       projectilesRef.current.forEach(proj => {
         if ((proj.shape === 'line' || proj.shape === 'narrow_rect') && Math.random() < 0.5) {
