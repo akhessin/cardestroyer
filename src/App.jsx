@@ -1164,24 +1164,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
       
-      // Dynamic sandstorm intensity overlay
-      const sandstormIntensity = Math.sin(timestamp / 8000) * 0.3 + 0.2; // Varies between 0.2 and 0.5
-      ctx.save();
-      ctx.fillStyle = `rgba(210, 180, 140, ${sandstormIntensity})`;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      
-      // Sandstorm particles for additional atmosphere
-      for (let i = 0; i < 15; i++) {
-        const particleX = (i * 50 + timestamp / 10) % (cssWidth + 100) - 50;
-        const particleY = ((i * 137) % 100) / 100 * cssHeight; // Deterministic Y position
-        const particleSize = 1 + ((i * 7) % 3); // Deterministic size
-        
-        ctx.fillStyle = `rgba(188, 170, 164, ${0.2 + ((i * 13) % 30) / 100})`; // Deterministic opacity
-        ctx.beginPath();
-        ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
+      // Removed sandstorm overlay and particles for performance
       
       // SKY AREA
       if (skyHeight > 0) {
@@ -1211,17 +1194,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fill();
         ctx.restore();
         
-        // Dynamic sun rays
-        ctx.strokeStyle = 'rgba(255, 152, 0, 0.3)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 8; i++) {
-          const angle = (i / 8) * Math.PI * 2 + timestamp / 5000;
-          const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
-          ctx.beginPath();
-          ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
-          ctx.lineTo(sunX + Math.cos(angle) * rayLength, sunY + Math.sin(angle) * rayLength);
-          ctx.stroke();
-        }
+        // Removed dynamic sun rays for performance
         ctx.restore();
       
         // Desert clouds in sky
