@@ -871,7 +871,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             ctx.fillStyle = '#00FF00';
             ctx.font = 'bold 8px Arial';
             ctx.textAlign = 'center';
-            const messages = ['SCORE: ' + scoreRef.current, 'LEVEL ' + level, 'CARS: ' + carsDestroyedRef.current];
+            const messages = ['CAR DESTROYER', 'LEVEL ' + level, 'DRIVE SAFE'];
             const messageIndex = Math.floor(timestamp / 2000) % messages.length;
             ctx.fillText(messages[messageIndex], buildingX + buildingW/2, billboardY + 9);
             ctx.restore();
@@ -1171,7 +1171,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.fillRect(0, 0, cssWidth, cssHeight);
       
       // Sandstorm particles for additional atmosphere
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 15; i++) {
         const particleX = (i * 50 + timestamp / 10) % (cssWidth + 100) - 50;
         const particleY = Math.random() * cssHeight;
         const particleSize = Math.random() * 3 + 1;
@@ -1214,8 +1214,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Dynamic sun rays
         ctx.strokeStyle = 'rgba(255, 152, 0, 0.3)';
         ctx.lineWidth = 2;
-        for (let i = 0; i < 20; i++) {
-          const angle = (i / 20) * Math.PI * 2 + timestamp / 5000;
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2 + timestamp / 5000;
           const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
           ctx.beginPath();
           ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
@@ -1274,8 +1274,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.restore();
         }
         
-        // Mirage effects - shimmering heat waves
-        ctx.save();
+        // Mirage effects - disabled for performance
+        /* ctx.save();
         for (let m = 0; m < 3; m++) {
           const mirageX = cssWidth * (0.2 + m * 0.3);
           const mirageY = skyHeight * 0.8;
@@ -1302,7 +1302,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.closePath();
           ctx.fill();
         }
-        ctx.restore();
+        ctx.restore(); */
       }
       
       // BETWEEN ROADS AREA
@@ -1552,7 +1552,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Sand texture
         ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
-        for (let i = 0; i < 200; i++) {
+        for (let i = 0; i < 50; i++) {
           const sandX = Math.random() * cssWidth;
           const sandY = bottomAreaY + Math.random() * 50;
           ctx.beginPath();
@@ -1668,8 +1668,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle = `rgba(240, 248, 255, ${blizzardIntensity})`;
         ctx.fillRect(0, 0, cssWidth, cssHeight);
         
-        // Heavy snow particles
-        for (let s = 0; s < 100 * blizzardIntensity; s++) {
+        // Heavy snow particles (capped at 30 for performance)
+        for (let s = 0; s < Math.min(30, 100 * blizzardIntensity); s++) {
           const snowX = (s * 30 + timestamp / 5) % (cssWidth + 50) - 25;
           const snowY = (s * 20 + timestamp / 10) % (cssHeight + 50) - 25;
           const snowSize = 3 + Math.random() * 5;
@@ -1684,7 +1684,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Wind streaks
         ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
         ctx.lineWidth = 2;
-        for (let w = 0; w < 20; w++) {
+        for (let w = 0; w < 10; w++) {
           const streakY = Math.random() * cssHeight;
           const streakLength = 50 + Math.random() * 100;
           
@@ -1694,13 +1694,13 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.stroke();
         }
         
-        // Visibility warning
-        if (blizzardIntensity > 0.4) {
+        // Visibility warning - disabled for cleaner visuals
+        /* if (blizzardIntensity > 0.4) {
           ctx.fillStyle = 'rgba(255, 100, 100, 0.8)';
           ctx.font = 'bold 20px Arial';
           ctx.textAlign = 'center';
           ctx.fillText('⚠ REDUCED VISIBILITY ⚠', cssWidth / 2, 30);
-        }
+        } */
         
         ctx.restore();
       }
@@ -2698,7 +2698,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 ctx.fillText('SCORE', billboardX + billboardW/2, billboardY + billboardH/3);
                 ctx.font = 'bold 16px monospace';
                 ctx.fillStyle = '#00FF00';
-                ctx.fillText(scoreRef.current.toString(), billboardX + billboardW/2, billboardY + billboardH/2 + 5);
+                ctx.fillText('LEVEL ' + level, billboardX + billboardW/2, billboardY + billboardH/2 + 5);
               } else {
                 // Rotating cyber ads
                 const adIndex = Math.floor(timestamp / 3000) % 4;
