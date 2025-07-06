@@ -1211,7 +1211,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
             // Desert clouds in sky
             for (let i = 0; i < 6; i++) {
-              const cloudX = (i * 220 + timestamp / 1200) % (cssWidth + 200) - 100;
+              const cloudX = (i * 220 + timestamp / 1200) % (width + 200) - 100;
               const cloudY = skyHeight * (0.2 + i * 0.1);
               ctx.save();
               ctx.globalAlpha = 0.6;
@@ -1238,7 +1238,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             // Vultures circling
             for (let i = 0; i < 3; i++) {
               const angle = (timestamp / 3000 + i * Math.PI * 2 / 3) % (Math.PI * 2);
-              const vultureX = cssWidth * 0.3 + Math.cos(angle) * 80;
+              const vultureX = width * 0.3 + Math.cos(angle) * 80;
               const vultureY = skyHeight * 0.6 + Math.sin(angle) * 30;
               
               ctx.save();
@@ -2396,7 +2396,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
           // Static billboard silhouettes
           for (let i = 0; i < 3; i++) {
-            const adX = cssWidth * (0.1 + i * 0.4);
+            const adX = width * (0.1 + i * 0.4);
             const adY = height * 0.15;
             
             ctx.save();
