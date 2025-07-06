@@ -5,6 +5,39 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2025-07-06
+
+### Minor
+- Deploy version 1.2.84 to production
+- Add animated billboards and helicopter to night city background
+- Deploy version 1.2.84 to production
+- Add 15 new levels (36-50) with 3 immersive themes
+- Add automated deployment to both Firebase and GitHub
+- Fix name change functionality and add missing translations (v1.2.84)
+- Fix critical initialization error (v1.2.76)
+- Fix destroyer shop UI issues (v1.2.75)
+- Fix super skill progress tracking with real-time updates (v1.2.74)
+- Rebuild gameplay header with real-time updates (v1.2.73)
+- Fix hardcoded theme names in level selection (v1.2.72)
+- Add missing 'coins' translations to 6 language files
+- Clean up destroyer shop UI for better space utilization
+- Improve destroyer shop UI and add detailed descriptions
+- Update localization files and App.jsx
+- Major UI redesign for shop, leaderboard, and help pages (v1.2.71)
+- Fix Safari mobile intro animation and excessive re-renders (v1.2.70)
+- Fix Safari mobile intro and scroll issues
+- Fix Safari mobile scroll issues by preventing constant re-renders
+- Fix Safari mobile black screen and scrolling issues
+- Add Safari mobile debugging logs for black screen issue
+- fix: mobile Safari scrolling and width issues (v1.2.60)
+- feat: complete redesign of scrolling architecture (v1.2.59)
+- fix: critical scrolling issue on Destroyer page (v1.2.58)
+- fix: resolve scrolling issue on Destroyer/Shop page (v1.2.57)
+- fix: thoroughly resolve Safari intro animation issues (v1.2.56)
+- fix: resolve intro animation and text visibility issues (v1.2.55)
+- fix: version display and Safari intro animation completion
+- fix: Safari performance and scrolling issues
+
 ## [1.2.53] - 2025-07-04
 
 ### Patch
