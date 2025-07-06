@@ -782,14 +782,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
   
   switch (bgType) { 
     case 'urbanNight': { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient for entire scene
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#000428');
       baseGrad.addColorStop(0.3, '#004e92');
       baseGrad.addColorStop(0.7, '#1a2358');
       baseGrad.addColorStop(1, '#0a0a1a');
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
@@ -799,10 +803,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         skyGrad.addColorStop(0.5, '#000066');
         skyGrad.addColorStop(1, '#003366');
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, cssWidth, skyHeight);
+        ctx.fillRect(0, 0, width, skyHeight);
       
         // Simple moon
-        const moonX = cssWidth * 0.8 + Math.sin(timestamp / 50000) * 20;
+        const moonX = width * 0.8 + Math.sin(timestamp / 50000) * 20;
         const moonY = skyHeight * 0.3;
         const moonRadius = 30;
         
@@ -829,7 +833,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
         // Simple starfield
         for (let i = 0; i < 100; i++) {
-          const starX = (i * 97) % cssWidth;
+          const starX = (i * 97) % width;
           const starY = (i * 43) % skyHeight;
           const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
           ctx.fillStyle = 'rgba(255, 255, 255, ' + twinkle + ')';
@@ -838,7 +842,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Enhanced city skyline with animated billboards
         for (let i = 0; i < 20; i++) {
-          const buildingX = ((i * 60 + timestamp / 1000) % (cssWidth + 100)) - 50;
+          const buildingX = ((i * 60 + timestamp / 1000) % (width + 100)) - 50;
           const buildingH = 30 + (i * 31) % 50;
           const buildingW = 20 + (i * 17) % 20;
           const buildingY = skyHeight - buildingH;
@@ -879,7 +883,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Helicopter with searchlight
-        const heliX = (timestamp / 30) % (cssWidth + 200) - 100;
+        const heliX = (timestamp / 30) % (width + 200) - 100;
         const heliY = skyHeight * 0.5 + Math.sin(timestamp / 1000) * 20;
         
         ctx.save();
@@ -907,8 +911,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle = searchlightGrad;
         ctx.beginPath();
         ctx.moveTo(heliX - 5, heliY + 5);
-        ctx.lineTo(heliX + Math.sin(searchlightAngle - 0.3) * 150, cssHeight);
-        ctx.lineTo(heliX + Math.sin(searchlightAngle + 0.3) * 150, cssHeight);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle - 0.3) * 150, height);
+        ctx.lineTo(heliX + Math.sin(searchlightAngle + 0.3) * 150, height);
         ctx.lineTo(heliX + 5, heliY + 5);
         ctx.closePath();
         ctx.fill();
@@ -927,7 +931,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Clear, simple street lamps
             for (let l = 0; l < 3; l++) {
-              const lampX = (l * 500 + i * 250) % cssWidth;
+              const lampX = (l * 500 + i * 250) % width;
               const lampY = gapStart + gapHeight * 0.2;
               
               ctx.save();
@@ -954,7 +958,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Clear mailboxes
             for (let m = 0; m < 2; m++) {
-              const mailboxX = (m * 600 + i * 300) % cssWidth;
+              const mailboxX = (m * 600 + i * 300) % width;
               const mailboxY = gapStart + gapHeight * 0.5;
               
               ctx.save();
@@ -985,7 +989,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Clear newspaper stands
             for (let n = 0; n < 2; n++) {
-              const standX = (n * 700 + i * 350) % cssWidth;
+              const standX = (n * 700 + i * 350) % width;
               const standY = gapStart + gapHeight * 0.6;
               
               ctx.save();
@@ -1014,7 +1018,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Clear bike racks
             for (let b = 0; b < 2; b++) {
-              const rackX = (b * 500 + i * 250) % cssWidth;
+              const rackX = (b * 500 + i * 250) % width;
               const rackY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -1039,19 +1043,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
           
       // BOTTOM AREA (below player)
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
+      if (bottomAreaY < height - touchControlsHeight) {
         // Sidewalk with rain effect
         const sidewalkGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 40);
         sidewalkGrad.addColorStop(0, '#4a4a4a');
         sidewalkGrad.addColorStop(0.5, '#5a5a5a');
         sidewalkGrad.addColorStop(1, '#3a3a3a');
         ctx.fillStyle = sidewalkGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 40);
+        ctx.fillRect(0, bottomAreaY, width, 40);
         
         // Sidewalk texture lines
         ctx.strokeStyle = '#333333';
         ctx.lineWidth = 1;
-        for (let i = 0; i < cssWidth; i += 60) {
+        for (let i = 0; i < width; i += 60) {
           ctx.beginPath();
           ctx.moveTo(i, bottomAreaY);
           ctx.lineTo(i, bottomAreaY + 40);
@@ -1060,7 +1064,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Rain puddles with reflections
         for (let p = 0; p < 5; p++) {
-          const puddleX = (p * 200 + 50) % cssWidth;
+          const puddleX = (p * 200 + 50) % width;
           const puddleY = bottomAreaY + 20;
           const puddleWidth = 40 + Math.sin(p * 2) * 20;
           
@@ -1081,7 +1085,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Fire hydrants
         for (let i = 0; i < 4; i++) {
-          const hydrantX = (i * 300 + timestamp / 1000) % (cssWidth + 100) - 50;
+          const hydrantX = (i * 300 + timestamp / 1000) % (width + 100) - 50;
           const hydrantY = bottomAreaY + 15;
           
           // Hydrant body
@@ -1102,7 +1106,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Trash cans
         for (let i = 0; i < 3; i++) {
-          const trashX = (i * 400 + 200 + timestamp / 1200) % (cssWidth + 100) - 50;
+          const trashX = (i * 400 + 200 + timestamp / 1200) % (width + 100) - 50;
           const trashY = bottomAreaY + 10;
           
           // Can body
@@ -1127,7 +1131,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Parking meters
         for (let i = 0; i < 5; i++) {
-          const meterX = (i * 250 + 100 + timestamp / 900) % (cssWidth + 100) - 50;
+          const meterX = (i * 250 + 100 + timestamp / 900) % (width + 100) - 50;
           const meterY = bottomAreaY + 5;
           
           // Pole
@@ -1551,14 +1555,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           break; 
     }
     case 'snowyPass': { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base winter gradient
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#B8E6F5');
       baseGrad.addColorStop(0.4, '#D4E9F7');
       baseGrad.addColorStop(0.8, '#E8F4F8');
       baseGrad.addColorStop(1, '#F0F8FF');
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // Dynamic blizzard visibility effect
       const blizzardIntensity = (Math.sin(timestamp / 12000) + 1) * 0.3; // Varies from 0 to 0.6
@@ -1567,12 +1575,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.save();
         // White-out effect
         ctx.fillStyle = `rgba(240, 248, 255, ${blizzardIntensity})`;
-        ctx.fillRect(0, 0, cssWidth, cssHeight);
+        ctx.fillRect(0, 0, width, height);
         
         // Heavy snow particles (capped at 30 for performance)
         for (let s = 0; s < Math.min(30, 100 * blizzardIntensity); s++) {
-          const snowX = (s * 30 + timestamp / 5) % (cssWidth + 50) - 25;
-          const snowY = (s * 20 + timestamp / 10) % (cssHeight + 50) - 25;
+          const snowX = (s * 30 + timestamp / 5) % (width + 50) - 25;
+          const snowY = (s * 20 + timestamp / 10) % (height + 50) - 25;
           const snowSize = 3 + ((s * 7) % 5); // Deterministic size
           const drift = Math.sin((snowY + timestamp) / 100) * 20;
           
@@ -1586,7 +1594,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
         ctx.lineWidth = 2;
         for (let w = 0; w < 10; w++) {
-          const streakY = ((w * 137) % 100) / 100 * cssHeight; // Deterministic Y
+          const streakY = ((w * 137) % 100) / 100 * height; // Deterministic Y
           const streakLength = 50 + ((w * 23) % 100); // Deterministic length
           
           ctx.beginPath();
@@ -1600,7 +1608,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.fillStyle = 'rgba(255, 100, 100, 0.8)';
           ctx.font = 'bold 20px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText('⚠ REDUCED VISIBILITY ⚠', cssWidth / 2, 30);
+          ctx.fillText('⚠ REDUCED VISIBILITY ⚠', width / 2, 30);
         } */
         
         ctx.restore();
@@ -1611,7 +1619,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
         // Winter sun in sky
         ctx.save();
-        const winterSunX = cssWidth * 0.3;
+        const winterSunX = width * 0.3;
         const winterSunY = skyHeight * 0.4;
         const sunGlow = ctx.createRadialGradient(winterSunX, winterSunY, 0, winterSunX, winterSunY, 70);
         sunGlow.addColorStop(0, 'rgba(255, 255, 230, 0.9)');
@@ -1646,12 +1654,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.beginPath();
           ctx.moveTo(0, skyHeight);
           
-          for (let x = 0; x <= cssWidth + 200; x += 15) {
+          for (let x = 0; x <= width + 200; x += 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             ctx.lineTo(x, peakHeight);
           }
-          ctx.lineTo(cssWidth, skyHeight);
+          ctx.lineTo(width, skyHeight);
           ctx.closePath();
           ctx.fill();
           
@@ -1661,14 +1669,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           snowGrad.addColorStop(1, 'rgba(255, 255, 255, 0.8)');
           ctx.fillStyle = snowGrad;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth + 200; x += 15) {
+          for (let x = 0; x <= width + 200; x += 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             const snowLine = peakHeight + 20 + layer * 8;
             if (x === 0) ctx.moveTo(x, snowLine);
             else ctx.lineTo(x, snowLine);
           }
-          for (let x = cssWidth + 200; x >= 0; x -= 15) {
+          for (let x = width + 200; x >= 0; x -= 15) {
             const xOffset = (timestamp / scrollSpeed) % 200;
             const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
             ctx.lineTo(x, peakHeight);
@@ -1681,7 +1689,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Subtle northern lights
         ctx.save();
         ctx.globalAlpha = 0.15;
-        const auroraGrad = ctx.createLinearGradient(0, 0, cssWidth, skyHeight * 0.5);
+        const auroraGrad = ctx.createLinearGradient(0, 0, width, skyHeight * 0.5);
         auroraGrad.addColorStop(0, 'rgba(0, 255, 100, 0)');
         auroraGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.3)');
         auroraGrad.addColorStop(1, 'rgba(0, 255, 100, 0)');
@@ -1690,11 +1698,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Simple aurora band
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        for (let x = 0; x <= cssWidth; x += 20) {
+        for (let x = 0; x <= width; x += 20) {
           const waveY = skyHeight * 0.3 + Math.sin((x + timestamp) / 300) * 20;
           ctx.lineTo(x, waveY);
         }
-        ctx.lineTo(cssWidth, 0);
+        ctx.lineTo(width, 0);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -1708,19 +1716,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.fillStyle = 'rgba(255, 0, 0, 0.8)';
           ctx.font = 'bold 24px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText('⚠ AVALANCHE WARNING ⚠', cssWidth / 2, skyHeight * 0.9);
+          ctx.fillText('⚠ AVALANCHE WARNING ⚠', width / 2, skyHeight * 0.9);
           
           // Flashing border
           const flashAlpha = 0.3 + Math.sin(timestamp / 100) * 0.3;
           ctx.strokeStyle = `rgba(255, 0, 0, ${flashAlpha})`;
           ctx.lineWidth = 3;
-          ctx.strokeRect(5, 5, cssWidth - 10, skyHeight - 10);
+          ctx.strokeRect(5, 5, width - 10, skyHeight - 10);
           ctx.restore();
           
           // Falling ice chunks from mountains
           for (let i = 0; i < 8; i++) {
-            const chunkX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
-            const chunkY = (timestamp / 20 + i * 100) % (cssHeight + 100) - 50;
+            const chunkX = ((i * 137) % 100) / 100 * width; // Deterministic X
+            const chunkY = (timestamp / 20 + i * 100) % (height + 100) - 50;
             const chunkSize = 10 + ((i * 23) % 20); // Deterministic size
             const rotation = (timestamp / 100 + i) % (Math.PI * 2);
             
@@ -1770,7 +1778,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Snow-covered pine trees between roads
             for (let t = 0; t < 5; t++) {
-              const treeX = (t * 250 + i * 100) % cssWidth;
+              const treeX = (t * 250 + i * 100) % width;
               const treeY = gapStart + gapHeight * 0.7;
               const treeScale = 0.8 + (t % 3) * 0.2;
               
@@ -1853,7 +1861,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Snow drifts
             for (let d = 0; d < 3; d++) {
-              const driftX = (d * 350 + i * 150) % cssWidth;
+              const driftX = (d * 350 + i * 150) % width;
               const driftY = gapStart + gapHeight * 0.8;
               
               ctx.save();
@@ -1874,7 +1882,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Winter cabin/ski lodge silhouettes
             for (let c = 0; c < 2; c++) {
-              const cabinX = (c * 600 + i * 300) % cssWidth;
+              const cabinX = (c * 600 + i * 300) % width;
               const cabinY = gapStart + gapHeight * 0.3;
               const cabinW = 60 * (0.8 + c * 0.2);
               const cabinH = 40 * (0.8 + c * 0.2);
@@ -1937,7 +1945,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Frozen bushes
             for (let b = 0; b < 3; b++) {
-              const bushX = (b * 400 + i * 200) % cssWidth;
+              const bushX = (b * 400 + i * 200) % width;
               const bushY = gapStart + gapHeight * 0.6;
               
               ctx.save();
@@ -1974,7 +1982,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Snow-covered rocks
             for (let r = 0; r < 4; r++) {
-              const rockX = (r * 300 + i * 150) % cssWidth;
+              const rockX = (r * 300 + i * 150) % width;
               const rockY = gapStart + gapHeight * 0.75;
               
               ctx.save();
@@ -2006,7 +2014,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Dynamic icicles that drip and reform
             for (let ic = 0; ic < 6; ic++) {
-              const icicleX = (ic * 200 + i * 100) % cssWidth;
+              const icicleX = (ic * 200 + i * 100) % width;
               const icicleBaseY = gapStart + 10;
               const icicleLength = 20 + Math.sin(timestamp / 2000 + ic) * 10;
               const dripPhase = (timestamp / 1000 + ic * 2) % 10;
@@ -2060,19 +2068,19 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // BOTTOM AREA
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
+      if (bottomAreaY < height - touchControlsHeight) {
         // Snow-covered ground
         const snowGroundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 60);
         snowGroundGrad.addColorStop(0, '#FFFFFF');
         snowGroundGrad.addColorStop(0.3, '#F0F8FF');
         snowGroundGrad.addColorStop(1, '#E0E8F0');
         ctx.fillStyle = snowGroundGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 60);
+        ctx.fillRect(0, bottomAreaY, width, 60);
         
         // Snow texture
         ctx.fillStyle = 'rgba(200, 200, 255, 0.3)';
         for (let i = 0; i < 100; i++) {
-          const sparkleX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
+          const sparkleX = ((i * 137) % 100) / 100 * width; // Deterministic X
           const sparkleY = bottomAreaY + ((i * 73) % 60); // Deterministic Y
           const sparkleSize = ((i * 11) % 20) / 10; // Deterministic size (0-2)
           ctx.save();
@@ -2085,7 +2093,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Ski equipment racks
         for (let i = 0; i < 3; i++) {
-          const rackX = (i * 400 + timestamp / 1500) % (cssWidth + 100) - 50;
+          const rackX = (i * 400 + timestamp / 1500) % (width + 100) - 50;
           const rackY = bottomAreaY + 20;
           
           // Rack posts
@@ -2112,7 +2120,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Snowmen
         for (let i = 0; i < 2; i++) {
-          const snowmanX = (i * 600 + 300 + timestamp / 2000) % (cssWidth + 100) - 50;
+          const snowmanX = (i * 600 + 300 + timestamp / 2000) % (width + 100) - 50;
           const snowmanY = bottomAreaY + 35;
           
           ctx.save();
@@ -2191,7 +2199,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Footprints in snow
         ctx.fillStyle = 'rgba(100, 100, 150, 0.3)';
         for (let i = 0; i < 10; i++) {
-          const footX = (i * 100 + timestamp / 500) % cssWidth;
+          const footX = (i * 100 + timestamp / 500) % width;
           const footY = bottomAreaY + 10 + Math.sin(i) * 5;
           ctx.beginPath();
           ctx.ellipse(footX, footY, 8, 4, Math.PI / 6, 0, Math.PI * 2);
@@ -2205,7 +2213,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         const lakeY = bottomAreaY + 50;
         const lakeHeight = 30;
         
-        if (lakeY < cssHeight) {
+        if (lakeY < height) {
           ctx.save();
           // Frozen lake surface
           const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeHeight);
@@ -2213,13 +2221,13 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           lakeGrad.addColorStop(0.5, 'rgba(180, 220, 255, 0.6)');
           lakeGrad.addColorStop(1, 'rgba(200, 230, 255, 0.4)');
           ctx.fillStyle = lakeGrad;
-          ctx.fillRect(0, lakeY, cssWidth, lakeHeight);
+          ctx.fillRect(0, lakeY, width, lakeHeight);
           
           // Ice cracks
           ctx.strokeStyle = 'rgba(100, 150, 200, 0.3)';
           ctx.lineWidth = 1;
           for (let c = 0; c < 5; c++) {
-            const crackX1 = Math.random() * cssWidth;
+            const crackX1 = Math.random() * width;
             const crackX2 = crackX1 + (Math.random() - 0.5) * 100;
             const crackY1 = lakeY + Math.random() * lakeHeight;
             const crackY2 = lakeY + Math.random() * lakeHeight;
@@ -2233,7 +2241,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           // Vehicle reflections on ice
           vehiclesRef.current.forEach((vehicle, idx) => {
             // Only reflect vehicles that are close enough to the lake
-            if (vehicle.y > cssHeight * 0.5 && vehicle.y < lakeY - 50) {
+            if (vehicle.y > height * 0.5 && vehicle.y < lakeY - 50) {
               const reflectionY = lakeY + (lakeY - vehicle.y) * 0.1;
               const reflectionOpacity = 0.3 - (Math.abs(vehicle.y - lakeY) / 200) * 0.2;
               
@@ -2691,14 +2699,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           break; 
     }
     case 'industrialZone': { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Industrial smoggy sky
-      const indGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      const indGrad = ctx.createLinearGradient(0, 0, 0, height); 
       indGrad.addColorStop(0, '#3d3d3d'); 
       indGrad.addColorStop(0.4, '#2c3e50'); 
       indGrad.addColorStop(0.7, '#34495e'); 
       indGrad.addColorStop(1, '#2c3e50'); 
       ctx.fillStyle = indGrad; 
-      ctx.fillRect(0, 0, cssWidth, cssHeight); 
+      ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
@@ -2712,13 +2724,13 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           smogGrad.addColorStop(0.5, 'rgba(80, 80, 80, 0.5)');
           smogGrad.addColorStop(1, 'rgba(100, 100, 100, 0)');
           ctx.fillStyle = smogGrad;
-          ctx.fillRect(0, smogY, cssWidth, 40);
+          ctx.fillRect(0, smogY, width, 40);
           ctx.restore();
         }
         
         // Industrial sun obscured by pollution
         ctx.save();
-        const indSunX = cssWidth * 0.7;
+        const indSunX = width * 0.7;
         const indSunY = skyHeight * 0.3;
         ctx.globalAlpha = 0.4;
         const sunGrad = ctx.createRadialGradient(indSunX, indSunY, 0, indSunX, indSunY, 50);
@@ -2733,7 +2745,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Industrial crane silhouettes in sky
         for (let i = 0; i < 3; i++) {
-          const craneX = cssWidth * (0.2 + i * 0.3);
+          const craneX = width * (0.2 + i * 0.3);
           const craneY = skyHeight * 0.7;
           
           ctx.save();
@@ -2773,7 +2785,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Cargo airships/blimps
         for (let i = 0; i < 2; i++) {
-          const blimpX = (i * 800 + timestamp / 150) % (cssWidth + 300) - 150;
+          const blimpX = (i * 800 + timestamp / 150) % (width + 300) - 150;
           const blimpY = skyHeight * (0.2 + i * 0.2);
           
           ctx.save();
@@ -2815,7 +2827,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Flocks of birds avoiding pollution
         for (let flock = 0; flock < 2; flock++) {
-          const flockX = (flock * 600 + timestamp / 120) % (cssWidth + 200) - 100;
+          const flockX = (flock * 600 + timestamp / 120) % (width + 200) - 100;
           const flockY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + flock) * 30;
           
           ctx.save();
@@ -2843,10 +2855,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       // Factory complexes with smokestacks
       for (let i = 0; i < 12; i++) { 
-        const silX = (i * 83 + timestamp / 700) % (cssWidth + 120) - 60; 
-        const silH = ((i * 31) % 30 + 15) / 100 * cssHeight; 
+        const silX = (i * 83 + timestamp / 700) % (width + 120) - 60; 
+        const silH = ((i * 31) % 30 + 15) / 100 * height; 
         const silW = ((i * 67) % 70 + 40); 
-        const silY = cssHeight - silH - cssHeight * 0.2;
+        const silY = height - silH - height * 0.2;
         
         // Factory building
         const factGrad = ctx.createLinearGradient(silX, silY, silX, silY + silH);
@@ -2907,7 +2919,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Industrial pipes - reduced quantity and better spacing
             for (let p = 0; p < 3; p++) {
-              const pipeX = (p * 400 + i * 200) % cssWidth; // Better spacing
+              const pipeX = (p * 400 + i * 200) % width; // Better spacing
               const pipeY = gapStart + gapHeight * 0.5;
               const pipeLength = 80;
               
@@ -2963,7 +2975,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Warning signs - reduced and spaced
             for (let w = 0; w < 2; w++) {
-              const signX = (w * 600 + i * 300) % cssWidth;
+              const signX = (w * 600 + i * 300) % width;
               const signY = gapStart + gapHeight * 0.3;
               const signSize = 30;
               
@@ -2991,7 +3003,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Cargo containers
             for (let c = 0; c < 2; c++) {
-              const containerX = (c * 600 + i * 300) % cssWidth;
+              const containerX = (c * 600 + i * 300) % width;
               const containerY = gapStart + gapHeight * 0.6;
               const containerW = 100;
               const containerH = gapHeight * 0.35;
@@ -3027,7 +3039,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Storage tanks
             for (let t = 0; t < 2; t++) {
-              const tankX = (t * 500 + i * 250) % cssWidth;
+              const tankX = (t * 500 + i * 250) % width;
               const tankY = gapStart + gapHeight * 0.4;
               const tankR = 30;
               const tankH = gapHeight * 0.5;
@@ -3073,7 +3085,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Safety cones - reduced quantity
             for (let c = 0; c < 2; c++) {
-              const coneX = (c * 500 + i * 250) % cssWidth;
+              const coneX = (c * 500 + i * 250) % width;
               const coneY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -3104,7 +3116,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Tool boxes
             for (let b = 0; b < 2; b++) {
-              const boxX = (b * 450 + i * 225) % cssWidth;
+              const boxX = (b * 450 + i * 225) % width;
               const boxY = gapStart + gapHeight * 0.6;
               const boxW = 50;
               const boxH = 25;
@@ -3148,20 +3160,24 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       break; 
     }
     case 'apocalypticWasteland': { 
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Post-apocalyptic sky
-      const apocGrad = ctx.createLinearGradient(0, 0, 0, cssHeight); 
+      const apocGrad = ctx.createLinearGradient(0, 0, 0, height); 
       apocGrad.addColorStop(0, '#8B4513'); 
       apocGrad.addColorStop(0.3, '#A0522D'); 
       apocGrad.addColorStop(0.6, '#D2691E'); 
       apocGrad.addColorStop(1, '#8B4513'); 
       ctx.fillStyle = apocGrad; 
-      ctx.fillRect(0, 0, cssWidth, cssHeight); 
+      ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
         // Dust storm clouds in sky
         for (let i = 0; i < 4; i++) {
-          const cloudX = (i * 350 + timestamp / 1200) % (cssWidth + 300) - 150;
+          const cloudX = (i * 350 + timestamp / 1200) % (width + 300) - 150;
           const cloudY = skyHeight * (0.2 + i * 0.15);
           
           ctx.save();
@@ -3187,7 +3203,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Dying sun with radiation
         ctx.save();
-        const dyingSunX = cssWidth * 0.8;
+        const dyingSunX = width * 0.8;
         const dyingSunY = skyHeight * 0.3;
         const dyingSunGrad = ctx.createRadialGradient(dyingSunX, dyingSunY, 0, dyingSunX, dyingSunY, 60);
         dyingSunGrad.addColorStop(0, '#FF4500');
@@ -3210,7 +3226,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Mutated flying creatures - reduced animation
         for (let i = 0; i < 2; i++) {
-          const creatureX = (i * 700 + timestamp / 800) % (cssWidth + 200) - 100;
+          const creatureX = (i * 700 + timestamp / 800) % (width + 200) - 100;
           const creatureY = skyHeight * 0.4 + Math.sin(timestamp / 3000 + i * 2) * 15;
           
           ctx.save();
@@ -3263,7 +3279,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Static debris particles (no rotation)
         for (let i = 0; i < 4; i++) {
-          const debrisX = (i * 300 + timestamp / 600) % (cssWidth + 100) - 50;
+          const debrisX = (i * 300 + timestamp / 600) % (width + 100) - 50;
           const debrisY = skyHeight * 0.6 + Math.sin(timestamp / 1500 + i) * 15;
           
           ctx.save();
@@ -3282,7 +3298,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Broken satellite pieces
         for (let i = 0; i < 2; i++) {
-          const satX = (i * 700 + timestamp / 300) % (cssWidth + 200) - 100;
+          const satX = (i * 700 + timestamp / 300) % (width + 200) - 100;
           const satY = skyHeight * (0.1 + i * 0.2);
           
           ctx.save();
@@ -3318,7 +3334,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.shadowColor = '#FFFF00';
           ctx.shadowBlur = 10;
           
-          const lightningX = Math.random() * cssWidth;
+          const lightningX = Math.random() * width;
           ctx.beginPath();
           ctx.moveTo(lightningX, 0);
           let currentX = lightningX;
@@ -3335,7 +3351,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Ash particles in sky
         ctx.fillStyle = 'rgba(100, 100, 100, 0.3)';
         for (let i = 0; i < 30; i++) {
-          const ashX = (i * 40 + timestamp / 500) % cssWidth;
+          const ashX = (i * 40 + timestamp / 500) % width;
           const ashY = (i * 25 + timestamp / 300) % skyHeight;
           const ashSize = 2 + Math.random() * 2;
           ctx.beginPath();
@@ -3346,10 +3362,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       // Ruined structures
       for (let i = 0; i < 8; i++) { 
-        const ruinX = (i * 101 + timestamp / 800) % (cssWidth + 90) - 45; 
-        const ruinH = ((i * 47) % 25 + 10) / 100 * cssHeight; 
+        const ruinX = (i * 101 + timestamp / 800) % (width + 90) - 45; 
+        const ruinH = ((i * 47) % 25 + 10) / 100 * height; 
         const ruinW = ((i * 59) % 50 + 20); 
-        const ruinBaseY = cssHeight - cssHeight * 0.2;
+        const ruinBaseY = height - height * 0.2;
         
         // Ruin shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
@@ -3397,7 +3413,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Rusted car wrecks - reduced quantity
             for (let w = 0; w < 2; w++) {
-              const wreckX = (w * 600 + i * 300) % cssWidth;
+              const wreckX = (w * 600 + i * 300) % width;
               const wreckY = gapStart + gapHeight * 0.6;
               const wreckW = 70;
               const wreckH = gapHeight * 0.35;
@@ -3448,7 +3464,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Makeshift barricades - reduced
             for (let b = 0; b < 2; b++) {
-              const barrierX = (b * 700 + i * 350) % cssWidth;
+              const barrierX = (b * 700 + i * 350) % width;
               const barrierY = gapStart + gapHeight * 0.4;
               
               ctx.save();
@@ -3479,7 +3495,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Radiation signs
             for (let r = 0; r < 2; r++) {
-              const signX = (r * 600 + i * 300) % cssWidth;
+              const signX = (r * 600 + i * 300) % width;
               const signY = gapStart + gapHeight * 0.3;
               const signSize = 35;
               
@@ -3517,7 +3533,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Mutated plants - reduced and static
             for (let p = 0; p < 3; p++) {
-              const plantX = (p * 500 + i * 250) % cssWidth;
+              const plantX = (p * 500 + i * 250) % width;
               const plantY = gapStart + gapHeight * 0.8;
               
               ctx.save();
@@ -3554,7 +3570,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Debris piles
             for (let d = 0; d < 3; d++) {
-              const debrisX = (d * 400 + i * 200) % cssWidth;
+              const debrisX = (d * 400 + i * 200) % width;
               const debrisY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -3602,7 +3618,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Industrial warning lights and signals
             for (let t = 0; t < 3; t++) {
-              const lightX = (t * 400 + i * 200) % cssWidth;
+              const lightX = (t * 400 + i * 200) % width;
               const lightY = gapStart + gapHeight * 0.15;
               
               ctx.save();
@@ -3715,7 +3731,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Rusted barrels
             for (let b = 0; b < 3; b++) {
-              const barrelX = (b * 450 + i * 225) % cssWidth;
+              const barrelX = (b * 450 + i * 225) % width;
               const barrelY = gapStart + gapHeight * 0.6;
               const barrelR = 15;
               const barrelH = 25;
@@ -3780,25 +3796,29 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       // Subtle dust haze on horizon instead of radioactive glow
       ctx.save();
       ctx.globalAlpha = 0.15;
-      const hazeGrad = ctx.createLinearGradient(0, cssHeight * 0.5, 0, cssHeight * 0.7);
+      const hazeGrad = ctx.createLinearGradient(0, height * 0.5, 0, height * 0.7);
       hazeGrad.addColorStop(0, 'rgba(139, 90, 43, 0)');
       hazeGrad.addColorStop(0.5, 'rgba(160, 82, 45, 0.3)');
       hazeGrad.addColorStop(1, 'rgba(139, 90, 43, 0)');
       ctx.fillStyle = hazeGrad;
-      ctx.fillRect(0, cssHeight * 0.5, cssWidth, cssHeight * 0.2);
+      ctx.fillRect(0, height * 0.5, width, height * 0.2);
       ctx.restore();
       break; 
     }
     case 'volcano': {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient with fiery colors
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#1a0000');
       baseGrad.addColorStop(0.3, '#330000');
       baseGrad.addColorStop(0.5, '#660000');
       baseGrad.addColorStop(0.7, '#990000');
       baseGrad.addColorStop(1, '#CC0000');
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Dark ash-filled sky
       if (skyHeight > 0) {
@@ -3807,12 +3827,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         skyGrad.addColorStop(0.5, '#1a0505');
         skyGrad.addColorStop(1, '#2a0a0a');
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, cssWidth, skyHeight);
+        ctx.fillRect(0, 0, width, skyHeight);
         
         // Volcano in background
-        const volcanoX = cssWidth * 0.7;
+        const volcanoX = width * 0.7;
         const volcanoY = skyHeight;
-        const volcanoWidth = cssWidth * 0.4;
+        const volcanoWidth = width * 0.4;
         const volcanoHeight = skyHeight * 0.9;
         
         // Volcano shape
@@ -3856,7 +3876,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Ash particles
         for (let i = 0; i < 50; i++) {
-          const ashX = (i * 31 + timestamp / 50) % (cssWidth + 20) - 10;
+          const ashX = (i * 31 + timestamp / 50) % (width + 20) - 10;
           const ashY = (i * 17 + timestamp / 30) % skyHeight;
           ctx.fillStyle = 'rgba(80, 80, 80, 0.6)';
           ctx.fillRect(ashX, ashY, 2, 2);
@@ -3883,18 +3903,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             // Flowing lava with waves
             ctx.beginPath();
             ctx.moveTo(0, gapStart);
-            for (let x = 0; x <= cssWidth; x += 20) {
+            for (let x = 0; x <= width; x += 20) {
               const waveY = gapStart + 10 + Math.sin((x + timestamp / 200) * 0.02) * 5;
               ctx.lineTo(x, waveY);
             }
-            ctx.lineTo(cssWidth, gapEnd);
+            ctx.lineTo(width, gapEnd);
             ctx.lineTo(0, gapEnd);
             ctx.closePath();
             ctx.fill();
             
             // Lava bubbles
             for (let b = 0; b < 5; b++) {
-              const bubbleX = (b * 200 + timestamp / 50) % cssWidth;
+              const bubbleX = (b * 200 + timestamp / 50) % width;
               const bubbleY = gapStart + gapHeight / 2 + Math.sin(timestamp / 500 + b) * 10;
               
               ctx.save();
@@ -3911,18 +3931,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // BOTTOM AREA - Volcanic rock and fire
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Volcanic ground
-        const groundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const groundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         groundGrad.addColorStop(0, '#1a0000');
         groundGrad.addColorStop(0.5, '#330000');
         groundGrad.addColorStop(1, '#000000');
         ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Fire geysers
         for (let i = 0; i < 3; i++) {
-          const geyserX = (i + 1) * cssWidth / 4;
+          const geyserX = (i + 1) * width / 4;
           const geyserHeight = 30 + Math.sin(timestamp / 500 + i * 2) * 20;
           
           const fireGrad = ctx.createLinearGradient(geyserX, bottomAreaY, geyserX, bottomAreaY - geyserHeight);
@@ -3947,27 +3967,31 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       // Smoke overlay
       ctx.save();
       ctx.fillStyle = 'rgba(40, 40, 40, 0.3)';
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       ctx.restore();
       
       break;
     }
     case 'coastalParadise': {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - sunrise to ocean blue
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#FFE5B4'); // Peach sky
       baseGrad.addColorStop(0.2, '#87CEEB'); // Sky blue
       baseGrad.addColorStop(0.5, '#40E0D0'); // Turquoise
       baseGrad.addColorStop(0.8, '#1E90FF'); // Dodger blue
       baseGrad.addColorStop(1, '#006994'); // Deep ocean
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Sunrise/sunset with dynamic time
       if (skyHeight > 0) {
         // Dynamic sun position based on timestamp
         const sunProgress = (timestamp / 50000) % 1; // Full day cycle
-        const sunX = cssWidth * (0.1 + sunProgress * 0.8);
+        const sunX = width * (0.1 + sunProgress * 0.8);
         const sunY = skyHeight * (0.3 + Math.sin(sunProgress * Math.PI) * -0.2);
         
         // Sun glow
@@ -3997,7 +4021,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Seabirds with flocking behavior
         for (let i = 0; i < 8; i++) {
-          const birdBaseX = (i * 150 + timestamp / 40) % (cssWidth + 100) - 50;
+          const birdBaseX = (i * 150 + timestamp / 40) % (width + 100) - 50;
           const birdY = skyHeight * 0.4 + Math.sin(timestamp / 800 + i) * 20;
           const wingFlap = Math.sin(timestamp / 100 + i) * 0.3;
           
@@ -4015,7 +4039,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Distant sailboats on horizon
         for (let i = 0; i < 3; i++) {
-          const boatX = (i * 300 + 100) % cssWidth;
+          const boatX = (i * 300 + 100) % width;
           const boatY = skyHeight - 5;
           
           ctx.save();
@@ -4056,11 +4080,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             sandGrad.addColorStop(0, '#F4E4C1');
             sandGrad.addColorStop(1, '#D2B48C');
             ctx.fillStyle = sandGrad;
-            ctx.fillRect(0, gapStart, cssWidth, gapHeight);
+            ctx.fillRect(0, gapStart, width, gapHeight);
             
             // Beach umbrellas
             for (let u = 0; u < 2; u++) {
-              const umbrellaX = (u * 400 + i * 200) % cssWidth;
+              const umbrellaX = (u * 400 + i * 200) % width;
               const umbrellaY = gapStart + gapHeight * 0.5;
               
               ctx.save();
@@ -4083,7 +4107,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Sandcastles
             for (let s = 0; s < 2; s++) {
-              const castleX = (s * 500 + i * 250 + 100) % cssWidth;
+              const castleX = (s * 500 + i * 250 + 100) % width;
               const castleY = gapStart + gapHeight * 0.7;
               
               ctx.save();
@@ -4109,14 +4133,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // BOTTOM AREA - Ocean waves
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Ocean water
-        const oceanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const oceanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         oceanGrad.addColorStop(0, '#006994');
         oceanGrad.addColorStop(0.5, '#0099CC');
         oceanGrad.addColorStop(1, '#003F5C');
         ctx.fillStyle = oceanGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Animated waves
         for (let w = 0; w < 3; w++) {
@@ -4127,7 +4151,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth; x += 10) {
+          for (let x = 0; x <= width; x += 10) {
             const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -4136,7 +4160,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
           // Wave foam
           ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-          for (let x = 0; x <= cssWidth; x += 30) {
+          for (let x = 0; x <= width; x += 30) {
             const y = waveY + Math.sin((x / 50) + wavePhase) * 5;
             if (Math.sin((x / 50) + wavePhase) > 0.7) {
               ctx.beginPath();
@@ -4149,7 +4173,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Palm trees swaying with wind
         for (let p = 0; p < 4; p++) {
-          const palmX = (p + 1) * cssWidth / 5;
+          const palmX = (p + 1) * width / 5;
           const palmY = bottomAreaY;
           const sway = Math.sin(timestamp / 2000 + p) * 10;
           
@@ -4188,8 +4212,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.globalAlpha = 0.1;
       ctx.fillStyle = '#FFFFFF';
       for (let i = 0; i < 20; i++) {
-        const causticX = (i * 100 + timestamp / 20) % cssWidth;
-        const causticY = (i * 80) % cssHeight;
+        const causticX = (i * 100 + timestamp / 20) % width;
+        const causticY = (i * 80) % height;
         const size = 20 + Math.sin(timestamp / 500 + i) * 10;
         ctx.beginPath();
         ctx.arc(causticX, causticY, size, 0, Math.PI * 2);
@@ -4200,14 +4224,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       break;
     }
     case 'cosmicNebula': {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - deep space
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#000033');
       baseGrad.addColorStop(0.3, '#000066');
       baseGrad.addColorStop(0.6, '#330066');
       baseGrad.addColorStop(1, '#000000');
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Nebula clouds and cosmic phenomena
       if (skyHeight > 0) {
@@ -4218,7 +4246,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.globalAlpha = 0.3 - layer * 0.1;
           
           for (let n = 0; n < 5; n++) {
-            const nebulaX = ((n * 200 + timestamp / (100 * parallaxSpeed)) % (cssWidth + 400)) - 200;
+            const nebulaX = ((n * 200 + timestamp / (100 * parallaxSpeed)) % (width + 400)) - 200;
             const nebulaY = skyHeight * (0.2 + layer * 0.2);
             
             const nebulaGrad = ctx.createRadialGradient(nebulaX, nebulaY, 0, nebulaX, nebulaY, 150);
@@ -4242,7 +4270,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Pulsating stars
         for (let i = 0; i < 100; i++) {
-          const starX = (i * 97) % cssWidth;
+          const starX = (i * 97) % width;
           const starY = (i * 43) % skyHeight;
           const pulse = Math.sin(timestamp / 200 + i) * 0.5 + 0.5;
           const size = 1 + (i % 3) + pulse;
@@ -4259,7 +4287,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Distant galaxies
         for (let g = 0; g < 3; g++) {
-          const galaxyX = (g * 300 + 100) % cssWidth;
+          const galaxyX = (g * 300 + 100) % width;
           const galaxyY = skyHeight * (0.2 + g * 0.2);
           const rotation = timestamp / 5000 + g;
           
@@ -4288,7 +4316,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Comet
-        const cometX = (timestamp / 30) % (cssWidth + 200) - 100;
+        const cometX = (timestamp / 30) % (width + 200) - 100;
         const cometY = skyHeight * 0.3 + Math.sin(timestamp / 1000) * 20;
         
         ctx.save();
@@ -4326,7 +4354,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Asteroid belt
             for (let a = 0; a < 5; a++) {
-              const asteroidX = (a * 150 + i * 75 + timestamp / 80) % cssWidth;
+              const asteroidX = (a * 150 + i * 75 + timestamp / 80) % width;
               const asteroidY = gapStart + gapHeight * (0.3 + (a % 3) * 0.2);
               const asteroidSize = 15 + (a % 4) * 5;
               
@@ -4359,7 +4387,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Space debris
             for (let d = 0; d < 10; d++) {
-              const debrisX = (d * 80 + timestamp / 60) % cssWidth;
+              const debrisX = (d * 80 + timestamp / 60) % width;
               const debrisY = gapStart + gapHeight / 2 + Math.sin(timestamp / 500 + d) * 10;
               
               ctx.save();
@@ -4375,14 +4403,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // BOTTOM AREA - Cosmic radiation and energy fields
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Energy field base
-        const energyGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const energyGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         energyGrad.addColorStop(0, 'rgba(138, 43, 226, 0.3)');
         energyGrad.addColorStop(0.5, 'rgba(75, 0, 130, 0.5)');
         energyGrad.addColorStop(1, 'rgba(72, 61, 139, 0.3)');
         ctx.fillStyle = energyGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Aurora-like radiation waves
         for (let w = 0; w < 3; w++) {
@@ -4390,7 +4418,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.save();
           ctx.globalAlpha = 0.3;
           
-          const waveGrad = ctx.createLinearGradient(0, waveY, cssWidth, waveY);
+          const waveGrad = ctx.createLinearGradient(0, waveY, width, waveY);
           const colorPhase = (timestamp / 2000 + w) % 3;
           const colors = [
             ['#00FF00', '#00FF88', '#00FFFF'],
@@ -4405,7 +4433,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.strokeStyle = waveGrad;
           ctx.lineWidth = 5;
           ctx.beginPath();
-          for (let x = 0; x <= cssWidth; x += 5) {
+          for (let x = 0; x <= width; x += 5) {
             const y = waveY + Math.sin((x / 100) + timestamp / 500 + w) * 15;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
@@ -4416,7 +4444,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Floating energy orbs
         for (let o = 0; o < 5; o++) {
-          const orbX = (o * 200 + timestamp / 40) % cssWidth;
+          const orbX = (o * 200 + timestamp / 40) % width;
           const orbY = bottomAreaY + 20 + Math.sin(timestamp / 800 + o) * 15;
           const orbSize = 10 + Math.sin(timestamp / 300 + o) * 3;
           
@@ -4439,8 +4467,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.save();
       ctx.globalAlpha = 0.1;
       for (let d = 0; d < 3; d++) {
-        const distortX = (d * 400 + timestamp / 100) % cssWidth;
-        const distortY = cssHeight / 2;
+        const distortX = (d * 400 + timestamp / 100) % width;
+        const distortY = height / 2;
         
         const distortGrad = ctx.createRadialGradient(distortX, distortY, 0, distortX, distortY, 100);
         distortGrad.addColorStop(0, 'transparent');
@@ -4455,19 +4483,23 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       break;
     }
     case 'enchantedForest': {
+      // Ensure variables are in local scope to prevent bundling issues
+      const width = cssWidth;
+      const height = cssHeight;
+      
       // Base gradient - mystical forest atmosphere
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#1a0033'); // Deep purple night
       baseGrad.addColorStop(0.3, '#2d1b69'); // Mystical purple
       baseGrad.addColorStop(0.6, '#0f3d0f'); // Dark forest green
       baseGrad.addColorStop(1, '#001a00'); // Deep forest floor
       ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
+      ctx.fillRect(0, 0, width, height);
       
       // SKY AREA - Magical aurora and floating elements
       if (skyHeight > 0) {
         // Mystical moon with phases
-        const moonX = cssWidth * 0.8;
+        const moonX = width * 0.8;
         const moonY = skyHeight * 0.3;
         const moonPhase = Math.sin(timestamp / 10000);
         
@@ -4495,7 +4527,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Floating wisps
         for (let w = 0; w < 15; w++) {
-          const wispX = (w * 80 + timestamp / 50) % (cssWidth + 100) - 50;
+          const wispX = (w * 80 + timestamp / 50) % (width + 100) - 50;
           const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30;
           const wispSize = 3 + Math.sin(timestamp / 500 + w) * 2;
           
@@ -4529,7 +4561,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.save();
         ctx.globalAlpha = 0.3;
         for (let a = 0; a < 3; a++) {
-          const auroraGrad = ctx.createLinearGradient(0, 0, cssWidth, 0);
+          const auroraGrad = ctx.createLinearGradient(0, 0, width, 0);
           const colorShift = (timestamp / 3000 + a) % 3;
           const colors = [
             ['#00FF00', '#00FF88', '#00FFFF'],
@@ -4544,11 +4576,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.fillStyle = auroraGrad;
           ctx.beginPath();
           ctx.moveTo(0, skyHeight * (0.2 + a * 0.1));
-          for (let x = 0; x <= cssWidth; x += 20) {
+          for (let x = 0; x <= width; x += 20) {
             const y = skyHeight * (0.2 + a * 0.1) + Math.sin((x / 100) + timestamp / 1000 + a) * 20;
             ctx.lineTo(x, y);
           }
-          ctx.lineTo(cssWidth, 0);
+          ctx.lineTo(width, 0);
           ctx.lineTo(0, 0);
           ctx.closePath();
           ctx.fill();
@@ -4568,7 +4600,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           if (gapHeight > 20) {
             // Ancient trees with faces
             for (let t = 0; t < 3; t++) {
-              const treeX = (t * 250 + i * 100) % cssWidth;
+              const treeX = (t * 250 + i * 100) % width;
               const treeY = gapStart;
               const treeHeight = gapHeight * 0.9;
               
@@ -4606,7 +4638,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Glowing mushrooms
             for (let m = 0; m < 5; m++) {
-              const mushX = (m * 100 + i * 50) % cssWidth;
+              const mushX = (m * 100 + i * 50) % width;
               const mushY = gapEnd - 10;
               const glowColor = ['#00FF00', '#FF00FF', '#00FFFF'][m % 3];
               
@@ -4636,7 +4668,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             
             // Fairy circles
             for (let f = 0; f < 2; f++) {
-              const circleX = (f * 300 + i * 150 + 50) % cssWidth;
+              const circleX = (f * 300 + i * 150 + 50) % width;
               const circleY = gapStart + gapHeight / 2;
               const circleRadius = 30 + Math.sin(timestamp / 1000 + f) * 5;
               
@@ -4670,18 +4702,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // BOTTOM AREA - Forest floor with magical elements
-      if (bottomAreaY < cssHeight) {
+      if (bottomAreaY < height) {
         // Forest floor gradient
-        const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, cssHeight);
+        const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         floorGrad.addColorStop(0, '#0f3d0f');
         floorGrad.addColorStop(0.5, '#0a2e0a');
         floorGrad.addColorStop(1, '#001a00');
         ctx.fillStyle = floorGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, cssHeight - bottomAreaY);
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
         // Bioluminescent plants
         for (let p = 0; p < 8; p++) {
-          const plantX = (p * 120) % cssWidth;
+          const plantX = (p * 120) % width;
           const plantY = bottomAreaY + 20;
           const pulse = Math.sin(timestamp / 400 + p) * 0.5 + 0.5;
           
@@ -4710,7 +4742,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         // Magical runes that glow
         for (let r = 0; r < 4; r++) {
-          const runeX = (r + 1) * cssWidth / 5;
+          const runeX = (r + 1) * width / 5;
           const runeY = bottomAreaY + 40;
           const glowIntensity = Math.sin(timestamp / 600 + r * 2) * 0.5 + 0.5;
           
@@ -4739,8 +4771,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       ctx.save();
       ctx.fillStyle = 'rgba(138, 43, 226, 0.1)';
       for (let f = 0; f < 5; f++) {
-        const fogX = (f * 200 + timestamp / 30) % (cssWidth + 200) - 100;
-        const fogY = cssHeight - 100 + Math.sin(timestamp / 1000 + f) * 20;
+        const fogX = (f * 200 + timestamp / 30) % (width + 200) - 100;
+        const fogY = height - 100 + Math.sin(timestamp / 1000 + f) * 20;
         
         ctx.beginPath();
         ctx.arc(fogX, fogY, 100, 0, Math.PI * 2);
