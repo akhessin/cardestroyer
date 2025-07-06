@@ -1158,19 +1158,69 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       break; 
     }
         case 'desertDusk': { 
+          // Desert Adventures Theme - Complete Immersive Experience
           // Ensure variables are in local scope to prevent bundling issues
           const width = cssWidth;
           const height = cssHeight;
           
-          // Base gradient for desert scene
+          // Dynamic time of day based on level (6-10)
+          const timePhase = (level - 6) / 4; // 0 to 1 from level 6 to 10
+          
+          // Sky gradient transitions from dawn to noon to dusk to night
           const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-          baseGrad.addColorStop(0, '#FF6B35');
-          baseGrad.addColorStop(0.3, '#F7931E');
-          baseGrad.addColorStop(0.6, '#ED1E79');
-          baseGrad.addColorStop(0.8, '#662D91');
-          baseGrad.addColorStop(1, '#4a1a5a');
+          
+          if (timePhase < 0.25) {
+            // Dawn (level 6) - cool blues to warm oranges
+            const dawn = timePhase * 4;
+            baseGrad.addColorStop(0, lerpColor('#1a237e', '#4a90e2', dawn));
+            baseGrad.addColorStop(0.3, lerpColor('#3949ab', '#ff6b35', dawn));
+            baseGrad.addColorStop(0.6, lerpColor('#5c6bc0', '#ff8c42', dawn));
+            baseGrad.addColorStop(0.8, lerpColor('#7986cb', '#ffa447', dawn));
+            baseGrad.addColorStop(1, lerpColor('#283593', '#ffb74d', dawn));
+          } else if (timePhase < 0.5) {
+            // Morning to Noon (level 7-8) - bright desert day
+            const noon = (timePhase - 0.25) * 4;
+            baseGrad.addColorStop(0, lerpColor('#4a90e2', '#87ceeb', noon));
+            baseGrad.addColorStop(0.3, lerpColor('#ff6b35', '#ffd700', noon));
+            baseGrad.addColorStop(0.6, lerpColor('#ff8c42', '#ffa500', noon));
+            baseGrad.addColorStop(0.8, lerpColor('#ffa447', '#ffb347', noon));
+            baseGrad.addColorStop(1, lerpColor('#ffb74d', '#f4a460', noon));
+          } else if (timePhase < 0.75) {
+            // Afternoon to Dusk (level 9) - golden hour
+            const dusk = (timePhase - 0.5) * 4;
+            baseGrad.addColorStop(0, lerpColor('#87ceeb', '#ff6b35', dusk));
+            baseGrad.addColorStop(0.3, lerpColor('#ffd700', '#f7931e', dusk));
+            baseGrad.addColorStop(0.6, lerpColor('#ffa500', '#ed1e79', dusk));
+            baseGrad.addColorStop(0.8, lerpColor('#ffb347', '#662d91', dusk));
+            baseGrad.addColorStop(1, lerpColor('#f4a460', '#4a1a5a', dusk));
+          } else {
+            // Night (level 10) - mysterious desert night
+            const night = (timePhase - 0.75) * 4;
+            baseGrad.addColorStop(0, lerpColor('#ff6b35', '#0a0e27', night));
+            baseGrad.addColorStop(0.3, lerpColor('#f7931e', '#1a237e', night));
+            baseGrad.addColorStop(0.6, lerpColor('#ed1e79', '#283593', night));
+            baseGrad.addColorStop(0.8, lerpColor('#662d91', '#3949ab', night));
+            baseGrad.addColorStop(1, lerpColor('#4a1a5a', '#1a0033', night));
+          }
+          
           ctx.fillStyle = baseGrad;
           ctx.fillRect(0, 0, width, height);
+          
+          // Helper function for color interpolation
+          function lerpColor(color1, color2, t) {
+            const r1 = parseInt(color1.slice(1, 3), 16);
+            const g1 = parseInt(color1.slice(3, 5), 16);
+            const b1 = parseInt(color1.slice(5, 7), 16);
+            const r2 = parseInt(color2.slice(1, 3), 16);
+            const g2 = parseInt(color2.slice(3, 5), 16);
+            const b2 = parseInt(color2.slice(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * t);
+            const g = Math.round(g1 + (g2 - g1) * t);
+            const b = Math.round(b1 + (b2 - b1) * t);
+            
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+          }
           
           // SKY AREA
           if (skyHeight > 0) {
@@ -1308,257 +1358,690 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                   ctx.arc(cactusX + 32.5, cactusY + cactusH * 0.3, 7.5, Math.PI, 0);
                   ctx.fill();
                   
-                  // Cactus spines (simple lines)
-                  ctx.strokeStyle = '#1C5C1C';
-                  ctx.lineWidth = 1;
-                  for (let s = 0; s < 5; s++) {
+                  // Cactus ridges/lines
+                  ctx.strokeStyle = '#1f5f1f';
+                  ctx.lineWidth = 2;
+                  for (let r = 0; r < 3; r++) {
                     ctx.beginPath();
-                    ctx.moveTo(cactusX - 12, cactusY + s * cactusH/5);
-                    ctx.lineTo(cactusX - 14, cactusY + s * cactusH/5);
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.moveTo(cactusX + 12, cactusY + s * cactusH/5);
-                    ctx.lineTo(cactusX + 14, cactusY + s * cactusH/5);
+                    ctx.moveTo(cactusX - 8 + r * 8, cactusY);
+                    ctx.lineTo(cactusX - 8 + r * 8, cactusY + cactusH);
                     ctx.stroke();
                   }
                   
-                  // Cactus flower on top
-                  if (c === 1) {
-                    ctx.fillStyle = '#FFD700';
+                  // Cactus flowers (occasional)
+                  if (c % 3 === 0) {
+                    ctx.fillStyle = '#ff1493';
                     ctx.beginPath();
-                    ctx.arc(cactusX, cactusY - 5, 8, 0, Math.PI * 2);
+                    ctx.arc(cactusX, cactusY - 5, 6, 0, Math.PI * 2);
                     ctx.fill();
-                    // Flower center
-                    ctx.fillStyle = '#FF8C00';
-                    ctx.beginPath();
-                    ctx.arc(cactusX, cactusY - 5, 4, 0, Math.PI * 2);
-                    ctx.fill();
+                    
+                    // Flower petals
+                    for (let p = 0; p < 6; p++) {
+                      const petalAngle = (p / 6) * Math.PI * 2;
+                      ctx.beginPath();
+                      ctx.arc(
+                        cactusX + Math.cos(petalAngle) * 4,
+                        cactusY - 5 + Math.sin(petalAngle) * 4,
+                        3, 0, Math.PI * 2
+                      );
+                      ctx.fill();
+                    }
                   }
                   ctx.restore();
                 }
                 
-                // Clear tumbleweeds (static, not rolling)
-                for (let t = 0; t < 2; t++) {
-                  const weedX = (t * 700 + i * 350) % width;
-                  const weedY = gapStart + gapHeight * 0.7;
+                // Dynamic sand dunes with wind patterns
+                for (let d = 0; d < 4; d++) {
+                  const duneX = (d * 400 + i * 200) % width;
+                  const duneY = gapStart + gapHeight * 0.7;
+                  const duneW = 200 + Math.sin(d * 2) * 50;
+                  const duneH = gapHeight * 0.3;
                   
                   ctx.save();
-                  ctx.fillStyle = '#D2B48C';
-                  ctx.strokeStyle = '#8B7355';
-                  ctx.lineWidth = 1;
+                  // Dune gradient
+                  const duneGrad = ctx.createLinearGradient(
+                    duneX - duneW/2, duneY,
+                    duneX + duneW/2, duneY - duneH
+                  );
+                  duneGrad.addColorStop(0, '#f4a460');
+                  duneGrad.addColorStop(0.5, '#daa520');
+                  duneGrad.addColorStop(1, '#cd853f');
+                  ctx.fillStyle = duneGrad;
                   
-                  // Simple circular tumbleweed
+                  // Smooth dune shape
                   ctx.beginPath();
-                  ctx.arc(weedX, weedY, 20, 0, Math.PI * 2);
+                  ctx.moveTo(duneX - duneW/2, duneY);
+                  ctx.quadraticCurveTo(
+                    duneX - duneW/4, duneY - duneH * 0.8,
+                    duneX, duneY - duneH
+                  );
+                  ctx.quadraticCurveTo(
+                    duneX + duneW/3, duneY - duneH * 0.6,
+                    duneX + duneW/2, duneY
+                  );
+                  ctx.lineTo(duneX - duneW/2, duneY);
                   ctx.fill();
                   
-                  // Tumbleweed texture
-                  for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 6) {
+                  // Wind-blown sand particles
+                  ctx.globalAlpha = 0.3;
+                  for (let s = 0; s < 10; s++) {
+                    const sandX = duneX - duneW/2 + (s * 20 + timestamp / 50) % duneW;
+                    const sandY = duneY - duneH + Math.sin(sandX / 30 + timestamp / 1000) * 10;
+                    ctx.fillStyle = '#f4e4c1';
                     ctx.beginPath();
-                    ctx.moveTo(weedX + Math.cos(angle) * 10, weedY + Math.sin(angle) * 10);
-                    ctx.lineTo(weedX + Math.cos(angle) * 20, weedY + Math.sin(angle) * 20);
-                    ctx.stroke();
+                    ctx.arc(sandX, sandY - s * 2, 2, 0, Math.PI * 2);
+                    ctx.fill();
                   }
                   ctx.restore();
                 }
                 
-                // Desert road signs
-                for (let s = 0; s < 2; s++) {
-                  const signX = (s * 500 + i * 250) % width;
-                  const signY = gapStart + gapHeight * 0.5;
+                // Desert rocks and boulders
+                for (let r = 0; r < 3; r++) {
+                  const rockX = (r * 500 + i * 250) % width;
+                  const rockY = gapStart + gapHeight * 0.8;
                   
                   ctx.save();
-                  // Sign post
-                  ctx.fillStyle = '#8B4513';
-                  ctx.fillRect(signX - 3, signY, 6, gapHeight * 0.4);
-                  
-                  // Yellow warning sign
-                  ctx.fillStyle = '#FFD700';
+                  // Rock shadow
+                  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
                   ctx.beginPath();
-                  ctx.moveTo(signX - 25, signY - 20);
-                  ctx.lineTo(signX + 25, signY - 20);
-                  ctx.lineTo(signX + 25, signY - 50);
-                  ctx.lineTo(signX - 25, signY - 50);
+                  ctx.ellipse(rockX, rockY + 10, 35, 10, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Main rock body
+                  const rockGrad = ctx.createRadialGradient(
+                    rockX - 10, rockY - 20, 0,
+                    rockX, rockY, 30
+                  );
+                  rockGrad.addColorStop(0, '#cd853f');
+                  rockGrad.addColorStop(0.5, '#8b6914');
+                  rockGrad.addColorStop(1, '#654321');
+                  ctx.fillStyle = rockGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(rockX - 25, rockY);
+                  ctx.lineTo(rockX - 20, rockY - 25);
+                  ctx.lineTo(rockX - 5, rockY - 30);
+                  ctx.lineTo(rockX + 10, rockY - 28);
+                  ctx.lineTo(rockX + 25, rockY - 15);
+                  ctx.lineTo(rockX + 30, rockY);
                   ctx.closePath();
                   ctx.fill();
                   
-                  // Sign border
-                  ctx.strokeStyle = '#000000';
-                  ctx.lineWidth = 2;
-                  ctx.stroke();
-                  
-                  // Sign text/symbol
-                  ctx.fillStyle = '#000000';
-                  ctx.font = 'bold 14px Arial';
-                  ctx.textAlign = 'center';
-                  if (s === 0) {
-                    // Snake crossing
-                    ctx.font = '20px Arial';
-                    ctx.fillText('~', signX, signY - 30);
-                  } else {
-                    // Desert ahead
-                    ctx.font = '10px Arial';
-                    ctx.fillText('DESERT', signX, signY - 35);
-                    ctx.fillText('AHEAD', signX, signY - 25);
+                  // Rock texture lines
+                  ctx.strokeStyle = 'rgba(101, 67, 33, 0.5)';
+                  ctx.lineWidth = 1;
+                  for (let t = 0; t < 4; t++) {
+                    ctx.beginPath();
+                    ctx.moveTo(rockX - 20 + t * 10, rockY - t * 5);
+                    ctx.lineTo(rockX + 20 - t * 5, rockY - t * 3);
+                    ctx.stroke();
                   }
                   ctx.restore();
                 }
                 
-                // Small Joshua trees
-                for (let j = 0; j < 2; j++) {
-                  const treeX = (j * 800 + i * 400) % width;
-                  const treeY = gapStart + gapHeight * 0.6;
+                // Tumbleweeds rolling across
+                for (let t = 0; t < 2; t++) {
+                  const baseX = (t * 800 + timestamp / 40) % (width + 100) - 50;
+                  const tumbleweedX = baseX + Math.sin(timestamp / 500 + t) * 20;
+                  const tumbleweedY = gapStart + gapHeight * 0.85 + Math.sin(baseX / 50) * 10;
+                  const rotation = (timestamp / 300 + t) % (Math.PI * 2);
                   
                   ctx.save();
-                  ctx.fillStyle = '#8B6914';
+                  ctx.translate(tumbleweedX, tumbleweedY);
+                  ctx.rotate(rotation);
                   
-                  // Main trunk
-                  ctx.fillRect(treeX - 5, treeY, 10, 30);
+                  // Tumbleweed structure
+                  ctx.strokeStyle = '#8b7355';
+                  ctx.lineWidth = 1.5;
+                  ctx.globalAlpha = 0.8;
                   
-                  // Branches
-                  ctx.strokeStyle = '#8B6914';
-                  ctx.lineWidth = 6;
-                  // Left branch
-                  ctx.beginPath();
-                  ctx.moveTo(treeX, treeY + 10);
-                  ctx.lineTo(treeX - 15, treeY);
-                  ctx.lineTo(treeX - 20, treeY - 10);
-                  ctx.stroke();
-                  // Right branch
-                  ctx.beginPath();
-                  ctx.moveTo(treeX, treeY + 5);
-                  ctx.lineTo(treeX + 12, treeY - 5);
-                  ctx.lineTo(treeX + 15, treeY - 15);
-                  ctx.stroke();
+                  // Create tumbleweed with random branches
+                  for (let b = 0; b < 20; b++) {
+                    const angle1 = (b / 20) * Math.PI * 2;
+                    const angle2 = angle1 + Math.PI / 10;
+                    const radius = 15 + Math.sin(b * 3) * 5;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(
+                      Math.cos(angle1) * radius,
+                      Math.sin(angle1) * radius
+                    );
+                    ctx.lineTo(
+                      Math.cos(angle2) * (radius - 5),
+                      Math.sin(angle2) * (radius - 5)
+                    );
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                
+                // Desert bushes and shrubs
+                for (let b = 0; b < 3; b++) {
+                  const bushX = (b * 450 + i * 225) % width;
+                  const bushY = gapStart + gapHeight * 0.75;
                   
-                  // Spiky leaves at ends
-                  ctx.fillStyle = '#556B2F';
+                  ctx.save();
+                  // Bush shadow
+                  ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
                   ctx.beginPath();
-                  ctx.arc(treeX - 20, treeY - 10, 5, 0, Math.PI * 2);
+                  ctx.ellipse(bushX, bushY + 5, 25, 8, 0, 0, Math.PI * 2);
                   ctx.fill();
+                  
+                  // Desert bush
+                  const bushGrad = ctx.createRadialGradient(
+                    bushX, bushY - 10, 0,
+                    bushX, bushY, 20
+                  );
+                  bushGrad.addColorStop(0, '#9acd32');
+                  bushGrad.addColorStop(0.5, '#556b2f');
+                  bushGrad.addColorStop(1, '#3a4a2a');
+                  ctx.fillStyle = bushGrad;
+                  
+                  // Spiky desert plant shape
+                  for (let s = 0; s < 12; s++) {
+                    const spikeAngle = (s / 12) * Math.PI * 2;
+                    const spikeLength = 15 + Math.sin(s * 2) * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(bushX, bushY);
+                    ctx.lineTo(
+                      bushX + Math.cos(spikeAngle) * spikeLength,
+                      bushY + Math.sin(spikeAngle) * spikeLength * 0.7
+                    );
+                    ctx.lineTo(
+                      bushX + Math.cos(spikeAngle + 0.1) * (spikeLength - 5),
+                      bushY + Math.sin(spikeAngle + 0.1) * (spikeLength - 5) * 0.7
+                    );
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Ancient ruins / adventure elements based on level
+                if (level === 8 || level === 9) {
+                  // Pyramid ruins
+                  const pyramidX = width * 0.7;
+                  const pyramidY = gapStart + gapHeight * 0.2;
+                  const pyramidW = 120;
+                  const pyramidH = gapHeight * 0.7;
+                  
+                  ctx.save();
+                  // Pyramid shadow
+                  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
                   ctx.beginPath();
-                  ctx.arc(treeX + 15, treeY - 15, 5, 0, Math.PI * 2);
+                  ctx.moveTo(pyramidX - pyramidW/2 - 10, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + pyramidW/2 + 10, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + 10, pyramidY);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Main pyramid
+                  const pyramidGrad = ctx.createLinearGradient(
+                    pyramidX - pyramidW/2, pyramidY + pyramidH,
+                    pyramidX, pyramidY
+                  );
+                  pyramidGrad.addColorStop(0, '#cd853f');
+                  pyramidGrad.addColorStop(0.5, '#daa520');
+                  pyramidGrad.addColorStop(1, '#ffd700');
+                  ctx.fillStyle = pyramidGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(pyramidX, pyramidY);
+                  ctx.lineTo(pyramidX - pyramidW/2, pyramidY + pyramidH);
+                  ctx.lineTo(pyramidX + pyramidW/2, pyramidY + pyramidH);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Pyramid entrance
+                  ctx.fillStyle = '#1a1a1a';
+                  ctx.fillRect(
+                    pyramidX - 15,
+                    pyramidY + pyramidH - 40,
+                    30, 40
+                  );
+                  
+                  // Hieroglyphs
+                  ctx.strokeStyle = '#8b6914';
+                  ctx.lineWidth = 1;
+                  for (let h = 0; h < 3; h++) {
+                    ctx.beginPath();
+                    ctx.moveTo(pyramidX - 30 + h * 30, pyramidY + pyramidH/2);
+                    ctx.lineTo(pyramidX - 25 + h * 30, pyramidY + pyramidH/2 + 10);
+                    ctx.stroke();
+                  }
+                  
+                  // Treasure sparkle near pyramid
+                  ctx.save();
+                  ctx.globalAlpha = 0.8;
+                  const sparkleTime = timestamp / 500;
+                  for (let sp = 0; sp < 5; sp++) {
+                    const sparkleAngle = (sp / 5) * Math.PI * 2 + sparkleTime;
+                    const sparkleR = 5 + Math.sin(sparkleTime * 2) * 3;
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    ctx.arc(
+                      pyramidX + 40 + Math.cos(sparkleAngle) * sparkleR,
+                      pyramidY + pyramidH - 20 + Math.sin(sparkleAngle) * sparkleR,
+                      2, 0, Math.PI * 2
+                    );
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Oasis with palm trees (level 7 and 10)
+                if (level === 7 || level === 10) {
+                  const oasisX = width * 0.3;
+                  const oasisY = gapStart + gapHeight * 0.6;
+                  
+                  ctx.save();
+                  // Water pool
+                  const waterGrad = ctx.createRadialGradient(
+                    oasisX, oasisY, 0,
+                    oasisX, oasisY, 60
+                  );
+                  waterGrad.addColorStop(0, '#4fc3f7');
+                  waterGrad.addColorStop(0.5, '#29b6f6');
+                  waterGrad.addColorStop(1, '#0288d1');
+                  ctx.fillStyle = waterGrad;
+                  
+                  ctx.beginPath();
+                  ctx.ellipse(oasisX, oasisY, 60, 25, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Water ripples
+                  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                  ctx.lineWidth = 1;
+                  for (let rip = 0; rip < 3; rip++) {
+                    const rippleSize = 20 + (timestamp / 100 + rip * 20) % 40;
+                    ctx.globalAlpha = 0.4 - rippleSize / 100;
+                    ctx.beginPath();
+                    ctx.ellipse(oasisX, oasisY, rippleSize, rippleSize * 0.4, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                  }
+                  ctx.globalAlpha = 1;
+                  
+                  // Palm trees around oasis
+                  const palmPositions = [
+                    { x: oasisX - 70, y: oasisY - 20 },
+                    { x: oasisX + 70, y: oasisY - 15 },
+                    { x: oasisX - 30, y: oasisY - 40 }
+                  ];
+                  
+                  palmPositions.forEach((pos, idx) => {
+                    // Palm trunk
+                    ctx.strokeStyle = '#8b4513';
+                    ctx.lineWidth = 8;
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y + 40);
+                    ctx.quadraticCurveTo(
+                      pos.x + 5, pos.y,
+                      pos.x + 10, pos.y - 30
+                    );
+                    ctx.stroke();
+                    
+                    // Palm fronds
+                    ctx.fillStyle = '#228b22';
+                    const frondAngles = [
+                      -Math.PI/3, -Math.PI/6, 0, Math.PI/6, Math.PI/3
+                    ];
+                    
+                    frondAngles.forEach(angle => {
+                      ctx.save();
+                      ctx.translate(pos.x + 10, pos.y - 30);
+                      ctx.rotate(angle);
+                      
+                      // Frond shape
+                      ctx.beginPath();
+                      ctx.moveTo(0, 0);
+                      ctx.quadraticCurveTo(20, -5, 40, 0);
+                      ctx.quadraticCurveTo(30, 5, 35, 10);
+                      ctx.quadraticCurveTo(15, 5, 0, 0);
+                      ctx.fill();
+                      ctx.restore();
+                    });
+                    
+                    // Coconuts
+                    if (idx % 2 === 0) {
+                      ctx.fillStyle = '#8b4513';
+                      ctx.beginPath();
+                      ctx.arc(pos.x + 5, pos.y - 25, 4, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.beginPath();
+                      ctx.arc(pos.x + 15, pos.y - 28, 4, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  });
+                  ctx.restore();
+                }
+                
+                // Desert wildlife (animated)
+                // Scorpion
+                if (((i + level) % 3) === 0) {
+                  const scorpionX = (timestamp / 80) % width;
+                  const scorpionY = gapStart + gapHeight * 0.9;
+                  
+                  ctx.save();
+                  ctx.fillStyle = '#8b4513';
+                  ctx.translate(scorpionX, scorpionY);
+                  
+                  // Body segments
+                  for (let seg = 0; seg < 5; seg++) {
+                    ctx.beginPath();
+                    ctx.arc(seg * 4, Math.sin(timestamp / 200 + seg) * 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  
+                  // Pincers
+                  ctx.strokeStyle = '#8b4513';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(-5, -5);
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(-5, 5);
+                  ctx.stroke();
+                  
+                  // Tail with stinger
+                  ctx.beginPath();
+                  ctx.moveTo(16, 0);
+                  ctx.quadraticCurveTo(20, -8, 24, -10);
+                  ctx.stroke();
+                  ctx.fillStyle = '#ff0000';
+                  ctx.beginPath();
+                  ctx.arc(24, -10, 2, 0, Math.PI * 2);
                   ctx.fill();
                   ctx.restore();
                 }
+                
+                // Desert snake
+                if (((i + level) % 4) === 1) {
+                  const snakeX = width - (timestamp / 60) % (width + 200);
+                  const snakeY = gapStart + gapHeight * 0.85;
+                  
+                  ctx.save();
+                  ctx.strokeStyle = '#daa520';
+                  ctx.lineWidth = 6;
+                  ctx.lineCap = 'round';
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(snakeX, snakeY);
+                  for (let s = 0; s < 8; s++) {
+                    const sx = snakeX - s * 8;
+                    const sy = snakeY + Math.sin(timestamp / 200 + s * 0.5) * 5;
+                    ctx.lineTo(sx, sy);
+                  }
+                  ctx.stroke();
+                  
+                  // Snake pattern
+                  ctx.strokeStyle = '#8b4513';
+                  ctx.lineWidth = 4;
+                  ctx.setLineDash([5, 5]);
+                  ctx.beginPath();
+                  ctx.moveTo(snakeX, snakeY);
+                  for (let s = 0; s < 8; s++) {
+                    const sx = snakeX - s * 8;
+                    const sy = snakeY + Math.sin(timestamp / 200 + s * 0.5) * 5;
+                    ctx.lineTo(sx, sy);
+                  }
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                  
+                  // Snake head
+                  ctx.fillStyle = '#daa520';
+                  ctx.beginPath();
+                  ctx.arc(snakeX + 5, snakeY, 4, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Eyes
+                  ctx.fillStyle = '#ff0000';
+                  ctx.beginPath();
+                  ctx.arc(snakeX + 6, snakeY - 2, 1, 0, Math.PI * 2);
+                  ctx.arc(snakeX + 6, snakeY + 2, 1, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+                
+                // Adventure camp (level 6 and 9)
+                if (level === 6 || level === 9) {
+                  const campX = width * 0.5;
+                  const campY = gapStart + gapHeight * 0.4;
+                  
+                  ctx.save();
+                  // Tent
+                  const tentGrad = ctx.createLinearGradient(
+                    campX - 40, campY + 30,
+                    campX, campY - 20
+                  );
+                  tentGrad.addColorStop(0, '#8b4513');
+                  tentGrad.addColorStop(1, '#d2691e');
+                  ctx.fillStyle = tentGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(campX, campY - 20);
+                  ctx.lineTo(campX - 40, campY + 30);
+                  ctx.lineTo(campX + 40, campY + 30);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Tent entrance
+                  ctx.fillStyle = '#2a2a2a';
+                  ctx.beginPath();
+                  ctx.moveTo(campX, campY);
+                  ctx.lineTo(campX - 15, campY + 30);
+                  ctx.lineTo(campX + 15, campY + 30);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Campfire
+                  const fireX = campX - 60;
+                  const fireY = campY + 25;
+                  
+                  // Fire logs
+                  ctx.strokeStyle = '#4a4a4a';
+                  ctx.lineWidth = 4;
+                  ctx.beginPath();
+                  ctx.moveTo(fireX - 10, fireY);
+                  ctx.lineTo(fireX + 10, fireY);
+                  ctx.moveTo(fireX - 8, fireY - 3);
+                  ctx.lineTo(fireX + 8, fireY + 3);
+                  ctx.stroke();
+                  
+                  // Animated fire
+                  for (let f = 0; f < 3; f++) {
+                    const flameX = fireX + (f - 1) * 5;
+                    const flameH = 15 + Math.sin(timestamp / 100 + f) * 5;
+                    
+                    const flameGrad = ctx.createLinearGradient(
+                      flameX, fireY,
+                      flameX, fireY - flameH
+                    );
+                    flameGrad.addColorStop(0, '#ff6347');
+                    flameGrad.addColorStop(0.5, '#ff8c00');
+                    flameGrad.addColorStop(1, '#ffd700');
+                    ctx.fillStyle = flameGrad;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(flameX - 3, fireY);
+                    ctx.quadraticCurveTo(
+                      flameX - 5, fireY - flameH/2,
+                      flameX, fireY - flameH
+                    );
+                    ctx.quadraticCurveTo(
+                      flameX + 5, fireY - flameH/2,
+                      flameX + 3, fireY
+                    );
+                    ctx.fill();
+                  }
+                  
+                  // Smoke
+                  ctx.globalAlpha = 0.3;
+                  for (let sm = 0; sm < 5; sm++) {
+                    const smokeY = fireY - 20 - sm * 8 - (timestamp / 50) % 20;
+                    const smokeX = fireX + Math.sin(sm + timestamp / 300) * 5;
+                    ctx.fillStyle = '#808080';
+                    ctx.beginPath();
+                    ctx.arc(smokeX, smokeY, 3 + sm, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Heat shimmer effect (for noon levels)
+                if (level === 7 || level === 8) {
+                  ctx.save();
+                  ctx.globalAlpha = 0.1;
+                  for (let h = 0; h < 5; h++) {
+                    const shimmerY = gapStart + gapHeight * (0.6 + h * 0.08);
+                    const shimmerPhase = timestamp / 500 + h;
+                    
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, shimmerY);
+                    for (let x = 0; x < width; x += 10) {
+                      ctx.lineTo(x, shimmerY + Math.sin(x / 50 + shimmerPhase) * 3);
+                    }
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                  
               }
             }
           }
           
-          // BOTTOM AREA
-          if (bottomAreaY < height - touchControlsHeight) {
-            // Desert sand/dirt ground
-            const sandGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 50);
-            sandGrad.addColorStop(0, '#DEB887');
-            sandGrad.addColorStop(0.5, '#D2B48C');
-            sandGrad.addColorStop(1, '#BC9A6A');
-            ctx.fillStyle = sandGrad;
-            ctx.fillRect(0, bottomAreaY, width, 50);
+          // Desert-themed particles based on time of day
+          const particleCount = level === 10 ? 40 : 30; // More particles at night for stars
+          for (let i = 0; i < particleCount; i++) {
+            const px = (i * 73 + timestamp / 800) % width;
+            const py = (i * 137 + timestamp / 1500) % height;
             
-            // Sand texture
-            ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
-            for (let i = 0; i < 200; i++) {
-              const sandX = Math.random() * width;
-              const sandY = bottomAreaY + Math.random() * 50;
+            ctx.save();
+            if (level === 10 && i < 20) {
+              // Stars for night level
+              ctx.fillStyle = '#ffffff';
+              ctx.globalAlpha = 0.8 + Math.sin(i + timestamp / 1000) * 0.2;
               ctx.beginPath();
-              ctx.arc(sandX, sandY, Math.random() * 2, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            
-            // Desert skulls
-            for (let i = 0; i < 3; i++) {
-              const skullX = (i * 400 + timestamp / 2000) % (width + 100) - 50;
-              const skullY = bottomAreaY + 25;
-              
-              ctx.save();
-              // Skull
-              ctx.fillStyle = '#F5F5DC';
-              ctx.beginPath();
-              ctx.arc(skullX, skullY, 12, 0, Math.PI * 2);
+              ctx.arc(px, py % (skyHeight || height/2), 1 + (i % 3) * 0.5, 0, Math.PI * 2);
               ctx.fill();
               
-              // Eye sockets
-              ctx.fillStyle = '#2a2a2a';
-              ctx.beginPath();
-              ctx.arc(skullX - 5, skullY - 3, 4, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(skullX + 5, skullY - 3, 4, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Nose
-              ctx.beginPath();
-              ctx.moveTo(skullX, skullY);
-              ctx.lineTo(skullX - 2, skullY + 4);
-              ctx.lineTo(skullX + 2, skullY + 4);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            }
-            
-            // Desert shrubs
-            for (let i = 0; i < 6; i++) {
-              const shrubX = (i * 200 + timestamp / 1500) % (width + 100) - 50;
-              const shrubY = bottomAreaY + 20;
-              
-              ctx.fillStyle = '#8B7355';
-              // Shrub branches
-              for (let b = 0; b < 12; b++) {
-                const angle = (b / 12) * Math.PI * 2;
-                const length = 15 + Math.random() * 10;
-                ctx.strokeStyle = '#8B7355';
-                ctx.lineWidth = 2;
+              // Constellation lines (occasional)
+              if (i % 5 === 0 && i < 15) {
+                const nextPx = ((i + 1) * 73 + timestamp / 800) % width;
+                const nextPy = ((i + 1) * 137 + timestamp / 1500) % (skyHeight || height/2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 0.5;
                 ctx.beginPath();
-                ctx.moveTo(shrubX, shrubY);
-                ctx.lineTo(shrubX + Math.cos(angle) * length, shrubY + Math.sin(angle) * length * 0.5);
+                ctx.moveTo(px, py % (skyHeight || height/2));
+                ctx.lineTo(nextPx, nextPy);
                 ctx.stroke();
               }
-            }
-            
-            // Lizards
-            for (let i = 0; i < 2; i++) {
-              const lizardX = (i * 500 + 250 + timestamp / 800) % (width + 100) - 50;
-              const lizardY = bottomAreaY + 35;
-              
-              ctx.save();
-              ctx.fillStyle = '#696969';
-              // Body
+            } else {
+              // Sand particles for day levels
+              ctx.fillStyle = '#f4e4c1';
+              ctx.globalAlpha = 0.4;
               ctx.beginPath();
-              ctx.ellipse(lizardX, lizardY, 15, 6, 0, 0, Math.PI * 2);
+              ctx.arc(px, py, 1.5, 0, Math.PI * 2);
               ctx.fill();
-              
-              // Head
-              ctx.beginPath();
-              ctx.arc(lizardX + 12, lizardY - 2, 5, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Tail
-              ctx.strokeStyle = '#696969';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.moveTo(lizardX - 15, lizardY);
-              ctx.quadraticCurveTo(lizardX - 25, lizardY + 5, lizardX - 30, lizardY);
-              ctx.stroke();
-              
-              // Legs
-              ctx.lineWidth = 2;
-              for (let l = 0; l < 4; l++) {
-                const legX = lizardX - 8 + l * 6;
-                ctx.beginPath();
-                ctx.moveTo(legX, lizardY + 3);
-                ctx.lineTo(legX + (l < 2 ? -3 : 3), lizardY + 8);
-                ctx.stroke();
-              }
-              ctx.restore();
             }
+            ctx.restore();
           }
-          break; 
-    }
-    case 'snowyPass': { 
-      // Ensure variables are in local scope to prevent bundling issues
-      const width = cssWidth;
-      const height = cssHeight;
-      
+          
+          // Dynamic sun/moon positioning based on time phase
+          if (skyHeight > 0) {
+            ctx.save();
+            if (timePhase < 0.75) {
+              // Sun during day (moves across sky)
+              const sunProgress = timePhase / 0.75; // 0 to 1 during day
+              const sunX = width * (0.1 + sunProgress * 0.8);
+              const sunY = skyHeight * (0.8 - Math.sin(sunProgress * Math.PI) * 0.6);
+              
+              // Sun size changes with time
+              const sunSize = 50 + (1 - Math.abs(sunProgress - 0.5) * 2) * 20;
+              
+              const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunSize);
+              if (sunProgress < 0.3) {
+                // Morning sun
+                sunGrad.addColorStop(0, '#fff5b4');
+                sunGrad.addColorStop(0.4, '#ffeb3b');
+                sunGrad.addColorStop(1, '#ff9800');
+              } else if (sunProgress < 0.7) {
+                // Noon sun
+                sunGrad.addColorStop(0, '#ffffff');
+                sunGrad.addColorStop(0.4, '#fff59d');
+                sunGrad.addColorStop(1, '#ffeb3b');
+              } else {
+                // Setting sun
+                sunGrad.addColorStop(0, '#ff6347');
+                sunGrad.addColorStop(0.4, '#ff4500');
+                sunGrad.addColorStop(1, '#dc143c');
+              }
+              
+              ctx.fillStyle = sunGrad;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, sunSize, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Sun corona effect
+              ctx.globalAlpha = 0.3;
+              const coronaGrad = ctx.createRadialGradient(sunX, sunY, sunSize, sunX, sunY, sunSize * 1.5);
+              coronaGrad.addColorStop(0, sunProgress < 0.7 ? '#ffeb3b' : '#ff6347');
+              coronaGrad.addColorStop(1, 'transparent');
+              ctx.fillStyle = coronaGrad;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, sunSize * 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Moon at night
+              const moonX = width * 0.8;
+              const moonY = skyHeight * 0.3;
+              
+              // Moon glow
+              ctx.globalAlpha = 0.3;
+              const glowGrad = ctx.createRadialGradient(moonX, moonY, 30, moonX, moonY, 80);
+              glowGrad.addColorStop(0, '#e0e0e0');
+              glowGrad.addColorStop(1, 'transparent');
+              ctx.fillStyle = glowGrad;
+              ctx.beginPath();
+              ctx.arc(moonX, moonY, 80, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Moon surface
+              ctx.globalAlpha = 1;
+              const moonGrad = ctx.createRadialGradient(moonX - 10, moonY - 10, 0, moonX, moonY, 35);
+              moonGrad.addColorStop(0, '#ffffff');
+              moonGrad.addColorStop(0.7, '#e0e0e0');
+              moonGrad.addColorStop(1, '#c0c0c0');
+              ctx.fillStyle = moonGrad;
+              ctx.beginPath();
+              ctx.arc(moonX, moonY, 35, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Moon craters
+              ctx.fillStyle = 'rgba(160, 160, 160, 0.5)';
+              ctx.beginPath();
+              ctx.arc(moonX - 10, moonY - 5, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(moonX + 8, moonY + 8, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(moonX - 5, moonY + 10, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          
+          break;
+        }
+        
+        case 'snowyPass': { 
+          // Ensure variables are in local scope to prevent bundling issues
+          const width = cssWidth;
+          const height = cssHeight;
+          
       // Base winter gradient
       const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#B8E6F5');
