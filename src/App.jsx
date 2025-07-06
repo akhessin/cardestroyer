@@ -7414,7 +7414,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         // Create mirage ghosts of some vehicles
         vehiclesRef.current.forEach((vehicle, idx) => {
           // Only create mirages for some vehicles, not all
-          if (idx % 3 === 0 && vehicle.type !== 'bicycle' && vehicle.y < cssHeight * 0.6) {
+          if (idx % 3 === 0 && vehicle.type !== 'bicycle' && vehicle.y < cssCanvasHeight * 0.6) {
             const mirageOffset = Math.sin(timestamp / 1500 + idx) * 30;
             const mirageY = vehicle.y - 50 - mirageOffset;
             const mirageOpacity = 0.15 + Math.sin(timestamp / 2000 + idx * 2) * 0.1;
