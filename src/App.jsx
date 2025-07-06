@@ -1153,474 +1153,398 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       break; 
     }
-    case 'desertDusk': { 
-      // Base gradient for desert scene
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      baseGrad.addColorStop(0, '#FF6B35');
-      baseGrad.addColorStop(0.3, '#F7931E');
-      baseGrad.addColorStop(0.6, '#ED1E79');
-      baseGrad.addColorStop(0.8, '#662D91');
-      baseGrad.addColorStop(1, '#4a1a5a');
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      
-      // Removed sandstorm overlay and particles for performance
-      
-      // SKY AREA
-      if (skyHeight > 0) {
-      
-        // Setting sun positioned in sky
-        ctx.save();
-        const sunX = cssWidth * 0.7;
-        const sunY = skyHeight * 0.5;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
-        sunGrad.addColorStop(0, '#FFEB3B');
-        sunGrad.addColorStop(0.4, '#FF9800');
-        sunGrad.addColorStop(1, '#FF5722');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 60, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Sun corona
-        ctx.save();
-        ctx.globalAlpha = 0.4;
-        const coronaGrad = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 100);
-        coronaGrad.addColorStop(0, '#FF9800');
-        coronaGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = coronaGrad;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        
-        // Removed dynamic sun rays for performance
-        ctx.restore();
-      
-        // Desert clouds in sky
-        for (let i = 0; i < 6; i++) {
-          const cloudX = (i * 220 + timestamp / 1200) % (cssWidth + 200) - 100;
-          const cloudY = skyHeight * (0.2 + i * 0.1);
-          ctx.save();
-          ctx.globalAlpha = 0.6;
-        
-          // Cloud gradient
-          const cloudGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 40);
-          cloudGrad.addColorStop(0, '#FFE0B2');
-          cloudGrad.addColorStop(0.5, '#FFD4A3');
-          cloudGrad.addColorStop(1, 'rgba(255, 224, 178, 0)');
-          ctx.fillStyle = cloudGrad;
+        case 'desertDusk': { 
+          // Base gradient for desert scene
+          const baseGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+          baseGrad.addColorStop(0, '#FF6B35');
+          baseGrad.addColorStop(0.3, '#F7931E');
+          baseGrad.addColorStop(0.6, '#ED1E79');
+          baseGrad.addColorStop(0.8, '#662D91');
+          baseGrad.addColorStop(1, '#4a1a5a');
+          ctx.fillStyle = baseGrad;
+          ctx.fillRect(0, 0, cssWidth, cssHeight);
           
-          // Cloud shape
-          for (let j = 0; j < 5; j++) {
-            const puffX = cloudX + j * 20 - 40;
-            const puffY = cloudY + Math.sin(j + timestamp / 2000) * 8;
-            const puffSize = 25 + Math.sin(j * 2) * 10;
+          // SKY AREA
+          if (skyHeight > 0) {
+          
+            // Setting sun positioned in sky
+            ctx.save();
+            const sunX = cssWidth * 0.7;
+            const sunY = skyHeight * 0.5;
+            const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
+            sunGrad.addColorStop(0, '#FFEB3B');
+            sunGrad.addColorStop(0.4, '#FF9800');
+            sunGrad.addColorStop(1, '#FF5722');
+            ctx.fillStyle = sunGrad;
             ctx.beginPath();
-            ctx.arc(puffX, puffY, puffSize, 0, Math.PI * 2);
+            ctx.arc(sunX, sunY, 60, 0, Math.PI * 2);
             ctx.fill();
-          }
-          ctx.restore();
-        }
-        
-        // Vultures circling
-        for (let i = 0; i < 3; i++) {
-          const angle = (timestamp / 3000 + i * Math.PI * 2 / 3) % (Math.PI * 2);
-          const vultureX = cssWidth * 0.3 + Math.cos(angle) * 80;
-          const vultureY = skyHeight * 0.6 + Math.sin(angle) * 30;
+            
+            // Sun corona
+            ctx.save();
+            ctx.globalAlpha = 0.4;
+            const coronaGrad = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 100);
+            coronaGrad.addColorStop(0, '#FF9800');
+            coronaGrad.addColorStop(1, 'transparent');
+            ctx.fillStyle = coronaGrad;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Dynamic sun rays
+            ctx.strokeStyle = 'rgba(255, 152, 0, 0.3)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 20; i++) {
+              const angle = (i / 20) * Math.PI * 2 + timestamp / 5000;
+              const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
+              ctx.beginPath();
+              ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
+              ctx.lineTo(sunX + Math.cos(angle) * rayLength, sunY + Math.sin(angle) * rayLength);
+              ctx.stroke();
+            }
+            ctx.restore();
           
-          ctx.save();
-          ctx.fillStyle = '#1a1a1a';
-          ctx.translate(vultureX, vultureY);
-          ctx.rotate(angle + Math.PI / 2);
-          
-          // Vulture body
-          ctx.beginPath();
-          ctx.moveTo(0, -5);
-          ctx.lineTo(-15, 0);
-          ctx.lineTo(-12, 3);
-          ctx.lineTo(0, 0);
-          ctx.lineTo(12, 3);
-          ctx.lineTo(15, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Mirage effects - disabled for performance
-        /* ctx.save();
-        for (let m = 0; m < 3; m++) {
-          const mirageX = cssWidth * (0.2 + m * 0.3);
-          const mirageY = skyHeight * 0.8;
-          const mirageWidth = 150;
-          const mirageHeight = 40;
-          
-          // Heat wave distortion
-          ctx.globalAlpha = 0.1 + Math.sin(timestamp / 1000 + m) * 0.05;
-          const mirageGrad = ctx.createLinearGradient(mirageX, mirageY, mirageX, mirageY + mirageHeight);
-          mirageGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-          mirageGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.3)');
-          mirageGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = mirageGrad;
-          
-          // Wavy mirage shape
-          ctx.beginPath();
-          ctx.moveTo(mirageX - mirageWidth/2, mirageY);
-          for (let x = 0; x <= mirageWidth; x += 10) {
-            const waveY = mirageY + Math.sin((x + timestamp / 200) / 20) * 5;
-            ctx.lineTo(mirageX - mirageWidth/2 + x, waveY);
-          }
-          ctx.lineTo(mirageX + mirageWidth/2, mirageY + mirageHeight);
-          ctx.lineTo(mirageX - mirageWidth/2, mirageY + mirageHeight);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore(); */
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Clear saguaro cacti - iconic desert plants
-            for (let c = 0; c < 3; c++) {
-              const cactusX = (c * 600 + i * 300) % cssWidth;
-              const cactusY = gapStart + gapHeight * 0.3;
-              const cactusH = gapHeight * 0.6;
-              
+            // Desert clouds in sky
+            for (let i = 0; i < 6; i++) {
+              const cloudX = (i * 220 + timestamp / 1200) % (cssWidth + 200) - 100;
+              const cloudY = skyHeight * (0.2 + i * 0.1);
               ctx.save();
-              // Main trunk
-              ctx.fillStyle = '#228B22';
-              ctx.fillRect(cactusX - 12, cactusY, 24, cactusH);
+              ctx.globalAlpha = 0.6;
+            
+              // Cloud gradient
+              const cloudGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 40);
+              cloudGrad.addColorStop(0, '#FFE0B2');
+              cloudGrad.addColorStop(0.5, '#FFD4A3');
+              cloudGrad.addColorStop(1, 'rgba(255, 224, 178, 0)');
+              ctx.fillStyle = cloudGrad;
               
-              // Trunk top (rounded)
-              ctx.beginPath();
-              ctx.arc(cactusX, cactusY, 12, Math.PI, 0);
-              ctx.fill();
-              
-              // Left arm
-              if (c % 2 === 0) {
-                ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.4, 30, 15);
-                ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.2, 15, cactusH * 0.3);
-                // Arm top
+              // Cloud shape
+              for (let j = 0; j < 5; j++) {
+                const puffX = cloudX + j * 20 - 40;
+                const puffY = cloudY + Math.sin(j + timestamp / 2000) * 8;
+                const puffSize = 25 + Math.sin(j * 2) * 10;
                 ctx.beginPath();
-                ctx.arc(cactusX - 32.5, cactusY + cactusH * 0.2, 7.5, Math.PI, 0);
-                ctx.fill();
-              }
-              
-              // Right arm
-              ctx.fillRect(cactusX + 10, cactusY + cactusH * 0.5, 30, 15);
-              ctx.fillRect(cactusX + 25, cactusY + cactusH * 0.3, 15, cactusH * 0.3);
-              // Arm top
-              ctx.beginPath();
-              ctx.arc(cactusX + 32.5, cactusY + cactusH * 0.3, 7.5, Math.PI, 0);
-              ctx.fill();
-              
-              // Cactus spines (simple lines)
-              ctx.strokeStyle = '#1C5C1C';
-              ctx.lineWidth = 1;
-              for (let s = 0; s < 5; s++) {
-                ctx.beginPath();
-                ctx.moveTo(cactusX - 12, cactusY + s * cactusH/5);
-                ctx.lineTo(cactusX - 14, cactusY + s * cactusH/5);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(cactusX + 12, cactusY + s * cactusH/5);
-                ctx.lineTo(cactusX + 14, cactusY + s * cactusH/5);
-                ctx.stroke();
-              }
-              
-              // Cactus flower on top
-              if (c === 1) {
-                ctx.fillStyle = '#FFD700';
-                ctx.beginPath();
-                ctx.arc(cactusX, cactusY - 5, 8, 0, Math.PI * 2);
-                ctx.fill();
-                // Flower center
-                ctx.fillStyle = '#FF8C00';
-                ctx.beginPath();
-                ctx.arc(cactusX, cactusY - 5, 4, 0, Math.PI * 2);
+                ctx.arc(puffX, puffY, puffSize, 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
             }
             
-            // Dynamic rolling tumbleweeds
-            for (let t = 0; t < 3; t++) {
-              const weedBaseX = (t * 700 + timestamp / 15) % (cssWidth + 200) - 100;
-              const weedY = gapStart + gapHeight * 0.7;
-              const rotation = (timestamp / 100 + t * 2) % (Math.PI * 2);
-              const bobAmount = Math.sin(timestamp / 200 + t) * 3;
+            // Vultures circling
+            for (let i = 0; i < 3; i++) {
+              const angle = (timestamp / 3000 + i * Math.PI * 2 / 3) % (Math.PI * 2);
+              const vultureX = cssWidth * 0.3 + Math.cos(angle) * 80;
+              const vultureY = skyHeight * 0.6 + Math.sin(angle) * 30;
               
               ctx.save();
-              ctx.translate(weedBaseX, weedY + bobAmount);
-              ctx.rotate(rotation);
+              ctx.fillStyle = '#1a1a1a';
+              ctx.translate(vultureX, vultureY);
+              ctx.rotate(angle + Math.PI / 2);
               
-              ctx.fillStyle = '#D2B48C';
-              ctx.strokeStyle = '#8B7355';
-              ctx.lineWidth = 1;
-              
-              // Tumbleweed with more detailed texture
+              // Vulture body
               ctx.beginPath();
-              ctx.arc(0, 0, 20, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Radial tumbleweed texture
-              for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
-                ctx.beginPath();
-                ctx.moveTo(Math.cos(angle) * 5, Math.sin(angle) * 5);
-                ctx.lineTo(Math.cos(angle) * 20, Math.sin(angle) * 20);
-                ctx.stroke();
-                
-                // Cross branches
-                const crossAngle = angle + Math.PI / 16;
-                ctx.beginPath();
-                ctx.moveTo(Math.cos(crossAngle) * 10, Math.sin(crossAngle) * 10);
-                ctx.lineTo(Math.cos(crossAngle + Math.PI) * 10, Math.sin(crossAngle + Math.PI) * 10);
-                ctx.stroke();
-              }
-              
-              // Shadow
-              ctx.restore();
-              ctx.save();
-              ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-              ctx.beginPath();
-              ctx.ellipse(weedBaseX, weedY + 20, 25, 8, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-            }
-            
-            // Desert road signs
-            for (let s = 0; s < 2; s++) {
-              const signX = (s * 500 + i * 250) % cssWidth;
-              const signY = gapStart + gapHeight * 0.5;
-              
-              ctx.save();
-              // Sign post
-              ctx.fillStyle = '#8B4513';
-              ctx.fillRect(signX - 3, signY, 6, gapHeight * 0.4);
-              
-              // Yellow warning sign
-              ctx.fillStyle = '#FFD700';
-              ctx.beginPath();
-              ctx.moveTo(signX - 25, signY - 20);
-              ctx.lineTo(signX + 25, signY - 20);
-              ctx.lineTo(signX + 25, signY - 50);
-              ctx.lineTo(signX - 25, signY - 50);
+              ctx.moveTo(0, -5);
+              ctx.lineTo(-15, 0);
+              ctx.lineTo(-12, 3);
+              ctx.lineTo(0, 0);
+              ctx.lineTo(12, 3);
+              ctx.lineTo(15, 0);
               ctx.closePath();
               ctx.fill();
+              ctx.restore();
+            }
+          }
+          
+          // BETWEEN ROADS AREA
+          if (roadsRef.current.length > 1) {
+            for (let i = 0; i < roadsRef.current.length - 1; i++) {
+              const road1 = roadsRef.current[i];
+              const road2 = roadsRef.current[i + 1];
+              const gapStart = road1.y + road1.height;
+              const gapEnd = road2.y;
+              const gapHeight = gapEnd - gapStart;
               
-              // Sign border
-              ctx.strokeStyle = '#000000';
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              
-              // Sign text/symbol
-              ctx.fillStyle = '#000000';
-              ctx.font = 'bold 14px Arial';
-              ctx.textAlign = 'center';
-              if (s === 0) {
-                // Snake crossing
-                ctx.font = '20px Arial';
-                ctx.fillText('~', signX, signY - 30);
-              } else {
-                // Desert ahead
-                ctx.font = '10px Arial';
-                ctx.fillText('DESERT', signX, signY - 35);
-                ctx.fillText('AHEAD', signX, signY - 25);
+              if (gapHeight > 20) {
+                // Clear saguaro cacti - iconic desert plants
+                for (let c = 0; c < 3; c++) {
+                  const cactusX = (c * 600 + i * 300) % cssWidth;
+                  const cactusY = gapStart + gapHeight * 0.3;
+                  const cactusH = gapHeight * 0.6;
+                  
+                  ctx.save();
+                  // Main trunk
+                  ctx.fillStyle = '#228B22';
+                  ctx.fillRect(cactusX - 12, cactusY, 24, cactusH);
+                  
+                  // Trunk top (rounded)
+                  ctx.beginPath();
+                  ctx.arc(cactusX, cactusY, 12, Math.PI, 0);
+                  ctx.fill();
+                  
+                  // Left arm
+                  if (c % 2 === 0) {
+                    ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.4, 30, 15);
+                    ctx.fillRect(cactusX - 40, cactusY + cactusH * 0.2, 15, cactusH * 0.3);
+                    // Arm top
+                    ctx.beginPath();
+                    ctx.arc(cactusX - 32.5, cactusY + cactusH * 0.2, 7.5, Math.PI, 0);
+                    ctx.fill();
+                  }
+                  
+                  // Right arm
+                  ctx.fillRect(cactusX + 10, cactusY + cactusH * 0.5, 30, 15);
+                  ctx.fillRect(cactusX + 25, cactusY + cactusH * 0.3, 15, cactusH * 0.3);
+                  // Arm top
+                  ctx.beginPath();
+                  ctx.arc(cactusX + 32.5, cactusY + cactusH * 0.3, 7.5, Math.PI, 0);
+                  ctx.fill();
+                  
+                  // Cactus spines (simple lines)
+                  ctx.strokeStyle = '#1C5C1C';
+                  ctx.lineWidth = 1;
+                  for (let s = 0; s < 5; s++) {
+                    ctx.beginPath();
+                    ctx.moveTo(cactusX - 12, cactusY + s * cactusH/5);
+                    ctx.lineTo(cactusX - 14, cactusY + s * cactusH/5);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cactusX + 12, cactusY + s * cactusH/5);
+                    ctx.lineTo(cactusX + 14, cactusY + s * cactusH/5);
+                    ctx.stroke();
+                  }
+                  
+                  // Cactus flower on top
+                  if (c === 1) {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(cactusX, cactusY - 5, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Flower center
+                    ctx.fillStyle = '#FF8C00';
+                    ctx.beginPath();
+                    ctx.arc(cactusX, cactusY - 5, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Clear tumbleweeds (static, not rolling)
+                for (let t = 0; t < 2; t++) {
+                  const weedX = (t * 700 + i * 350) % cssWidth;
+                  const weedY = gapStart + gapHeight * 0.7;
+                  
+                  ctx.save();
+                  ctx.fillStyle = '#D2B48C';
+                  ctx.strokeStyle = '#8B7355';
+                  ctx.lineWidth = 1;
+                  
+                  // Simple circular tumbleweed
+                  ctx.beginPath();
+                  ctx.arc(weedX, weedY, 20, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Tumbleweed texture
+                  for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 6) {
+                    ctx.beginPath();
+                    ctx.moveTo(weedX + Math.cos(angle) * 10, weedY + Math.sin(angle) * 10);
+                    ctx.lineTo(weedX + Math.cos(angle) * 20, weedY + Math.sin(angle) * 20);
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                }
+                
+                // Desert road signs
+                for (let s = 0; s < 2; s++) {
+                  const signX = (s * 500 + i * 250) % cssWidth;
+                  const signY = gapStart + gapHeight * 0.5;
+                  
+                  ctx.save();
+                  // Sign post
+                  ctx.fillStyle = '#8B4513';
+                  ctx.fillRect(signX - 3, signY, 6, gapHeight * 0.4);
+                  
+                  // Yellow warning sign
+                  ctx.fillStyle = '#FFD700';
+                  ctx.beginPath();
+                  ctx.moveTo(signX - 25, signY - 20);
+                  ctx.lineTo(signX + 25, signY - 20);
+                  ctx.lineTo(signX + 25, signY - 50);
+                  ctx.lineTo(signX - 25, signY - 50);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Sign border
+                  ctx.strokeStyle = '#000000';
+                  ctx.lineWidth = 2;
+                  ctx.stroke();
+                  
+                  // Sign text/symbol
+                  ctx.fillStyle = '#000000';
+                  ctx.font = 'bold 14px Arial';
+                  ctx.textAlign = 'center';
+                  if (s === 0) {
+                    // Snake crossing
+                    ctx.font = '20px Arial';
+                    ctx.fillText('~', signX, signY - 30);
+                  } else {
+                    // Desert ahead
+                    ctx.font = '10px Arial';
+                    ctx.fillText('DESERT', signX, signY - 35);
+                    ctx.fillText('AHEAD', signX, signY - 25);
+                  }
+                  ctx.restore();
+                }
+                
+                // Small Joshua trees
+                for (let j = 0; j < 2; j++) {
+                  const treeX = (j * 800 + i * 400) % cssWidth;
+                  const treeY = gapStart + gapHeight * 0.6;
+                  
+                  ctx.save();
+                  ctx.fillStyle = '#8B6914';
+                  
+                  // Main trunk
+                  ctx.fillRect(treeX - 5, treeY, 10, 30);
+                  
+                  // Branches
+                  ctx.strokeStyle = '#8B6914';
+                  ctx.lineWidth = 6;
+                  // Left branch
+                  ctx.beginPath();
+                  ctx.moveTo(treeX, treeY + 10);
+                  ctx.lineTo(treeX - 15, treeY);
+                  ctx.lineTo(treeX - 20, treeY - 10);
+                  ctx.stroke();
+                  // Right branch
+                  ctx.beginPath();
+                  ctx.moveTo(treeX, treeY + 5);
+                  ctx.lineTo(treeX + 12, treeY - 5);
+                  ctx.lineTo(treeX + 15, treeY - 15);
+                  ctx.stroke();
+                  
+                  // Spiky leaves at ends
+                  ctx.fillStyle = '#556B2F';
+                  ctx.beginPath();
+                  ctx.arc(treeX - 20, treeY - 10, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.arc(treeX + 15, treeY - 15, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
               }
+            }
+          }
+          
+          // BOTTOM AREA
+          if (bottomAreaY < cssHeight - touchControlsHeight) {
+            // Desert sand/dirt ground
+            const sandGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 50);
+            sandGrad.addColorStop(0, '#DEB887');
+            sandGrad.addColorStop(0.5, '#D2B48C');
+            sandGrad.addColorStop(1, '#BC9A6A');
+            ctx.fillStyle = sandGrad;
+            ctx.fillRect(0, bottomAreaY, cssWidth, 50);
+            
+            // Sand texture
+            ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
+            for (let i = 0; i < 200; i++) {
+              const sandX = Math.random() * cssWidth;
+              const sandY = bottomAreaY + Math.random() * 50;
+              ctx.beginPath();
+              ctx.arc(sandX, sandY, Math.random() * 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            
+            // Desert skulls
+            for (let i = 0; i < 3; i++) {
+              const skullX = (i * 400 + timestamp / 2000) % (cssWidth + 100) - 50;
+              const skullY = bottomAreaY + 25;
+              
+              ctx.save();
+              // Skull
+              ctx.fillStyle = '#F5F5DC';
+              ctx.beginPath();
+              ctx.arc(skullX, skullY, 12, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Eye sockets
+              ctx.fillStyle = '#2a2a2a';
+              ctx.beginPath();
+              ctx.arc(skullX - 5, skullY - 3, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(skullX + 5, skullY - 3, 4, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Nose
+              ctx.beginPath();
+              ctx.moveTo(skullX, skullY);
+              ctx.lineTo(skullX - 2, skullY + 4);
+              ctx.lineTo(skullX + 2, skullY + 4);
+              ctx.closePath();
+              ctx.fill();
               ctx.restore();
             }
             
-            // Small Joshua trees
-            for (let j = 0; j < 2; j++) {
-              const treeX = (j * 800 + i * 400) % cssWidth;
-              const treeY = gapStart + gapHeight * 0.6;
+            // Desert shrubs
+            for (let i = 0; i < 6; i++) {
+              const shrubX = (i * 200 + timestamp / 1500) % (cssWidth + 100) - 50;
+              const shrubY = bottomAreaY + 20;
+              
+              ctx.fillStyle = '#8B7355';
+              // Shrub branches
+              for (let b = 0; b < 12; b++) {
+                const angle = (b / 12) * Math.PI * 2;
+                const length = 15 + Math.random() * 10;
+                ctx.strokeStyle = '#8B7355';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(shrubX, shrubY);
+                ctx.lineTo(shrubX + Math.cos(angle) * length, shrubY + Math.sin(angle) * length * 0.5);
+                ctx.stroke();
+              }
+            }
+            
+            // Lizards
+            for (let i = 0; i < 2; i++) {
+              const lizardX = (i * 500 + 250 + timestamp / 800) % (cssWidth + 100) - 50;
+              const lizardY = bottomAreaY + 35;
               
               ctx.save();
-              ctx.fillStyle = '#8B6914';
-              
-              // Main trunk
-              ctx.fillRect(treeX - 5, treeY, 10, 30);
-              
-              // Branches
-              ctx.strokeStyle = '#8B6914';
-              ctx.lineWidth = 6;
-              // Left branch
+              ctx.fillStyle = '#696969';
+              // Body
               ctx.beginPath();
-              ctx.moveTo(treeX, treeY + 10);
-              ctx.lineTo(treeX - 15, treeY);
-              ctx.lineTo(treeX - 20, treeY - 10);
-              ctx.stroke();
-              // Right branch
+              ctx.ellipse(lizardX, lizardY, 15, 6, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Head
               ctx.beginPath();
-              ctx.moveTo(treeX, treeY + 5);
-              ctx.lineTo(treeX + 12, treeY - 5);
-              ctx.lineTo(treeX + 15, treeY - 15);
+              ctx.arc(lizardX + 12, lizardY - 2, 5, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Tail
+              ctx.strokeStyle = '#696969';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(lizardX - 15, lizardY);
+              ctx.quadraticCurveTo(lizardX - 25, lizardY + 5, lizardX - 30, lizardY);
               ctx.stroke();
               
-              // Spiky leaves at ends
-              ctx.fillStyle = '#556B2F';
-              ctx.beginPath();
-              ctx.arc(treeX - 20, treeY - 10, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(treeX + 15, treeY - 15, 5, 0, Math.PI * 2);
-              ctx.fill();
+              // Legs
+              ctx.lineWidth = 2;
+              for (let l = 0; l < 4; l++) {
+                const legX = lizardX - 8 + l * 6;
+                ctx.beginPath();
+                ctx.moveTo(legX, lizardY + 3);
+                ctx.lineTo(legX + (l < 2 ? -3 : 3), lizardY + 8);
+                ctx.stroke();
+              }
               ctx.restore();
             }
           }
-        }
-      }
-      
-      // BOTTOM AREA
-      if (bottomAreaY < cssHeight - touchControlsHeight) {
-        // Desert sand/dirt ground
-        const sandGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 50);
-        sandGrad.addColorStop(0, '#DEB887');
-        sandGrad.addColorStop(0.5, '#D2B48C');
-        sandGrad.addColorStop(1, '#BC9A6A');
-        ctx.fillStyle = sandGrad;
-        ctx.fillRect(0, bottomAreaY, cssWidth, 50);
-        
-        // Dynamic shifting sand dunes
-        ctx.save();
-        for (let d = 0; d < 4; d++) {
-          const duneX = (d * 300 + timestamp / 50) % cssWidth;
-          const duneWidth = 150 + Math.sin(timestamp / 3000 + d) * 30;
-          const duneHeight = 30 + Math.sin(timestamp / 2000 + d * 2) * 10;
-          const duneY = bottomAreaY + 10;
-          
-          // Dune gradient
-          const duneGrad = ctx.createRadialGradient(duneX, duneY, 0, duneX, duneY, duneWidth / 2);
-          duneGrad.addColorStop(0, '#F4E4C1');
-          duneGrad.addColorStop(0.5, '#DEB887');
-          duneGrad.addColorStop(1, '#D2B48C');
-          ctx.fillStyle = duneGrad;
-          
-          // Draw dune shape
-          ctx.beginPath();
-          ctx.moveTo(duneX - duneWidth/2, duneY + duneHeight);
-          ctx.quadraticCurveTo(duneX, duneY - duneHeight/2, duneX + duneWidth/2, duneY + duneHeight);
-          ctx.lineTo(duneX + duneWidth/2, duneY + duneHeight);
-          ctx.lineTo(duneX - duneWidth/2, duneY + duneHeight);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Dune ridge highlight
-          ctx.strokeStyle = 'rgba(255, 228, 196, 0.5)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(duneX - duneWidth/2, duneY + duneHeight);
-          ctx.quadraticCurveTo(duneX, duneY - duneHeight/2, duneX + duneWidth/2, duneY + duneHeight);
-          ctx.stroke();
-        }
-        ctx.restore();
-        
-        // Sand texture
-        ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
-        for (let i = 0; i < 50; i++) {
-          const sandX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
-          const sandY = bottomAreaY + ((i * 73) % 50); // Deterministic Y
-          ctx.beginPath();
-          ctx.arc(sandX, sandY, 0.5 + ((i * 11) % 3) * 0.5, 0, Math.PI * 2); // Deterministic size
-          ctx.fill();
-        }
-        
-        // Desert skulls
-        for (let i = 0; i < 3; i++) {
-          const skullX = (i * 400 + timestamp / 2000) % (cssWidth + 100) - 50;
-          const skullY = bottomAreaY + 25;
-          
-          ctx.save();
-          // Skull
-          ctx.fillStyle = '#F5F5DC';
-          ctx.beginPath();
-          ctx.arc(skullX, skullY, 12, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Eye sockets
-          ctx.fillStyle = '#2a2a2a';
-          ctx.beginPath();
-          ctx.arc(skullX - 5, skullY - 3, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(skullX + 5, skullY - 3, 4, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Nose
-          ctx.beginPath();
-          ctx.moveTo(skullX, skullY);
-          ctx.lineTo(skullX - 2, skullY + 4);
-          ctx.lineTo(skullX + 2, skullY + 4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Desert shrubs
-        for (let i = 0; i < 6; i++) {
-          const shrubX = (i * 200 + timestamp / 1500) % (cssWidth + 100) - 50;
-          const shrubY = bottomAreaY + 20;
-          
-          ctx.fillStyle = '#8B7355';
-          // Shrub branches
-          for (let b = 0; b < 12; b++) {
-            const angle = (b / 12) * Math.PI * 2;
-            const length = 15 + ((b * 7 + i * 3) % 10); // Deterministic length based on branch and shrub index
-            ctx.strokeStyle = '#8B7355';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(shrubX, shrubY);
-            ctx.lineTo(shrubX + Math.cos(angle) * length, shrubY + Math.sin(angle) * length * 0.5);
-            ctx.stroke();
-          }
-        }
-        
-        // Lizards
-        for (let i = 0; i < 2; i++) {
-          const lizardX = (i * 500 + 250 + timestamp / 800) % (cssWidth + 100) - 50;
-          const lizardY = bottomAreaY + 35;
-          
-          ctx.save();
-          ctx.fillStyle = '#696969';
-          // Body
-          ctx.beginPath();
-          ctx.ellipse(lizardX, lizardY, 15, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Head
-          ctx.beginPath();
-          ctx.arc(lizardX + 12, lizardY - 2, 5, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Tail
-          ctx.strokeStyle = '#696969';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(lizardX - 15, lizardY);
-          ctx.quadraticCurveTo(lizardX - 25, lizardY + 5, lizardX - 30, lizardY);
-          ctx.stroke();
-          
-          // Legs
-          ctx.lineWidth = 2;
-          for (let l = 0; l < 4; l++) {
-            const legX = lizardX - 8 + l * 6;
-            ctx.beginPath();
-            ctx.moveTo(legX, lizardY + 3);
-            ctx.lineTo(legX + (l < 2 ? -3 : 3), lizardY + 8);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
-      break; 
+          break; 
     }
     case 'snowyPass': { 
       // Base winter gradient
@@ -2343,618 +2267,420 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       break; 
     }
-    case 'cyberpunkCity': { 
-      // Cyberpunk gradient sky
-      const cyberGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
-      cyberGrad.addColorStop(0, '#0a0a2e');
-      cyberGrad.addColorStop(0.3, '#1a0033');
-      cyberGrad.addColorStop(0.6, '#330066');
-      cyberGrad.addColorStop(1, '#4d0080');
-      ctx.fillStyle = cyberGrad;
-      ctx.fillRect(0, 0, cssWidth, cssHeight);
-      
-      // Dynamic rain effect with neon reflections
-      const rainIntensity = (Math.sin(timestamp / 15000) + 1) * 0.5; // Varies between 0 and 1
-      if (rainIntensity > 0.2) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(150, 200, 255, ${0.3 * rainIntensity})`;
-        ctx.lineWidth = 1;
-        
-        // Rain drops
-        for (let r = 0; r < 50 * rainIntensity; r++) {
-          const rainX = (r * 30 + timestamp / 2) % (cssWidth + 20) - 10;
-          const rainY = (r * 25 + timestamp) % (cssHeight + 100) - 50;
-          const rainLength = 15 + ((r * 7) % 10); // Deterministic length
+        case 'cyberpunkCity': { 
+          // Cyberpunk gradient sky
+          const cyberGrad = ctx.createLinearGradient(0, 0, 0, cssHeight);
+          cyberGrad.addColorStop(0, '#0a0a2e');
+          cyberGrad.addColorStop(0.3, '#1a0033');
+          cyberGrad.addColorStop(0.6, '#330066');
+          cyberGrad.addColorStop(1, '#4d0080');
+          ctx.fillStyle = cyberGrad;
+          ctx.fillRect(0, 0, cssWidth, cssHeight);
           
-          ctx.beginPath();
-          ctx.moveTo(rainX, rainY);
-          ctx.lineTo(rainX - 2, rainY + rainLength);
-          ctx.stroke();
-        }
-        
-        // Wet surface effect at bottom
-        const wetGrad = ctx.createLinearGradient(0, cssHeight - 100, 0, cssHeight);
-        wetGrad.addColorStop(0, 'rgba(100, 150, 200, 0)');
-        wetGrad.addColorStop(0.5, `rgba(100, 150, 200, ${0.1 * rainIntensity})`);
-        wetGrad.addColorStop(1, `rgba(150, 200, 255, ${0.2 * rainIntensity})`);
-        ctx.fillStyle = wetGrad;
-        ctx.fillRect(0, cssHeight - 100, cssWidth, 100);
-        ctx.restore();
-      }
-      
-      // SKY AREA (above all roads)
-      if (skyHeight > 0) {
-        // Static subtle grid overlay in sky
-        ctx.save();
-        ctx.strokeStyle = 'rgba(0, 255, 255, 0.05)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 8; i++) {
-          const y = (i * 60) % skyHeight;
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(cssWidth, y);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 12; i++) {
-          const x = (i * 60) % cssWidth;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, skyHeight);
-          ctx.stroke();
-        }
-        ctx.restore();
-        
-        // Massive holographic projections in sky
-        for (let i = 0; i < 3; i++) {
-          const holoX = cssWidth * (0.2 + i * 0.3);
-          const holoY = skyHeight * 0.4;
-          const holoSize = 80 + i * 20;
-          
-          ctx.save();
-          ctx.globalAlpha = 0.3;
-          const holoTime = timestamp / 2000 + i * 2;
-          
-          // Subtle hologram effect
-          const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, holoSize);
-          holoGrad.addColorStop(0, 'rgba(0, 200, 255, 0.4)');
-          holoGrad.addColorStop(0.5, 'rgba(100, 0, 200, 0.2)');
-          holoGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
-          ctx.fillStyle = holoGrad;
-          ctx.beginPath();
-          ctx.arc(holoX, holoY, holoSize, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Rotating holographic shape
-          ctx.save();
-          ctx.translate(holoX, holoY);
-          ctx.rotate(holoTime);
-          ctx.strokeStyle = '#00FFFF';
-          ctx.lineWidth = 2;
-          ctx.shadowColor = '#00FFFF';
-          ctx.shadowBlur = 10;
-          
-          // Draw geometric shape
-          ctx.beginPath();
-          for (let p = 0; p < 6; p++) {
-            const angle = (p / 6) * Math.PI * 2;
-            const x = Math.cos(angle) * holoSize * 0.6;
-            const y = Math.sin(angle) * holoSize * 0.6;
-            if (p === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-          ctx.stroke();
-          
-          ctx.restore();
-          ctx.restore();
-        }
-        
-        // Distant aircraft lights
-        for (let i = 0; i < 4; i++) {
-          const aircraftX = (i * 400 + timestamp / 200) % (cssWidth + 200) - 100;
-          const aircraftY = skyHeight * (0.1 + (i % 2) * 0.2);
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(255, 100, 100, 0.6)';
-          ctx.beginPath();
-          ctx.arc(aircraftX, aircraftY, 2, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Blinking light
-          if (Math.sin(timestamp / 200 + i) > 0) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-            ctx.beginPath();
-            ctx.arc(aircraftX + 5, aircraftY, 1.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-        
-        // Simplified data visualization
-        ctx.save();
-        ctx.globalAlpha = 0.1;
-        for (let s = 0; s < 3; s++) {
-          const streamX = cssWidth * (0.2 + s * 0.3);
-          const streamStartY = 0;
-          const streamEndY = skyHeight * 0.6;
-          
-          ctx.strokeStyle = 'rgba(0, 200, 255, 0.5)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([20, 10]);
-          
-          ctx.beginPath();
-          ctx.moveTo(streamX, streamStartY);
-          ctx.lineTo(streamX, streamEndY);
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
-      
-      // Static billboard silhouettes
-      for (let i = 0; i < 3; i++) {
-        const adX = cssWidth * (0.1 + i * 0.4);
-        const adY = cssHeight * 0.15;
-        
-        ctx.save();
-        ctx.globalAlpha = 0.3;
-        ctx.fillStyle = 'rgba(20, 20, 30, 0.8)';
-        ctx.fillRect(adX, adY, 80, 40);
-        
-        // Simple billboard lights
-        ctx.strokeStyle = 'rgba(0, 150, 255, 0.4)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(adX, adY, 80, 40);
-        ctx.restore();
-      }
-      
-      // Normal moon with subtle tech tint
-      ctx.save();
-      const moonX = cssWidth * 0.8;
-      const moonY = cssHeight * 0.2;
-      const moonGrad = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
-      moonGrad.addColorStop(0, '#E0E0F0');
-      moonGrad.addColorStop(0.5, '#C0C0D0');
-      moonGrad.addColorStop(1, '#9090A0');
-      ctx.fillStyle = moonGrad;
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
-      ctx.fill();
-      
-      // Simple moon details
-      ctx.fillStyle = 'rgba(100, 100, 120, 0.3)';
-      ctx.beginPath();
-      ctx.arc(moonX - 15, moonY - 10, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(moonX + 10, moonY + 12, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      
-      // Cyberpunk buildings
-      for (let i = 0; i < 25; i++) { 
-        const buildingX = (i * 61 + timestamp / 600) % (cssWidth + 80) - 40; 
-        const buildingH = ((i * 41) % 60 + 30) / 100 * cssHeight; 
-        const buildingW = ((i * 57) % 30 + 20); 
-        const buildingY = cssHeight - buildingH - cssHeight * 0.2;
-        
-        // Building with gradient
-        const buildGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
-        buildGrad.addColorStop(0, 'rgba(10, 5, 30, 0.8)');
-        buildGrad.addColorStop(1, 'rgba(5, 2, 15, 0.9)');
-        ctx.fillStyle = buildGrad;
-        ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
-        
-        // Neon strips
-        if (((i*11)%10) < 5) { 
-          ctx.fillStyle = ['#F0F', '#0FF', '#FF0', '#F6B', '#0F0'][Math.floor(((i*7)%5))]; 
-          ctx.shadowColor = ctx.fillStyle; 
-          ctx.shadowBlur = 20; 
-          const neonY = buildingY + ((i*29) % (buildingH-20)); 
-          ctx.fillRect(buildingX + ((i*13)%(buildingW-5)), neonY, 5, Math.min(15,((i*19)%10)+5)); 
-          
-          // Vertical neon
-          if (i % 3 === 0) {
-            ctx.fillRect(buildingX + buildingW/2 - 2, buildingY, 4, buildingH);
-          }
-          ctx.shadowBlur = 0; 
-        } 
-      } 
-      
-      // Flying vehicles in organized sky lanes
-      for (let lane = 0; lane < 3; lane++) {
-        const laneY = cssHeight * (0.05 + lane * 0.08);
-        const laneSpeed = 200 + lane * 100; // Different speeds per lane
-        const laneDirection = lane % 2 === 0 ? 1 : -1; // Alternating directions
-        
-        // Lane markers
-        ctx.save();
-        ctx.strokeStyle = `rgba(0, 255, 255, 0.1)`;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([20, 20]);
-        ctx.beginPath();
-        ctx.moveTo(0, laneY);
-        ctx.lineTo(cssWidth, laneY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-        
-        // Vehicles in this lane
-        for (let v = 0; v < 3; v++) {
-          const baseX = v * 400;
-          const vehicleX = laneDirection > 0 
-            ? (baseX + timestamp / laneSpeed) % (cssWidth + 100) - 50
-            : cssWidth - ((baseX + timestamp / laneSpeed) % (cssWidth + 100) - 50);
-          
-          ctx.save();
-          // Vehicle body with gradient
-          const vehicleGrad = ctx.createLinearGradient(vehicleX, laneY, vehicleX + 40, laneY);
-          vehicleGrad.addColorStop(0, 'rgba(180, 0, 180, 0.7)');
-          vehicleGrad.addColorStop(0.5, 'rgba(200, 50, 200, 0.8)');
-          vehicleGrad.addColorStop(1, 'rgba(180, 0, 180, 0.7)');
-          ctx.fillStyle = vehicleGrad;
-          ctx.shadowColor = '#FF00FF';
-          ctx.shadowBlur = 10;
-          
-          // Futuristic vehicle shape
-          ctx.beginPath();
-          ctx.moveTo(vehicleX, laneY + 4);
-          ctx.lineTo(vehicleX + 10, laneY);
-          ctx.lineTo(vehicleX + 35, laneY);
-          ctx.lineTo(vehicleX + 40, laneY + 4);
-          ctx.lineTo(vehicleX + 35, laneY + 8);
-          ctx.lineTo(vehicleX + 10, laneY + 8);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Thruster glow
-          ctx.fillStyle = '#00FFFF';
-          ctx.shadowColor = '#00FFFF';
-          ctx.shadowBlur = 15;
-          const thrusterX = laneDirection > 0 ? vehicleX - 5 : vehicleX + 40;
-          ctx.beginPath();
-          ctx.arc(thrusterX, laneY + 4, 4, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Headlights/taillights
-          ctx.shadowBlur = 0;
-          if (laneDirection > 0) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-            ctx.fillRect(vehicleX + 35, laneY + 2, 3, 4);
-          } else {
-            ctx.fillStyle = 'rgba(255, 0, 0, 0.9)';
-            ctx.fillRect(vehicleX + 2, laneY + 2, 3, 4);
-          }
-          ctx.restore();
-        }
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Holographic billboards - reduced quantity and improved spacing
-            for (let b = 0; b < 2; b++) {
-              const billboardX = (b * 500 + i * 250) % cssWidth; // Better spacing
-              const billboardY = gapStart + gapHeight * 0.25;
-              const billboardW = 70;
-              const billboardH = gapHeight * 0.5;
-              
-              ctx.save();
-              // Dark base for better contrast
-              ctx.fillStyle = 'rgba(10, 10, 20, 0.8)';
-              ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
-              
-              // Simple frame without excessive glow
-              ctx.strokeStyle = 'rgba(0, 100, 150, 0.6)';
-              ctx.lineWidth = 2;
-              ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
-              
-              // Billboard content - dynamic game stats and ads
-              ctx.fillStyle = 'rgba(0, 80, 120, 0.4)';
-              ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
-              
-              // Dynamic content based on billboard index
-              ctx.save();
-              ctx.fillStyle = 'rgba(0, 200, 255, 0.8)';
-              ctx.font = 'bold 12px monospace';
-              ctx.textAlign = 'center';
-              
-              if (b === 0) {
-                // Score display
-                ctx.fillText('SCORE', billboardX + billboardW/2, billboardY + billboardH/3);
-                ctx.font = 'bold 16px monospace';
-                ctx.fillStyle = '#00FF00';
-                ctx.fillText('LEVEL ' + level, billboardX + billboardW/2, billboardY + billboardH/2 + 5);
-              } else {
-                // Rotating cyber ads
-                const adIndex = Math.floor(timestamp / 3000) % 4;
-                const ads = [
-                  { text: 'CYBER', subtitle: 'ENHANCE' },
-                  { text: 'NEON', subtitle: 'DREAMS' },
-                  { text: 'DATA', subtitle: 'STREAM' },
-                  { text: 'TECH', subtitle: 'FUTURE' }
-                ];
-                ctx.fillText(ads[adIndex].text, billboardX + billboardW/2, billboardY + billboardH/3);
-                ctx.font = '10px monospace';
-                ctx.fillStyle = '#FF00FF';
-                ctx.fillText(ads[adIndex].subtitle, billboardX + billboardW/2, billboardY + 2*billboardH/3);
-              }
-              
-              // Animated scan line
-              const scanY = billboardY + 5 + ((timestamp / 50) % (billboardH - 10));
-              ctx.strokeStyle = 'rgba(0, 255, 255, 0.5)';
-              ctx.lineWidth = 1;
+          // SKY AREA (above all roads)
+          if (skyHeight > 0) {
+            // Static subtle grid overlay in sky
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 8; i++) {
+              const y = (i * 60) % skyHeight;
               ctx.beginPath();
-              ctx.moveTo(billboardX + 5, scanY);
-              ctx.lineTo(billboardX + billboardW - 5, scanY);
+              ctx.moveTo(0, y);
+              ctx.lineTo(cssWidth, y);
               ctx.stroke();
-              ctx.restore();
-              
-              ctx.restore();
             }
+            for (let i = 0; i < 12; i++) {
+              const x = (i * 60) % cssWidth;
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, skyHeight);
+              ctx.stroke();
+            }
+            ctx.restore();
             
-            // Enhanced Futuristic traffic lights
-            for (let t = 0; t < 3; t++) {
-              const lightX = (t * 450 + i * 225) % cssWidth;
-              const lightY = gapStart + gapHeight * 0.15; // Higher position for visibility
+            // Massive holographic projections in sky
+            for (let i = 0; i < 3; i++) {
+              const holoX = cssWidth * (0.2 + i * 0.3);
+              const holoY = skyHeight * 0.4;
+              const holoSize = 80 + i * 20;
               
               ctx.save();
-              // Sleek holographic pole
-              const poleGrad = ctx.createLinearGradient(lightX - 5, lightY, lightX + 5, lightY);
-              poleGrad.addColorStop(0, '#1a0033');
-              poleGrad.addColorStop(0.3, '#3a0066');
-              poleGrad.addColorStop(0.5, '#5500aa');
-              poleGrad.addColorStop(0.7, '#3a0066');
-              poleGrad.addColorStop(1, '#1a0033');
-              ctx.fillStyle = poleGrad;
-              ctx.fillRect(lightX - 5, lightY, 10, gapHeight * 0.8);
+              ctx.globalAlpha = 0.3;
+              const holoTime = timestamp / 2000 + i * 2;
               
-              // Futuristic light housing - reduced glow
-              ctx.fillStyle = '#0a0a1a';
-              ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
+              // Subtle hologram effect
+              const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, holoSize);
+              holoGrad.addColorStop(0, 'rgba(0, 200, 255, 0.4)');
+              holoGrad.addColorStop(0.5, 'rgba(100, 0, 200, 0.2)');
+              holoGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
+              ctx.fillStyle = holoGrad;
+              ctx.beginPath();
+              ctx.arc(holoX, holoY, holoSize, 0, Math.PI * 2);
+              ctx.fill();
               
-              // Simple tech frame
-              ctx.strokeStyle = 'rgba(0, 150, 200, 0.5)';
+              // Rotating holographic shape
+              ctx.save();
+              ctx.translate(holoX, holoY);
+              ctx.rotate(holoTime);
+              ctx.strokeStyle = '#00FFFF';
               ctx.lineWidth = 2;
-              ctx.strokeRect(lightX - 12, lightY - 7, 24, 35);
-              
-              // Dynamic light states with enhanced cyber effects
-              const lightState = Math.floor(timestamp / 3000 + t) % 3;
-              
-              // Red light (top) - cleaner design
-              ctx.save();
-              if (lightState === 0) {
-                ctx.fillStyle = '#FF0044';
-                ctx.shadowColor = '#FF0044';
-                ctx.shadowBlur = 8;
-              } else {
-                ctx.fillStyle = 'rgba(60, 0, 10, 0.4)';
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 2, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Yellow light (middle) - cleaner design
-              ctx.save();
-              if (lightState === 1) {
-                ctx.fillStyle = '#FFAA00';
-                ctx.shadowColor = '#FFAA00';
-                ctx.shadowBlur = 8;
-              } else {
-                ctx.fillStyle = 'rgba(60, 40, 0, 0.4)';
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 12, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Green light (bottom) - cleaner design
-              ctx.save();
-              if (lightState === 2) {
-                ctx.fillStyle = '#00FF44';
-                ctx.shadowColor = '#00FF44';
-                ctx.shadowBlur = 8;
-              } else {
-                ctx.fillStyle = 'rgba(0, 60, 10, 0.4)';
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 22, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              
-              // Digital countdown display with holographic effect
-              if (lightState === 2) {
-                ctx.save();
-                ctx.shadowColor = '#00FF44';
-                ctx.shadowBlur = 8;
-                ctx.fillStyle = '#00FF44';
-                ctx.font = 'bold 14px monospace';
-                ctx.textAlign = 'center';
-                const countdown = 9 - Math.floor((timestamp / 300 + t * 3) % 10);
-                ctx.fillText(countdown.toString(), lightX, lightY + 63);
-                ctx.restore();
-              }
-              
-              ctx.restore();
-            }
-            
-            // Reduced number of objects for better clarity
-            
-            // Vending machines
-            for (let v = 0; v < 2; v++) {
-              const vendingX = (v * 600 + i * 300) % cssWidth;
-              const vendingY = gapStart + gapHeight * 0.5;
-              const vendingW = 40;
-              const vendingH = gapHeight * 0.45;
-              
-              ctx.save();
-              // Machine body
-              const machineGrad = ctx.createLinearGradient(vendingX, vendingY, vendingX + vendingW, vendingY);
-              machineGrad.addColorStop(0, '#2a0052');
-              machineGrad.addColorStop(0.5, '#3a0066');
-              machineGrad.addColorStop(1, '#2a0052');
-              ctx.fillStyle = machineGrad;
-              ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
-              
-              // Screen - reduced glow
-              ctx.fillStyle = 'rgba(0, 150, 200, 0.6)';
-              ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
-              
-              // Product slots
-              ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-              for (let s = 0; s < 3; s++) {
-                ctx.fillRect(vendingX + 5, vendingY + vendingH * 0.4 + s * 12, vendingW - 10, 8);
-              }
-              
-              // Dispenser
-              ctx.fillStyle = '#1a1a1a';
-              ctx.fillRect(vendingX + 10, vendingY + vendingH * 0.85, vendingW - 20, vendingH * 0.1);
-              ctx.restore();
-            }
-            
-            // Street terminals - better spacing
-            for (let t = 0; t < 2; t++) {
-              const terminalX = (t * 700 + i * 350) % cssWidth; // More spacing
-              const terminalY = gapStart + gapHeight * 0.5;
-              const terminalW = 35;
-              const terminalH = gapHeight * 0.4;
-              
-              ctx.save();
-              // Terminal base
-              ctx.fillStyle = '#1a0033';
-              ctx.fillRect(terminalX - 3, terminalY + terminalH - 5, terminalW + 6, 5);
-              
-              // Terminal body
-              const terminalGrad = ctx.createLinearGradient(terminalX, terminalY, terminalX, terminalY + terminalH);
-              terminalGrad.addColorStop(0, '#2a0052');
-              terminalGrad.addColorStop(0.5, '#3a0066');
-              terminalGrad.addColorStop(1, '#1a0033');
-              ctx.fillStyle = terminalGrad;
-              ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
-              
-              // Screen
-              ctx.fillStyle = '#00FFFF';
-              ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
-              
-              // Interface elements
-              ctx.fillStyle = '#000000';
-              ctx.font = '10px monospace';
-              ctx.fillText('CITY', terminalX + 8, terminalY + 15);
-              ctx.fillText('NET', terminalX + 8, terminalY + 25);
-              
-              // Keypad
-              ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';
-              for (let k = 0; k < 9; k++) {
-                const kx = terminalX + 5 + (k % 3) * 10;
-                const ky = terminalY + terminalH * 0.6 + Math.floor(k / 3) * 10;
-                ctx.fillRect(kx, ky, 8, 8);
-              }
-              ctx.restore();
-            }
-          }
-        }
-      }
-      
-      // Cyberpunk pedestrians with augmentations
-      if (bottomAreaY < cssHeight) {
-        for (let p = 0; p < 5; p++) {
-          const pedX = (p * 200 + timestamp / 100) % (cssWidth + 100) - 50;
-          const pedY = bottomAreaY - 40;
-          const walkPhase = Math.sin(timestamp / 200 + p) * 0.5;
-          
-          ctx.save();
-          // Pedestrian silhouette
-          ctx.fillStyle = 'rgba(20, 20, 30, 0.8)';
-          
-          // Body
-          ctx.fillRect(pedX - 5, pedY, 10, 25);
-          
-          // Head
-          ctx.beginPath();
-          ctx.arc(pedX, pedY - 5, 5, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Legs animation
-          ctx.strokeStyle = 'rgba(20, 20, 30, 0.8)';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(pedX, pedY + 25);
-          ctx.lineTo(pedX - 3 + walkPhase * 3, pedY + 35);
-          ctx.moveTo(pedX, pedY + 25);
-          ctx.lineTo(pedX + 3 - walkPhase * 3, pedY + 35);
-          ctx.stroke();
-          
-          // Cybernetic augmentations
-          const augmentationType = p % 4;
-          ctx.shadowBlur = 10;
-          
-          switch(augmentationType) {
-            case 0: // Glowing eyes
-              ctx.fillStyle = '#00FFFF';
               ctx.shadowColor = '#00FFFF';
+              ctx.shadowBlur = 10;
+              
+              // Draw geometric shape
               ctx.beginPath();
-              ctx.arc(pedX - 2, pedY - 5, 1, 0, Math.PI * 2);
-              ctx.arc(pedX + 2, pedY - 5, 1, 0, Math.PI * 2);
-              ctx.fill();
-              break;
-            case 1: // Neon arm
-              ctx.strokeStyle = '#FF00FF';
-              ctx.shadowColor = '#FF00FF';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(pedX + 5, pedY + 5);
-              ctx.lineTo(pedX + 8, pedY + 15);
+              for (let p = 0; p < 6; p++) {
+                const angle = (p / 6) * Math.PI * 2;
+                const x = Math.cos(angle) * holoSize * 0.6;
+                const y = Math.sin(angle) * holoSize * 0.6;
+                if (p === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.closePath();
               ctx.stroke();
-              break;
-            case 2: // Head implant
-              ctx.fillStyle = '#00FF00';
-              ctx.shadowColor = '#00FF00';
-              ctx.fillRect(pedX + 3, pedY - 7, 3, 3);
-              break;
-            case 3: // Chest glow
-              ctx.fillStyle = '#FFFF00';
-              ctx.shadowColor = '#FFFF00';
+              
+              ctx.restore();
+              ctx.restore();
+            }
+            
+            // Distant aircraft lights
+            for (let i = 0; i < 4; i++) {
+              const aircraftX = (i * 400 + timestamp / 200) % (cssWidth + 200) - 100;
+              const aircraftY = skyHeight * (0.1 + (i % 2) * 0.2);
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(255, 100, 100, 0.6)';
               ctx.beginPath();
-              ctx.arc(pedX, pedY + 10, 3, 0, Math.PI * 2);
+              ctx.arc(aircraftX, aircraftY, 2, 0, Math.PI * 2);
               ctx.fill();
-              break;
+              
+              // Blinking light
+              if (Math.sin(timestamp / 200 + i) > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(aircraftX + 5, aircraftY, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+            
+            // Simplified data visualization
+            ctx.save();
+            ctx.globalAlpha = 0.1;
+            for (let s = 0; s < 3; s++) {
+              const streamX = cssWidth * (0.2 + s * 0.3);
+              const streamStartY = 0;
+              const streamEndY = skyHeight * 0.6;
+              
+              ctx.strokeStyle = 'rgba(0, 200, 255, 0.5)';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([20, 10]);
+              
+              ctx.beginPath();
+              ctx.moveTo(streamX, streamStartY);
+              ctx.lineTo(streamX, streamEndY);
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
           }
           
-          ctx.restore();
-        }
-      }
-      
-      // Neon reflections on wet ground (if raining)
-      if (rainIntensity > 0.2 && vehiclesRef.current.length > 0) {
-        ctx.save();
-        ctx.globalAlpha = 0.3 * rainIntensity;
-        
-        // Reflect neon lights from buildings
-        const neonColors = ['#FF00FF', '#00FFFF', '#FFFF00', '#00FF00'];
-        for (let n = 0; n < 8; n++) {
-          const reflectX = (n * 150) % cssWidth;
-          const reflectY = cssHeight - 20;
-          const reflectColor = neonColors[n % neonColors.length];
+          // Static billboard silhouettes
+          for (let i = 0; i < 3; i++) {
+            const adX = cssWidth * (0.1 + i * 0.4);
+            const adY = cssHeight * 0.15;
+            
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = 'rgba(20, 20, 30, 0.8)';
+            ctx.fillRect(adX, adY, 80, 40);
+            
+            // Simple billboard lights
+            ctx.strokeStyle = 'rgba(0, 150, 255, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(adX, adY, 80, 40);
+            ctx.restore();
+          }
           
-          const reflectGrad = ctx.createRadialGradient(reflectX, reflectY, 0, reflectX, reflectY, 40);
-          reflectGrad.addColorStop(0, reflectColor);
-          reflectGrad.addColorStop(1, 'transparent');
-          ctx.fillStyle = reflectGrad;
-          ctx.fillRect(reflectX - 40, reflectY - 40, 80, 80);
-        }
-        
-        ctx.restore();
-      }
-      
-      break; 
+          // Normal moon with subtle tech tint
+          ctx.save();
+          const moonX = cssWidth * 0.8;
+          const moonY = cssHeight * 0.2;
+          const moonGrad = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
+          moonGrad.addColorStop(0, '#E0E0F0');
+          moonGrad.addColorStop(0.5, '#C0C0D0');
+          moonGrad.addColorStop(1, '#9090A0');
+          ctx.fillStyle = moonGrad;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Simple moon details
+          ctx.fillStyle = 'rgba(100, 100, 120, 0.3)';
+          ctx.beginPath();
+          ctx.arc(moonX - 15, moonY - 10, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(moonX + 10, moonY + 12, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          
+          // Cyberpunk buildings
+          for (let i = 0; i < 25; i++) { 
+            const buildingX = (i * 61 + timestamp / 600) % (cssWidth + 80) - 40; 
+            const buildingH = ((i * 41) % 60 + 30) / 100 * cssHeight; 
+            const buildingW = ((i * 57) % 30 + 20); 
+            const buildingY = cssHeight - buildingH - cssHeight * 0.2;
+            
+            // Building with gradient
+            const buildGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
+            buildGrad.addColorStop(0, 'rgba(10, 5, 30, 0.8)');
+            buildGrad.addColorStop(1, 'rgba(5, 2, 15, 0.9)');
+            ctx.fillStyle = buildGrad;
+            ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
+            
+            // Neon strips
+            if (((i*11)%10) < 5) { 
+              ctx.fillStyle = ['#F0F', '#0FF', '#FF0', '#F6B', '#0F0'][Math.floor(((i*7)%5))]; 
+              ctx.shadowColor = ctx.fillStyle; 
+              ctx.shadowBlur = 20; 
+              const neonY = buildingY + ((i*29) % (buildingH-20)); 
+              ctx.fillRect(buildingX + ((i*13)%(buildingW-5)), neonY, 5, Math.min(15,((i*19)%10)+5)); 
+              
+              // Vertical neon
+              if (i % 3 === 0) {
+                ctx.fillRect(buildingX + buildingW/2 - 2, buildingY, 4, buildingH);
+              }
+              ctx.shadowBlur = 0; 
+            } 
+          } 
+          
+          // Flying vehicles in sky
+          for (let i = 0; i < 4; i++) {
+            const vehicleX = (i * 300 + timestamp / 300) % (cssWidth + 100) - 50;
+            const vehicleY = cssHeight * 0.1 + i * 30;
+            
+            ctx.save();
+            ctx.fillStyle = 'rgba(180, 0, 180, 0.5)';
+            ctx.shadowColor = 'rgba(180, 0, 180, 0.5)';
+            ctx.shadowBlur = 6;
+            ctx.fillRect(vehicleX, vehicleY, 30, 8);
+            
+            // Vehicle lights
+            ctx.fillStyle = 'rgba(0, 160, 160, 0.6)';
+            ctx.beginPath();
+            ctx.arc(vehicleX - 5, vehicleY + 4, 3, 0, Math.PI * 2);
+            ctx.arc(vehicleX + 35, vehicleY + 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          
+          // BETWEEN ROADS AREA
+          if (roadsRef.current.length > 1) {
+            for (let i = 0; i < roadsRef.current.length - 1; i++) {
+              const road1 = roadsRef.current[i];
+              const road2 = roadsRef.current[i + 1];
+              const gapStart = road1.y + road1.height;
+              const gapEnd = road2.y;
+              const gapHeight = gapEnd - gapStart;
+              
+              if (gapHeight > 20) {
+                // Holographic billboards - reduced quantity and improved spacing
+                for (let b = 0; b < 2; b++) {
+                  const billboardX = (b * 500 + i * 250) % cssWidth; // Better spacing
+                  const billboardY = gapStart + gapHeight * 0.25;
+                  const billboardW = 70;
+                  const billboardH = gapHeight * 0.5;
+                  
+                  ctx.save();
+                  // Dark base for better contrast
+                  ctx.fillStyle = 'rgba(10, 10, 20, 0.8)';
+                  ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
+                  
+                  // Simple frame without excessive glow
+                  ctx.strokeStyle = 'rgba(0, 100, 150, 0.6)';
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
+                  
+                  // Billboard content - cyberpunk ads
+                  ctx.fillStyle = 'rgba(0, 80, 120, 0.4)';
+                  ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
+                  
+                  // Simple text/logo instead of scan lines
+                  ctx.fillStyle = 'rgba(0, 200, 255, 0.7)';
+                  ctx.font = 'bold 14px monospace';
+                  ctx.textAlign = 'center';
+                  const adTexts = ['TECH', 'CYBER', 'NEON', 'DATA'];
+                  ctx.fillText(adTexts[b % adTexts.length], billboardX + billboardW/2, billboardY + billboardH/2);
+                  
+                  ctx.restore();
+                }
+                
+                // Enhanced Futuristic traffic lights
+                for (let t = 0; t < 3; t++) {
+                  const lightX = (t * 450 + i * 225) % cssWidth;
+                  const lightY = gapStart + gapHeight * 0.15; // Higher position for visibility
+                  
+                  ctx.save();
+                  // Sleek holographic pole
+                  const poleGrad = ctx.createLinearGradient(lightX - 5, lightY, lightX + 5, lightY);
+                  poleGrad.addColorStop(0, '#1a0033');
+                  poleGrad.addColorStop(0.3, '#3a0066');
+                  poleGrad.addColorStop(0.5, '#5500aa');
+                  poleGrad.addColorStop(0.7, '#3a0066');
+                  poleGrad.addColorStop(1, '#1a0033');
+                  ctx.fillStyle = poleGrad;
+                  ctx.fillRect(lightX - 5, lightY, 10, gapHeight * 0.8);
+                  
+                  // Futuristic light housing - reduced glow
+                  ctx.fillStyle = '#0a0a1a';
+                  ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
+                  
+                  // Simple tech frame
+                  ctx.strokeStyle = 'rgba(0, 150, 200, 0.5)';
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(lightX - 12, lightY - 7, 24, 35);
+                  
+                  // Dynamic light states with enhanced cyber effects
+                  const lightState = Math.floor(timestamp / 3000 + t) % 3;
+                  
+                  // Red light (top) - cleaner design
+                  ctx.save();
+                  if (lightState === 0) {
+                    ctx.fillStyle = '#FF0044';
+                    ctx.shadowColor = '#FF0044';
+                    ctx.shadowBlur = 8;
+                  } else {
+                    ctx.fillStyle = 'rgba(60, 0, 10, 0.4)';
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 2, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Yellow light (middle) - cleaner design
+                  ctx.save();
+                  if (lightState === 1) {
+                    ctx.fillStyle = '#FFAA00';
+                    ctx.shadowColor = '#FFAA00';
+                    ctx.shadowBlur = 8;
+                  } else {
+                    ctx.fillStyle = 'rgba(60, 40, 0, 0.4)';
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 12, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Green light (bottom) - cleaner design
+                  ctx.save();
+                  if (lightState === 2) {
+                    ctx.fillStyle = '#00FF44';
+                    ctx.shadowColor = '#00FF44';
+                    ctx.shadowBlur = 8;
+                  } else {
+                    ctx.fillStyle = 'rgba(0, 60, 10, 0.4)';
+                  }
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY + 22, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Digital countdown display with holographic effect
+                  if (lightState === 2) {
+                    ctx.save();
+                    ctx.shadowColor = '#00FF44';
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle = '#00FF44';
+                    ctx.font = 'bold 14px monospace';
+                    ctx.textAlign = 'center';
+                    const countdown = 9 - Math.floor((timestamp / 300 + t * 3) % 10);
+                    ctx.fillText(countdown.toString(), lightX, lightY + 63);
+                    ctx.restore();
+                  }
+                  
+                  ctx.restore();
+                }
+                
+                // Reduced number of objects for better clarity
+                
+                // Vending machines
+                for (let v = 0; v < 2; v++) {
+                  const vendingX = (v * 600 + i * 300) % cssWidth;
+                  const vendingY = gapStart + gapHeight * 0.5;
+                  const vendingW = 40;
+                  const vendingH = gapHeight * 0.45;
+                  
+                  ctx.save();
+                  // Machine body
+                  const machineGrad = ctx.createLinearGradient(vendingX, vendingY, vendingX + vendingW, vendingY);
+                  machineGrad.addColorStop(0, '#2a0052');
+                  machineGrad.addColorStop(0.5, '#3a0066');
+                  machineGrad.addColorStop(1, '#2a0052');
+                  ctx.fillStyle = machineGrad;
+                  ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
+                  
+                  // Screen - reduced glow
+                  ctx.fillStyle = 'rgba(0, 150, 200, 0.6)';
+                  ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
+                  
+                  // Product slots
+                  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                  for (let s = 0; s < 3; s++) {
+                    ctx.fillRect(vendingX + 5, vendingY + vendingH * 0.4 + s * 12, vendingW - 10, 8);
+                  }
+                  
+                  // Dispenser
+                  ctx.fillStyle = '#1a1a1a';
+                  ctx.fillRect(vendingX + 10, vendingY + vendingH * 0.85, vendingW - 20, vendingH * 0.1);
+                  ctx.restore();
+                }
+                
+                // Street terminals - better spacing
+                for (let t = 0; t < 2; t++) {
+                  const terminalX = (t * 700 + i * 350) % cssWidth; // More spacing
+                  const terminalY = gapStart + gapHeight * 0.5;
+                  const terminalW = 35;
+                  const terminalH = gapHeight * 0.4;
+                  
+                  ctx.save();
+                  // Terminal base
+                  ctx.fillStyle = '#1a0033';
+                  ctx.fillRect(terminalX - 3, terminalY + terminalH - 5, terminalW + 6, 5);
+                  
+                  // Terminal body
+                  const terminalGrad = ctx.createLinearGradient(terminalX, terminalY, terminalX, terminalY + terminalH);
+                  terminalGrad.addColorStop(0, '#2a0052');
+                  terminalGrad.addColorStop(0.5, '#3a0066');
+                  terminalGrad.addColorStop(1, '#1a0033');
+                  ctx.fillStyle = terminalGrad;
+                  ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
+                  
+                  // Screen
+                  ctx.fillStyle = '#00FFFF';
+                  ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
+                  
+                  // Interface elements
+                  ctx.fillStyle = '#000000';
+                  ctx.font = '10px monospace';
+                  ctx.fillText('CITY', terminalX + 8, terminalY + 15);
+                  ctx.fillText('NET', terminalX + 8, terminalY + 25);
+                  
+                  // Keypad
+                  ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';
+                  for (let k = 0; k < 9; k++) {
+                    const kx = terminalX + 5 + (k % 3) * 10;
+                    const ky = terminalY + terminalH * 0.6 + Math.floor(k / 3) * 10;
+                    ctx.fillRect(kx, ky, 8, 8);
+                  }
+                  ctx.restore();
+                }
+              }
+            }
+          }
+          
+          break; 
     }
     case 'industrialZone': { 
       // Industrial smoggy sky
