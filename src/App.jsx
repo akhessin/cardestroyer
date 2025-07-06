@@ -853,7 +853,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           const windowCols = Math.floor(buildingW / 8);
           for (let r = 0; r < windowRows; r++) {
             for (let c = 0; c < windowCols; c++) {
-              if (Math.random() > 0.3) {
+              if (((i + r * 3 + c * 7) % 10) > 3) { // Deterministic window pattern
                 ctx.fillRect(buildingX + 4 + c * 8, buildingY + 4 + r * 10, 3, 4);
               }
             }
@@ -1173,10 +1173,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       // Sandstorm particles for additional atmosphere
       for (let i = 0; i < 15; i++) {
         const particleX = (i * 50 + timestamp / 10) % (cssWidth + 100) - 50;
-        const particleY = Math.random() * cssHeight;
-        const particleSize = Math.random() * 3 + 1;
+        const particleY = ((i * 137) % 100) / 100 * cssHeight; // Deterministic Y position
+        const particleSize = 1 + ((i * 7) % 3); // Deterministic size
         
-        ctx.fillStyle = `rgba(188, 170, 164, ${0.2 + Math.random() * 0.3})`;
+        ctx.fillStyle = `rgba(188, 170, 164, ${0.2 + ((i * 13) % 30) / 100})`; // Deterministic opacity
         ctx.beginPath();
         ctx.arc(particleX, particleY, particleSize, 0, Math.PI * 2);
         ctx.fill();
@@ -1553,10 +1553,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Sand texture
         ctx.fillStyle = 'rgba(139, 90, 43, 0.2)';
         for (let i = 0; i < 50; i++) {
-          const sandX = Math.random() * cssWidth;
-          const sandY = bottomAreaY + Math.random() * 50;
+          const sandX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
+          const sandY = bottomAreaY + ((i * 73) % 50); // Deterministic Y
           ctx.beginPath();
-          ctx.arc(sandX, sandY, Math.random() * 2, 0, Math.PI * 2);
+          ctx.arc(sandX, sandY, 0.5 + ((i * 11) % 3) * 0.5, 0, Math.PI * 2); // Deterministic size
           ctx.fill();
         }
         
@@ -1600,7 +1600,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           // Shrub branches
           for (let b = 0; b < 12; b++) {
             const angle = (b / 12) * Math.PI * 2;
-            const length = 15 + Math.random() * 10;
+            const length = 15 + ((b * 7 + i * 3) % 10); // Deterministic length based on branch and shrub index
             ctx.strokeStyle = '#8B7355';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1672,10 +1672,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         for (let s = 0; s < Math.min(30, 100 * blizzardIntensity); s++) {
           const snowX = (s * 30 + timestamp / 5) % (cssWidth + 50) - 25;
           const snowY = (s * 20 + timestamp / 10) % (cssHeight + 50) - 25;
-          const snowSize = 3 + Math.random() * 5;
+          const snowSize = 3 + ((s * 7) % 5); // Deterministic size
           const drift = Math.sin((snowY + timestamp) / 100) * 20;
           
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + Math.random() * 0.4})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + ((s * 13) % 40) / 100})`; // Deterministic opacity
           ctx.beginPath();
           ctx.arc(snowX + drift, snowY, snowSize, 0, Math.PI * 2);
           ctx.fill();
@@ -1685,12 +1685,12 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
         ctx.lineWidth = 2;
         for (let w = 0; w < 10; w++) {
-          const streakY = Math.random() * cssHeight;
-          const streakLength = 50 + Math.random() * 100;
+          const streakY = ((w * 137) % 100) / 100 * cssHeight; // Deterministic Y
+          const streakLength = 50 + ((w * 23) % 100); // Deterministic length
           
           ctx.beginPath();
           ctx.moveTo(0, streakY);
-          ctx.lineTo(streakLength, streakY + (Math.random() - 0.5) * 20);
+          ctx.lineTo(streakLength, streakY + (((w * 17) % 20) - 10)); // Deterministic angle
           ctx.stroke();
         }
         
@@ -1818,9 +1818,9 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
           // Falling ice chunks from mountains
           for (let i = 0; i < 8; i++) {
-            const chunkX = Math.random() * cssWidth;
+            const chunkX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
             const chunkY = (timestamp / 20 + i * 100) % (cssHeight + 100) - 50;
-            const chunkSize = 10 + Math.random() * 20;
+            const chunkSize = 10 + ((i * 23) % 20); // Deterministic size
             const rotation = (timestamp / 100 + i) % (Math.PI * 2);
             
             ctx.save();
@@ -1837,7 +1837,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             // Irregular ice shape
             ctx.beginPath();
             for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
-              const radius = chunkSize * (0.7 + Math.random() * 0.3);
+              const radius = chunkSize * (0.7 + ((i + angle * 10) % 30) / 100); // Deterministic radius
               const x = Math.cos(angle) * radius;
               const y = Math.sin(angle) * radius;
               if (angle === 0) ctx.moveTo(x, y);
@@ -2171,11 +2171,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Snow texture
         ctx.fillStyle = 'rgba(200, 200, 255, 0.3)';
         for (let i = 0; i < 100; i++) {
-          const sparkleX = Math.random() * cssWidth;
-          const sparkleY = bottomAreaY + Math.random() * 60;
-          const sparkleSize = Math.random() * 2;
+          const sparkleX = ((i * 137) % 100) / 100 * cssWidth; // Deterministic X
+          const sparkleY = bottomAreaY + ((i * 73) % 60); // Deterministic Y
+          const sparkleSize = ((i * 11) % 20) / 10; // Deterministic size (0-2)
           ctx.save();
-          ctx.globalAlpha = Math.random() * 0.7;
+          ctx.globalAlpha = 0.2 + ((i * 17) % 50) / 100; // Deterministic alpha (0.2-0.7)
           ctx.beginPath();
           ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
           ctx.fill();
@@ -2391,7 +2391,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         for (let r = 0; r < 50 * rainIntensity; r++) {
           const rainX = (r * 30 + timestamp / 2) % (cssWidth + 20) - 10;
           const rainY = (r * 25 + timestamp) % (cssHeight + 100) - 50;
-          const rainLength = 15 + Math.random() * 10;
+          const rainLength = 15 + ((r * 7) % 10); // Deterministic length
           
           ctx.beginPath();
           ctx.moveTo(rainX, rainY);
@@ -3152,7 +3152,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.fillStyle = 'rgba(255, 200, 0, 0.3)';
         for (let w = 0; w < 3; w++) {
           for (let h = 0; h < 4; h++) {
-            if (Math.random() > 0.3) {
+            if (((i + w * 5 + h * 13) % 10) > 3) { // Deterministic window pattern
               ctx.fillRect(silX + 10 + w * 20, silY + 10 + h * 15, 10, 8);
             }
           }
@@ -3309,10 +3309,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               // Rust patches
               ctx.fillStyle = 'rgba(100, 50, 15, 0.3)';
               for (let rust = 0; rust < 5; rust++) {
-                const rustX = containerX + Math.random() * containerW;
-                const rustY = containerY + Math.random() * containerH;
+                const rustX = containerX + ((rust * 37 + c * 13) % 100) / 100 * containerW;
+                const rustY = containerY + ((rust * 61 + c * 7) % 100) / 100 * containerH;
                 ctx.beginPath();
-                ctx.arc(rustX, rustY, Math.random() * 5 + 2, 0, Math.PI * 2);
+                ctx.arc(rustX, rustY, 2 + ((rust * 11 + c) % 4), 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
