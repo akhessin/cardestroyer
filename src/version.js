@@ -1,9 +1,16 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.3.3';
+export const APP_VERSION = '1.3.4';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.3.4',
+    date: '2025-07-06',
+    changes: [
+      '- Revert desertDusk and cyberpunkCity backgrounds to v1.2.50'
+    ]
+  },
   {
     version: '1.3.3',
     date: '2025-07-06',
