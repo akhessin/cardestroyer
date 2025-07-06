@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.3.6';
+export const APP_VERSION = '1.3.7';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.3.7',
+    date: '2025-07-06',
+    changes: [
+      '- Deploy version 1.3.6 to production',
+      '- Fix critical bug: levels 6-10 unplayable due to hoisting issue',
+      '- Deploy version 1.3.6 to production',
+      '- Desert Adventures: Complete immersive redesign of levels 6-10',
+      '- Deploy to production'
+    ]
+  },
   {
     version: '1.3.6',
     date: '2025-07-06',
