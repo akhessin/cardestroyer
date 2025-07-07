@@ -6670,8 +6670,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           type: vehicleTypeToSpawn, 
           x: direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50, 
           y: road.y + (road.height / 2) - (vehicleHeight / 2), 
-          width: vehicleWidth, 
-          height: vehicleHeight, 
+          width: Math.max(10, Math.abs(vehicleWidth)), 
+          height: Math.max(10, Math.abs(vehicleHeight)), 
           color: vehicleColor, 
           speed: speed * direction, 
           roadIndex, 
@@ -7772,21 +7772,21 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         let { x, y, width, height, type } = vehicle;
         
         // Safety check: ensure positive dimensions
-        width = Math.abs(width) || 50;
-        height = Math.abs(height) || 30;
+        width = Math.max(10, Math.abs(width) || 50);
+        height = Math.max(10, Math.abs(height) || 30);
         
         // Draw shadow
         ctx.save();
         ctx.globalAlpha = 0.3;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
         ctx.beginPath();
-        ctx.ellipse(x + width/2, y + height + 2, width/2, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + width/2, y + height + 2, Math.max(5, width/2), 3, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         if (type === 'bicycle') {
             
-            const wheelRadius = height * 0.4; 
+            const wheelRadius = Math.max(5, height * 0.4); 
             const frontWheelX = x + width * 0.2;
             const rearWheelX = x + width * 0.8;
             const wheelY = y + height - wheelRadius;
@@ -7796,7 +7796,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             const seatY = y + height * 0.25;
             const handlebarX = x + width * 0.2;
             const handlebarY = y + height * 0.35;
-            const pedalRadius = height * 0.15;
+            const pedalRadius = Math.max(1, height * 0.15);
             
             const tireColor = '#2A2A2A'; 
             const rimColor = '#D0D0D0';
@@ -7820,13 +7820,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               // Rim
               ctx.fillStyle = rimColor;
             ctx.beginPath(); 
-              ctx.arc(wheelCenterX, wheelCenterY, wheelRadius * 0.85, 0, Math.PI * 2);
+              ctx.arc(wheelCenterX, wheelCenterY, Math.max(1, wheelRadius * 0.85), 0, Math.PI * 2);
             ctx.fill();
             
               // Inner hub
               ctx.fillStyle = '#606060';
               ctx.beginPath();
-              ctx.arc(wheelCenterX, wheelCenterY, wheelRadius * 0.15, 0, Math.PI * 2);
+              ctx.arc(wheelCenterX, wheelCenterY, Math.max(1, wheelRadius * 0.15), 0, Math.PI * 2);
               ctx.fill();
               
               // Spokes
@@ -7947,7 +7947,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               ctx.fillStyle = '#444444';
               // Head
               ctx.beginPath();
-              ctx.arc(seatX, seatY - height * 0.15, height * 0.08, 0, Math.PI * 2);
+              ctx.arc(seatX, seatY - height * 0.15, Math.max(2, height * 0.08), 0, Math.PI * 2);
               ctx.fill();
               
               // Body (curved for riding position)
@@ -8030,9 +8030,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             // Bottom line with wheel wells
             ctx.moveTo(x + width * 0.05, y + height * 0.85);
             ctx.lineTo(x + width * 0.15, y + height * 0.85); // Before front wheel
-            ctx.arc(x + width * 0.25, y + height * 0.85, width * 0.1, 0, Math.PI, true); // Front wheel well
+            ctx.arc(x + width * 0.25, y + height * 0.85, Math.max(3, width * 0.1), 0, Math.PI, true); // Front wheel well
             ctx.lineTo(x + width * 0.65, y + height * 0.85); // Between wheels
-            ctx.arc(x + width * 0.75, y + height * 0.85, width * 0.1, 0, Math.PI, true); // Rear wheel well
+            ctx.arc(x + width * 0.75, y + height * 0.85, Math.max(3, width * 0.1), 0, Math.PI, true); // Rear wheel well
             ctx.lineTo(x + width * 0.95, y + height * 0.85); // After rear wheel
             // Rear curve
             ctx.quadraticCurveTo(x + width, y + height * 0.7, x + width, y + height * 0.5);
@@ -8072,13 +8072,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             // Headlights (on the front - right side when moving right)
             ctx.fillStyle = vehicle.speed > 0 ? 'rgba(255, 255, 200, 0.9)' : 'rgba(255, 255, 200, 0.4)';
             ctx.beginPath();
-            ctx.ellipse(x + width * 0.95, y + height * 0.5, width * 0.05, height * 0.12, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + width * 0.95, y + height * 0.5, Math.max(2, width * 0.05), Math.max(3, height * 0.12), 0, 0, Math.PI * 2);
             ctx.fill();
             
             // Tail lights (on the rear - left side when moving right)
             ctx.fillStyle = 'rgba(255, 0, 0, 0.7)';
             ctx.beginPath();
-            ctx.ellipse(x + width * 0.05, y + height * 0.5, width * 0.04, height * 0.1, 0, 0, Math.PI * 2);
+            ctx.ellipse(x + width * 0.05, y + height * 0.5, Math.max(2, width * 0.04), Math.max(3, height * 0.1), 0, 0, Math.PI * 2);
             ctx.fill();
             
             ctx.restore();
@@ -8297,8 +8297,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Camel silhouette
                 ctx.fillStyle = '#8B4513';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.65, y + height * 0.3, height * 0.2, 0, Math.PI, true);
-                ctx.arc(x + width * 0.75, y + height * 0.3, height * 0.15, 0, Math.PI, true);
+                ctx.arc(x + width * 0.65, y + height * 0.3, Math.max(5, height * 0.2), 0, Math.PI, true);
+                ctx.arc(x + width * 0.75, y + height * 0.3, Math.max(4, height * 0.15), 0, Math.PI, true);
                 ctx.fill();
             } else if (type === 'snowplow') {
                 // Snowplow - Ice theme
@@ -8352,7 +8352,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Ice cream scoop
                 ctx.fillStyle = '#FFC0CB';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.5, roofY - height * 0.2, height * 0.15, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.5, roofY - height * 0.2, Math.max(4, height * 0.15), 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Service window
@@ -8438,13 +8438,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Sleek body
                 ctx.fillStyle = '#4B0082';
                 ctx.beginPath();
-                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth/2, roofHeight/2, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, Math.max(5, roofWidth/2), Math.max(5, roofHeight/2), 0, 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Hover glow effect
                 ctx.fillStyle = 'rgba(138, 43, 226, 0.5)';
                 ctx.beginPath();
-                ctx.ellipse(x + width/2, y + height + 5, width/2, height * 0.1, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + width/2, y + height + 5, Math.max(5, width/2), Math.max(3, height * 0.1), 0, 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Energy rings
@@ -8453,7 +8453,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 for (let i = 0; i < 3; i++) {
                     ctx.globalAlpha = 0.7 - i * 0.2;
                     ctx.beginPath();
-                    ctx.ellipse(x + width/2, y + height + 5 + i * 3, width/2 + i * 5, height * 0.1, 0, 0, Math.PI * 2);
+                    ctx.ellipse(x + width/2, y + height + 5 + i * 3, Math.max(5, width/2 + i * 5), Math.max(3, height * 0.1), 0, 0, Math.PI * 2);
                     ctx.stroke();
                 }
                 ctx.globalAlpha = 1;
@@ -8461,7 +8461,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Window
                 ctx.fillStyle = 'rgba(138, 43, 226, 0.7)';
                 ctx.beginPath();
-                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth * 0.4, roofHeight * 0.3, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, Math.max(5, roofWidth * 0.4), Math.max(5, roofHeight * 0.3), 0, 0, Math.PI * 2);
                 ctx.fill();
             } else if (type === 'neonRacer') {
                 // Neon Racer - Neon theme
@@ -8645,7 +8645,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Salvaged parts
                 ctx.fillStyle = '#FFD700';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.1, y + height * 0.3, height * 0.1, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.1, y + height * 0.3, Math.max(3, height * 0.1), 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Windshield (cracked)
@@ -8674,14 +8674,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Cylindrical tank
                 ctx.fillStyle = '#8B7355';
                 ctx.beginPath();
-                ctx.ellipse(x + width * 0.65, y + height * 0.3, width * 0.25, height * 0.6, 0, 0, Math.PI * 2);
+                ctx.ellipse(x + width * 0.65, y + height * 0.3, Math.max(5, width * 0.25), Math.max(10, height * 0.6), 0, 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Rust patches
                 ctx.fillStyle = '#CD853F';
                 for (let i = 0; i < 3; i++) {
                     ctx.beginPath();
-                    ctx.arc(x + width * (0.5 + i * 0.15), y + height * (0.2 + i * 0.2), height * 0.1, 0, Math.PI * 2);
+                    ctx.arc(x + width * (0.5 + i * 0.15), y + height * (0.2 + i * 0.2), Math.max(3, height * 0.1), 0, Math.PI * 2);
                     ctx.fill();
                 }
                 
@@ -8718,7 +8718,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.fillStyle = '#FFD700';
                 for (let i = 0; i < 3; i++) {
                     ctx.beginPath();
-                    ctx.arc(x + width * (0.65 + i * 0.1), y + height * 0.3, height * 0.08, 0, Math.PI * 2);
+                    ctx.arc(x + width * (0.65 + i * 0.1), y + height * 0.3, Math.max(2, height * 0.08), 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.shadowBlur = 0;
@@ -8757,7 +8757,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 
                 // Sensor dish
                 ctx.beginPath();
-                ctx.arc(x + width * 0.3, roofY - height * 0.3, height * 0.08, Math.PI, 0, true);
+                ctx.arc(x + width * 0.3, roofY - height * 0.3, Math.max(2, height * 0.08), Math.PI, 0, true);
                 ctx.stroke();
                 
                 // Sample containers
@@ -8785,15 +8785,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.fillStyle = '#B22222';
                 const containerStartX = x + roofWidth + width * 0.1;
                 ctx.beginPath();
-                ctx.arc(containerStartX + width * 0.2, y + height * 0.3, height * 0.7, 0, Math.PI * 2);
+                ctx.arc(containerStartX + width * 0.2, y + height * 0.3, Math.max(10, height * 0.7), 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Molten magma visible through windows
                 ctx.fillStyle = '#FF0000';
                 ctx.globalAlpha = 0.8;
                 ctx.beginPath();
-                ctx.arc(containerStartX + width * 0.15, y + height * 0.25, height * 0.1, 0, Math.PI * 2);
-                ctx.arc(containerStartX + width * 0.25, y + height * 0.35, height * 0.12, 0, Math.PI * 2);
+                ctx.arc(containerStartX + width * 0.15, y + height * 0.25, Math.max(3, height * 0.1), 0, Math.PI * 2);
+                ctx.arc(containerStartX + width * 0.25, y + height * 0.35, Math.max(3, height * 0.12), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.globalAlpha = 1;
                 
@@ -8829,12 +8829,12 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Beach ball
                 ctx.fillStyle = '#FF69B4';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.8, y + height * 0.3, height * 0.15, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.8, y + height * 0.3, Math.max(4, height * 0.15), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(x + width * 0.8, y + height * 0.3, height * 0.15, 0, Math.PI / 3);
+                ctx.arc(x + width * 0.8, y + height * 0.3, Math.max(4, height * 0.15), 0, Math.PI / 3);
                 ctx.stroke();
                 
                 // Windshield
@@ -8897,11 +8897,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Rescue equipment
                 ctx.fillStyle = '#FFA500';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.85, y + height * 0.3, height * 0.2, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.85, y + height * 0.3, Math.max(5, height * 0.2), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#FFFFFF';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.85, y + height * 0.3, height * 0.15, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.85, y + height * 0.3, Math.max(4, height * 0.15), 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Emergency lights
@@ -8951,7 +8951,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 
                 // Communication dish
                 ctx.beginPath();
-                ctx.arc(x + width * 0.5, roofY - height * 0.15, height * 0.1, Math.PI, 0, true);
+                ctx.arc(x + width * 0.5, roofY - height * 0.15, Math.max(3, height * 0.1), Math.PI, 0, true);
                 ctx.fillStyle = '#C0C0C0';
                 ctx.fill();
                 
@@ -8977,7 +8977,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 for (let i = 0; i < 3; i++) {
                     ctx.globalAlpha = 0.5 - i * 0.15;
                     ctx.beginPath();
-                    ctx.ellipse(x + width/2, y + height + 10, width/2 + i * 10, height * 0.2, 0, 0, Math.PI * 2);
+                    ctx.ellipse(x + width/2, y + height + 10, Math.max(5, width/2 + i * 10), Math.max(5, height * 0.2), 0, 0, Math.PI * 2);
                     ctx.stroke();
                 }
                 ctx.setLineDash([]);
@@ -8988,8 +8988,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.shadowBlur = 10;
                 ctx.shadowColor = '#00FFFF';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.2, y + height * 0.8, height * 0.08, 0, Math.PI * 2);
-                ctx.arc(x + width * 0.8, y + height * 0.8, height * 0.08, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.2, y + height * 0.8, Math.max(2, height * 0.08), 0, Math.PI * 2);
+                ctx.arc(x + width * 0.8, y + height * 0.8, Math.max(2, height * 0.08), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
                 
@@ -9019,11 +9019,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.shadowBlur = 20;
                 ctx.shadowColor = '#FF1493';
                 ctx.beginPath();
-                ctx.arc(x + width/2, roofY + roofHeight * 0.5, height * 0.2, 0, Math.PI * 2);
+                ctx.arc(x + width/2, roofY + roofHeight * 0.5, Math.max(5, height * 0.2), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#FFB6C1';
                 ctx.beginPath();
-                ctx.arc(x + width/2, roofY + roofHeight * 0.5, height * 0.1, 0, Math.PI * 2);
+                ctx.arc(x + width/2, roofY + roofHeight * 0.5, Math.max(3, height * 0.1), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
                 
@@ -9088,7 +9088,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 const spotPositions = [[0.3, 0.2], [0.7, 0.2], [0.5, 0.35], [0.2, 0.4], [0.8, 0.4]];
                 spotPositions.forEach(([xRatio, yRatio]) => {
                     ctx.beginPath();
-                    ctx.arc(x + width * xRatio, roofY + roofHeight * yRatio, height * 0.08, 0, Math.PI * 2);
+                    ctx.arc(x + width * xRatio, roofY + roofHeight * yRatio, Math.max(2, height * 0.08), 0, Math.PI * 2);
                     ctx.fill();
                 });
                 
@@ -9136,7 +9136,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.shadowColor = '#FF69B4';
                 for (let i = 0; i < 3; i++) {
                     ctx.beginPath();
-                    ctx.arc(x + width * (0.3 + i * 0.2), roofY + roofHeight * 0.5, height * 0.1, 0, Math.PI * 2);
+                    ctx.arc(x + width * (0.3 + i * 0.2), roofY + roofHeight * 0.5, Math.max(3, height * 0.1), 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.shadowBlur = 0;
