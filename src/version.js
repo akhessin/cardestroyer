@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.1';
+export const APP_VERSION = '1.7.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.2',
+    date: '2025-07-07',
+    changes: [
+      '- Enhanced middle areas in levels 16-30 with immersive animations',
+      '- Cyberpunk City (16-20): Added holographic ads, delivery drones, cyber citizens',
+      '- Industrial Zone (21-25): Added conveyor belts, robotic arms, welding sparks',
+      '- Wasteland (26-30): Added dust devils, wildlife, vegetation growth',
+      '- All animations use smooth sine-wave motion for fluid 60fps',
+      '- Maintained performance while significantly increasing visual interest'
+    ]
+  },
   {
     version: '1.7.1',
     date: '2025-07-07',

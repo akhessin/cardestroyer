@@ -4155,128 +4155,586 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             // Level-specific middle area elements
             switch (levelInZone) {
               case 1: // Street Markets - Dense urban activity
-                // Food cart smoke
+                // Holographic vendor displays
+                for (let v = 0; v < 4; v++) {
+                  const vendorX = width * (0.15 + v * 0.2);
+                  const vendorY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+                  const haloTime = timestamp / 1000 + v * 1.5;
+                  
+                  // Holographic menu floating and rotating
+                  ctx.save();
+                  ctx.globalAlpha = 0.7 + Math.sin(haloTime) * 0.2;
+                  ctx.translate(vendorX, vendorY);
+                  ctx.rotate(Math.sin(haloTime * 0.5) * 0.1);
+                  
+                  // Menu background
+                  const menuColors = ['#FF00FF', '#00FFFF', '#FFFF00', '#FF0099'];
+                  ctx.strokeStyle = menuColors[v % 4];
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(-30, -40, 60, 80);
+                  
+                  // Animated menu items
+                  ctx.fillStyle = menuColors[v % 4];
+                  for (let i = 0; i < 4; i++) {
+                    const itemY = -30 + i * 20;
+                    const itemGlow = Math.sin(haloTime * 2 + i) * 0.5 + 0.5;
+                    ctx.globalAlpha = 0.5 + itemGlow * 0.5;
+                    ctx.fillRect(-25, itemY, 50, 15);
+                    
+                    // Scrolling text effect
+                    ctx.fillStyle = '#000000';
+                    ctx.font = '10px monospace';
+                    const textOffset = (timestamp / 50 + i * 10) % 60 - 30;
+                    ctx.fillText('SPECIAL', -20 + textOffset, itemY + 10);
+                  }
+                  
+                  ctx.restore();
+                }
+                
+                // Food cart with animated steam and lights
                 for (let fc = 0; fc < 3; fc++) {
                   const cartX = width * (0.2 + fc * 0.3);
-                  const smokeBase = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+                  const cartY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
                   
-                  // Simplified food cart smoke
-                  ctx.globalAlpha = 0.2;
-                  ctx.fillStyle = 'rgba(200, 200, 200, 0.5)';
+                  // Cart body
+                  ctx.fillStyle = '#440066';
+                  ctx.fillRect(cartX - 35, cartY - 20, 70, 40);
+                  
+                  // Neon edge lighting
+                  const neonColor = ['#FF00FF', '#00FFFF', '#FFFF00'][fc % 3];
+                  ctx.strokeStyle = neonColor;
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(cartX - 35, cartY - 20, 70, 40);
+                  
+                  // Animated cooking effects
+                  ctx.globalAlpha = 0.3;
+                  ctx.fillStyle = 'rgba(255, 150, 0, 0.5)';
                   for (let s = 0; s < 3; s++) {
-                    const smokeY = smokeBase - s * 30 - Math.sin(timestamp / 500 + fc + s) * 10;
-                    const smokeSize = 25 + s * 15;
+                    const steamY = cartY - 25 - s * 15 - Math.sin(timestamp / 300 + fc + s) * 8;
+                    const steamSize = 15 + s * 10 + Math.sin(timestamp / 400 + s) * 5;
                     ctx.beginPath();
-                    ctx.arc(cartX, smokeY, smokeSize, 0, Math.PI * 2);
+                    ctx.arc(cartX + Math.sin(timestamp / 500 + s) * 10, steamY, steamSize, 0, Math.PI * 2);
                     ctx.fill();
                   }
                   ctx.globalAlpha = 1;
                 }
                 
-                // Reduced crowded sidewalk silhouettes (8 instead of 15)
-                ctx.fillStyle = 'rgba(60, 0, 100, 0.6)';
-                for (let p = 0; p < 8; p++) {
-                  const peopleX = (p * 200 + timestamp / 200) % (width + 50) - 25;
-                  const peopleY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
-                  const peopleHeight = 25;
+                // Animated cyberpunk crowd with varied appearances
+                for (let p = 0; p < 12; p++) {
+                  const peopleX = (p * 150 + timestamp / 180) % (width + 100) - 50;
+                  const peopleY = skyHeight + (bottomAreaY - skyHeight) * 0.85;
+                  const peopleHeight = 20 + Math.sin(p * 2) * 8;
+                  const colorIndex = p % 5;
                   
+                  // Body with cyber enhancements
+                  const bodyColors = ['#FF00FF', '#00FFFF', '#FFFF00', '#FF0099', '#00FF00'];
+                  ctx.fillStyle = `rgba(${parseInt(bodyColors[colorIndex].slice(1,3), 16)}, ${parseInt(bodyColors[colorIndex].slice(3,5), 16)}, ${parseInt(bodyColors[colorIndex].slice(5,7), 16)}, 0.7)`;
                   ctx.fillRect(peopleX - 5, peopleY - peopleHeight, 10, peopleHeight);
+                  
+                  // Glowing cyber implants
+                  ctx.fillStyle = bodyColors[colorIndex];
+                  ctx.globalAlpha = 0.8 + Math.sin(timestamp / 200 + p) * 0.2;
+                  ctx.beginPath();
+                  ctx.arc(peopleX, peopleY - peopleHeight + 5, 2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.globalAlpha = 1;
+                  
+                  // Walking animation
+                  const walkPhase = Math.sin(timestamp / 100 + p);
+                  ctx.strokeStyle = ctx.fillStyle;
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(peopleX, peopleY - peopleHeight / 2);
+                  ctx.lineTo(peopleX - 3 + walkPhase * 3, peopleY);
+                  ctx.moveTo(peopleX, peopleY - peopleHeight / 2);
+                  ctx.lineTo(peopleX + 3 - walkPhase * 3, peopleY);
+                  ctx.stroke();
+                }
+                
+                // Floating holographic advertisements
+                for (let ad = 0; ad < 3; ad++) {
+                  const adX = width * (0.25 + ad * 0.25);
+                  const adY = skyHeight + (bottomAreaY - skyHeight) * 0.3 + Math.sin(timestamp / 2000 + ad) * 20;
+                  const adSize = 40 + Math.sin(timestamp / 1500 + ad * 2) * 10;
+                  
+                  ctx.save();
+                  ctx.globalAlpha = 0.6 + Math.sin(timestamp / 1000 + ad) * 0.2;
+                  
+                  // Ad frame with color shift
+                  const hue = (timestamp / 20 + ad * 120) % 360;
+                  ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+                  ctx.lineWidth = 3;
+                  ctx.strokeRect(adX - adSize/2, adY - adSize/2, adSize, adSize);
+                  
+                  // Rotating content
+                  ctx.translate(adX, adY);
+                  ctx.rotate(timestamp / 3000 + ad);
+                  ctx.fillStyle = ctx.strokeStyle;
+                  ctx.fillRect(-adSize/4, -adSize/4, adSize/2, adSize/2);
+                  ctx.restore();
                 }
                 break;
                 
               case 2: // Mid-City Transit - Transportation focus
-                // Bus stop shelters
+                // Futuristic bus stops with real-time displays
                 for (let bs = 0; bs < 3; bs++) {
                   const stopX = width * (0.15 + bs * 0.35);
                   const stopY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
                   
-                  // Shelter frame
+                  // Animated shelter frame
                   ctx.strokeStyle = '#0088FF';
                   ctx.lineWidth = 3;
                   ctx.strokeRect(stopX - 40, stopY - 30, 80, 50);
                   
-                  // Digital timetable
-                  ctx.fillStyle = 'rgba(0, 255, 255, 0.2)';
+                  // Pulsing edge lights
+                  ctx.globalAlpha = 0.5 + Math.sin(timestamp / 500 + bs) * 0.3;
+                  ctx.lineWidth = 6;
+                  ctx.stroke();
+                  ctx.globalAlpha = 1;
+                  
+                  // Digital timetable with scrolling text
+                  const displayGrad = ctx.createLinearGradient(stopX - 35, stopY - 25, stopX + 35, stopY + 15);
+                  displayGrad.addColorStop(0, 'rgba(0, 100, 255, 0.2)');
+                  displayGrad.addColorStop(0.5, 'rgba(0, 255, 255, 0.3)');
+                  displayGrad.addColorStop(1, 'rgba(0, 100, 255, 0.2)');
+                  ctx.fillStyle = displayGrad;
                   ctx.fillRect(stopX - 35, stopY - 25, 70, 40);
                   
-                  // Schedule lines
-                  ctx.strokeStyle = 'rgba(0, 255, 0, 0.8)';
-                  ctx.lineWidth = 1;
-                  for (let l = 0; l < 5; l++) {
-                    ctx.beginPath();
-                    ctx.moveTo(stopX - 30, stopY - 20 + l * 8);
-                    ctx.lineTo(stopX + 30, stopY - 20 + l * 8);
-                    ctx.stroke();
+                  // Animated schedule
+                  ctx.save();
+                  ctx.clip(new Path2D());
+                  ctx.beginPath();
+                  ctx.rect(stopX - 35, stopY - 25, 70, 40);
+                  ctx.clip();
+                  
+                  ctx.font = '10px monospace';
+                  for (let l = 0; l < 8; l++) {
+                    const scrollY = ((timestamp / 100 + l * 20) % 160) - 40;
+                    const lineY = stopY - 20 + scrollY;
+                    if (lineY > stopY - 30 && lineY < stopY + 10) {
+                      ctx.fillStyle = `rgba(0, 255, 0, ${0.8 - Math.abs(scrollY - 40) / 80})`;
+                      ctx.fillText(`BUS ${l + 101} - ${2 + l} MIN`, stopX - 30, lineY);
+                    }
                   }
+                  ctx.restore();
+                  
+                  // Waiting passengers
+                  for (let w = 0; w < 2; w++) {
+                    const waitX = stopX - 20 + w * 40;
+                    const waitY = stopY + 20;
+                    ctx.fillStyle = 'rgba(0, 150, 255, 0.6)';
+                    ctx.fillRect(waitX - 3, waitY - 15, 6, 15);
+                  }
+                }
+                
+                // Hover buses moving between stops
+                for (let hb = 0; hb < 2; hb++) {
+                  const busX = ((timestamp / 100 + hb * 800) % (width + 200)) - 100;
+                  const busY = skyHeight + (bottomAreaY - skyHeight) * 0.4 + Math.sin(timestamp / 1000 + hb) * 10;
+                  
+                  // Bus body with hover effect
+                  const busGrad = ctx.createLinearGradient(busX, busY, busX, busY + 40);
+                  busGrad.addColorStop(0, '#0066CC');
+                  busGrad.addColorStop(1, '#003366');
+                  ctx.fillStyle = busGrad;
+                  ctx.fillRect(busX - 50, busY, 100, 35);
+                  
+                  // Windows with interior light
+                  ctx.fillStyle = '#66CCFF';
+                  for (let w = 0; w < 6; w++) {
+                    ctx.globalAlpha = 0.7 + Math.sin(timestamp / 200 + w) * 0.2;
+                    ctx.fillRect(busX - 45 + w * 15, busY + 5, 12, 15);
+                  }
+                  ctx.globalAlpha = 1;
+                  
+                  // Hover effect underneath
+                  ctx.globalAlpha = 0.4;
+                  ctx.fillStyle = '#00CCFF';
+                  ctx.beginPath();
+                  ctx.ellipse(busX, busY + 40, 60, 15, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.globalAlpha = 1;
+                  
+                  // Direction lights
+                  const blinkOn = Math.sin(timestamp / 200 + hb) > 0;
+                  if (blinkOn) {
+                    ctx.fillStyle = '#FFFF00';
+                    ctx.beginPath();
+                    ctx.arc(busX + 50, busY + 10, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+                
+                // Flying delivery drones
+                for (let d = 0; d < 4; d++) {
+                  const droneX = (d * 300 + timestamp / 60) % (width + 100) - 50;
+                  const droneY = skyHeight + (bottomAreaY - skyHeight) * 0.2 + Math.sin(timestamp / 800 + d * 2) * 30;
+                  
+                  // Drone body
+                  ctx.fillStyle = '#333333';
+                  ctx.fillRect(droneX - 10, droneY - 5, 20, 10);
+                  
+                  // Spinning rotors
+                  ctx.strokeStyle = 'rgba(0, 255, 255, 0.8)';
+                  ctx.lineWidth = 2;
+                  for (let r = 0; r < 4; r++) {
+                    const rotorX = droneX + (r < 2 ? -8 : 8);
+                    const rotorY = droneY + (r % 2 ? -8 : 8);
+                    ctx.save();
+                    ctx.translate(rotorX, rotorY);
+                    ctx.rotate(timestamp / 50);
+                    ctx.beginPath();
+                    ctx.moveTo(-5, 0);
+                    ctx.lineTo(5, 0);
+                    ctx.moveTo(0, -5);
+                    ctx.lineTo(0, 5);
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                  
+                  // Package
+                  ctx.fillStyle = '#8B4513';
+                  ctx.fillRect(droneX - 5, droneY + 5, 10, 8);
                 }
                 break;
                 
               case 3: // Corporate Plaza - Business elements
-                // Security scan fields
+                // Advanced security scan fields with person detection
                 for (let sf = 0; sf < 4; sf++) {
                   const scanX = width * (0.1 + sf * 0.25);
                   const scanY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
                   const scanHeight = (bottomAreaY - skyHeight) * 0.4;
                   
-                  // Simplified security scan fields
-                  ctx.globalAlpha = 0.3 + Math.sin(timestamp / 300 + sf) * 0.1;
-                  ctx.fillStyle = 'rgba(0, 150, 255, 0.3)';
-                  ctx.fillRect(scanX - 30, scanY, 60, scanHeight);
+                  // Multi-layer scan field
+                  for (let layer = 0; layer < 3; layer++) {
+                    ctx.globalAlpha = 0.1 + Math.sin(timestamp / 300 + sf + layer) * 0.05;
+                    ctx.fillStyle = `rgba(0, ${100 + layer * 50}, 255, 0.3)`;
+                    ctx.fillRect(scanX - 30 + layer * 5, scanY - layer * 5, 60 - layer * 10, scanHeight + layer * 10);
+                  }
                   
-                  // Scan lines
-                  const scanLine = scanY + (timestamp / 10 + sf * 100) % scanHeight;
-                  ctx.strokeStyle = '#00FFFF';
-                  ctx.lineWidth = 2;
-                  ctx.beginPath();
-                  ctx.moveTo(scanX - 30, scanLine);
-                  ctx.lineTo(scanX + 30, scanLine);
-                  ctx.stroke();
+                  // Scanning beams
+                  const beamCount = 3;
+                  for (let b = 0; b < beamCount; b++) {
+                    const beamY = scanY + ((timestamp / 8 + sf * 100 + b * scanHeight/beamCount) % scanHeight);
+                    ctx.strokeStyle = '#00FFFF';
+                    ctx.lineWidth = 2;
+                    ctx.globalAlpha = 0.8 - (b * 0.2);
+                    ctx.beginPath();
+                    ctx.moveTo(scanX - 30, beamY);
+                    ctx.lineTo(scanX + 30, beamY);
+                    ctx.stroke();
+                  }
+                  
+                  // Person being scanned (occasionally)
+                  if (Math.sin(timestamp / 2000 + sf * 3) > 0.5) {
+                    const personPhase = (timestamp / 1000 + sf) % 4;
+                    const personY = scanY + scanHeight * 0.7;
+                    
+                    // Person silhouette
+                    ctx.globalAlpha = 0.6;
+                    ctx.fillStyle = '#006699';
+                    ctx.fillRect(scanX - 4, personY - 20, 8, 20);
+                    
+                    // Scan result hologram
+                    if (personPhase > 2) {
+                      ctx.strokeStyle = '#00FF00';
+                      ctx.lineWidth = 1;
+                      ctx.globalAlpha = 0.8;
+                      ctx.strokeRect(scanX - 10, personY - 25, 20, 30);
+                      ctx.fillStyle = '#00FF00';
+                      ctx.font = '8px monospace';
+                      ctx.fillText('CLEAR', scanX - 12, personY - 30);
+                    }
+                  }
                   ctx.globalAlpha = 1;
                 }
-                break;
                 
-              case 4: // Sky District - Exclusive features
-                // Floating lounge platforms
-                for (let fl = 0; fl < 2; fl++) {
-                  const loungeX = width * (0.3 + fl * 0.4);
-                  const loungeY = skyHeight + (bottomAreaY - skyHeight) * 0.4 + Math.sin(timestamp / 4000 + fl) * 20;
+                // Holographic data displays floating around
+                for (let hd = 0; hd < 5; hd++) {
+                  const displayX = width * (0.1 + hd * 0.18);
+                  const displayY = skyHeight + (bottomAreaY - skyHeight) * 0.3 + Math.sin(timestamp / 2500 + hd * 2) * 15;
+                  const displaySize = 30 + Math.sin(timestamp / 2000 + hd) * 5;
                   
-                  // Simplified floating platform
-                  ctx.fillStyle = 'rgba(0, 50, 100, 0.8)';
-                  ctx.fillRect(loungeX - 100, loungeY, 200, 15);
+                  ctx.save();
+                  ctx.translate(displayX, displayY);
+                  ctx.rotate(Math.sin(timestamp / 3000 + hd) * 0.2);
                   
-                  // Simple energy field effect
-                  ctx.globalAlpha = 0.3;
-                  ctx.fillStyle = 'rgba(0, 200, 255, 1)';
+                  // Display frame
+                  ctx.globalAlpha = 0.4 + Math.sin(timestamp / 1000 + hd) * 0.2;
+                  ctx.strokeStyle = '#0099FF';
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(-displaySize/2, -displaySize/2, displaySize, displaySize);
+                  
+                  // Data visualization
+                  ctx.fillStyle = '#00CCFF';
+                  for (let bar = 0; bar < 5; bar++) {
+                    const barHeight = (Math.sin(timestamp / 500 + hd * 5 + bar) + 1) * displaySize * 0.3;
+                    ctx.fillRect(
+                      -displaySize/2 + 5 + bar * (displaySize/5),
+                      displaySize/2 - barHeight,
+                      displaySize/6,
+                      barHeight
+                    );
+                  }
+                  ctx.restore();
+                }
+                
+                // Business people walking with briefcases
+                for (let bp = 0; bp < 6; bp++) {
+                  const personX = (bp * 200 + timestamp / 150) % (width + 100) - 50;
+                  const personY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+                  
+                  // Professional attire
+                  ctx.fillStyle = '#1C1C1C';
+                  ctx.fillRect(personX - 4, personY - 25, 8, 25);
+                  
+                  // Briefcase
+                  ctx.fillStyle = '#654321';
+                  ctx.fillRect(personX + 4, personY - 15, 5, 10);
+                  
+                  // Phone/device glow
+                  ctx.fillStyle = '#00FFFF';
+                  ctx.globalAlpha = 0.8;
                   ctx.beginPath();
-                  ctx.ellipse(loungeX, loungeY + 30, 100, 30, 0, 0, Math.PI * 2);
+                  ctx.arc(personX - 6, personY - 20, 2, 0, Math.PI * 2);
                   ctx.fill();
                   ctx.globalAlpha = 1;
                 }
                 break;
                 
-              case 5: // Stratosphere Peak - Space elements
-                // Orbital debris field
-                for (let d = 0; d < 10; d++) {
-                  const debrisX = (d * 200 + timestamp / 100) % (width + 100) - 50;
-                  const debrisY = skyHeight + (bottomAreaY - skyHeight) * ((d % 4) * 0.25);
-                  const debrisSize = 3 + (d % 3) * 2;
+              case 4: // Sky District - Exclusive features
+                // Luxury floating lounge platforms with occupants
+                for (let fl = 0; fl < 2; fl++) {
+                  const loungeX = width * (0.3 + fl * 0.4);
+                  const baseY = skyHeight + (bottomAreaY - skyHeight) * 0.4;
+                  const loungeY = baseY + Math.sin(timestamp / 4000 + fl) * 20;
+                  const tilt = Math.sin(timestamp / 5000 + fl * 2) * 0.05;
                   
-                  // Simplified debris without transform
-                  ctx.fillStyle = '#666666';
-                  ctx.fillRect(debrisX - debrisSize/2, debrisY - debrisSize/2, debrisSize, debrisSize);
+                  ctx.save();
+                  ctx.translate(loungeX, loungeY);
+                  ctx.rotate(tilt);
+                  
+                  // Platform with glass effect
+                  const platGrad = ctx.createLinearGradient(-100, 0, 100, 0);
+                  platGrad.addColorStop(0, 'rgba(0, 50, 100, 0.9)');
+                  platGrad.addColorStop(0.5, 'rgba(0, 100, 150, 0.8)');
+                  platGrad.addColorStop(1, 'rgba(0, 50, 100, 0.9)');
+                  ctx.fillStyle = platGrad;
+                  ctx.fillRect(-100, 0, 200, 15);
+                  
+                  // Glass railings
+                  ctx.strokeStyle = 'rgba(150, 200, 255, 0.6)';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(-100, 0);
+                  ctx.lineTo(-100, -20);
+                  ctx.moveTo(100, 0);
+                  ctx.lineTo(100, -20);
+                  ctx.stroke();
+                  
+                  // Luxury furniture
+                  ctx.fillStyle = 'rgba(255, 215, 0, 0.7)';
+                  ctx.fillRect(-60, -10, 30, 10);
+                  ctx.fillRect(30, -10, 30, 10);
+                  
+                  // VIP guests
+                  for (let g = 0; g < 3; g++) {
+                    const guestX = -50 + g * 50;
+                    ctx.fillStyle = 'rgba(100, 100, 200, 0.8)';
+                    ctx.fillRect(guestX - 3, -25, 6, 15);
+                    
+                    // Champagne glass
+                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(guestX + 5, -20);
+                    ctx.lineTo(guestX + 5, -15);
+                    ctx.lineTo(guestX + 3, -12);
+                    ctx.lineTo(guestX + 7, -12);
+                    ctx.stroke();
+                  }
+                  
+                  ctx.restore();
+                  
+                  // Anti-gravity field with particles
+                  ctx.globalAlpha = 0.3;
+                  for (let p = 0; p < 8; p++) {
+                    const particleAngle = (timestamp / 1000 + p * Math.PI / 4) % (Math.PI * 2);
+                    const particleR = 80 + Math.sin(timestamp / 500 + p) * 20;
+                    const particleX = loungeX + Math.cos(particleAngle) * particleR;
+                    const particleY = loungeY + 30 + Math.sin(particleAngle) * 20;
+                    
+                    ctx.fillStyle = '#00CCFF';
+                    ctx.beginPath();
+                    ctx.arc(particleX, particleY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.globalAlpha = 1;
                 }
                 
-                // Communication satellite beams
-                ctx.strokeStyle = 'rgba(0, 255, 100, 0.2)';
-                ctx.lineWidth = 1;
-                for (let b = 0; b < 3; b++) {
-                  const beamX1 = width * (0.2 + b * 0.3);
-                  const beamX2 = width * (0.3 + b * 0.3);
+                // Luxury hover vehicles
+                for (let lv = 0; lv < 3; lv++) {
+                  const vehicleX = (lv * 400 + timestamp / 120) % (width + 150) - 75;
+                  const vehicleY = skyHeight + (bottomAreaY - skyHeight) * 0.6 + Math.sin(timestamp / 1500 + lv) * 15;
+                  
+                  // Sleek vehicle body
+                  ctx.save();
+                  ctx.translate(vehicleX, vehicleY);
+                  ctx.scale(1, 0.6);
+                  
+                  const vGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 40);
+                  vGrad.addColorStop(0, 'rgba(0, 150, 255, 0.9)');
+                  vGrad.addColorStop(1, 'rgba(0, 50, 150, 0.7)');
+                  ctx.fillStyle = vGrad;
                   ctx.beginPath();
-                  ctx.moveTo(beamX1, skyHeight);
-                  ctx.lineTo(beamX2, bottomAreaY);
+                  ctx.ellipse(0, 0, 40, 20, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  ctx.restore();
+                  
+                  // Energy trail
+                  ctx.globalAlpha = 0.4;
+                  ctx.fillStyle = '#00FFFF';
+                  for (let t = 0; t < 5; t++) {
+                    const trailX = vehicleX - 15 - t * 15;
+                    const trailSize = 10 - t * 2;
+                    ctx.beginPath();
+                    ctx.arc(trailX, vehicleY, trailSize, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.globalAlpha = 1;
+                }
+                break;
+                
+              case 5: // Stratosphere Peak - Space elements
+                // Space elevator pods
+                for (let ep = 0; ep < 2; ep++) {
+                  const podX = width * (0.3 + ep * 0.4);
+                  const podProgress = ((timestamp / 200 + ep * 1000) % 2000) / 2000;
+                  const podY = skyHeight + (bottomAreaY - skyHeight) * podProgress;
+                  
+                  // Pod with passengers
+                  ctx.save();
+                  ctx.translate(podX, podY);
+                  
+                  // Pod body
+                  const podGrad = ctx.createLinearGradient(-20, -30, 20, 30);
+                  podGrad.addColorStop(0, 'rgba(200, 200, 255, 0.9)');
+                  podGrad.addColorStop(0.5, 'rgba(150, 150, 255, 0.8)');
+                  podGrad.addColorStop(1, 'rgba(100, 100, 255, 0.9)');
+                  ctx.fillStyle = podGrad;
+                  ctx.fillRect(-20, -30, 40, 60);
+                  
+                  // Windows with view
+                  ctx.fillStyle = 'rgba(0, 0, 50, 0.8)';
+                  for (let w = 0; w < 3; w++) {
+                    ctx.fillRect(-15, -25 + w * 18, 30, 12);
+                    
+                    // Stars visible through windows
+                    ctx.fillStyle = '#FFFFFF';
+                    for (let s = 0; s < 3; s++) {
+                      if (Math.random() > 0.5) {
+                        ctx.fillRect(
+                          -15 + Math.random() * 30,
+                          -25 + w * 18 + Math.random() * 12,
+                          1, 1
+                        );
+                      }
+                    }
+                    ctx.fillStyle = 'rgba(0, 0, 50, 0.8)';
+                  }
+                  
+                  // Thruster effects
+                  ctx.globalAlpha = 0.6;
+                  ctx.fillStyle = '#00CCFF';
+                  const thrustSize = 5 + Math.sin(timestamp / 100) * 2;
+                  ctx.beginPath();
+                  ctx.arc(-15, 30, thrustSize, 0, Math.PI * 2);
+                  ctx.arc(15, 30, thrustSize, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  ctx.restore();
+                }
+                
+                // Orbital satellites with rotation
+                for (let sat = 0; sat < 4; sat++) {
+                  const orbitRadius = 100 + sat * 30;
+                  const orbitSpeed = 0.0005 + sat * 0.0002;
+                  const angle = (timestamp * orbitSpeed + sat * Math.PI / 2) % (Math.PI * 2);
+                  const satX = width / 2 + Math.cos(angle) * orbitRadius;
+                  const satY = skyHeight + (bottomAreaY - skyHeight) * 0.5 + Math.sin(angle) * orbitRadius * 0.3;
+                  
+                  ctx.save();
+                  ctx.translate(satX, satY);
+                  ctx.rotate(angle * 2);
+                  
+                  // Satellite body
+                  ctx.fillStyle = '#C0C0C0';
+                  ctx.fillRect(-8, -5, 16, 10);
+                  
+                  // Solar panels
+                  ctx.fillStyle = '#000080';
+                  ctx.fillRect(-25, -3, 15, 6);
+                  ctx.fillRect(10, -3, 15, 6);
+                  
+                  // Antenna
+                  ctx.strokeStyle = '#808080';
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(0, -5);
+                  ctx.lineTo(0, -15);
                   ctx.stroke();
+                  
+                  ctx.restore();
+                  
+                  // Communication beams
+                  if (sat % 2 === 0) {
+                    const targetSat = (sat + 1) % 4;
+                    const targetAngle = (timestamp * (0.0005 + targetSat * 0.0002) + targetSat * Math.PI / 2) % (Math.PI * 2);
+                    const targetX = width / 2 + Math.cos(targetAngle) * (100 + targetSat * 30);
+                    const targetY = skyHeight + (bottomAreaY - skyHeight) * 0.5 + Math.sin(targetAngle) * (100 + targetSat * 30) * 0.3;
+                    
+                    ctx.strokeStyle = 'rgba(0, 255, 100, 0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([5, 15]);
+                    ctx.beginPath();
+                    ctx.moveTo(satX, satY);
+                    ctx.lineTo(targetX, targetY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                  }
+                }
+                
+                // Space debris with realistic motion
+                for (let d = 0; d < 12; d++) {
+                  const debrisOrbit = 80 + (d % 4) * 40;
+                  const debrisSpeed = 0.001 + (d % 3) * 0.0005;
+                  const debrisAngle = (timestamp * debrisSpeed + d * 0.5) % (Math.PI * 2);
+                  const debrisX = width / 2 + Math.cos(debrisAngle) * debrisOrbit;
+                  const debrisY = skyHeight + (bottomAreaY - skyHeight) * 0.5 + Math.sin(debrisAngle) * debrisOrbit * 0.4;
+                  
+                  ctx.save();
+                  ctx.translate(debrisX, debrisY);
+                  ctx.rotate(timestamp / 500 + d);
+                  
+                  // Different debris shapes
+                  ctx.fillStyle = '#666666';
+                  if (d % 3 === 0) {
+                    ctx.fillRect(-4, -4, 8, 8);
+                  } else if (d % 3 === 1) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                  } else {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -5);
+                    ctx.lineTo(-4, 5);
+                    ctx.lineTo(4, 5);
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                  
+                  ctx.restore();
                 }
                 break;
             }
@@ -5071,211 +5529,1016 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Level-specific middle area elements
         switch (levelInZone) {
           case 1: // Steam Age - Industrial revolution activity
-            // Working class crowd
-            ctx.save();
-            ctx.fillStyle = 'rgba(50, 40, 30, 0.7)';
+            // Victorian-era workers with varied activities
             for (let w = 0; w < 20; w++) {
               const workerX = (w * 80 + timestamp / 150) % (width + 50) - 25;
               const workerY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
-              const workerH = 15 + Math.random() * 10;
+              const workerH = 15 + Math.sin(w * 2) * 5;
+              const workerType = w % 4;
               
+              // Worker body
+              ctx.fillStyle = 'rgba(50, 40, 30, 0.8)';
               ctx.fillRect(workerX - 4, workerY - workerH, 8, workerH);
+              
+              // Different worker accessories
+              switch (workerType) {
+                case 0: // With shovel
+                  ctx.strokeStyle = 'rgba(100, 50, 0, 0.7)';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(workerX + 4, workerY - workerH);
+                  ctx.lineTo(workerX + 8, workerY - workerH - 10);
+                  ctx.stroke();
+                  break;
+                case 1: // With hammer
+                  ctx.fillStyle = 'rgba(60, 60, 60, 0.8)';
+                  ctx.fillRect(workerX - 8, workerY - workerH - 2, 6, 4);
+                  break;
+                case 2: // Carrying load
+                  ctx.fillStyle = 'rgba(80, 60, 40, 0.6)';
+                  ctx.fillRect(workerX - 6, workerY - workerH - 5, 12, 8);
+                  break;
+              }
+              
+              // Walking animation
+              const walkPhase = Math.sin(timestamp / 100 + w);
+              ctx.strokeStyle = 'rgba(50, 40, 30, 0.7)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(workerX, workerY - workerH / 2);
+              ctx.lineTo(workerX - 3 + walkPhase * 3, workerY);
+              ctx.moveTo(workerX, workerY - workerH / 2);
+              ctx.lineTo(workerX + 3 - walkPhase * 3, workerY);
+              ctx.stroke();
             }
-            ctx.restore();
             
-            // Horse-drawn carriages
+            // Enhanced horse-drawn carriages with passengers
             for (let c = 0; c < 2; c++) {
               const carriageX = (c * 600 + timestamp / 100) % (width + 150) - 75;
               const carriageY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              const bounce = Math.abs(Math.sin(timestamp / 200 + c)) * 3;
               
               ctx.save();
-              // Carriage body
-              ctx.fillStyle = '#654321';
+              ctx.translate(0, -bounce);
+              
+              // Ornate carriage body
+              const carriageGrad = ctx.createLinearGradient(carriageX, carriageY, carriageX, carriageY + 30);
+              carriageGrad.addColorStop(0, '#8B4513');
+              carriageGrad.addColorStop(1, '#654321');
+              ctx.fillStyle = carriageGrad;
               ctx.fillRect(carriageX, carriageY, 60, 30);
               
-              // Wheels
-              ctx.fillStyle = '#2F4F4F';
-              ctx.beginPath();
-              ctx.arc(carriageX + 15, carriageY + 30, 8, 0, Math.PI * 2);
-              ctx.arc(carriageX + 45, carriageY + 30, 8, 0, Math.PI * 2);
-              ctx.fill();
+              // Carriage details
+              ctx.strokeStyle = '#FFD700';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(carriageX + 5, carriageY + 5, 50, 20);
               
-              // Horse silhouette
+              // Windows with passengers
+              ctx.fillStyle = 'rgba(255, 255, 200, 0.3)';
+              ctx.fillRect(carriageX + 10, carriageY + 8, 15, 14);
+              ctx.fillRect(carriageX + 35, carriageY + 8, 15, 14);
+              
+              // Animated wheels
+              ctx.fillStyle = '#2F4F4F';
+              for (let wheel = 0; wheel < 2; wheel++) {
+                const wheelX = carriageX + 15 + wheel * 30;
+                ctx.save();
+                ctx.translate(wheelX, carriageY + 30);
+                ctx.rotate(carriageX / 20);
+                
+                // Wheel spokes
+                ctx.strokeStyle = '#696969';
+                ctx.lineWidth = 2;
+                for (let spoke = 0; spoke < 8; spoke++) {
+                  ctx.beginPath();
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(Math.cos(spoke * Math.PI / 4) * 8, Math.sin(spoke * Math.PI / 4) * 8);
+                  ctx.stroke();
+                }
+                
+                // Wheel rim
+                ctx.beginPath();
+                ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
+              
+              // Horse with animation
+              const horseGallop = Math.sin(timestamp / 100 + c) * 3;
               ctx.fillStyle = '#3C2415';
-              ctx.fillRect(carriageX - 40, carriageY + 5, 35, 25);
+              // Body
+              ctx.beginPath();
+              ctx.ellipse(carriageX - 25, carriageY + 15, 20, 12, 0, 0, Math.PI * 2);
+              ctx.fill();
+              // Head
+              ctx.beginPath();
+              ctx.arc(carriageX - 40, carriageY + 10 + horseGallop, 8, 0, Math.PI * 2);
+              ctx.fill();
+              // Legs with galloping motion
+              ctx.strokeStyle = '#3C2415';
+              ctx.lineWidth = 3;
+              for (let leg = 0; leg < 4; leg++) {
+                const legX = carriageX - 35 + leg * 8;
+                const legPhase = Math.sin(timestamp / 50 + leg * Math.PI / 2) * 5;
+                ctx.beginPath();
+                ctx.moveTo(legX, carriageY + 20);
+                ctx.lineTo(legX + legPhase, carriageY + 35);
+                ctx.stroke();
+              }
+              
               ctx.restore();
             }
+            
+            // Steam from factories drifting across
+            for (let s = 0; s < 5; s++) {
+              const steamX = (s * 200 + timestamp / 100) % (width + 100) - 50;
+              const steamY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
+              
+              ctx.globalAlpha = 0.3 + Math.sin(timestamp / 1000 + s) * 0.1;
+              ctx.fillStyle = 'rgba(150, 150, 150, 0.5)';
+              for (let p = 0; p < 3; p++) {
+                const puffY = steamY - p * 20 + Math.sin(timestamp / 500 + s + p) * 10;
+                const puffSize = 20 + p * 10;
+                ctx.beginPath();
+                ctx.arc(steamX + Math.sin(timestamp / 600 + p) * 15, puffY, puffSize, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.globalAlpha = 1;
             break;
             
           case 2: // Assembly Era - Mid-century transport
-            // Vintage trucks
+            // Vintage delivery trucks with bouncing suspension
             for (let t = 0; t < 3; t++) {
               const truckX = (t * 500 + timestamp / 120) % (width + 100) - 50;
               const truckY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              const suspension = Math.sin(timestamp / 150 + t) * 2;
               
               ctx.save();
-              // Truck cab
-              ctx.fillStyle = '#556B2F';
+              ctx.translate(0, suspension);
+              
+              // Detailed truck cab
+              const cabGrad = ctx.createLinearGradient(truckX, truckY, truckX + 30, truckY + 25);
+              cabGrad.addColorStop(0, '#556B2F');
+              cabGrad.addColorStop(1, '#3A4A1F');
+              ctx.fillStyle = cabGrad;
               ctx.fillRect(truckX, truckY, 30, 25);
               
-              // Cargo area
+              // Chrome bumper
+              ctx.fillStyle = '#C0C0C0';
+              ctx.fillRect(truckX - 5, truckY + 20, 35, 3);
+              
+              // Cargo area with company logo
               ctx.fillStyle = '#6B8E23';
               ctx.fillRect(truckX + 30, truckY + 5, 50, 20);
+              ctx.strokeStyle = '#8B9F3B';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(truckX + 30, truckY + 5, 50, 20);
               
-              // Windows
-              ctx.fillStyle = '#87CEEB';
+              // Company text
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '8px sans-serif';
+              ctx.fillText('ACME', truckX + 45, truckY + 18);
+              
+              // Windows with reflection
+              const windowGrad = ctx.createLinearGradient(truckX + 5, truckY + 5, truckX + 25, truckY + 15);
+              windowGrad.addColorStop(0, '#ADD8E6');
+              windowGrad.addColorStop(0.5, '#87CEEB');
+              windowGrad.addColorStop(1, '#6495ED');
+              ctx.fillStyle = windowGrad;
               ctx.fillRect(truckX + 5, truckY + 5, 20, 10);
+              
+              // Driver silhouette
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+              ctx.beginPath();
+              ctx.arc(truckX + 15, truckY + 10, 3, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Animated wheels
+              ctx.fillStyle = '#2F2F2F';
+              for (let w = 0; w < 3; w++) {
+                const wheelX = truckX + 10 + w * 25;
+                const wheelY = truckY + 25;
+                ctx.save();
+                ctx.translate(wheelX, wheelY);
+                ctx.rotate(truckX / 15);
+                ctx.beginPath();
+                ctx.arc(0, 0, 5, 0, Math.PI * 2);
+                ctx.fill();
+                // Wheel tread
+                ctx.strokeStyle = '#1C1C1C';
+                ctx.lineWidth = 1;
+                for (let r = 0; r < 4; r++) {
+                  ctx.beginPath();
+                  ctx.arc(0, 0, 3, r * Math.PI / 2, r * Math.PI / 2 + Math.PI / 4);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
+              
+              // Exhaust smoke
+              ctx.globalAlpha = 0.4;
+              ctx.fillStyle = 'rgba(100, 100, 100, 0.5)';
+              for (let e = 0; e < 3; e++) {
+                const exhaustX = truckX - 5 - e * 15;
+                const exhaustY = truckY + 15 + Math.sin(timestamp / 200 + e) * 3;
+                ctx.beginPath();
+                ctx.arc(exhaustX, exhaustY, 5 + e * 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
               ctx.restore();
             }
+            ctx.globalAlpha = 1;
             
-            // Shift change whistle effect
-            if (Math.sin(timestamp / 3000) > 0.9) {
-              ctx.save();
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-              ctx.lineWidth = 2;
-              const whistleX = width * 0.5;
-              const whistleY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
-              for (let w = 0; w < 3; w++) {
+            // Conveyor belt between buildings
+            const conveyorY = skyHeight + (bottomAreaY - skyHeight) * 0.4;
+            ctx.strokeStyle = '#696969';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(0, conveyorY);
+            ctx.lineTo(width, conveyorY);
+            ctx.stroke();
+            
+            // Items on conveyor
+            for (let item = 0; item < 8; item++) {
+              const itemX = (item * 150 + timestamp / 50) % (width + 50) - 25;
+              const itemType = item % 3;
+              
+              switch (itemType) {
+                case 0: // Box
+                  ctx.fillStyle = '#8B4513';
+                  ctx.fillRect(itemX - 15, conveyorY - 20, 30, 20);
+                  ctx.strokeStyle = '#654321';
+                  ctx.strokeRect(itemX - 15, conveyorY - 20, 30, 20);
+                  break;
+                case 1: // Barrel
+                  ctx.fillStyle = '#4B5320';
+                  ctx.beginPath();
+                  ctx.ellipse(itemX, conveyorY - 10, 12, 15, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.strokeStyle = '#2F4F2F';
+                  ctx.beginPath();
+                  ctx.ellipse(itemX, conveyorY - 20, 12, 5, 0, 0, Math.PI * 2);
+                  ctx.stroke();
+                  break;
+                case 2: // Crate
+                  ctx.fillStyle = '#DEB887';
+                  ctx.fillRect(itemX - 12, conveyorY - 18, 24, 18);
+                  // Crate slats
+                  ctx.strokeStyle = '#BC9A6A';
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(itemX - 12, conveyorY - 12);
+                  ctx.lineTo(itemX + 12, conveyorY - 12);
+                  ctx.moveTo(itemX - 12, conveyorY - 6);
+                  ctx.lineTo(itemX + 12, conveyorY - 6);
+                  ctx.stroke();
+                  break;
+              }
+            }
+            
+            // Factory workers at stations
+            for (let w = 0; w < 4; w++) {
+              const workerX = width * (0.15 + w * 0.2);
+              const workerY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+              const working = Math.sin(timestamp / 300 + w) > 0;
+              
+              // Worker body
+              ctx.fillStyle = '#1C1C1C';
+              ctx.fillRect(workerX - 4, workerY - 20, 8, 20);
+              
+              // Hard hat
+              ctx.fillStyle = '#FFD700';
+              ctx.beginPath();
+              ctx.arc(workerX, workerY - 22, 5, Math.PI, 0, true);
+              ctx.fill();
+              
+              // Arms animation
+              if (working) {
+                ctx.strokeStyle = '#1C1C1C';
+                ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.arc(whistleX, whistleY - w * 20, 10 + w * 10, 0, Math.PI, true);
+                ctx.moveTo(workerX, workerY - 15);
+                ctx.lineTo(workerX + 8, workerY - 10 + Math.sin(timestamp / 100) * 5);
                 ctx.stroke();
               }
-              ctx.restore();
+            }
+            
+            // Shift change whistle with steam
+            if (Math.sin(timestamp / 3000) > 0.9) {
+              const whistleX = width * 0.5;
+              const whistleY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
+              
+              // Steam puffs
+              ctx.globalAlpha = 0.6;
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+              for (let p = 0; p < 4; p++) {
+                const puffY = whistleY - p * 15 - (timestamp % 1000) / 50;
+                const puffSize = 8 + p * 4;
+                ctx.beginPath();
+                ctx.arc(whistleX, puffY, puffSize, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Sound waves
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+              ctx.lineWidth = 2;
+              for (let w = 0; w < 3; w++) {
+                ctx.globalAlpha = 0.5 - w * 0.15;
+                ctx.beginPath();
+                ctx.arc(whistleX, whistleY, 10 + w * 15, Math.PI * 1.2, Math.PI * 1.8);
+                ctx.stroke();
+              }
+              ctx.globalAlpha = 1;
             }
             break;
             
           case 3: // Heavy Industry - Modern industrial
-            // Cargo containers
-            for (let c = 0; c < 4; c++) {
-              const containerX = width * (0.1 + c * 0.25);
-              const containerY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+            // Animated crane operations
+            for (let cr = 0; cr < 2; cr++) {
+              const craneX = width * (0.25 + cr * 0.5);
+              const craneBase = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              const craneTop = skyHeight + (bottomAreaY - skyHeight) * 0.1;
+              const swingAngle = Math.sin(timestamp / 3000 + cr) * 0.3;
+              const cableLength = (Math.sin(timestamp / 2000 + cr * Math.PI) + 1) * 0.3 + 0.4;
               
-              // Container
-              const colors = ['#DC143C', '#4682B4', '#FFD700', '#228B22'];
-              ctx.fillStyle = colors[c % 4];
-              ctx.fillRect(containerX - 40, containerY, 80, 40);
+              // Crane tower
+              ctx.strokeStyle = '#FFD700';
+              ctx.lineWidth = 6;
+              ctx.beginPath();
+              ctx.moveTo(craneX, craneBase);
+              ctx.lineTo(craneX, craneTop);
+              ctx.stroke();
               
-              // Container details
-              ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+              // Crane arm
+              ctx.save();
+              ctx.translate(craneX, craneTop);
+              ctx.rotate(swingAngle);
+              ctx.strokeStyle = '#FFD700';
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(80, 0);
+              ctx.stroke();
+              
+              // Support cables
+              ctx.strokeStyle = '#B8860B';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(0, -10);
+              ctx.lineTo(80, 0);
+              ctx.moveTo(40, -5);
+              ctx.lineTo(80, 0);
+              ctx.stroke();
+              
+              // Hook and cable
+              const hookX = 80;
+              const hookY = (craneBase - craneTop) * cableLength;
+              ctx.strokeStyle = '#696969';
               ctx.lineWidth = 2;
-              ctx.strokeRect(containerX - 40, containerY, 80, 40);
+              ctx.beginPath();
+              ctx.moveTo(hookX, 0);
+              ctx.lineTo(hookX, hookY);
+              ctx.stroke();
               
-              // Container number
-              ctx.fillStyle = '#FFFFFF';
-              ctx.font = 'bold 12px monospace';
-              ctx.fillText(`C${c + 1}021`, containerX - 20, containerY + 25);
+              // Container being lifted
+              if (cr === 0 || Math.sin(timestamp / 4000) > 0) {
+                const containerColors = ['#DC143C', '#4682B4', '#FFD700', '#228B22'];
+                ctx.fillStyle = containerColors[cr % 4];
+                ctx.fillRect(hookX - 30, hookY, 60, 30);
+                
+                // Container details
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(hookX - 30, hookY, 60, 30);
+                
+                // Container markings
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(`HEAVY`, hookX - 20, hookY + 18);
+              }
+              
+              ctx.restore();
             }
             
-            // Warning lights
+            // Stacked containers with details
+            for (let stack = 0; stack < 3; stack++) {
+              const stackX = width * (0.15 + stack * 0.35);
+              const stackBase = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              
+              for (let c = 0; c < 3; c++) {
+                const containerY = stackBase - c * 32;
+                const colors = ['#DC143C', '#4682B4', '#FFD700', '#228B22', '#FF6347', '#4169E1'];
+                const colorIndex = (stack * 3 + c) % colors.length;
+                
+                // Container with wear
+                ctx.fillStyle = colors[colorIndex];
+                ctx.fillRect(stackX - 35, containerY, 70, 30);
+                
+                // Rust and wear effects
+                ctx.globalAlpha = 0.3;
+                ctx.fillStyle = '#8B4513';
+                for (let rust = 0; rust < 3; rust++) {
+                  ctx.beginPath();
+                  ctx.arc(
+                    stackX - 30 + Math.random() * 60,
+                    containerY + 5 + Math.random() * 20,
+                    2 + Math.random() * 3,
+                    0, Math.PI * 2
+                  );
+                  ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                
+                // Container details
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(stackX - 35, containerY, 70, 30);
+                
+                // Shipping info
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '8px monospace';
+                ctx.fillText(`${stack}${c}X-${Math.floor(Math.random() * 1000)}`, stackX - 25, containerY + 18);
+              }
+            }
+            
+            // Forklift operations
+            for (let f = 0; f < 2; f++) {
+              const forkX = (f * 600 + timestamp / 80) % (width + 100) - 50;
+              const forkY = skyHeight + (bottomAreaY - skyHeight) * 0.75;
+              const carrying = Math.sin(timestamp / 1000 + f * Math.PI) > 0;
+              
+              // Forklift body
+              ctx.fillStyle = '#FF8C00';
+              ctx.fillRect(forkX - 20, forkY - 20, 40, 25);
+              
+              // Cab
+              ctx.fillStyle = '#FF6347';
+              ctx.fillRect(forkX - 15, forkY - 30, 20, 15);
+              
+              // Fork mechanism
+              ctx.fillStyle = '#696969';
+              ctx.fillRect(forkX + 20, forkY - 15, 5, 20);
+              
+              // Forks
+              const forkHeight = carrying ? -25 : -10;
+              ctx.fillStyle = '#2F4F4F';
+              ctx.fillRect(forkX + 25, forkY + forkHeight, 20, 3);
+              ctx.fillRect(forkX + 25, forkY + forkHeight + 8, 20, 3);
+              
+              // Load if carrying
+              if (carrying) {
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(forkX + 25, forkY + forkHeight - 15, 25, 15);
+                ctx.strokeStyle = '#654321';
+                ctx.strokeRect(forkX + 25, forkY + forkHeight - 15, 25, 15);
+              }
+              
+              // Wheels
+              ctx.fillStyle = '#1C1C1C';
+              ctx.beginPath();
+              ctx.arc(forkX - 10, forkY + 5, 5, 0, Math.PI * 2);
+              ctx.arc(forkX + 10, forkY + 5, 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            
+            // Sparks from welding
+            for (let w = 0; w < 3; w++) {
+              const weldX = width * (0.2 + w * 0.3);
+              const weldY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              const welding = Math.sin(timestamp / 500 + w) > 0.3;
+              
+              if (welding) {
+                // Bright welding point
+                ctx.save();
+                ctx.globalAlpha = 0.9;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.shadowColor = '#00BFFF';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(weldX, weldY, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Sparks
+                for (let s = 0; s < 8; s++) {
+                  const sparkAngle = (s / 8) * Math.PI * 2 + Math.random() * 0.3;
+                  const sparkDist = 10 + Math.random() * 20;
+                  const sparkX = weldX + Math.cos(sparkAngle) * sparkDist;
+                  const sparkY = weldY + Math.sin(sparkAngle) * sparkDist + Math.random() * 5;
+                  
+                  ctx.fillStyle = ['#FFFF00', '#FFA500', '#FF6347'][s % 3];
+                  ctx.globalAlpha = 0.8 - sparkDist / 30;
+                  ctx.beginPath();
+                  ctx.arc(sparkX, sparkY, 1, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            }
+            
+            // Warning lights and sirens
             for (let w = 0; w < 6; w++) {
               const warnX = width * (0.05 + w * 0.18);
               const warnY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
-              
-              ctx.save();
               const flash = Math.sin(timestamp / 200 + w) > 0;
-              ctx.fillStyle = flash ? '#FF4500' : '#8B0000';
-              ctx.shadowColor = '#FF4500';
-              ctx.shadowBlur = flash ? 20 : 0;
+              
+              // Light housing
+              ctx.fillStyle = '#2F4F4F';
               ctx.beginPath();
-              ctx.arc(warnX, warnY, 5, 0, Math.PI * 2);
+              ctx.arc(warnX, warnY, 7, 0, Math.PI * 2);
               ctx.fill();
-              ctx.restore();
+              
+              // Flashing light
+              if (flash) {
+                ctx.save();
+                ctx.globalAlpha = 0.8;
+                ctx.fillStyle = '#FF4500';
+                ctx.shadowColor = '#FF4500';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(warnX, warnY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
             }
             break;
             
           case 4: // Tech Manufacturing - Automated transport
-            // Automated guided vehicles (AGVs)
+            // Advanced AGVs with path visualization
             for (let a = 0; a < 3; a++) {
               const agvX = (a * 400 + timestamp / 80) % (width + 80) - 40;
               const agvY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              const agvId = `AGV-${a + 1}`;
               
+              // Path prediction lines
               ctx.save();
-              // AGV body
-              const agvGrad = ctx.createLinearGradient(agvX, agvY, agvX, agvY + 30);
-              agvGrad.addColorStop(0, '#E0E0E0');
+              ctx.strokeStyle = 'rgba(65, 105, 225, 0.3)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([10, 5]);
+              ctx.beginPath();
+              ctx.moveTo(agvX, agvY + 12);
+              ctx.lineTo(agvX + 100, agvY + 12);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+              
+              // AGV body with sleek design
+              ctx.save();
+              const agvGrad = ctx.createLinearGradient(agvX - 30, agvY, agvX + 30, agvY + 25);
+              agvGrad.addColorStop(0, '#F0F8FF');
+              agvGrad.addColorStop(0.5, '#E0E0E0');
               agvGrad.addColorStop(1, '#B0C4DE');
               ctx.fillStyle = agvGrad;
-              ctx.fillRect(agvX - 30, agvY, 60, 25);
-              
-              // Sensor array
-              ctx.fillStyle = '#4169E1';
-              ctx.fillRect(agvX - 25, agvY + 5, 50, 5);
-              
-              // Status lights
-              const statusColor = ['#00FF00', '#FFFF00', '#00FFFF'][a % 3];
-              ctx.fillStyle = statusColor;
-              ctx.shadowColor = statusColor;
-              ctx.shadowBlur = 10;
               ctx.beginPath();
-              ctx.arc(agvX, agvY + 15, 3, 0, Math.PI * 2);
+              ctx.roundRect(agvX - 30, agvY, 60, 25, 5);
               ctx.fill();
+              
+              // Glass top
+              ctx.fillStyle = 'rgba(135, 206, 250, 0.3)';
+              ctx.fillRect(agvX - 25, agvY + 2, 50, 10);
+              
+              // Sensor array with scanning effect
+              const scanPhase = (timestamp / 100 + a * 50) % 50;
+              ctx.fillStyle = '#4169E1';
+              ctx.fillRect(agvX - 25, agvY + 15, 50, 5);
+              
+              // Scanning beam
+              ctx.strokeStyle = '#00BFFF';
+              ctx.lineWidth = 2;
+              ctx.globalAlpha = 0.6;
+              ctx.beginPath();
+              ctx.moveTo(agvX - 25 + scanPhase, agvY + 15);
+              ctx.lineTo(agvX - 25 + scanPhase, agvY + 20);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+              
+              // Status display
+              const statusColor = ['#00FF00', '#FFFF00', '#00FFFF'][a % 3];
+              const statusText = ['DELIVERING', 'SCANNING', 'NAVIGATING'][a % 3];
+              
+              // LED status indicators
+              for (let led = 0; led < 3; led++) {
+                ctx.fillStyle = led === (Math.floor(timestamp / 500) % 3) ? statusColor : 'rgba(0, 0, 0, 0.3)';
+                ctx.beginPath();
+                ctx.arc(agvX - 20 + led * 20, agvY + 8, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // ID and status text
+              ctx.fillStyle = '#000080';
+              ctx.font = '8px monospace';
+              ctx.fillText(agvId, agvX - 15, agvY - 3);
+              ctx.fillStyle = statusColor;
+              ctx.font = '6px monospace';
+              ctx.fillText(statusText, agvX - 20, agvY + 30);
+              
+              // Package on top (sometimes)
+              if (a % 2 === 0) {
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(agvX - 15, agvY - 10, 30, 10);
+                ctx.strokeStyle = '#654321';
+                ctx.strokeRect(agvX - 15, agvY - 10, 30, 10);
+                // Barcode
+                ctx.fillStyle = '#000000';
+                for (let b = 0; b < 8; b++) {
+                  if (Math.random() > 0.5) {
+                    ctx.fillRect(agvX - 12 + b * 3, agvY - 8, 2, 6);
+                  }
+                }
+              }
+              
               ctx.restore();
             }
             
-            // Clean room air vents
+            // Robotic arms at work stations
+            for (let r = 0; r < 3; r++) {
+              const armBaseX = width * (0.2 + r * 0.3);
+              const armBaseY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+              const angle1 = Math.sin(timestamp / 1000 + r) * 0.5;
+              const angle2 = Math.sin(timestamp / 800 + r * 2) * 0.4 + 0.5;
+              
+              ctx.save();
+              ctx.translate(armBaseX, armBaseY);
+              
+              // Base
+              ctx.fillStyle = '#2F4F4F';
+              ctx.fillRect(-15, 0, 30, 20);
+              
+              // First segment
+              ctx.rotate(angle1);
+              ctx.strokeStyle = '#C0C0C0';
+              ctx.lineWidth = 8;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, -40);
+              ctx.stroke();
+              
+              // Joint
+              ctx.fillStyle = '#696969';
+              ctx.beginPath();
+              ctx.arc(0, -40, 5, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Second segment
+              ctx.translate(0, -40);
+              ctx.rotate(angle2);
+              ctx.strokeStyle = '#C0C0C0';
+              ctx.lineWidth = 6;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, -30);
+              ctx.stroke();
+              
+              // Gripper
+              ctx.translate(0, -30);
+              const gripperOpen = Math.sin(timestamp / 500 + r) > 0;
+              ctx.strokeStyle = '#1C1C1C';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(-5, 0);
+              ctx.lineTo(gripperOpen ? -8 : -5, -8);
+              ctx.moveTo(5, 0);
+              ctx.lineTo(gripperOpen ? 8 : 5, -8);
+              ctx.stroke();
+              
+              // Item being handled
+              if (!gripperOpen) {
+                ctx.fillStyle = '#4169E1';
+                ctx.fillRect(-5, -12, 10, 8);
+              }
+              
+              ctx.restore();
+            }
+            
+            // Clean room environment effects
             for (let v = 0; v < 5; v++) {
               const ventX = width * (0.1 + v * 0.2);
               const ventY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
               
-              ctx.save();
+              // Vent housing
               ctx.fillStyle = '#F0F8FF';
-              ctx.fillRect(ventX - 20, ventY - 10, 40, 20);
-              
-              // Vent grilles
+              ctx.fillRect(ventX - 25, ventY - 12, 50, 24);
               ctx.strokeStyle = '#B0C4DE';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(ventX - 25, ventY - 12, 50, 24);
+              
+              // Animated air flow
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              ctx.strokeStyle = '#87CEEB';
               ctx.lineWidth = 1;
-              for (let g = 0; g < 5; g++) {
+              for (let f = 0; f < 3; f++) {
+                const flowY = ventY + 15 + ((timestamp / 50 + f * 10) % 40);
+                const flowCurve = Math.sin(f + timestamp / 500) * 10;
                 ctx.beginPath();
-                ctx.moveTo(ventX - 15 + g * 8, ventY - 8);
-                ctx.lineTo(ventX - 15 + g * 8, ventY + 8);
+                ctx.moveTo(ventX - 20, ventY + 12);
+                ctx.quadraticCurveTo(ventX + flowCurve, flowY, ventX - 20 + flowCurve, flowY + 20);
                 ctx.stroke();
               }
+              ctx.restore();
+              
+              // Vent grilles with depth
+              ctx.fillStyle = '#708090';
+              for (let g = 0; g < 6; g++) {
+                ctx.fillRect(ventX - 22 + g * 8, ventY - 10, 3, 20);
+              }
+            }
+            
+            // Holographic quality control displays
+            for (let qc = 0; qc < 2; qc++) {
+              const qcX = width * (0.3 + qc * 0.4);
+              const qcY = skyHeight + (bottomAreaY - skyHeight) * 0.4;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.7;
+              
+              // Hologram effect
+              const holoGrad = ctx.createRadialGradient(qcX, qcY, 0, qcX, qcY, 40);
+              holoGrad.addColorStop(0, 'rgba(0, 255, 255, 0.4)');
+              holoGrad.addColorStop(1, 'rgba(0, 255, 255, 0)');
+              ctx.fillStyle = holoGrad;
+              ctx.fillRect(qcX - 50, qcY - 40, 100, 80);
+              
+              // 3D product scan
+              ctx.strokeStyle = '#00FFFF';
+              ctx.lineWidth = 1;
+              const rotation = timestamp / 1000 + qc;
+              
+              // Wireframe cube
+              ctx.save();
+              ctx.translate(qcX, qcY);
+              const size = 20;
+              const points = [
+                [-size, -size, -size], [size, -size, -size],
+                [size, size, -size], [-size, size, -size],
+                [-size, -size, size], [size, -size, size],
+                [size, size, size], [-size, size, size]
+              ];
+              
+              // Simple 3D projection
+              const projected = points.map(([x, y, z]) => {
+                const rotX = x * Math.cos(rotation) - z * Math.sin(rotation);
+                const rotZ = x * Math.sin(rotation) + z * Math.cos(rotation);
+                const rotY = y * Math.cos(rotation * 0.7) - rotZ * Math.sin(rotation * 0.7);
+                return [rotX * 0.8, rotY * 0.8];
+              });
+              
+              // Draw edges
+              const edges = [
+                [0,1], [1,2], [2,3], [3,0], // back
+                [4,5], [5,6], [6,7], [7,4], // front
+                [0,4], [1,5], [2,6], [3,7]  // connecting
+              ];
+              
+              edges.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(projected[a][0], projected[a][1]);
+                ctx.lineTo(projected[b][0], projected[b][1]);
+                ctx.stroke();
+              });
+              
+              ctx.restore();
+              
+              // Quality status
+              const passed = Math.sin(timestamp / 2000 + qc) > 0;
+              ctx.fillStyle = passed ? '#00FF00' : '#FF0000';
+              ctx.font = '12px monospace';
+              ctx.fillText(passed ? 'PASS' : 'FAIL', qcX - 15, qcY + 35);
+              
               ctx.restore();
             }
             break;
             
           case 5: // AI Factory - Data visualization
-            // Holographic data displays
-            for (let h = 0; h < 4; h++) {
-              const displayX = width * (0.15 + h * 0.2);
-              const displayY = skyHeight + (bottomAreaY - skyHeight) * 0.4;
+            // Holographic AI entities
+            for (let ai = 0; ai < 3; ai++) {
+              const aiX = width * (0.2 + ai * 0.3);
+              const aiY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+              const aiPhase = timestamp / 1000 + ai * 2;
               
+              // AI core visualization
               ctx.save();
-              ctx.globalAlpha = 0.8;
-              // Display frame
-              const displayGrad = ctx.createRadialGradient(displayX, displayY, 0, displayX, displayY, 40);
-              displayGrad.addColorStop(0, 'rgba(0, 191, 255, 0.6)');
-              displayGrad.addColorStop(1, 'rgba(0, 191, 255, 0)');
-              ctx.fillStyle = displayGrad;
-              ctx.fillRect(displayX - 50, displayY - 30, 100, 60);
+              ctx.translate(aiX, aiY);
               
-              // Data visualization
-              ctx.strokeStyle = '#00CED1';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              for (let d = 0; d < 10; d++) {
-                const dataX = displayX - 40 + d * 8;
-                const dataH = Math.sin(timestamp / 200 + h * 2 + d) * 20;
-                ctx.moveTo(dataX, displayY);
-                ctx.lineTo(dataX, displayY - dataH);
+              // Outer shell - rotating rings
+              for (let ring = 0; ring < 3; ring++) {
+                ctx.save();
+                ctx.rotate(aiPhase + ring * Math.PI / 3);
+                ctx.strokeStyle = `rgba(0, ${150 + ring * 50}, 255, ${0.6 - ring * 0.1})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 30 + ring * 10, 20 + ring * 8, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
               }
-              ctx.stroke();
+              
+              // Central processing core
+              const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 15);
+              coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+              coreGrad.addColorStop(0.5, 'rgba(0, 255, 255, 0.6)');
+              coreGrad.addColorStop(1, 'rgba(0, 191, 255, 0.3)');
+              ctx.fillStyle = coreGrad;
+              ctx.beginPath();
+              ctx.arc(0, 0, 15, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Data streams
+              ctx.strokeStyle = '#00FFFF';
+              ctx.lineWidth = 1;
+              ctx.globalAlpha = 0.6;
+              for (let stream = 0; stream < 8; stream++) {
+                const angle = (stream / 8) * Math.PI * 2 + aiPhase * 2;
+                const length = 20 + Math.sin(aiPhase * 3 + stream) * 10;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
+                ctx.stroke();
+              }
+              
+              // Processing status
+              ctx.fillStyle = '#00FF00';
+              ctx.font = '10px monospace';
+              ctx.globalAlpha = 0.8 + Math.sin(aiPhase * 4) * 0.2;
+              ctx.fillText(`AI-${ai + 1}`, -12, -35);
+              ctx.fillText(`${Math.floor(85 + Math.sin(aiPhase) * 15)}%`, -12, 35);
+              
               ctx.restore();
             }
             
-            // Network connection lines
-            ctx.save();
-            ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([5, 10]);
-            for (let n = 0; n < 6; n++) {
-              const startX = width * (0.1 + n * 0.15);
-              const endX = width * (0.2 + n * 0.15);
+            // Autonomous drones patrolling
+            for (let d = 0; d < 4; d++) {
+              const droneX = (d * 250 + timestamp / 70) % (width + 100) - 50;
+              const droneY = skyHeight + (bottomAreaY - skyHeight) * (0.2 + Math.sin(timestamp / 1500 + d) * 0.2);
+              
+              // Drone body - sleek design
+              ctx.save();
+              ctx.translate(droneX, droneY);
+              
+              // Main hull
+              const hullGrad = ctx.createLinearGradient(-15, -5, 15, 5);
+              hullGrad.addColorStop(0, '#1C1C1C');
+              hullGrad.addColorStop(0.5, '#2F4F4F');
+              hullGrad.addColorStop(1, '#1C1C1C');
+              ctx.fillStyle = hullGrad;
               ctx.beginPath();
-              ctx.moveTo(startX, skyHeight + 50);
-              ctx.lineTo(endX, bottomAreaY - 50);
-              ctx.stroke();
+              ctx.ellipse(0, 0, 15, 8, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Camera eye
+              ctx.fillStyle = '#FF0000';
+              ctx.globalAlpha = 0.8 + Math.sin(timestamp / 200) * 0.2;
+              ctx.beginPath();
+              ctx.arc(10, 0, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+              
+              // Propellers
+              ctx.strokeStyle = 'rgba(0, 255, 255, 0.6)';
+              ctx.lineWidth = 1;
+              for (let p = 0; p < 4; p++) {
+                const propX = (p < 2 ? -10 : 10);
+                const propY = (p % 2 ? -8 : 8);
+                ctx.save();
+                ctx.translate(propX, propY);
+                ctx.rotate(timestamp / 30);
+                ctx.beginPath();
+                ctx.moveTo(-6, 0);
+                ctx.lineTo(6, 0);
+                ctx.moveTo(0, -6);
+                ctx.lineTo(0, 6);
+                ctx.stroke();
+                ctx.restore();
+              }
+              
+              // Scanning beam
+              if (d % 2 === 0) {
+                ctx.strokeStyle = 'rgba(0, 255, 0, 0.4)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(10, 0);
+                ctx.lineTo(30, 20);
+                ctx.lineTo(30, -20);
+                ctx.closePath();
+                ctx.stroke();
+              }
+              
+              ctx.restore();
             }
+            
+            // Data packets flowing between nodes
+            for (let p = 0; p < 8; p++) {
+              const packetProgress = ((timestamp / 40 + p * 200) % 1000) / 1000;
+              const startX = width * 0.1;
+              const endX = width * 0.9;
+              const packetX = startX + (endX - startX) * packetProgress;
+              const packetY = skyHeight + (bottomAreaY - skyHeight) * (0.3 + Math.sin(p * 2) * 0.2);
+              
+              // Packet trail
+              ctx.globalAlpha = 0.4;
+              ctx.fillStyle = '#00FFFF';
+              for (let t = 0; t < 5; t++) {
+                const trailX = packetX - t * 10;
+                ctx.beginPath();
+                ctx.arc(trailX, packetY, 3 - t * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Packet core
+              ctx.globalAlpha = 0.9;
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(packetX - 5, packetY - 3, 10, 6);
+              ctx.strokeStyle = '#00FFFF';
+              ctx.strokeRect(packetX - 5, packetY - 3, 10, 6);
+              ctx.globalAlpha = 1;
+            }
+            
+            // Server rack status displays
+            for (let s = 0; s < 4; s++) {
+              const serverX = width * (0.15 + s * 0.2);
+              const serverY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              
+              // Holographic status panel
+              ctx.save();
+              ctx.globalAlpha = 0.7;
+              
+              // Panel background
+              const panelGrad = ctx.createLinearGradient(serverX - 30, serverY - 40, serverX + 30, serverY);
+              panelGrad.addColorStop(0, 'rgba(0, 50, 100, 0.8)');
+              panelGrad.addColorStop(1, 'rgba(0, 100, 150, 0.3)');
+              ctx.fillStyle = panelGrad;
+              ctx.fillRect(serverX - 30, serverY - 40, 60, 40);
+              
+              // Status bars
+              const metrics = ['CPU', 'MEM', 'NET'];
+              metrics.forEach((metric, i) => {
+                const usage = 50 + Math.sin(timestamp / 1000 + s + i) * 40;
+                const barY = serverY - 35 + i * 12;
+                
+                // Background
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(serverX - 25, barY, 50, 8);
+                
+                // Usage bar
+                const barColor = usage > 80 ? '#FF0000' : usage > 60 ? '#FFFF00' : '#00FF00';
+                ctx.fillStyle = barColor;
+                ctx.fillRect(serverX - 25, barY, usage / 2, 8);
+                
+                // Label
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '6px monospace';
+                ctx.fillText(metric, serverX - 25, barY - 2);
+                ctx.fillText(`${Math.floor(usage)}%`, serverX + 10, barY + 6);
+              });
+              
+              ctx.restore();
+            }
+            
+            // Neural network visualization
+            const netX = width * 0.5;
+            const netY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+            
+            ctx.save();
+            ctx.globalAlpha = 0.5;
+            
+            // Network nodes
+            const layers = [3, 5, 4, 2];
+            const nodePositions = [];
+            
+            layers.forEach((nodeCount, layerIndex) => {
+              const layerX = netX - 60 + layerIndex * 40;
+              const layerNodes = [];
+              
+              for (let n = 0; n < nodeCount; n++) {
+                const nodeY = netY - (nodeCount - 1) * 15 / 2 + n * 15;
+                layerNodes.push({ x: layerX, y: nodeY });
+                
+                // Node
+                const active = Math.sin(timestamp / 500 + layerIndex + n) > 0;
+                ctx.fillStyle = active ? '#00FFFF' : '#003366';
+                ctx.beginPath();
+                ctx.arc(layerX, nodeY, 4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              nodePositions.push(layerNodes);
+            });
+            
+            // Connections
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.lineWidth = 1;
+            for (let l = 0; l < layers.length - 1; l++) {
+              nodePositions[l].forEach((node1, i) => {
+                nodePositions[l + 1].forEach((node2, j) => {
+                  if (Math.sin(timestamp / 1000 + i + j) > 0.3) {
+                    ctx.beginPath();
+                    ctx.moveTo(node1.x, node1.y);
+                    ctx.lineTo(node2.x, node2.y);
+                    ctx.stroke();
+                  }
+                });
+              });
+            }
+            
             ctx.restore();
             break;
         }
@@ -6161,163 +7424,841 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         // Level-specific middle area elements
         switch (levelInZone) {
           case 1: // Nuclear Winter - ruins and devastation
-            // Destroyed buildings
+            // Destroyed buildings with more detail
             for (let r = 0; r < 4; r++) {
               const ruinX = width * (0.1 + r * 0.25);
               const ruinY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
               const ruinH = (bottomAreaY - skyHeight) * 0.6;
+              const ruinSeed = r * 1000; // For consistent randomness
               
               ctx.save();
-              ctx.fillStyle = 'rgba(40, 30, 20, 0.7)';
+              
+              // Main structure with exposed floors
+              const floors = 4 + Math.floor(Math.sin(ruinSeed) * 2);
+              for (let f = 0; f < floors; f++) {
+                const floorY = ruinY + ruinH - (f * ruinH / floors);
+                const damage = Math.sin(ruinSeed + f) * 0.5 + 0.5;
+                
+                // Floor slab
+                ctx.fillStyle = `rgba(${40 + f * 10}, ${30 + f * 5}, 20, 0.7)`;
+                ctx.fillRect(
+                  ruinX - 30 + damage * 10,
+                  floorY,
+                  60 - damage * 20,
+                  5
+                );
+                
+                // Exposed rebar
+                ctx.strokeStyle = 'rgba(100, 50, 0, 0.6)';
+                ctx.lineWidth = 1;
+                for (let rb = 0; rb < 3; rb++) {
+                  ctx.beginPath();
+                  ctx.moveTo(ruinX - 25 + rb * 20 + damage * 5, floorY);
+                  ctx.lineTo(ruinX - 25 + rb * 20 + damage * 5, floorY + 10);
+                  ctx.stroke();
+                }
+              }
+              
+              // Broken walls
+              ctx.fillStyle = 'rgba(40, 30, 20, 0.8)';
               ctx.beginPath();
               ctx.moveTo(ruinX - 30, ruinY + ruinH);
-              ctx.lineTo(ruinX - 25, ruinY + Math.random() * ruinH);
-              ctx.lineTo(ruinX - 10, ruinY + Math.random() * ruinH * 0.8);
-              ctx.lineTo(ruinX + 5, ruinY + Math.random() * ruinH * 0.6);
-              ctx.lineTo(ruinX + 20, ruinY + Math.random() * ruinH * 0.9);
+              for (let p = 0; p < 5; p++) {
+                const px = ruinX - 30 + p * 15;
+                const py = ruinY + (Math.sin(ruinSeed + p * 2) * 0.5 + 0.5) * ruinH;
+                ctx.lineTo(px, py);
+              }
               ctx.lineTo(ruinX + 30, ruinY + ruinH);
               ctx.closePath();
               ctx.fill();
               
-              // Holes
-              ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+              // Blast holes
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
               for (let h = 0; h < 3; h++) {
+                const holeX = ruinX + Math.sin(ruinSeed + h * 3) * 25;
+                const holeY = ruinY + ruinH * (0.3 + h * 0.2);
+                const holeSize = 8 + Math.sin(ruinSeed + h * 5) * 5;
+                
                 ctx.beginPath();
-                ctx.arc(
-                  ruinX + (Math.random() - 0.5) * 40,
-                  ruinY + ruinH * 0.5 + (Math.random() - 0.5) * ruinH * 0.3,
-                  5 + Math.random() * 5,
-                  0,
-                  Math.PI * 2
-                );
+                ctx.arc(holeX, holeY, holeSize, 0, Math.PI * 2);
                 ctx.fill();
+                
+                // Cracks from holes
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+                ctx.lineWidth = 2;
+                for (let c = 0; c < 4; c++) {
+                  const angle = (c / 4) * Math.PI * 2;
+                  ctx.beginPath();
+                  ctx.moveTo(holeX, holeY);
+                  ctx.lineTo(
+                    holeX + Math.cos(angle) * (holeSize + 10),
+                    holeY + Math.sin(angle) * (holeSize + 10)
+                  );
+                  ctx.stroke();
+                }
               }
+              
+              // Hanging debris
+              ctx.strokeStyle = 'rgba(60, 40, 20, 0.6)';
+              ctx.lineWidth = 1;
+              for (let d = 0; d < 4; d++) {
+                const debrisX = ruinX - 20 + d * 15;
+                const debrisLength = 10 + Math.sin(timestamp / 1000 + ruinSeed + d) * 5;
+                ctx.beginPath();
+                ctx.moveTo(debrisX, ruinY + 20);
+                ctx.lineTo(debrisX, ruinY + 20 + debrisLength);
+                ctx.stroke();
+                
+                // Debris piece
+                ctx.fillStyle = 'rgba(50, 30, 20, 0.7)';
+                ctx.fillRect(debrisX - 3, ruinY + 20 + debrisLength, 6, 4);
+              }
+              
               ctx.restore();
             }
+            
+            // Dust devils
+            for (let dd = 0; dd < 2; dd++) {
+              const dustX = (dd * 600 + timestamp / 100) % (width + 200) - 100;
+              const dustY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              const swirl = timestamp / 500 + dd * Math.PI;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.4;
+              
+              // Swirling dust particles
+              for (let p = 0; p < 20; p++) {
+                const angle = (p / 20) * Math.PI * 2 + swirl;
+                const radius = 20 + Math.sin(swirl + p) * 10;
+                const pHeight = p * 3;
+                const px = dustX + Math.cos(angle) * radius;
+                const py = dustY - pHeight;
+                
+                ctx.fillStyle = `rgba(139, 69, 19, ${0.6 - p * 0.02})`;
+                ctx.beginPath();
+                ctx.arc(px, py, 3 - p * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Debris caught in wind
+              for (let d = 0; d < 5; d++) {
+                const debrisAngle = (d / 5) * Math.PI * 2 + swirl * 2;
+                const debrisRadius = 30 + Math.sin(swirl * 3 + d) * 15;
+                const dx = dustX + Math.cos(debrisAngle) * debrisRadius;
+                const dy = dustY - d * 8 - Math.abs(Math.sin(swirl + d)) * 20;
+                
+                ctx.fillStyle = 'rgba(60, 40, 20, 0.7)';
+                ctx.save();
+                ctx.translate(dx, dy);
+                ctx.rotate(swirl + d);
+                ctx.fillRect(-4, -2, 8, 4);
+                ctx.restore();
+              }
+              
+              ctx.restore();
+            }
+            
+            // Ash fall
+            ctx.save();
+            ctx.fillStyle = 'rgba(100, 100, 100, 0.6)';
+            for (let ash = 0; ash < 30; ash++) {
+              const ashX = (ash * 67 + timestamp / 80) % (width + 20) - 10;
+              const ashY = ((ash * 43 + timestamp / 60) % (bottomAreaY - skyHeight)) + skyHeight;
+              const ashSize = 1 + Math.sin(ash * 2) * 0.5;
+              
+              ctx.beginPath();
+              ctx.arc(ashX, ashY, ashSize, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
             break;
             
           case 2: // Toxic Dawn - abandoned vehicles
-            // Rusted cars
+            // Detailed rusted vehicles with toxic effects
             for (let c = 0; c < 3; c++) {
               const carX = width * (0.15 + c * 0.3);
               const carY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              const carType = c % 3; // Different vehicle types
               
               ctx.save();
-              ctx.fillStyle = 'rgba(100, 50, 0, 0.7)';
-              ctx.fillRect(carX - 40, carY, 80, 30);
               
-              // Rust patches
-              ctx.fillStyle = 'rgba(139, 69, 19, 0.5)';
-              for (let r = 0; r < 5; r++) {
+              // Vehicle body based on type
+              switch (carType) {
+                case 0: // Sedan
+                  ctx.fillStyle = 'rgba(100, 50, 0, 0.8)';
+                  ctx.beginPath();
+                  ctx.moveTo(carX - 40, carY + 25);
+                  ctx.lineTo(carX - 35, carY + 10);
+                  ctx.lineTo(carX - 20, carY);
+                  ctx.lineTo(carX + 10, carY);
+                  ctx.lineTo(carX + 25, carY + 10);
+                  ctx.lineTo(carX + 40, carY + 25);
+                  ctx.lineTo(carX + 40, carY + 30);
+                  ctx.lineTo(carX - 40, carY + 30);
+                  ctx.closePath();
+                  ctx.fill();
+                  break;
+                  
+                case 1: // Truck
+                  ctx.fillStyle = 'rgba(80, 60, 20, 0.8)';
+                  ctx.fillRect(carX - 45, carY + 5, 30, 25);
+                  ctx.fillRect(carX - 15, carY + 10, 55, 20);
+                  break;
+                  
+                case 2: // Van
+                  ctx.fillStyle = 'rgba(90, 45, 10, 0.8)';
+                  ctx.fillRect(carX - 35, carY, 70, 30);
+                  break;
+              }
+              
+              // Heavy rust and corrosion
+              for (let r = 0; r < 8; r++) {
+                const rustX = carX - 40 + Math.random() * 80;
+                const rustY = carY + Math.random() * 30;
+                const rustSize = 3 + Math.random() * 8;
+                
+                // Multi-layered rust
+                ctx.fillStyle = 'rgba(139, 69, 19, 0.6)';
                 ctx.beginPath();
-                ctx.arc(
-                  carX - 40 + Math.random() * 80,
-                  carY + Math.random() * 30,
-                  3 + Math.random() * 5,
-                  0,
-                  Math.PI * 2
-                );
+                ctx.arc(rustX, rustY, rustSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'rgba(160, 82, 45, 0.4)';
+                ctx.beginPath();
+                ctx.arc(rustX + 2, rustY + 2, rustSize * 0.7, 0, Math.PI * 2);
                 ctx.fill();
               }
               
-              // Broken windows
-              ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-              ctx.fillRect(carX - 30, carY + 5, 15, 15);
-              ctx.fillRect(carX + 15, carY + 5, 15, 15);
+              // Broken/missing parts
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+              // Windows
+              ctx.fillRect(carX - 30, carY + 5, 15, 12);
+              ctx.fillRect(carX + 15, carY + 5, 15, 12);
+              
+              // Cracks in windows
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(carX - 22, carY + 5);
+              ctx.lineTo(carX - 25, carY + 12);
+              ctx.lineTo(carX - 18, carY + 17);
+              ctx.stroke();
+              
+              // Missing wheels
+              if (c % 2 === 0) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.beginPath();
+                ctx.arc(carX - 25, carY + 35, 8, 0, Math.PI * 2);
+                ctx.arc(carX + 25, carY + 35, 8, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Toxic leak
+              ctx.save();
+              ctx.globalAlpha = 0.6;
+              const leakGrad = ctx.createRadialGradient(carX, carY + 35, 0, carX, carY + 35, 30);
+              leakGrad.addColorStop(0, 'rgba(0, 255, 0, 0.6)');
+              leakGrad.addColorStop(0.5, 'rgba(50, 200, 50, 0.3)');
+              leakGrad.addColorStop(1, 'rgba(0, 150, 0, 0)');
+              ctx.fillStyle = leakGrad;
+              ctx.beginPath();
+              ctx.ellipse(carX + 10, carY + 35, 40, 15, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Bubbling effect
+              for (let b = 0; b < 3; b++) {
+                const bubbleX = carX + 10 + Math.sin(timestamp / 500 + c + b) * 15;
+                const bubbleY = carY + 35 + Math.cos(timestamp / 400 + c + b) * 5;
+                ctx.fillStyle = 'rgba(0, 255, 0, 0.4)';
+                ctx.beginPath();
+                ctx.arc(bubbleX, bubbleY, 2 + Math.sin(timestamp / 300 + b), 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+              
+              ctx.restore();
+            }
+            
+            // Toxic fog drifting
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            for (let fog = 0; fog < 5; fog++) {
+              const fogX = (fog * 200 + timestamp / 150) % (width + 300) - 150;
+              const fogY = skyHeight + (bottomAreaY - skyHeight) * (0.4 + fog * 0.1);
+              
+              const fogGrad = ctx.createRadialGradient(fogX, fogY, 0, fogX, fogY, 100);
+              fogGrad.addColorStop(0, 'rgba(0, 200, 0, 0.4)');
+              fogGrad.addColorStop(0.5, 'rgba(50, 150, 50, 0.2)');
+              fogGrad.addColorStop(1, 'rgba(0, 100, 0, 0)');
+              ctx.fillStyle = fogGrad;
+              
+              // Irregular fog shape
+              ctx.beginPath();
+              for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+                const r = 80 + Math.sin(a * 3 + timestamp / 1000 + fog) * 20;
+                const x = fogX + Math.cos(a) * r;
+                const y = fogY + Math.sin(a) * r * 0.5;
+                if (a === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+            
+            // Mutated creatures (shadows)
+            for (let cr = 0; cr < 2; cr++) {
+              const creatureX = (cr * 500 + timestamp / 200) % (width + 100) - 50;
+              const creatureY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 50, 0, 0.6)';
+              
+              // Distorted creature shape
+              ctx.beginPath();
+              ctx.ellipse(creatureX, creatureY, 20, 15, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Multiple eyes
+              ctx.fillStyle = 'rgba(255, 0, 0, 0.8)';
+              for (let eye = 0; eye < 3; eye++) {
+                const eyeX = creatureX - 10 + eye * 10;
+                const eyeY = creatureY - 5;
+                ctx.beginPath();
+                ctx.arc(eyeX, eyeY, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Tentacles/mutations
+              ctx.strokeStyle = 'rgba(0, 100, 0, 0.5)';
+              ctx.lineWidth = 3;
+              for (let t = 0; t < 4; t++) {
+                const angle = (t / 4) * Math.PI + Math.sin(timestamp / 300 + cr + t) * 0.3;
+                ctx.beginPath();
+                ctx.moveTo(creatureX, creatureY);
+                ctx.lineTo(
+                  creatureX + Math.cos(angle) * 25,
+                  creatureY + Math.sin(angle) * 15
+                );
+                ctx.stroke();
+              }
+              
               ctx.restore();
             }
             break;
             
           case 3: // Early Recovery - makeshift shelters
-            // Survivor camps
+            // Enhanced survivor camps with activities
             for (let s = 0; s < 2; s++) {
               const campX = width * (0.25 + s * 0.5);
               const campY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
               
-              // Tent
+              // Multiple tent structures
               ctx.save();
-              ctx.fillStyle = 'rgba(139, 90, 43, 0.7)';
+              
+              // Main tent with patches
+              const tentColors = ['rgba(139, 90, 43, 0.8)', 'rgba(160, 82, 45, 0.8)', 'rgba(105, 105, 105, 0.8)'];
+              ctx.fillStyle = tentColors[s % 3];
               ctx.beginPath();
-              ctx.moveTo(campX, campY - 30);
-              ctx.lineTo(campX - 40, campY + 20);
-              ctx.lineTo(campX + 40, campY + 20);
+              ctx.moveTo(campX, campY - 35);
+              ctx.lineTo(campX - 45, campY + 20);
+              ctx.lineTo(campX - 35, campY + 20);
+              ctx.lineTo(campX - 30, campY - 10);
+              ctx.lineTo(campX - 10, campY - 15);
+              ctx.lineTo(campX + 10, campY - 15);
+              ctx.lineTo(campX + 30, campY - 10);
+              ctx.lineTo(campX + 35, campY + 20);
+              ctx.lineTo(campX + 45, campY + 20);
               ctx.closePath();
               ctx.fill();
               
-              // Campfire
+              // Tent entrance
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+              ctx.beginPath();
+              ctx.moveTo(campX - 10, campY + 20);
+              ctx.lineTo(campX - 5, campY - 20);
+              ctx.lineTo(campX + 5, campY - 20);
+              ctx.lineTo(campX + 10, campY + 20);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Support poles
+              ctx.strokeStyle = 'rgba(101, 67, 33, 0.8)';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(campX - 45, campY + 20);
+              ctx.lineTo(campX, campY - 35);
+              ctx.moveTo(campX + 45, campY + 20);
+              ctx.lineTo(campX, campY - 35);
+              ctx.stroke();
+              
+              // Campfire with animated flames
+              // Fire logs
               ctx.fillStyle = '#8B4513';
-              for (let l = 0; l < 3; l++) {
-                ctx.fillRect(
-                  campX - 15 + l * 15,
-                  campY + 25,
-                  5,
-                  15
-                );
+              for (let l = 0; l < 4; l++) {
+                const logX = campX - 15 + l * 10;
+                const logY = campY + 30;
+                ctx.save();
+                ctx.translate(logX, logY);
+                ctx.rotate(l * 0.3);
+                ctx.fillRect(-2, -10, 4, 20);
+                ctx.restore();
               }
               
-              // Fire
-              ctx.fillStyle = '#FF4500';
-              ctx.globalAlpha = 0.7;
+              // Animated fire
+              for (let f = 0; f < 5; f++) {
+                const flameX = campX + Math.sin(timestamp / 200 + f) * 8;
+                const flameHeight = 20 + Math.sin(timestamp / 150 + f * 2) * 10;
+                const flameY = campY + 20;
+                
+                ctx.save();
+                ctx.globalAlpha = 0.7 - f * 0.1;
+                const flameGrad = ctx.createLinearGradient(flameX, flameY, flameX, flameY - flameHeight);
+                flameGrad.addColorStop(0, '#FF6347');
+                flameGrad.addColorStop(0.5, '#FF4500');
+                flameGrad.addColorStop(1, '#FFD700');
+                ctx.fillStyle = flameGrad;
+                
+                ctx.beginPath();
+                ctx.moveTo(flameX - 5, flameY);
+                ctx.quadraticCurveTo(flameX - 3, flameY - flameHeight/2, flameX, flameY - flameHeight);
+                ctx.quadraticCurveTo(flameX + 3, flameY - flameHeight/2, flameX + 5, flameY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+              }
+              
+              // Smoke rising
+              ctx.globalAlpha = 0.3;
+              ctx.fillStyle = 'rgba(100, 100, 100, 0.5)';
+              for (let sm = 0; sm < 4; sm++) {
+                const smokeX = campX + Math.sin(timestamp / 1000 + sm) * 15;
+                const smokeY = campY + 10 - sm * 20 - (timestamp / 50) % 40;
+                const smokeSize = 10 + sm * 5;
+                ctx.beginPath();
+                ctx.arc(smokeX, smokeY, smokeSize, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              
+              // Survivors around camp
+              ctx.globalAlpha = 1;
+              for (let surv = 0; surv < 3; surv++) {
+                const survX = campX + Math.cos(surv * 2) * 60;
+                const survY = campY + 15;
+                const activity = surv % 3;
+                
+                // Survivor body
+                ctx.fillStyle = 'rgba(50, 50, 50, 0.8)';
+                ctx.fillRect(survX - 3, survY - 15, 6, 15);
+                
+                // Activity-specific additions
+                switch (activity) {
+                  case 0: // Sitting
+                    ctx.fillRect(survX - 3, survY, 6, 5);
+                    break;
+                  case 1: // Standing guard
+                    ctx.strokeStyle = 'rgba(100, 50, 0, 0.7)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(survX + 3, survY - 15);
+                    ctx.lineTo(survX + 8, survY - 25);
+                    ctx.stroke();
+                    break;
+                  case 2: // Working
+                    ctx.fillStyle = 'rgba(139, 69, 19, 0.6)';
+                    ctx.fillRect(survX + 5, survY - 8, 8, 5);
+                    break;
+                }
+              }
+              
+              // Camp supplies
+              ctx.fillStyle = 'rgba(70, 50, 30, 0.7)';
+              ctx.fillRect(campX - 60, campY + 10, 15, 10);
+              ctx.fillRect(campX - 60, campY, 15, 10);
+              ctx.fillStyle = 'rgba(100, 100, 100, 0.6)';
+              ctx.fillRect(campX + 50, campY + 5, 10, 15);
+              
+              // Makeshift flag/marker
+              ctx.strokeStyle = 'rgba(100, 50, 0, 0.8)';
+              ctx.lineWidth = 2;
               ctx.beginPath();
-              ctx.moveTo(campX - 10, campY + 25);
-              ctx.lineTo(campX - 5, campY + 15);
-              ctx.lineTo(campX, campY + 10);
-              ctx.lineTo(campX + 5, campY + 15);
-              ctx.lineTo(campX + 10, campY + 25);
+              ctx.moveTo(campX + 70, campY + 20);
+              ctx.lineTo(campX + 70, campY - 40);
+              ctx.stroke();
+              
+              // Flag
+              ctx.fillStyle = 'rgba(200, 0, 0, 0.6)';
+              ctx.beginPath();
+              ctx.moveTo(campX + 70, campY - 40);
+              ctx.lineTo(campX + 90, campY - 35);
+              ctx.lineTo(campX + 90, campY - 25);
+              ctx.lineTo(campX + 70, campY - 30);
               ctx.closePath();
               ctx.fill();
+              
+              ctx.restore();
+            }
+            
+            // Small signs of recovery - birds returning
+            for (let b = 0; b < 3; b++) {
+              const birdX = (b * 300 + timestamp / 150) % (width + 100) - 50;
+              const birdY = skyHeight + (bottomAreaY - skyHeight) * 0.2 + Math.sin(timestamp / 500 + b) * 20;
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+              
+              // Simple bird shape
+              ctx.translate(birdX, birdY);
+              const wingFlap = Math.sin(timestamp / 100 + b) * 0.3;
+              
+              // Body
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Wings
+              ctx.save();
+              ctx.rotate(wingFlap);
+              ctx.beginPath();
+              ctx.moveTo(-8, 0);
+              ctx.lineTo(-15, -3);
+              ctx.lineTo(-12, 3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+              
+              ctx.save();
+              ctx.rotate(-wingFlap);
+              ctx.beginPath();
+              ctx.moveTo(8, 0);
+              ctx.lineTo(15, -3);
+              ctx.lineTo(12, 3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+              
               ctx.restore();
             }
             break;
             
           case 4: // Nature Returns - wildlife
-            // Animals
-            for (let a = 0; a < 3; a++) {
-              const animalX = (a * 400 + timestamp / 200) % (width + 100) - 50;
+            // Diverse wildlife with behaviors
+            for (let a = 0; a < 4; a++) {
+              const animalType = a % 3;
+              const animalX = (a * 400 + timestamp / 200) % (width + 200) - 100;
               const animalY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              const grazing = Math.sin(timestamp / 1000 + a) > 0;
               
-              // Simple deer silhouette
               ctx.save();
-              ctx.fillStyle = 'rgba(101, 67, 33, 0.7)';
-              // Body
-              ctx.beginPath();
-              ctx.ellipse(animalX, animalY, 25, 15, 0, 0, Math.PI * 2);
-              ctx.fill();
-              // Head
-              ctx.beginPath();
-              ctx.arc(animalX + 20, animalY - 10, 8, 0, Math.PI * 2);
-              ctx.fill();
-              // Legs
-              ctx.strokeStyle = 'rgba(101, 67, 33, 0.7)';
-              ctx.lineWidth = 3;
-              for (let l = 0; l < 4; l++) {
-                ctx.beginPath();
-                ctx.moveTo(animalX - 15 + l * 10, animalY + 10);
-                ctx.lineTo(animalX - 15 + l * 10, animalY + 25);
-                ctx.stroke();
+              
+              switch (animalType) {
+                case 0: // Deer
+                  ctx.fillStyle = 'rgba(101, 67, 33, 0.8)';
+                  // Body
+                  ctx.beginPath();
+                  ctx.ellipse(animalX, animalY - (grazing ? 5 : 0), 30, 18, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Neck and head
+                  ctx.beginPath();
+                  ctx.moveTo(animalX + 15, animalY - 10);
+                  ctx.lineTo(animalX + 25, animalY - 20 - (grazing ? 10 : 0));
+                  ctx.lineTo(animalX + 30, animalY - 15 - (grazing ? 10 : 0));
+                  ctx.lineTo(animalX + 20, animalY - 5);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Head detail
+                  ctx.beginPath();
+                  ctx.arc(animalX + 28, animalY - 18 - (grazing ? 10 : 0), 6, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Antlers
+                  ctx.strokeStyle = 'rgba(80, 50, 30, 0.8)';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(animalX + 26, animalY - 22 - (grazing ? 10 : 0));
+                  ctx.lineTo(animalX + 24, animalY - 28 - (grazing ? 10 : 0));
+                  ctx.moveTo(animalX + 30, animalY - 22 - (grazing ? 10 : 0));
+                  ctx.lineTo(animalX + 32, animalY - 28 - (grazing ? 10 : 0));
+                  ctx.stroke();
+                  
+                  // Legs with movement
+                  ctx.strokeStyle = 'rgba(101, 67, 33, 0.8)';
+                  ctx.lineWidth = 3;
+                  for (let l = 0; l < 4; l++) {
+                    const legX = animalX - 20 + l * 12;
+                    const walkPhase = Math.sin(timestamp / 100 + l * Math.PI / 2) * 3;
+                    ctx.beginPath();
+                    ctx.moveTo(legX, animalY + 10);
+                    ctx.lineTo(legX + walkPhase, animalY + 28);
+                    ctx.stroke();
+                  }
+                  
+                  // Tail
+                  ctx.fillStyle = 'rgba(101, 67, 33, 0.6)';
+                  ctx.beginPath();
+                  ctx.arc(animalX - 28, animalY - 5, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  break;
+                  
+                case 1: // Rabbit
+                  const hopPhase = Math.abs(Math.sin(timestamp / 150 + a * 2));
+                  const rabbitY = animalY - hopPhase * 15;
+                  
+                  ctx.fillStyle = 'rgba(150, 120, 80, 0.8)';
+                  // Body
+                  ctx.beginPath();
+                  ctx.ellipse(animalX, rabbitY, 12, 10, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Head
+                  ctx.beginPath();
+                  ctx.arc(animalX + 10, rabbitY - 5, 6, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Ears
+                  ctx.beginPath();
+                  ctx.ellipse(animalX + 8, rabbitY - 12, 2, 6, -0.2, 0, Math.PI * 2);
+                  ctx.ellipse(animalX + 12, rabbitY - 12, 2, 6, 0.2, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Legs
+                  ctx.strokeStyle = 'rgba(150, 120, 80, 0.8)';
+                  ctx.lineWidth = 2;
+                  // Back legs (powerful)
+                  ctx.beginPath();
+                  ctx.moveTo(animalX - 8, rabbitY + 5);
+                  ctx.lineTo(animalX - 10, rabbitY + 15 - hopPhase * 5);
+                  ctx.stroke();
+                  // Front legs
+                  ctx.beginPath();
+                  ctx.moveTo(animalX + 5, rabbitY + 5);
+                  ctx.lineTo(animalX + 3, rabbitY + 12);
+                  ctx.stroke();
+                  
+                  // Cotton tail
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                  ctx.beginPath();
+                  ctx.arc(animalX - 12, rabbitY, 3, 0, Math.PI * 2);
+                  ctx.fill();
+                  break;
+                  
+                case 2: // Bird on ground
+                  ctx.fillStyle = 'rgba(80, 60, 40, 0.8)';
+                  // Body
+                  ctx.beginPath();
+                  ctx.ellipse(animalX, animalY - 5, 10, 8, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Head pecking
+                  const peckAngle = grazing ? 0.5 : 0;
+                  ctx.save();
+                  ctx.translate(animalX + 8, animalY - 8);
+                  ctx.rotate(peckAngle);
+                  ctx.beginPath();
+                  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Beak
+                  ctx.fillStyle = 'rgba(255, 140, 0, 0.8)';
+                  ctx.beginPath();
+                  ctx.moveTo(4, 0);
+                  ctx.lineTo(8, 0);
+                  ctx.lineTo(4, 2);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.restore();
+                  
+                  // Wings
+                  ctx.fillStyle = 'rgba(100, 80, 60, 0.8)';
+                  ctx.beginPath();
+                  ctx.ellipse(animalX - 5, animalY - 5, 8, 5, -0.3, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Legs
+                  ctx.strokeStyle = 'rgba(255, 140, 0, 0.8)';
+                  ctx.lineWidth = 1;
+                  ctx.beginPath();
+                  ctx.moveTo(animalX - 3, animalY + 2);
+                  ctx.lineTo(animalX - 3, animalY + 8);
+                  ctx.moveTo(animalX + 3, animalY + 2);
+                  ctx.lineTo(animalX + 3, animalY + 8);
+                  ctx.stroke();
+                  break;
               }
+              
               ctx.restore();
             }
+            
+            // Butterflies
+            for (let b = 0; b < 5; b++) {
+              const butterflyX = width * (0.1 + b * 0.2) + Math.sin(timestamp / 1000 + b) * 30;
+              const butterflyY = skyHeight + (bottomAreaY - skyHeight) * 0.3 + Math.cos(timestamp / 800 + b * 2) * 20;
+              
+              ctx.save();
+              ctx.translate(butterflyX, butterflyY);
+              
+              // Wing animation
+              const wingAngle = Math.sin(timestamp / 100 + b) * 0.3;
+              
+              // Left wing
+              ctx.save();
+              ctx.rotate(-wingAngle);
+              ctx.fillStyle = 'rgba(255, 140, 0, 0.7)';
+              ctx.beginPath();
+              ctx.ellipse(-5, 0, 8, 4, -0.3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+              ctx.beginPath();
+              ctx.arc(-7, -2, 2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              
+              // Right wing
+              ctx.save();
+              ctx.rotate(wingAngle);
+              ctx.fillStyle = 'rgba(255, 140, 0, 0.7)';
+              ctx.beginPath();
+              ctx.ellipse(5, 0, 8, 4, 0.3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+              ctx.beginPath();
+              ctx.arc(7, -2, 2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              
+              // Body
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+              ctx.fillRect(-1, -3, 2, 6);
+              
+              ctx.restore();
+            }
+            
+            // Growing vegetation
+            ctx.save();
+            ctx.strokeStyle = 'rgba(34, 139, 34, 0.6)';
+            ctx.fillStyle = 'rgba(0, 128, 0, 0.4)';
+            
+            for (let v = 0; v < 8; v++) {
+              const vegX = width * (0.05 + v * 0.12);
+              const vegY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              const vegType = v % 3;
+              
+              switch (vegType) {
+                case 0: // Fern
+                  ctx.lineWidth = 2;
+                  for (let f = 0; f < 5; f++) {
+                    const frondAngle = -Math.PI/3 + f * Math.PI/6;
+                    ctx.beginPath();
+                    ctx.moveTo(vegX, vegY);
+                    ctx.quadraticCurveTo(
+                      vegX + Math.cos(frondAngle) * 15,
+                      vegY + Math.sin(frondAngle) * 15,
+                      vegX + Math.cos(frondAngle) * 25,
+                      vegY + Math.sin(frondAngle) * 20
+                    );
+                    ctx.stroke();
+                  }
+                  break;
+                  
+                case 1: // Small bush
+                  ctx.beginPath();
+                  ctx.arc(vegX, vegY - 10, 15, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.arc(vegX - 8, vegY - 5, 10, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.beginPath();
+                  ctx.arc(vegX + 8, vegY - 5, 10, 0, Math.PI * 2);
+                  ctx.fill();
+                  break;
+                  
+                case 2: // Tall grass
+                  ctx.lineWidth = 1;
+                  for (let g = 0; g < 8; g++) {
+                    const grassX = vegX - 10 + g * 3;
+                    const grassHeight = 15 + Math.sin(g + timestamp / 500) * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(grassX, vegY);
+                    ctx.lineTo(grassX + Math.sin(timestamp / 300 + g) * 3, vegY - grassHeight);
+                    ctx.stroke();
+                  }
+                  break;
+              }
+            }
+            ctx.restore();
             break;
             
           case 5: // New Hope - rebuilt structures
-            // New buildings
+            // Modern eco-friendly buildings
             for (let b = 0; b < 3; b++) {
               const buildingX = width * (0.2 + b * 0.3);
               const buildingY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
               const buildingH = (bottomAreaY - skyHeight) * 0.7;
+              const buildingType = b % 3;
               
-              // Building structure
-              ctx.fillStyle = '#4682B4';
-              ctx.fillRect(buildingX - 40, buildingY, 80, buildingH);
+              // Building structure with different designs
+              switch (buildingType) {
+                case 0: // Residential
+                  const residGrad = ctx.createLinearGradient(buildingX - 40, buildingY, buildingX + 40, buildingY + buildingH);
+                  residGrad.addColorStop(0, '#5F9EA0');
+                  residGrad.addColorStop(1, '#4682B4');
+                  ctx.fillStyle = residGrad;
+                  ctx.fillRect(buildingX - 40, buildingY, 80, buildingH);
+                  
+                  // Balconies
+                  ctx.fillStyle = '#708090';
+                  for (let bal = 0; bal < 3; bal++) {
+                    ctx.fillRect(buildingX - 45, buildingY + 30 + bal * 40, 90, 3);
+                    // Plants on balconies
+                    ctx.fillStyle = '#228B22';
+                    ctx.beginPath();
+                    ctx.arc(buildingX - 30, buildingY + 25 + bal * 40, 5, 0, Math.PI * 2);
+                    ctx.arc(buildingX + 30, buildingY + 25 + bal * 40, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#708090';
+                  }
+                  break;
+                  
+                case 1: // Commercial
+                  ctx.fillStyle = '#4169E1';
+                  ctx.fillRect(buildingX - 45, buildingY, 90, buildingH);
+                  
+                  // Glass facade
+                  const glassGrad = ctx.createLinearGradient(buildingX - 45, buildingY, buildingX - 45, buildingY + buildingH);
+                  glassGrad.addColorStop(0, 'rgba(135, 206, 235, 0.6)');
+                  glassGrad.addColorStop(1, 'rgba(70, 130, 180, 0.4)');
+                  ctx.fillStyle = glassGrad;
+                  ctx.fillRect(buildingX - 42, buildingY + 5, 84, buildingH - 10);
+                  break;
+                  
+                case 2: // Agricultural tower
+                  ctx.fillStyle = '#2E8B57';
+                  ctx.fillRect(buildingX - 35, buildingY, 70, buildingH);
+                  
+                  // Greenhouse sections
+                  ctx.strokeStyle = '#90EE90';
+                  ctx.lineWidth = 2;
+                  for (let gh = 0; gh < 5; gh++) {
+                    ctx.strokeRect(buildingX - 30, buildingY + 5 + gh * 30, 60, 25);
+                    // Plants visible inside
+                    ctx.fillStyle = 'rgba(0, 255, 0, 0.3)';
+                    ctx.fillRect(buildingX - 28, buildingY + 7 + gh * 30, 56, 21);
+                  }
+                  break;
+              }
               
-              // Windows
+              // Common features
+              // Windows with lights
               ctx.fillStyle = '#87CEEB';
               for (let w = 0; w < 3; w++) {
-                for (let h = 0; h < 4; h++) {
+                for (let h = 0; h < Math.floor(buildingH / 25); h++) {
+                  const lit = Math.random() > 0.3;
+                  ctx.fillStyle = lit ? '#FFFFE0' : '#4682B4';
                   ctx.fillRect(
                     buildingX - 30 + w * 25,
-                    buildingY + 10 + h * 20,
+                    buildingY + 10 + h * 25,
                     15,
                     15
                   );
@@ -6327,27 +8268,182 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               // Solar panels on roof
               ctx.fillStyle = '#191970';
               ctx.fillRect(buildingX - 35, buildingY - 5, 70, 10);
+              // Panel details
+              ctx.strokeStyle = '#000080';
+              ctx.lineWidth = 1;
+              for (let p = 0; p < 7; p++) {
+                ctx.beginPath();
+                ctx.moveTo(buildingX - 35 + p * 10, buildingY - 5);
+                ctx.lineTo(buildingX - 35 + p * 10, buildingY + 5);
+                ctx.stroke();
+              }
+              
+              // Wind turbine on some buildings
+              if (b === 1) {
+                ctx.save();
+                ctx.translate(buildingX, buildingY - 20);
+                ctx.strokeStyle = '#C0C0C0';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, 15);
+                ctx.stroke();
+                
+                // Rotating blades
+                ctx.rotate(timestamp / 1000);
+                for (let bl = 0; bl < 3; bl++) {
+                  ctx.save();
+                  ctx.rotate(bl * Math.PI * 2 / 3);
+                  ctx.fillStyle = '#E0E0E0';
+                  ctx.beginPath();
+                  ctx.moveTo(0, 0);
+                  ctx.lineTo(15, -3);
+                  ctx.lineTo(15, 3);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.restore();
+                }
+                ctx.restore();
+              }
             }
             
-            // Gardens
+            // Community gardens and parks
             for (let g = 0; g < 2; g++) {
               const gardenX = width * (0.35 + g * 0.3);
-              const gardenY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              const gardenY = skyHeight + (bottomAreaY - skyHeight) * 0.75;
               
-              ctx.save();
+              // Garden beds
               ctx.strokeStyle = '#8B4513';
-              ctx.lineWidth = 2;
-              ctx.strokeRect(gardenX - 30, gardenY - 10, 60, 20);
+              ctx.lineWidth = 3;
+              ctx.strokeRect(gardenX - 40, gardenY - 15, 80, 30);
               
-              // Plants
-              ctx.fillStyle = '#228B22';
-              for (let p = 0; p < 5; p++) {
+              // Different crops
+              for (let row = 0; row < 3; row++) {
+                const cropType = row % 3;
+                const rowY = gardenY - 10 + row * 10;
+                
+                switch (cropType) {
+                  case 0: // Tomatoes
+                    ctx.fillStyle = '#228B22';
+                    for (let p = 0; p < 6; p++) {
+                      ctx.beginPath();
+                      ctx.arc(gardenX - 35 + p * 13, rowY, 4, 0, Math.PI * 2);
+                      ctx.fill();
+                      // Fruits
+                      ctx.fillStyle = '#FF6347';
+                      ctx.beginPath();
+                      ctx.arc(gardenX - 35 + p * 13 + 2, rowY - 2, 2, 0, Math.PI * 2);
+                      ctx.fill();
+                      ctx.fillStyle = '#228B22';
+                    }
+                    break;
+                    
+                  case 1: // Corn
+                    ctx.strokeStyle = '#228B22';
+                    ctx.lineWidth = 2;
+                    for (let c = 0; c < 8; c++) {
+                      ctx.beginPath();
+                      ctx.moveTo(gardenX - 35 + c * 10, rowY + 5);
+                      ctx.lineTo(gardenX - 35 + c * 10, rowY - 8);
+                      ctx.stroke();
+                    }
+                    break;
+                    
+                  case 2: // Leafy greens
+                    ctx.fillStyle = '#90EE90';
+                    for (let l = 0; l < 5; l++) {
+                      ctx.beginPath();
+                      ctx.ellipse(gardenX - 30 + l * 15, rowY, 8, 4, 0, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                    break;
+                }
+              }
+              
+              // Gardeners tending plants
+              const gardenerX = gardenX + Math.sin(timestamp / 2000 + g) * 20;
+              ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
+              ctx.fillRect(gardenerX - 3, gardenY - 30, 6, 15);
+              
+              // Watering can
+              ctx.fillStyle = 'rgba(0, 100, 200, 0.7)';
+              ctx.beginPath();
+              ctx.arc(gardenerX + 8, gardenY - 25, 4, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Water drops
+              if (Math.sin(timestamp / 500 + g) > 0) {
+                ctx.fillStyle = 'rgba(0, 150, 255, 0.6)';
+                for (let w = 0; w < 3; w++) {
+                  const dropY = gardenY - 20 + w * 3;
+                  ctx.beginPath();
+                  ctx.arc(gardenerX + 8, dropY, 1, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+            
+            // Children playing
+            for (let ch = 0; ch < 3; ch++) {
+              const childX = (ch * 300 + timestamp / 180) % (width + 100) - 50;
+              const childY = skyHeight + (bottomAreaY - skyHeight) * 0.85;
+              const running = Math.sin(timestamp / 100 + ch) * 5;
+              
+              // Child figure
+              ctx.fillStyle = 'rgba(150, 100, 50, 0.8)';
+              ctx.fillRect(childX - 2, childY - 12 + Math.abs(running), 4, 12);
+              
+              // Movement
+              ctx.strokeStyle = 'rgba(150, 100, 50, 0.8)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(childX, childY - 6);
+              ctx.lineTo(childX - running, childY);
+              ctx.moveTo(childX, childY - 6);
+              ctx.lineTo(childX + running, childY);
+              ctx.stroke();
+              
+              // Balloon (some children)
+              if (ch % 2 === 0) {
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.arc(gardenX - 20 + p * 10, gardenY, 5, 0, Math.PI * 2);
+                ctx.moveTo(childX + 2, childY - 12);
+                ctx.lineTo(childX + 5, childY - 25);
+                ctx.stroke();
+                
+                ctx.fillStyle = ['#FF0000', '#00FF00', '#0000FF'][ch % 3];
+                ctx.beginPath();
+                ctx.arc(childX + 5, childY - 28, 5, 0, Math.PI * 2);
                 ctx.fill();
               }
-              ctx.restore();
             }
+            
+            // Clean energy indicators
+            ctx.save();
+            ctx.globalAlpha = 0.6;
+            ctx.strokeStyle = '#00FF00';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 10]);
+            
+            // Energy flow lines
+            for (let e = 0; e < 3; e++) {
+              const startX = width * (0.2 + e * 0.3);
+              const startY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
+              const endX = startX + (e % 2 ? 50 : -50);
+              const endY = startY + 100;
+              
+              ctx.beginPath();
+              ctx.moveTo(startX, startY);
+              ctx.bezierCurveTo(
+                startX + 20, startY + 30,
+                endX - 20, endY - 30,
+                endX, endY
+              );
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
             break;
         }
       } 
