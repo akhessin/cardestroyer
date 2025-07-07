@@ -367,7 +367,7 @@ const getLevelTarget = (level) => {
   if (level <= 20) return 16 + Math.floor((level - 10) / 2); // 16-21 cars for levels 11-20
   if (level <= 30) return 21 + Math.floor((level - 20) / 3); // 21-24 cars for levels 21-30
   if (level <= 35) return 25 + Math.floor((level - 30) * 2); // 27-35 cars for levels 31-35
-  if (level <= 40) return 30 + Math.floor((level - 35)); // 31-35 cars for levels 36-40
+  if (level <= 40) return 28 + Math.floor((level - 35) * 1.2); // 29-33 cars for levels 36-40
   if (level <= 45) return 35 + Math.floor((level - 40)); // 36-40 cars for levels 41-45
   if (level <= 50) return 40 + Math.floor((level - 45)); // 41-45 cars for levels 46-50
   return 45; // Cap at 45 for any higher levels
@@ -412,6 +412,13 @@ const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accur
 
 const TOTAL_LEVELS = 50; const GAME_DURATION = 30;
 const LEADERBOARD_PAGE_SIZE = 10;
+
+// Get super skill hits required based on level
+const getSuperSkillHitsRequired = (level) => {
+  if (level <= 20) return 10;
+  if (level <= 40) return 8;
+  return 6; // levels 41-50
+};
 
 // Super Skills definitions
 const SUPER_SKILLS = {
@@ -10367,7 +10374,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const canvasRef = useRef(null);
   // Removed uiGameState - now using real-time updates in GameHeader
   const [gameResult, setGameResult] = useState(null); // 'win' or 'lose'
-  const [superSkillProgress, setSuperSkillProgress] = useState({ hits: 0, required: 10, ready: false });
+  const [superSkillProgress, setSuperSkillProgress] = useState({ hits: 0, required: getSuperSkillHitsRequired(level), ready: false });
   const scoreRef = useRef(0); const carsDestroyedRef = useRef(0); const gameTimeMsRef = useRef(initialTime * 1000);
   const playerFixedStats = useRef({ 
     width: 50, 
@@ -10459,7 +10466,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     };
     
     // Reset UI progress
-    setSuperSkillProgress({ hits: 0, required: skillData.hitsRequired || 10, ready: false });
+    setSuperSkillProgress({ hits: 0, required: getSuperSkillHitsRequired(currentLevelRef.current), ready: false });
     
     // Apply immediate super skill effects
     switch (skillData.type) {
@@ -11445,15 +11452,16 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                   superSkillHitsRef.current += 1;
                   
                   // Update UI progress
+                  const requiredHits = getSuperSkillHitsRequired(currentLevelRef.current);
                   setSuperSkillProgress(prev => ({
                     hits: superSkillHitsRef.current,
-                    required: SUPER_SKILLS[selectedDestroyerId]?.hitsRequired || 10,
-                    ready: superSkillHitsRef.current >= (SUPER_SKILLS[selectedDestroyerId]?.hitsRequired || 10)
+                    required: requiredHits,
+                    ready: superSkillHitsRef.current >= requiredHits
                   }));
                   
                   // Check if super skill should activate
                   const skillData = SUPER_SKILLS[selectedDestroyerId];
-                  if (skillData && superSkillHitsRef.current >= skillData.hitsRequired) {
+                  if (skillData && superSkillHitsRef.current >= getSuperSkillHitsRequired(currentLevelRef.current)) {
                     activateSuperSkill(cssCanvasWidth, cssCanvasHeight);
                   }
                 }

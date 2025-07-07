@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.7';
+export const APP_VERSION = '1.7.8';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.8',
+    date: '2025-07-07',
+    changes: [
+      '- Smoothed level 35-36 transition with gradual difficulty increase',
+      '- Adjusted targets for levels 36-40 for better progression (28-33 cars)',
+      '- Dynamic super skill requirements based on level difficulty',
+      '- Levels 1-20: 10 hits required for super skill activation',
+      '- Levels 21-40: 8 hits required for super skill activation',
+      '- Levels 41-50: 6 hits required for super skill activation',
+      '- Minor balance improvements for competitive gameplay'
+    ]
+  },
   {
     version: '1.7.7',
     date: '2025-07-07',
