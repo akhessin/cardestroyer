@@ -1,9 +1,24 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.8';
+export const APP_VERSION = '1.7.9';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.9',
+    date: '2025-07-07',
+    changes: [
+      '- AI-driven difficulty adjustments without reducing target requirements',
+      '- Adaptive aim assist when accuracy drops below 50%',
+      '- Dynamic vehicle clustering when behind schedule',
+      '- Smart bicycle suppression when significantly behind target',
+      '- Intelligent super skill charging with combo system (3/5/10 hit streaks)',
+      '- Near-miss credit: projectiles within 10 pixels grant 0.5 charge',
+      '- Predictive vehicle movement: 10-20% slower when struggling',
+      '- Adaptive collision boxes: expand 10-15% during critical moments',
+      '- AI Director monitors performance and applies adjustments dynamically'
+    ]
+  },
   {
     version: '1.7.8',
     date: '2025-07-07',

@@ -10432,6 +10432,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const superSkillEffectRef = useRef(null); // Store active effect details
   const hasSuperSkill = playerData?.ownedSuperSkills?.includes(selectedDestroyerId);
   const superSkillEnabled = playerData?.superSkillsEnabled?.[selectedDestroyerId] ?? hasSuperSkill;
+  
+  // AI Difficulty System refs
+  const consecutiveHitsRef = useRef(0); // Track consecutive hits for combo system
+  const lastHitTimeRef = useRef(0); // Track time of last hit for combo timeout
+  const recentAccuracyRef = useRef([]); // Track last 10 shots for recent accuracy
+  const difficultyAdjustmentsRef = useRef({
+    aimAssist: 0, // 0-1 strength of aim assist
+    vehicleClustering: false, // Whether to cluster vehicles
+    speedReduction: 1, // Vehicle speed multiplier (1 = normal)
+    hitboxExpansion: 1, // Hitbox size multiplier (1 = normal)
+    bicycleSuppression: false // Whether to suppress bicycle spawning
+  });
 
   // Removed problematic useEffect that was causing game restarts
   // Lives are updated directly in the game loop now
@@ -10452,6 +10464,55 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   //   screenShakeRef.current.intensity = intensity;
   //   screenShakeRef.current.duration = duration;
   // };
+  
+  // AI Director System - Calculates dynamic difficulty adjustments
+  const updateAIDifficulty = () => {
+    const currentTime = Date.now();
+    const progress = carsDestroyedRef.current / targetCarsForLevelRef.current;
+    const timeRemaining = gameTimeMsRef.current / (GAME_DURATION * 1000);
+    const totalShots = shotsFiredRef.current;
+    const currentAccuracy = totalShots > 0 ? (totalShots - shotsMissedRef.current) / totalShots : 1;
+    
+    // Calculate recent accuracy (last 10 shots)
+    const recentAccuracy = recentAccuracyRef.current.length > 0 
+      ? recentAccuracyRef.current.reduce((a, b) => a + b, 0) / recentAccuracyRef.current.length 
+      : currentAccuracy;
+    
+    // Reset adjustments
+    const adjustments = difficultyAdjustmentsRef.current;
+    
+    // 1. Adaptive Aim Assist - stronger when accuracy is low
+    if (recentAccuracy < 0.5) {
+      adjustments.aimAssist = Math.min(0.8, (0.5 - recentAccuracy) * 2);
+    } else {
+      adjustments.aimAssist = 0;
+    }
+    
+    // 2. Vehicle Clustering - when behind schedule
+    const expectedProgress = 1 - timeRemaining;
+    adjustments.vehicleClustering = progress < expectedProgress * 0.8;
+    
+    // 3. Speed Reduction - when struggling
+    if (recentAccuracy < 0.4 && progress < expectedProgress * 0.7) {
+      adjustments.speedReduction = 0.8; // 20% slower
+    } else if (recentAccuracy < 0.5 && progress < expectedProgress * 0.85) {
+      adjustments.speedReduction = 0.9; // 10% slower
+    } else {
+      adjustments.speedReduction = 1;
+    }
+    
+    // 4. Hitbox Expansion - in critical moments
+    if (timeRemaining < 0.2 && progress < 0.9) {
+      adjustments.hitboxExpansion = 1.15; // 15% larger
+    } else if (recentAccuracy < 0.3) {
+      adjustments.hitboxExpansion = 1.1; // 10% larger
+    } else {
+      adjustments.hitboxExpansion = 1;
+    }
+    
+    // 5. Bicycle Suppression - when significantly behind
+    adjustments.bicycleSuppression = progress < expectedProgress * 0.7 && timeRemaining < 0.5;
+  };
   
   const activateSuperSkill = (cssCanvasWidth, cssCanvasHeight) => {
     const skillData = SUPER_SKILLS[selectedDestroyerId];
@@ -10798,7 +10859,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     lastCssDimensions.current = { width: cssDisplayWidth, height: cssDisplayHeight };
   }, [level]);
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; totalVehiclesSpawnedRef.current = 0; shotsFiredRef.current = 0; shotsMissedRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; totalVehiclesSpawnedRef.current = 0; shotsFiredRef.current = 0; shotsMissedRef.current = 0; 
+    // Reset AI difficulty tracking
+    consecutiveHitsRef.current = 0;
+    lastHitTimeRef.current = 0;
+    recentAccuracyRef.current = [];
+    difficultyAdjustmentsRef.current = {
+      aimAssist: 0,
+      vehicleClustering: false,
+      speedReduction: 1,
+      hitboxExpansion: 1,
+      bicycleSuppression: false
+    };
+  }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
   useEffect(() => { const handleKeyDown = (e) => { keysPressedRef.current[e.key] = true; }; const handleKeyUp = (e) => { keysPressedRef.current[e.key] = false; }; window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp); return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); }; }, []);
   
@@ -10897,6 +10970,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             carSpawnProbability = 0.4; // More bicycles when out of cars
         }
 
+        // AI Bicycle Suppression
+        if (difficultyAdjustmentsRef.current.bicycleSuppression) {
+            carSpawnProbability = Math.min(0.98, carSpawnProbability + 0.2);
+        }
+        
         if (Math.random() > carSpawnProbability) {
             vehicleTypeToSpawn = 'bicycle';
         } else {
@@ -10963,13 +11041,17 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             }
         }
 
-        const speed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
+        // Apply AI speed reduction when player is struggling
+        const baseSpeed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
+        const speed = baseSpeed * difficultyAdjustmentsRef.current.speedReduction;
+        
         const direction = Math.random() < 0.5 ? 1 : -1;
         const startX = direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50;
         const startY = road.y + (road.height / 2) - (vehicleHeight / 2);
         
         // Visual clarity check - ensure minimum spacing between vehicles
-        const MIN_VEHICLE_SPACING = 100; // Minimum pixels between vehicles
+        // AI Vehicle Clustering - reduce spacing when clustering is active
+        const MIN_VEHICLE_SPACING = difficultyAdjustmentsRef.current.vehicleClustering ? 50 : 100;
         let canSpawn = true;
         
         for (const existingVehicle of vehiclesRef.current) {
@@ -11038,6 +11120,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       if (!gameEndedRef.current) {
         gameTimeMsRef.current -= deltaTimeMs;
         const remainingSeconds = Math.max(0, Math.ceil(gameTimeMsRef.current / 1000));
+        
+        // Update AI difficulty adjustments every frame
+        updateAIDifficulty();
+        
         // UI updates now handled by GameHeader component with its own animation loop
         if (gameTimeMsRef.current <= 0) {
           gameTimeMsRef.current = 0;
@@ -11095,6 +11181,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           
           // Track shots fired for accuracy calculation
           shotsFiredRef.current++;
+          
+          // Track shot outcome (will be updated to 1 if hit, 0 if miss)
+          const shotIndex = recentAccuracyRef.current.length;
+          recentAccuracyRef.current.push(0); // Assume miss initially
+          if (recentAccuracyRef.current.length > 10) {
+            recentAccuracyRef.current.shift(); // Keep only last 10 shots
+          }
           
           // Add recoil effect
           player.recoil = 1; 
@@ -11380,6 +11473,30 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             p.y -= p.speed; 
           }
           
+          // AI Aim Assist (applies to all projectiles when accuracy is low)
+          const aimAssistStrength = difficultyAdjustmentsRef.current.aimAssist;
+          if (aimAssistStrength > 0 && !p.isHoming) {
+            let closestVehicle = null;
+            let closestDist = Infinity;
+            const assistRadius = 100 + (aimAssistStrength * 150); // 100-220 pixels
+            
+            vehiclesRef.current.forEach(v => {
+              if (v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police' && v.y < p.y) {
+                const dist = Math.sqrt(Math.pow(v.x + v.width/2 - p.x - p.width/2, 2) + Math.pow(v.y + v.height/2 - p.y - p.height/2, 2));
+                if (dist < closestDist && dist < assistRadius) {
+                  closestDist = dist;
+                  closestVehicle = v;
+                }
+              }
+            });
+            
+            if (closestVehicle) {
+              const targetX = closestVehicle.x + closestVehicle.width/2;
+              const pullX = (targetX - p.x - p.width/2) * aimAssistStrength * 0.05;
+              p.x += pullX;
+            }
+          }
+          
           // Homing projectiles
           if (p.isHoming && vehiclesRef.current.length > 0) {
             let closestVehicle = null;
@@ -11424,8 +11541,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         if (!gameEndedRef.current) {
           for (let i = vehiclesRef.current.length - 1; i >= 0; i--) {
             const vehicle = vehiclesRef.current[i];
-            if (p.x < vehicle.x + vehicle.width && p.x + p.width > vehicle.x && 
-                p.y < vehicle.y + vehicle.height && p.y + p.height > vehicle.y) {
+            
+            // AI Adaptive Collision Boxes - expand hitbox when needed
+            const hitboxMultiplier = difficultyAdjustmentsRef.current.hitboxExpansion;
+            const expandX = (vehicle.width * (hitboxMultiplier - 1)) / 2;
+            const expandY = (vehicle.height * (hitboxMultiplier - 1)) / 2;
+            
+            if (p.x < vehicle.x + vehicle.width + expandX && p.x + p.width > vehicle.x - expandX && 
+                p.y < vehicle.y + vehicle.height + expandY && p.y + p.height > vehicle.y - expandY) {
               
               // Don't stop piercing projectiles
               if (!p.isPiercing) {
@@ -11447,14 +11570,47 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 scoreRef.current += Math.floor(baseScore * scoreMultiplier); 
                 carsDestroyedRef.current += 1;
                 
-                // Track super skill hits
+                // Update consecutive hits for combo system
+                const currentTime = Date.now();
+                if (currentTime - lastHitTimeRef.current < 2000) { // Within 2 seconds
+                  consecutiveHitsRef.current++;
+                } else {
+                  consecutiveHitsRef.current = 1;
+                }
+                lastHitTimeRef.current = currentTime;
+                
+                // Mark this shot as a hit in recent accuracy
+                if (recentAccuracyRef.current.length > 0) {
+                  recentAccuracyRef.current[recentAccuracyRef.current.length - 1] = 1;
+                }
+                
+                // Track super skill hits with combo bonuses
                 if (superSkillEnabled && !superSkillActiveRef.current) {
-                  superSkillHitsRef.current += 1;
+                  let hitValue = 1;
+                  
+                  // Combo bonuses for consecutive hits
+                  if (consecutiveHitsRef.current >= 10) {
+                    hitValue += 3; // 10+ combo: +3 bonus
+                  } else if (consecutiveHitsRef.current >= 5) {
+                    hitValue += 2; // 5-9 combo: +2 bonus
+                  } else if (consecutiveHitsRef.current >= 3) {
+                    hitValue += 1; // 3-4 combo: +1 bonus
+                  }
+                  
+                  // Pressure bonus when behind schedule
+                  const progress = carsDestroyedRef.current / targetCarsForLevelRef.current;
+                  const timeRemaining = gameTimeMsRef.current / (GAME_DURATION * 1000);
+                  const expectedProgress = 1 - timeRemaining;
+                  if (progress < expectedProgress * 0.8) {
+                    hitValue *= 1.5; // 50% faster charging when behind
+                  }
+                  
+                  superSkillHitsRef.current += hitValue;
                   
                   // Update UI progress
                   const requiredHits = getSuperSkillHitsRequired(level);
                   setSuperSkillProgress(prev => ({
-                    hits: superSkillHitsRef.current,
+                    hits: Math.min(superSkillHitsRef.current, requiredHits), // Cap display at max
                     required: requiredHits,
                     ready: superSkillHitsRef.current >= requiredHits
                   }));
@@ -11592,6 +11748,36 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           newProjectiles.push(p); 
         } else if (!projectileHitVehicle && (p.y + p.height <= 0 || p.y >= cssCanvasHeight || 
                    p.x + p.width <= 0 || p.x >= cssCanvasWidth)) {
+          // Check for near miss before counting as complete miss
+          let nearMiss = false;
+          const NEAR_MISS_DISTANCE = 10; // pixels
+          
+          if (superSkillEnabled && !superSkillActiveRef.current) {
+            vehiclesRef.current.forEach(v => {
+              if (v.type !== 'bicycle' && !nearMiss) {
+                // Check if projectile passed close to vehicle
+                const closestX = Math.max(v.x, Math.min(p.x + p.width/2, v.x + v.width));
+                const closestY = Math.max(v.y, Math.min(p.y + p.height/2, v.y + v.height));
+                const distance = Math.sqrt(
+                  Math.pow(p.x + p.width/2 - closestX, 2) + 
+                  Math.pow(p.y + p.height/2 - closestY, 2)
+                );
+                
+                if (distance < NEAR_MISS_DISTANCE) {
+                  nearMiss = true;
+                  // Grant 0.5 super skill charge for near miss
+                  superSkillHitsRef.current += 0.5;
+                  const requiredHits = getSuperSkillHitsRequired(level);
+                  setSuperSkillProgress(prev => ({
+                    hits: Math.min(superSkillHitsRef.current, requiredHits),
+                    required: requiredHits,
+                    ready: superSkillHitsRef.current >= requiredHits
+                  }));
+                }
+              }
+            });
+          }
+          
           // Projectile went off screen without hitting anything - count as miss
           shotsMissedRef.current++;
         }
