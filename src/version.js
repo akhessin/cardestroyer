@@ -1,9 +1,36 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.6.1';
+export const APP_VERSION = '1.7.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.0',
+    date: '2025-07-07',
+    changes: [
+      '- Redesigned Neon City theme (levels 16-20) with Cyberpunk Ascension Journey',
+      '  • Level 16: Street Markets - Ground level with neon signs and food stalls',
+      '  • Level 17: Transit Zone - Mid-city with hover vehicles and bus lanes',
+      '  • Level 18: Corporate District - Pristine surfaces with holographic displays',
+      '  • Level 19: Sky Bridges - High altitude with energy fields and minimal traffic',
+      '  • Level 20: Stratosphere - Cloud level with orbital platforms and spacecraft',
+      '- Redesigned Industrial District theme (levels 21-25) with Factory Evolution Timeline',
+      '  • Level 21: Steam Age - Victorian era with smokestacks and cobblestone roads',
+      '  • Level 22: Assembly Era - 1950s factories with conveyor bridges and concrete',
+      '  • Level 23: Heavy Industry - Modern steel mills with cranes and metal roads',
+      '  • Level 24: Tech Manufacturing - Clean rooms with solar panels and AGVs',
+      '  • Level 25: AI Factory - Fully automated with holographic displays and data roads',
+      '- Redesigned Wasteland theme (levels 26-30) with Post-Apocalyptic Recovery Saga',
+      '  • Level 26: Nuclear Winter - Heavy devastation with ash and destroyed roads',
+      '  • Level 27: Toxic Dawn - Chemical atmosphere with contaminated ground',
+      '  • Level 28: Early Recovery - First signs of life with makeshift shelters',
+      '  • Level 29: Nature Returns - Flourishing vegetation and wildlife',
+      '  • Level 30: New Hope - Thriving ecosystem with rebuilt structures',
+      '- Added dynamic particle systems specific to each theme evolution',
+      '- Implemented progressive road designs showing deterioration or improvement',
+      '- Enhanced visual storytelling through environmental progression'
+    ]
+  },
   {
     version: '1.6.1',
     date: '2025-07-07',

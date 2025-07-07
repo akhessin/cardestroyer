@@ -3607,105 +3607,284 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           break; 
     }
         case 'cyberpunkCity': { 
-          // Ensure variables are in local scope to prevent bundling issues
+          // Cyberpunk Ascension Journey - Levels 16-20
+          // Journey from street level to the stratosphere of a futuristic megacity
           const width = cssWidth;
           const height = cssHeight;
+          const levelInZone = level - 15; // 1-5 for levels 16-20
           
-          // Cyberpunk gradient sky
-          const cyberGrad = ctx.createLinearGradient(0, 0, 0, height);
-          cyberGrad.addColorStop(0, '#0a0a2e');
-          cyberGrad.addColorStop(0.3, '#1a0033');
-          cyberGrad.addColorStop(0.6, '#330066');
-          cyberGrad.addColorStop(1, '#4d0080');
-          ctx.fillStyle = cyberGrad;
+          // Helper function for color interpolation
+          const lerpColor = (color1, color2, t) => {
+            const r1 = parseInt(color1.slice(1, 3), 16);
+            const g1 = parseInt(color1.slice(3, 5), 16);
+            const b1 = parseInt(color1.slice(5, 7), 16);
+            const r2 = parseInt(color2.slice(1, 3), 16);
+            const g2 = parseInt(color2.slice(3, 5), 16);
+            const b2 = parseInt(color2.slice(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * t);
+            const g = Math.round(g1 + (g2 - g1) * t);
+            const b = Math.round(b1 + (b2 - b1) * t);
+            
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+          };
+          
+          // Level-specific color schemes
+          const skyColors = {
+            1: { top: '#1a0033', mid: '#330066', bottom: '#4d0080' }, // Street level - dark purple
+            2: { top: '#0a0a2e', mid: '#1a0066', bottom: '#3300cc' }, // Mid-city - blue-purple
+            3: { top: '#000033', mid: '#000066', bottom: '#0000cc' }, // Corporate - deep blue
+            4: { top: '#000011', mid: '#000033', bottom: '#000066' }, // Sky district - dark blue
+            5: { top: '#000000', mid: '#000011', bottom: '#000033' }  // Stratosphere - near black
+          };
+          
+          const currentSkyColors = skyColors[levelInZone];
+          
+          // Base gradient sky
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+          skyGrad.addColorStop(0, currentSkyColors.top);
+          skyGrad.addColorStop(0.5, currentSkyColors.mid);
+          skyGrad.addColorStop(1, currentSkyColors.bottom);
+          ctx.fillStyle = skyGrad;
           ctx.fillRect(0, 0, width, height);
           
           // SKY AREA (above all roads)
           if (skyHeight > 0) {
-            // Static subtle grid overlay in sky
-            ctx.save();
-            ctx.strokeStyle = 'rgba(0, 255, 255, 0.05)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i < 8; i++) {
-              const y = (i * 60) % skyHeight;
-              ctx.beginPath();
-              ctx.moveTo(0, y);
-              ctx.lineTo(width, y);
-              ctx.stroke();
-            }
-            for (let i = 0; i < 12; i++) {
-              const x = (i * 60) % width;
-              ctx.beginPath();
-              ctx.moveTo(x, 0);
-              ctx.lineTo(x, skyHeight);
-              ctx.stroke();
-            }
-            ctx.restore();
-            
-            // Massive holographic projections in sky
-            for (let i = 0; i < 3; i++) {
-              const holoX = width * (0.2 + i * 0.3);
-              const holoY = skyHeight * 0.4;
-              const holoSize = 80 + i * 20;
-              
-              ctx.save();
-              ctx.globalAlpha = 0.3;
-              const holoTime = timestamp / 2000 + i * 2;
-              
-              // Subtle hologram effect
-              const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, holoSize);
-              holoGrad.addColorStop(0, 'rgba(0, 200, 255, 0.4)');
-              holoGrad.addColorStop(0.5, 'rgba(100, 0, 200, 0.2)');
-              holoGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
-              ctx.fillStyle = holoGrad;
-              ctx.beginPath();
-              ctx.arc(holoX, holoY, holoSize, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Rotating holographic shape
-              ctx.save();
-              ctx.translate(holoX, holoY);
-              ctx.rotate(holoTime);
-              ctx.strokeStyle = '#00FFFF';
-              ctx.lineWidth = 2;
-              ctx.shadowColor = '#00FFFF';
-              ctx.shadowBlur = 10;
-              
-              // Draw geometric shape
-              ctx.beginPath();
-              for (let p = 0; p < 6; p++) {
-                const angle = (p / 6) * Math.PI * 2;
-                const x = Math.cos(angle) * holoSize * 0.6;
-                const y = Math.sin(angle) * holoSize * 0.6;
-                if (p === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
-              }
-              ctx.closePath();
-              ctx.stroke();
-              
-              ctx.restore();
-              ctx.restore();
-            }
-            
-            // Distant aircraft lights
-            for (let i = 0; i < 4; i++) {
-              const aircraftX = (i * 400 + timestamp / 200) % (width + 200) - 100;
-              const aircraftY = skyHeight * (0.1 + (i % 2) * 0.2);
-              
-              ctx.save();
-              ctx.fillStyle = 'rgba(255, 100, 100, 0.6)';
-              ctx.beginPath();
-              ctx.arc(aircraftX, aircraftY, 2, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Blinking light
-              if (Math.sin(timestamp / 200 + i) > 0) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            // Level-specific sky elements
+            switch (levelInZone) {
+              case 1: // Street Markets
+                // Neon vendor signs in sky
+                for (let i = 0; i < 5; i++) {
+                  const signX = width * (0.1 + i * 0.2);
+                  const signY = skyHeight * 0.6;
+                  
+                  ctx.save();
+                  ctx.strokeStyle = ['#FF00FF', '#00FFFF', '#FFFF00', '#FF0099', '#00FF00'][i];
+                  ctx.lineWidth = 3;
+                  ctx.shadowColor = ctx.strokeStyle;
+                  ctx.shadowBlur = 20;
+                  
+                  // Draw kanji-style neon signs
+                  ctx.beginPath();
+                  ctx.moveTo(signX - 20, signY - 30);
+                  ctx.lineTo(signX + 20, signY - 30);
+                  ctx.moveTo(signX, signY - 30);
+                  ctx.lineTo(signX, signY + 20);
+                  ctx.moveTo(signX - 15, signY);
+                  ctx.lineTo(signX + 15, signY);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+                
+                // Street level smog
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                const smogGrad = ctx.createLinearGradient(0, skyHeight * 0.7, 0, skyHeight);
+                smogGrad.addColorStop(0, 'rgba(100, 50, 150, 0)');
+                smogGrad.addColorStop(1, 'rgba(150, 100, 200, 0.5)');
+                ctx.fillStyle = smogGrad;
+                ctx.fillRect(0, skyHeight * 0.7, width, skyHeight * 0.3);
+                ctx.restore();
+                break;
+                
+              case 2: // Mid-City Transit
+                // Flying vehicle lanes
+                for (let lane = 0; lane < 3; lane++) {
+                  const laneY = skyHeight * (0.2 + lane * 0.25);
+                  
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(0, 200, 255, 0.2)';
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([30, 15]);
+                  ctx.lineDashOffset = timestamp / 100 * (lane % 2 ? 1 : -1);
+                  ctx.beginPath();
+                  ctx.moveTo(0, laneY);
+                  ctx.lineTo(width, laneY);
+                  ctx.stroke();
+                  ctx.restore();
+                  
+                  // Flying vehicles
+                  for (let v = 0; v < 2; v++) {
+                    const vehicleX = ((v * 600 + lane * 200) + timestamp / 80 * (lane % 2 ? 1 : -1)) % (width + 200) - 100;
+                    
+                    ctx.save();
+                    ctx.fillStyle = '#00FFFF';
+                    ctx.shadowColor = '#00FFFF';
+                    ctx.shadowBlur = 10;
+                    ctx.fillRect(vehicleX, laneY - 5, 40, 10);
+                    
+                    // Vehicle lights
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(vehicleX + (lane % 2 ? 40 : 0), laneY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                  }
+                }
+                
+                // Monorail tracks
+                ctx.save();
+                ctx.strokeStyle = '#4444FF';
+                ctx.lineWidth = 8;
+                ctx.shadowColor = '#4444FF';
+                ctx.shadowBlur = 15;
                 ctx.beginPath();
-                ctx.arc(aircraftX + 5, aircraftY, 1.5, 0, Math.PI * 2);
-                ctx.fill();
-              }
-              ctx.restore();
+                ctx.moveTo(0, skyHeight * 0.8);
+                ctx.bezierCurveTo(width * 0.3, skyHeight * 0.7, width * 0.7, skyHeight * 0.9, width, skyHeight * 0.8);
+                ctx.stroke();
+                ctx.restore();
+                break;
+                
+              case 3: // Corporate Plaza
+                // Massive corporate logos
+                for (let corp = 0; corp < 3; corp++) {
+                  const logoX = width * (0.2 + corp * 0.3);
+                  const logoY = skyHeight * 0.4;
+                  const logoSize = 60;
+                  
+                  ctx.save();
+                  ctx.globalAlpha = 0.4 + Math.sin(timestamp / 2000 + corp) * 0.1;
+                  
+                  // Holographic logo projection
+                  const logoGrad = ctx.createRadialGradient(logoX, logoY, 0, logoX, logoY, logoSize);
+                  logoGrad.addColorStop(0, 'rgba(0, 100, 255, 0.8)');
+                  logoGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.4)');
+                  logoGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
+                  ctx.fillStyle = logoGrad;
+                  ctx.beginPath();
+                  ctx.arc(logoX, logoY, logoSize, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Corporate symbol
+                  ctx.translate(logoX, logoY);
+                  ctx.rotate(timestamp / 3000 + corp * 2);
+                  ctx.strokeStyle = '#00CCFF';
+                  ctx.lineWidth = 3;
+                  ctx.beginPath();
+                  for (let i = 0; i < 3; i++) {
+                    const angle = (i / 3) * Math.PI * 2;
+                    const x = Math.cos(angle) * logoSize * 0.6;
+                    const y = Math.sin(angle) * logoSize * 0.6;
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(x, y);
+                  }
+                  ctx.stroke();
+                  ctx.restore();
+                }
+                
+                // Drone swarms
+                for (let d = 0; d < 20; d++) {
+                  const droneX = (d * 100 + timestamp / 50) % (width + 50) - 25;
+                  const droneY = skyHeight * (0.1 + Math.sin(d + timestamp / 1000) * 0.1);
+                  
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(255, 255, 0, 0.8)';
+                  ctx.beginPath();
+                  ctx.arc(droneX, droneY, 2, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+                break;
+                
+              case 4: // Sky District
+                // Aurora-like city shield
+                ctx.save();
+                for (let a = 0; a < 5; a++) {
+                  ctx.globalAlpha = 0.1;
+                  const auroraY = skyHeight * 0.3 + Math.sin(timestamp / 2000 + a) * skyHeight * 0.2;
+                  const auroraGrad = ctx.createLinearGradient(0, auroraY - 50, 0, auroraY + 50);
+                  auroraGrad.addColorStop(0, 'rgba(0, 255, 200, 0)');
+                  auroraGrad.addColorStop(0.5, `rgba(0, ${150 + a * 20}, 255, 0.5)`);
+                  auroraGrad.addColorStop(1, 'rgba(0, 200, 255, 0)');
+                  ctx.fillStyle = auroraGrad;
+                  ctx.fillRect(0, auroraY - 50, width, 100);
+                }
+                ctx.restore();
+                
+                // Floating platforms
+                for (let p = 0; p < 3; p++) {
+                  const platX = width * (0.2 + p * 0.3);
+                  const platY = skyHeight * 0.6 + Math.sin(timestamp / 3000 + p) * 10;
+                  
+                  ctx.save();
+                  // Platform glow
+                  const platGrad = ctx.createRadialGradient(platX, platY + 10, 0, platX, platY + 10, 80);
+                  platGrad.addColorStop(0, 'rgba(100, 200, 255, 0.3)');
+                  platGrad.addColorStop(1, 'rgba(100, 200, 255, 0)');
+                  ctx.fillStyle = platGrad;
+                  ctx.fillRect(platX - 80, platY - 20, 160, 60);
+                  
+                  // Platform surface
+                  ctx.fillStyle = '#003366';
+                  ctx.fillRect(platX - 60, platY, 120, 20);
+                  
+                  // Landing lights
+                  ctx.fillStyle = '#00FFFF';
+                  for (let l = 0; l < 5; l++) {
+                    ctx.beginPath();
+                    ctx.arc(platX - 40 + l * 20, platY + 10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                break;
+                
+              case 5: // Stratosphere Peak
+                // Stars visible through thin atmosphere
+                ctx.save();
+                for (let s = 0; s < 50; s++) {
+                  const starX = (s * 73) % width;
+                  const starY = (s * 37) % (skyHeight * 0.7);
+                  const starSize = (s % 3) * 0.5 + 0.5;
+                  const twinkle = Math.sin(timestamp / 200 + s) * 0.5 + 0.5;
+                  
+                  ctx.globalAlpha = twinkle * 0.8;
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.beginPath();
+                  ctx.arc(starX, starY, starSize, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+                
+                // Orbital elevator cables
+                for (let e = 0; e < 2; e++) {
+                  const elevX = width * (0.3 + e * 0.4);
+                  
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(100, 150, 255, 0.6)';
+                  ctx.lineWidth = 4;
+                  ctx.shadowColor = '#6699FF';
+                  ctx.shadowBlur = 20;
+                  ctx.beginPath();
+                  ctx.moveTo(elevX, 0);
+                  ctx.lineTo(elevX, skyHeight);
+                  ctx.stroke();
+                  
+                  // Elevator car
+                  const carY = (timestamp / 100) % skyHeight;
+                  ctx.fillStyle = '#00CCFF';
+                  ctx.fillRect(elevX - 10, carY - 20, 20, 40);
+                  ctx.restore();
+                }
+                
+                // Space traffic
+                for (let st = 0; st < 3; st++) {
+                  const spaceX = (st * 500 + timestamp / 150) % (width + 100) - 50;
+                  const spaceY = skyHeight * 0.1 + st * 20;
+                  
+                  ctx.save();
+                  ctx.fillStyle = '#FF6600';
+                  ctx.shadowColor = '#FF6600';
+                  ctx.shadowBlur = 15;
+                  ctx.beginPath();
+                  ctx.moveTo(spaceX, spaceY);
+                  ctx.lineTo(spaceX - 30, spaceY + 5);
+                  ctx.lineTo(spaceX - 30, spaceY - 5);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.restore();
+                }
+                break;
             }
             
             // Simplified data visualization
@@ -3729,1407 +3908,2742 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
             ctx.restore();
           }
           
-          // Static billboard silhouettes
-          for (let i = 0; i < 3; i++) {
-            const adX = width * (0.1 + i * 0.4);
-            const adY = height * 0.15;
-            
-            ctx.save();
-            ctx.globalAlpha = 0.3;
-            ctx.fillStyle = 'rgba(20, 20, 30, 0.8)';
-            ctx.fillRect(adX, adY, 80, 40);
-            
-            // Simple billboard lights
-            ctx.strokeStyle = 'rgba(0, 150, 255, 0.4)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(adX, adY, 80, 40);
-            ctx.restore();
-          }
-          
-          // Normal moon with subtle tech tint
-          ctx.save();
-          const moonX = width * 0.8;
-          const moonY = height * 0.2;
-          const moonGrad = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
-          moonGrad.addColorStop(0, '#E0E0F0');
-          moonGrad.addColorStop(0.5, '#C0C0D0');
-          moonGrad.addColorStop(1, '#9090A0');
-          ctx.fillStyle = moonGrad;
-          ctx.beginPath();
-          ctx.arc(moonX, moonY, 50, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Simple moon details
-          ctx.fillStyle = 'rgba(100, 100, 120, 0.3)';
-          ctx.beginPath();
-          ctx.arc(moonX - 15, moonY - 10, 8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(moonX + 10, moonY + 12, 12, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          
-          // Cyberpunk buildings
-          for (let i = 0; i < 25; i++) { 
-            const buildingX = (i * 61 + timestamp / 600) % (width + 80) - 40; 
-            const buildingH = ((i * 41) % 60 + 30) / 100 * height; 
-            const buildingW = ((i * 57) % 30 + 20); 
-            const buildingY = height - buildingH - height * 0.2;
-            
-            // Building with gradient
-            const buildGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
-            buildGrad.addColorStop(0, 'rgba(10, 5, 30, 0.8)');
-            buildGrad.addColorStop(1, 'rgba(5, 2, 15, 0.9)');
-            ctx.fillStyle = buildGrad;
-            ctx.fillRect(buildingX, buildingY, buildingW, buildingH); 
-            
-            // Neon strips
-            if (((i*11)%10) < 5) { 
-              ctx.fillStyle = ['#F0F', '#0FF', '#FF0', '#F6B', '#0F0'][Math.floor(((i*7)%5))]; 
-              ctx.shadowColor = ctx.fillStyle; 
-              ctx.shadowBlur = 20; 
-              const neonY = buildingY + ((i*29) % (buildingH-20)); 
-              ctx.fillRect(buildingX + ((i*13)%(buildingW-5)), neonY, 5, Math.min(15,((i*19)%10)+5)); 
-              
-              // Vertical neon
-              if (i % 3 === 0) {
-                ctx.fillRect(buildingX + buildingW/2 - 2, buildingY, 4, buildingH);
-              }
-              ctx.shadowBlur = 0; 
-            } 
-          } 
-          
-          // Flying vehicles in sky
-          for (let i = 0; i < 4; i++) {
-            const vehicleX = (i * 300 + timestamp / 300) % (width + 100) - 50;
-            const vehicleY = height * 0.1 + i * 30;
-            
-            ctx.save();
-            ctx.fillStyle = 'rgba(180, 0, 180, 0.5)';
-            ctx.shadowColor = 'rgba(180, 0, 180, 0.5)';
-            ctx.shadowBlur = 6;
-            ctx.fillRect(vehicleX, vehicleY, 30, 8);
-            
-            // Vehicle lights
-            ctx.fillStyle = 'rgba(0, 160, 160, 0.6)';
-            ctx.beginPath();
-            ctx.arc(vehicleX - 5, vehicleY + 4, 3, 0, Math.PI * 2);
-            ctx.arc(vehicleX + 35, vehicleY + 4, 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-          
-          // BETWEEN ROADS AREA
-          if (roadsRef.current.length > 1) {
-            for (let i = 0; i < roadsRef.current.length - 1; i++) {
-              const road1 = roadsRef.current[i];
-              const road2 = roadsRef.current[i + 1];
-              const gapStart = road1.y + road1.height;
-              const gapEnd = road2.y;
-              const gapHeight = gapEnd - gapStart;
-              
-              if (gapHeight > 20) {
-                // Holographic billboards - reduced quantity and improved spacing
-                for (let b = 0; b < 2; b++) {
-                  const billboardX = (b * 500 + i * 250) % width; // Better spacing
-                  const billboardY = gapStart + gapHeight * 0.25;
-                  const billboardW = 70;
-                  const billboardH = gapHeight * 0.5;
+          // BOTTOM AREA (below player)
+          if (bottomAreaY < height) {
+            // Level-specific ground elements
+            switch (levelInZone) {
+              case 1: // Street Markets
+                // Market ground with puddles
+                const marketGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+                marketGrad.addColorStop(0, '#2a0845');
+                marketGrad.addColorStop(0.5, '#3d1261');
+                marketGrad.addColorStop(1, '#1a0633');
+                ctx.fillStyle = marketGrad;
+                ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+                
+                // Neon puddle reflections
+                for (let p = 0; p < 4; p++) {
+                  const puddleX = width * (0.1 + p * 0.25);
+                  const puddleY = bottomAreaY + (height - bottomAreaY) * 0.6;
                   
                   ctx.save();
-                  // Dark base for better contrast
-                  ctx.fillStyle = 'rgba(10, 10, 20, 0.8)';
-                  ctx.fillRect(billboardX - 5, billboardY - 5, billboardW + 10, billboardH + 10);
-                  
-                  // Simple frame without excessive glow
-                  ctx.strokeStyle = 'rgba(0, 100, 150, 0.6)';
-                  ctx.lineWidth = 2;
-                  ctx.strokeRect(billboardX, billboardY, billboardW, billboardH);
-                  
-                  // Billboard content - cyberpunk ads
-                  ctx.fillStyle = 'rgba(0, 80, 120, 0.4)';
-                  ctx.fillRect(billboardX + 5, billboardY + 5, billboardW - 10, billboardH - 10);
-                  
-                  // Simple text/logo instead of scan lines
-                  ctx.fillStyle = 'rgba(0, 200, 255, 0.7)';
-                  ctx.font = 'bold 14px monospace';
-                  ctx.textAlign = 'center';
-                  const adTexts = ['TECH', 'CYBER', 'NEON', 'DATA'];
-                  ctx.fillText(adTexts[b % adTexts.length], billboardX + billboardW/2, billboardY + billboardH/2);
-                  
+                  ctx.globalAlpha = 0.6;
+                  const puddleGrad = ctx.createRadialGradient(puddleX, puddleY, 0, puddleX, puddleY, 60);
+                  puddleGrad.addColorStop(0, 'rgba(255, 0, 255, 0.4)');
+                  puddleGrad.addColorStop(0.5, 'rgba(0, 255, 255, 0.2)');
+                  puddleGrad.addColorStop(1, 'rgba(255, 0, 255, 0)');
+                  ctx.fillStyle = puddleGrad;
+                  ctx.beginPath();
+                  ctx.ellipse(puddleX, puddleY, 60, 20, 0, 0, Math.PI * 2);
+                  ctx.fill();
                   ctx.restore();
                 }
                 
-                // Enhanced Futuristic traffic lights
-                for (let t = 0; t < 3; t++) {
-                  const lightX = (t * 450 + i * 225) % width;
-                  const lightY = gapStart + gapHeight * 0.15; // Higher position for visibility
+                // Street vendor stalls
+                for (let v = 0; v < 5; v++) {
+                  const stallX = v * (width / 4);
+                  const stallY = height - (height - bottomAreaY) * 0.4;
                   
+                  // Stall structure
+                  ctx.fillStyle = '#440066';
+                  ctx.fillRect(stallX, stallY, 60, 40);
+                  
+                  // Neon menu boards
                   ctx.save();
-                  // Sleek holographic pole
-                  const poleGrad = ctx.createLinearGradient(lightX - 5, lightY, lightX + 5, lightY);
-                  poleGrad.addColorStop(0, '#1a0033');
-                  poleGrad.addColorStop(0.3, '#3a0066');
-                  poleGrad.addColorStop(0.5, '#5500aa');
-                  poleGrad.addColorStop(0.7, '#3a0066');
-                  poleGrad.addColorStop(1, '#1a0033');
-                  ctx.fillStyle = poleGrad;
-                  ctx.fillRect(lightX - 5, lightY, 10, gapHeight * 0.8);
-                  
-                  // Futuristic light housing - reduced glow
-                  ctx.fillStyle = '#0a0a1a';
-                  ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
-                  
-                  // Simple tech frame
-                  ctx.strokeStyle = 'rgba(0, 150, 200, 0.5)';
+                  ctx.strokeStyle = ['#FF00FF', '#00FFFF', '#FFFF00'][v % 3];
                   ctx.lineWidth = 2;
-                  ctx.strokeRect(lightX - 12, lightY - 7, 24, 35);
-                  
-                  // Dynamic light states with enhanced cyber effects
-                  const lightState = Math.floor(timestamp / 3000 + t) % 3;
-                  
-                  // Red light (top) - cleaner design
-                  ctx.save();
-                  if (lightState === 0) {
-                    ctx.fillStyle = '#FF0044';
-                    ctx.shadowColor = '#FF0044';
-                    ctx.shadowBlur = 8;
-                  } else {
-                    ctx.fillStyle = 'rgba(60, 0, 10, 0.4)';
-                  }
-                  ctx.beginPath();
-                  ctx.arc(lightX, lightY + 2, 5, 0, Math.PI * 2);
-                  ctx.fill();
+                  ctx.shadowColor = ctx.strokeStyle;
+                  ctx.shadowBlur = 10;
+                  ctx.strokeRect(stallX + 5, stallY + 5, 50, 30);
                   ctx.restore();
-                  
-                  // Yellow light (middle) - cleaner design
-                  ctx.save();
-                  if (lightState === 1) {
-                    ctx.fillStyle = '#FFAA00';
-                    ctx.shadowColor = '#FFAA00';
-                    ctx.shadowBlur = 8;
-                  } else {
-                    ctx.fillStyle = 'rgba(60, 40, 0, 0.4)';
-                  }
+                }
+                break;
+                
+              case 2: // Mid-City Transit
+                // Transit platform ground
+                const transitGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+                transitGrad.addColorStop(0, '#1a1a3e');
+                transitGrad.addColorStop(0.5, '#2d2d5c');
+                transitGrad.addColorStop(1, '#1a1a3e');
+                ctx.fillStyle = transitGrad;
+                ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+                
+                // Platform markings
+                ctx.save();
+                ctx.strokeStyle = 'rgba(0, 255, 255, 0.6)';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([40, 20]);
+                for (let m = 0; m < 3; m++) {
+                  const markY = bottomAreaY + (height - bottomAreaY) * (0.3 + m * 0.2);
                   ctx.beginPath();
-                  ctx.arc(lightX, lightY + 12, 5, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.restore();
+                  ctx.moveTo(0, markY);
+                  ctx.lineTo(width, markY);
+                  ctx.stroke();
+                }
+                ctx.restore();
+                
+                // Vertical garden structures
+                for (let g = 0; g < 4; g++) {
+                  const gardenX = width * (0.1 + g * 0.25);
+                  const gardenHeight = (height - bottomAreaY) * 0.6;
+                  const gardenY = height - gardenHeight;
                   
-                  // Green light (bottom) - cleaner design
-                  ctx.save();
-                  if (lightState === 2) {
-                    ctx.fillStyle = '#00FF44';
-                    ctx.shadowColor = '#00FF44';
-                    ctx.shadowBlur = 8;
-                  } else {
-                    ctx.fillStyle = 'rgba(0, 60, 10, 0.4)';
+                  // Garden frame
+                  ctx.strokeStyle = '#00AA00';
+                  ctx.lineWidth = 3;
+                  ctx.strokeRect(gardenX - 30, gardenY, 60, gardenHeight);
+                  
+                  // Plants
+                  ctx.fillStyle = 'rgba(0, 255, 0, 0.3)';
+                  for (let p = 0; p < 5; p++) {
+                    ctx.beginPath();
+                    ctx.arc(gardenX - 20 + p * 10, gardenY + 20 + p * 15, 8, 0, Math.PI * 2);
+                    ctx.fill();
                   }
+                }
+                break;
+                
+              case 3: // Corporate Plaza
+                // Polished corporate floor
+                const corpGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+                corpGrad.addColorStop(0, '#000033');
+                corpGrad.addColorStop(0.3, '#000066');
+                corpGrad.addColorStop(0.7, '#000066');
+                corpGrad.addColorStop(1, '#000033');
+                ctx.fillStyle = corpGrad;
+                ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+                
+                // Reflective floor panels
+                ctx.save();
+                ctx.strokeStyle = 'rgba(100, 150, 255, 0.3)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < width; x += 80) {
                   ctx.beginPath();
-                  ctx.arc(lightX, lightY + 22, 5, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.restore();
+                  ctx.moveTo(x, bottomAreaY);
+                  ctx.lineTo(x, height);
+                  ctx.stroke();
+                }
+                for (let y = bottomAreaY; y < height; y += 80) {
+                  ctx.beginPath();
+                  ctx.moveTo(0, y);
+                  ctx.lineTo(width, y);
+                  ctx.stroke();
+                }
+                ctx.restore();
+                
+                // Fountain light shows
+                for (let f = 0; f < 2; f++) {
+                  const fountainX = width * (0.3 + f * 0.4);
+                  const fountainY = height - (height - bottomAreaY) * 0.3;
                   
-                  // Digital countdown display with holographic effect
-                  if (lightState === 2) {
+                  // Water jets with lights
+                  for (let j = 0; j < 8; j++) {
+                    const angle = (j / 8) * Math.PI * 2 + timestamp / 1000;
+                    const jetX = fountainX + Math.cos(angle) * 40;
+                    const jetY = fountainY + Math.sin(angle) * 15;
+                    const jetHeight = 30 + Math.sin(timestamp / 500 + j) * 10;
+                    
                     ctx.save();
-                    ctx.shadowColor = '#00FF44';
-                    ctx.shadowBlur = 8;
-                    ctx.fillStyle = '#00FF44';
-                    ctx.font = 'bold 14px monospace';
-                    ctx.textAlign = 'center';
-                    const countdown = 9 - Math.floor((timestamp / 300 + t * 3) % 10);
-                    ctx.fillText(countdown.toString(), lightX, lightY + 63);
+                    ctx.globalAlpha = 0.6;
+                    const jetGrad = ctx.createLinearGradient(jetX, jetY, jetX, jetY - jetHeight);
+                    jetGrad.addColorStop(0, 'rgba(100, 200, 255, 0.8)');
+                    jetGrad.addColorStop(1, 'rgba(100, 200, 255, 0)');
+                    ctx.fillStyle = jetGrad;
+                    ctx.fillRect(jetX - 2, jetY - jetHeight, 4, jetHeight);
                     ctx.restore();
                   }
+                }
+                break;
+                
+              case 4: // Sky District
+                // Luxury glass floor
+                const luxGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+                luxGrad.addColorStop(0, 'rgba(0, 50, 100, 0.8)');
+                luxGrad.addColorStop(0.5, 'rgba(0, 30, 60, 0.9)');
+                luxGrad.addColorStop(1, 'rgba(0, 50, 100, 0.8)');
+                ctx.fillStyle = luxGrad;
+                ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+                
+                // City lights visible below
+                for (let cl = 0; cl < 50; cl++) {
+                  const lightX = (cl * 47) % width;
+                  const lightY = bottomAreaY + (cl * 29) % (height - bottomAreaY);
                   
+                  ctx.save();
+                  ctx.globalAlpha = 0.4;
+                  ctx.fillStyle = ['#FFFF00', '#00FFFF', '#FF00FF'][cl % 3];
+                  ctx.beginPath();
+                  ctx.arc(lightX, lightY, 1, 0, Math.PI * 2);
+                  ctx.fill();
                   ctx.restore();
                 }
                 
-                // Reduced number of objects for better clarity
-                
-                // Vending machines
-                for (let v = 0; v < 2; v++) {
-                  const vendingX = (v * 600 + i * 300) % width;
-                  const vendingY = gapStart + gapHeight * 0.5;
-                  const vendingW = 40;
-                  const vendingH = gapHeight * 0.45;
+                // Rooftop gardens
+                for (let rg = 0; rg < 3; rg++) {
+                  const roofX = width * (0.2 + rg * 0.3);
+                  const roofY = height - (height - bottomAreaY) * 0.5;
                   
-                  ctx.save();
-                  // Machine body
-                  const machineGrad = ctx.createLinearGradient(vendingX, vendingY, vendingX + vendingW, vendingY);
-                  machineGrad.addColorStop(0, '#2a0052');
-                  machineGrad.addColorStop(0.5, '#3a0066');
-                  machineGrad.addColorStop(1, '#2a0052');
-                  ctx.fillStyle = machineGrad;
-                  ctx.fillRect(vendingX, vendingY, vendingW, vendingH);
+                  // Garden area
+                  ctx.fillStyle = 'rgba(0, 100, 0, 0.3)';
+                  ctx.fillRect(roofX - 50, roofY, 100, 40);
                   
-                  // Screen - reduced glow
-                  ctx.fillStyle = 'rgba(0, 150, 200, 0.6)';
-                  ctx.fillRect(vendingX + 5, vendingY + 5, vendingW - 10, vendingH * 0.3);
-                  
-                  // Product slots
-                  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-                  for (let s = 0; s < 3; s++) {
-                    ctx.fillRect(vendingX + 5, vendingY + vendingH * 0.4 + s * 12, vendingW - 10, 8);
+                  // Trees
+                  ctx.fillStyle = 'rgba(0, 200, 0, 0.5)';
+                  for (let t = 0; t < 3; t++) {
+                    ctx.beginPath();
+                    ctx.arc(roofX - 30 + t * 30, roofY - 10, 15, 0, Math.PI * 2);
+                    ctx.fill();
                   }
-                  
-                  // Dispenser
-                  ctx.fillStyle = '#1a1a1a';
-                  ctx.fillRect(vendingX + 10, vendingY + vendingH * 0.85, vendingW - 20, vendingH * 0.1);
-                  ctx.restore();
                 }
+                break;
                 
-                // Street terminals - better spacing
-                for (let t = 0; t < 2; t++) {
-                  const terminalX = (t * 700 + i * 350) % width; // More spacing
-                  const terminalY = gapStart + gapHeight * 0.5;
-                  const terminalW = 35;
-                  const terminalH = gapHeight * 0.4;
+              case 5: // Stratosphere Peak
+                // Minimal ground - focus on space
+                const spaceGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+                spaceGrad.addColorStop(0, '#000011');
+                spaceGrad.addColorStop(1, '#000000');
+                ctx.fillStyle = spaceGrad;
+                ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+                
+                // Holographic city map below
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                ctx.strokeStyle = '#0066FF';
+                ctx.lineWidth = 1;
+                
+                // Grid pattern representing city below
+                for (let gx = 0; gx < 20; gx++) {
+                  for (let gy = 0; gy < 10; gy++) {
+                    const gridX = width * (gx / 20);
+                    const gridY = bottomAreaY + (height - bottomAreaY) * (gy / 10);
+                    const size = 20 + Math.sin(gx + gy + timestamp / 1000) * 5;
+                    
+                    ctx.strokeRect(gridX - size/2, gridY - size/4, size, size/2);
+                  }
+                }
+                ctx.restore();
+                
+                // Landing platforms
+                for (let lp = 0; lp < 2; lp++) {
+                  const landX = width * (0.3 + lp * 0.4);
+                  const landY = height - 50;
                   
-                  ctx.save();
-                  // Terminal base
-                  ctx.fillStyle = '#1a0033';
-                  ctx.fillRect(terminalX - 3, terminalY + terminalH - 5, terminalW + 6, 5);
+                  ctx.fillStyle = '#003366';
+                  ctx.fillRect(landX - 80, landY, 160, 30);
                   
-                  // Terminal body
-                  const terminalGrad = ctx.createLinearGradient(terminalX, terminalY, terminalX, terminalY + terminalH);
-                  terminalGrad.addColorStop(0, '#2a0052');
-                  terminalGrad.addColorStop(0.5, '#3a0066');
-                  terminalGrad.addColorStop(1, '#1a0033');
-                  ctx.fillStyle = terminalGrad;
-                  ctx.fillRect(terminalX, terminalY, terminalW, terminalH);
-                  
-                  // Screen
+                  // Platform lights
                   ctx.fillStyle = '#00FFFF';
-                  ctx.fillRect(terminalX + 5, terminalY + 5, terminalW - 10, terminalH * 0.5);
-                  
-                  // Interface elements
-                  ctx.fillStyle = '#000000';
-                  ctx.font = '10px monospace';
-                  ctx.fillText('CITY', terminalX + 8, terminalY + 15);
-                  ctx.fillText('NET', terminalX + 8, terminalY + 25);
-                  
-                  // Keypad
-                  ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';
-                  for (let k = 0; k < 9; k++) {
-                    const kx = terminalX + 5 + (k % 3) * 10;
-                    const ky = terminalY + terminalH * 0.6 + Math.floor(k / 3) * 10;
-                    ctx.fillRect(kx, ky, 8, 8);
+                  for (let l = 0; l < 9; l++) {
+                    if (Math.sin(timestamp / 200 + l) > 0) {
+                      ctx.beginPath();
+                      ctx.arc(landX - 70 + l * 20, landY + 15, 3, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
                   }
-                  ctx.restore();
                 }
-              }
+                break;
             }
           }
           
-          break; 
+          // MIDDLE AREA (between roads)
+          if (skyHeight > 0 && bottomAreaY > skyHeight) {
+            // Level-specific middle area elements
+            switch (levelInZone) {
+              case 1: // Street Markets - Dense urban activity
+                // Food cart smoke
+                for (let fc = 0; fc < 3; fc++) {
+                  const cartX = width * (0.2 + fc * 0.3);
+                  const smokeBase = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+                  
+                  ctx.save();
+                  ctx.globalAlpha = 0.2;
+                  for (let s = 0; s < 5; s++) {
+                    const smokeY = smokeBase - s * 20 - Math.sin(timestamp / 500 + fc + s) * 10;
+                    const smokeSize = 20 + s * 10;
+                    const smokeGrad = ctx.createRadialGradient(cartX, smokeY, 0, cartX, smokeY, smokeSize);
+                    smokeGrad.addColorStop(0, 'rgba(200, 200, 200, 0.5)');
+                    smokeGrad.addColorStop(1, 'rgba(200, 200, 200, 0)');
+                    ctx.fillStyle = smokeGrad;
+                    ctx.beginPath();
+                    ctx.arc(cartX, smokeY, smokeSize, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
+                
+                // Crowded sidewalk silhouettes
+                ctx.save();
+                ctx.fillStyle = 'rgba(60, 0, 100, 0.6)';
+                for (let p = 0; p < 15; p++) {
+                  const peopleX = (p * 100 + timestamp / 200) % (width + 50) - 25;
+                  const peopleY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+                  const peopleHeight = 20 + Math.random() * 10;
+                  
+                  ctx.fillRect(peopleX - 5, peopleY - peopleHeight, 10, peopleHeight);
+                }
+                ctx.restore();
+                break;
+                
+              case 2: // Mid-City Transit - Transportation focus
+                // Bus stop shelters
+                for (let bs = 0; bs < 3; bs++) {
+                  const stopX = width * (0.15 + bs * 0.35);
+                  const stopY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+                  
+                  // Shelter frame
+                  ctx.strokeStyle = '#0088FF';
+                  ctx.lineWidth = 3;
+                  ctx.strokeRect(stopX - 40, stopY - 30, 80, 50);
+                  
+                  // Digital timetable
+                  ctx.fillStyle = 'rgba(0, 255, 255, 0.2)';
+                  ctx.fillRect(stopX - 35, stopY - 25, 70, 40);
+                  
+                  // Schedule lines
+                  ctx.strokeStyle = 'rgba(0, 255, 0, 0.8)';
+                  ctx.lineWidth = 1;
+                  for (let l = 0; l < 5; l++) {
+                    ctx.beginPath();
+                    ctx.moveTo(stopX - 30, stopY - 20 + l * 8);
+                    ctx.lineTo(stopX + 30, stopY - 20 + l * 8);
+                    ctx.stroke();
+                  }
+                }
+                break;
+                
+              case 3: // Corporate Plaza - Business elements
+                // Security scan fields
+                for (let sf = 0; sf < 4; sf++) {
+                  const scanX = width * (0.1 + sf * 0.25);
+                  const scanY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+                  const scanHeight = (bottomAreaY - skyHeight) * 0.4;
+                  
+                  ctx.save();
+                  ctx.globalAlpha = 0.3 + Math.sin(timestamp / 300 + sf) * 0.1;
+                  const scanGrad = ctx.createLinearGradient(scanX - 30, scanY, scanX + 30, scanY);
+                  scanGrad.addColorStop(0, 'rgba(0, 100, 255, 0)');
+                  scanGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.5)');
+                  scanGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
+                  ctx.fillStyle = scanGrad;
+                  ctx.fillRect(scanX - 30, scanY, 60, scanHeight);
+                  
+                  // Scan lines
+                  const scanLine = scanY + (timestamp / 10 + sf * 100) % scanHeight;
+                  ctx.strokeStyle = '#00FFFF';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(scanX - 30, scanLine);
+                  ctx.lineTo(scanX + 30, scanLine);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+                break;
+                
+              case 4: // Sky District - Exclusive features
+                // Floating lounge platforms
+                for (let fl = 0; fl < 2; fl++) {
+                  const loungeX = width * (0.3 + fl * 0.4);
+                  const loungeY = skyHeight + (bottomAreaY - skyHeight) * 0.4 + Math.sin(timestamp / 4000 + fl) * 20;
+                  
+                  // Platform with anti-gravity effect
+                  ctx.save();
+                  ctx.shadowColor = '#00CCFF';
+                  ctx.shadowBlur = 30;
+                  ctx.fillStyle = 'rgba(0, 50, 100, 0.8)';
+                  ctx.fillRect(loungeX - 100, loungeY, 200, 15);
+                  
+                  // Energy field below platform
+                  const fieldGrad = ctx.createRadialGradient(loungeX, loungeY + 30, 0, loungeX, loungeY + 30, 100);
+                  fieldGrad.addColorStop(0, 'rgba(0, 200, 255, 0.3)');
+                  fieldGrad.addColorStop(1, 'rgba(0, 200, 255, 0)');
+                  ctx.fillStyle = fieldGrad;
+                  ctx.beginPath();
+                  ctx.ellipse(loungeX, loungeY + 30, 100, 30, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+                break;
+                
+              case 5: // Stratosphere Peak - Space elements
+                // Orbital debris field
+                for (let d = 0; d < 10; d++) {
+                  const debrisX = (d * 200 + timestamp / 100) % (width + 100) - 50;
+                  const debrisY = skyHeight + (bottomAreaY - skyHeight) * ((d % 4) * 0.25);
+                  const debrisSize = 3 + (d % 3) * 2;
+                  
+                  ctx.save();
+                  ctx.fillStyle = '#666666';
+                  ctx.translate(debrisX, debrisY);
+                  ctx.rotate(timestamp / 500 + d);
+                  ctx.fillRect(-debrisSize/2, -debrisSize/2, debrisSize, debrisSize);
+                  ctx.restore();
+                }
+                
+                // Communication satellite beams
+                ctx.save();
+                ctx.strokeStyle = 'rgba(0, 255, 100, 0.2)';
+                ctx.lineWidth = 1;
+                for (let b = 0; b < 3; b++) {
+                  const beamX1 = width * (0.2 + b * 0.3);
+                  const beamX2 = width * (0.3 + b * 0.3);
+                  ctx.beginPath();
+                  ctx.moveTo(beamX1, skyHeight);
+                  ctx.lineTo(beamX2, bottomAreaY);
+                  ctx.stroke();
+                }
+                ctx.restore();
+                break;
+            }
+          }
+          
+          // ROAD RENDERING with level-specific styling
+          if (roadsRef.current && roadsRef.current.length > 0) {
+            for (const road of roadsRef.current) {
+              // Base road gradient
+              const roadGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
+              
+              switch (levelInZone) {
+                case 1: // Street level - worn asphalt
+                  roadGrad.addColorStop(0, '#2a2a3e');
+                  roadGrad.addColorStop(0.5, '#33334d');
+                  roadGrad.addColorStop(1, '#2a2a3e');
+                  break;
+                case 2: // Mid-city - cleaner roads
+                  roadGrad.addColorStop(0, '#1a1a3e');
+                  roadGrad.addColorStop(0.5, '#25255c');
+                  roadGrad.addColorStop(1, '#1a1a3e');
+                  break;
+                case 3: // Corporate - pristine surfaces
+                  roadGrad.addColorStop(0, '#0a0a2e');
+                  roadGrad.addColorStop(0.5, '#15154d');
+                  roadGrad.addColorStop(1, '#0a0a2e');
+                  break;
+                case 4: // Sky district - energy roads
+                  roadGrad.addColorStop(0, '#001133');
+                  roadGrad.addColorStop(0.5, '#002266');
+                  roadGrad.addColorStop(1, '#001133');
+                  break;
+                case 5: // Stratosphere - minimal paths
+                  roadGrad.addColorStop(0, '#000011');
+                  roadGrad.addColorStop(0.5, '#000022');
+                  roadGrad.addColorStop(1, '#000011');
+                  break;
+              }
+              
+              ctx.fillStyle = roadGrad;
+              ctx.fillRect(0, road.y, width, road.height);
+              
+              // Level-specific road details
+              switch (levelInZone) {
+                case 1: // Street markets - dirty roads with oil stains
+                  // Oil stains
+                  for (let o = 0; o < 3; o++) {
+                    const oilX = (o * 300 + 150) % width;
+                    ctx.save();
+                    ctx.globalAlpha = 0.3;
+                    ctx.fillStyle = '#4B0082';
+                    ctx.beginPath();
+                    ctx.ellipse(oilX, road.y + road.height / 2, 40, 15, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                  }
+                  break;
+                  
+                case 2: // Mid-city - transit lanes
+                  // Bus lane markings
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(255, 255, 0, 0.6)';
+                  ctx.font = '20px monospace';
+                  ctx.fillText('BUS', 50, road.y + road.height / 2 + 7);
+                  ctx.fillText('BUS', width / 2, road.y + road.height / 2 + 7);
+                  ctx.fillText('BUS', width - 100, road.y + road.height / 2 + 7);
+                  ctx.restore();
+                  break;
+                  
+                case 3: // Corporate - holographic lanes
+                  // Dynamic lane guides
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(0, 200, 255, 0.4)';
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([30, 10]);
+                  ctx.lineDashOffset = -timestamp / 50;
+                  for (let l = 1; l < 4; l++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, road.y + (road.height / 4) * l);
+                    ctx.lineTo(width, road.y + (road.height / 4) * l);
+                    ctx.stroke();
+                  }
+                  ctx.restore();
+                  break;
+                  
+                case 4: // Sky district - energy fields
+                  // Energy field effect
+                  ctx.save();
+                  ctx.globalAlpha = 0.2;
+                  const energyGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
+                  energyGrad.addColorStop(0, 'rgba(0, 100, 255, 0)');
+                  energyGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.5)');
+                  energyGrad.addColorStop(1, 'rgba(0, 100, 255, 0)');
+                  ctx.fillStyle = energyGrad;
+                  ctx.fillRect(0, road.y, width, road.height);
+                  ctx.restore();
+                  break;
+                  
+                case 5: // Stratosphere - minimal lighting
+                  // Runway lights
+                  ctx.save();
+                  ctx.fillStyle = '#00CCFF';
+                  for (let rl = 0; rl < width; rl += 50) {
+                    if (Math.sin(timestamp / 200 + rl / 50) > 0) {
+                      ctx.beginPath();
+                      ctx.arc(rl, road.y + 5, 2, 0, Math.PI * 2);
+                      ctx.arc(rl, road.y + road.height - 5, 2, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  }
+                  ctx.restore();
+                  break;
+              }
+              
+              // Common road edges with level-appropriate colors
+              const edgeColor = levelInZone <= 3 ? '#00FFFF' : '#0066FF';
+              ctx.strokeStyle = edgeColor;
+              ctx.lineWidth = 2;
+              ctx.shadowColor = edgeColor;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.moveTo(0, road.y);
+              ctx.lineTo(width, road.y);
+              ctx.moveTo(0, road.y + road.height);
+              ctx.lineTo(width, road.y + road.height);
+              ctx.stroke();
+            }
+          }
+          
+          // Particle system
+          if (!particlesRef.current.cyberParticles) {
+            particlesRef.current.cyberParticles = [];
+          }
+          
+          // Level-specific particle limits and properties
+          const particleConfig = {
+            1: { max: 40, colors: ['#FF00FF', '#FFFF00', '#00FFFF'], speed: 0.5 },
+            2: { max: 30, colors: ['#00FFFF', '#0099FF'], speed: 0.8 },
+            3: { max: 25, colors: ['#0066FF', '#00CCFF'], speed: 0.3 },
+            4: { max: 20, colors: ['#00CCFF', '#FFFFFF'], speed: 0.2 },
+            5: { max: 15, colors: ['#FFFFFF', '#CCCCFF'], speed: 0.1 }
+          };
+          
+          const config = particleConfig[levelInZone];
+          
+          // Add new particles
+          if (particlesRef.current.cyberParticles.length < config.max) {
+            particlesRef.current.cyberParticles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * config.speed,
+              vy: -Math.random() * config.speed - 0.1,
+              size: Math.random() * 2 + 1,
+              color: config.colors[Math.floor(Math.random() * config.colors.length)],
+              life: 1
+            });
+          }
+          
+          // Update and draw particles
+          particlesRef.current.cyberParticles = particlesRef.current.cyberParticles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.01;
+            
+            if (p.life > 0 && p.x > 0 && p.x < width && p.y > 0 && p.y < height) {
+              ctx.save();
+              ctx.globalAlpha = p.life * 0.8;
+              ctx.fillStyle = p.color;
+              ctx.shadowColor = p.color;
+              ctx.shadowBlur = 5;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, Math.max(0.5, p.size), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              return true;
+            }
+            return false;
+          });
+          
+          break;
     }
     case 'industrialZone': { 
-      // Ensure variables are in local scope to prevent bundling issues
+      // Factory Evolution Timeline - Levels 21-25
+      // Journey through industrial revolution to modern automation
       const width = cssWidth;
       const height = cssHeight;
+      const levelInZone = level - 20; // 1-5 for levels 21-25
       
-      // Industrial smoggy sky
-      const indGrad = ctx.createLinearGradient(0, 0, 0, height); 
-      indGrad.addColorStop(0, '#3d3d3d'); 
-      indGrad.addColorStop(0.4, '#2c3e50'); 
-      indGrad.addColorStop(0.7, '#34495e'); 
-      indGrad.addColorStop(1, '#2c3e50'); 
-      ctx.fillStyle = indGrad; 
+      // Helper function for color interpolation
+      const lerpColor = (color1, color2, t) => {
+        const r1 = parseInt(color1.slice(1, 3), 16);
+        const g1 = parseInt(color1.slice(3, 5), 16);
+        const b1 = parseInt(color1.slice(5, 7), 16);
+        const r2 = parseInt(color2.slice(1, 3), 16);
+        const g2 = parseInt(color2.slice(3, 5), 16);
+        const b2 = parseInt(color2.slice(5, 7), 16);
+        
+        const r = Math.round(r1 + (r2 - r1) * t);
+        const g = Math.round(g1 + (g2 - g1) * t);
+        const b = Math.round(b1 + (b2 - b1) * t);
+        
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+      };
+      
+      // Level-specific sky colors
+      const skyColors = {
+        1: { top: '#4a3a2a', mid: '#6b5d4f', bottom: '#8b7355' }, // Steam Age - sepia browns
+        2: { top: '#3a4a5a', mid: '#4d5d6d', bottom: '#607080' }, // Assembly Era - industrial blues
+        3: { top: '#2a2a2a', mid: '#3d3d3d', bottom: '#505050' }, // Heavy Industry - steel grays
+        4: { top: '#1a2a3a', mid: '#2d3d4d', bottom: '#405060' }, // Tech Manufacturing - clean blues
+        5: { top: '#0a1a2a', mid: '#1d2d3d', bottom: '#304050' }  // AI Factory - digital blues
+      };
+      
+      const currentSkyColors = skyColors[levelInZone];
+      
+      // Base gradient sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, currentSkyColors.top);
+      skyGrad.addColorStop(0.5, currentSkyColors.mid);
+      skyGrad.addColorStop(1, currentSkyColors.bottom);
+      ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
-        // Smog layers in sky
-        for (let layer = 0; layer < 3; layer++) {
-          ctx.save();
-          ctx.globalAlpha = 0.2 - layer * 0.05;
-          const smogY = skyHeight * (0.3 + layer * 0.2) + Math.sin(timestamp / 2000 + layer) * 10;
-          const smogGrad = ctx.createLinearGradient(0, smogY, 0, smogY + 40);
-          smogGrad.addColorStop(0, 'rgba(100, 100, 100, 0)');
-          smogGrad.addColorStop(0.5, 'rgba(80, 80, 80, 0.5)');
-          smogGrad.addColorStop(1, 'rgba(100, 100, 100, 0)');
-          ctx.fillStyle = smogGrad;
-          ctx.fillRect(0, smogY, width, 40);
-          ctx.restore();
-        }
-        
-        // Industrial sun obscured by pollution
-        ctx.save();
-        const indSunX = width * 0.7;
-        const indSunY = skyHeight * 0.3;
-        ctx.globalAlpha = 0.4;
-        const sunGrad = ctx.createRadialGradient(indSunX, indSunY, 0, indSunX, indSunY, 50);
-        sunGrad.addColorStop(0, '#FFB74D');
-        sunGrad.addColorStop(0.5, '#FF8A65');
-        sunGrad.addColorStop(1, 'rgba(255, 138, 101, 0)');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(indSunX, indSunY, 50, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        
-        // Industrial crane silhouettes in sky
-        for (let i = 0; i < 3; i++) {
-          const craneX = width * (0.2 + i * 0.3);
-          const craneY = skyHeight * 0.7;
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(40, 40, 45, 0.6)';
-          ctx.strokeStyle = 'rgba(40, 40, 45, 0.8)';
-          ctx.lineWidth = 3;
-          
-          // Crane tower
-          ctx.fillRect(craneX - 5, craneY - 80, 10, 100);
-          
-          // Crane arm
-          ctx.beginPath();
-          ctx.moveTo(craneX, craneY - 80);
-          ctx.lineTo(craneX + 80, craneY - 75);
-          ctx.stroke();
-          
-          // Support cables
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(craneX, craneY - 60);
-          ctx.lineTo(craneX + 80, craneY - 75);
-          ctx.moveTo(craneX, craneY - 70);
-          ctx.lineTo(craneX + 40, craneY - 77);
-          ctx.stroke();
-          
-          // Hook and load
-          const hookX = craneX + 60 + Math.sin(timestamp / 1000 + i) * 10;
-          ctx.beginPath();
-          ctx.moveTo(hookX, craneY - 75);
-          ctx.lineTo(hookX, craneY - 40);
-          ctx.stroke();
-          
-          // Load
-          ctx.fillRect(hookX - 15, craneY - 40, 30, 20);
-          ctx.restore();
-        }
-        
-        // Cargo airships/blimps
-        for (let i = 0; i < 2; i++) {
-          const blimpX = (i * 800 + timestamp / 150) % (width + 300) - 150;
-          const blimpY = skyHeight * (0.2 + i * 0.2);
-          
-          ctx.save();
-          // Blimp body
-          ctx.fillStyle = 'rgba(60, 60, 65, 0.7)';
-          ctx.beginPath();
-          ctx.ellipse(blimpX, blimpY, 80, 25, 0, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Gondola
-          ctx.fillStyle = 'rgba(40, 40, 45, 0.8)';
-          ctx.fillRect(blimpX - 30, blimpY + 20, 60, 15);
-          
-          // Connection lines
-          ctx.strokeStyle = 'rgba(60, 60, 65, 0.5)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(blimpX - 20, blimpY + 15);
-          ctx.lineTo(blimpX - 25, blimpY + 20);
-          ctx.moveTo(blimpX + 20, blimpY + 15);
-          ctx.lineTo(blimpX + 25, blimpY + 20);
-          ctx.stroke();
-          
-          // Company logo/text
-          ctx.fillStyle = 'rgba(255, 200, 0, 0.6)';
-          ctx.font = '12px monospace';
-          ctx.fillText('CARGO', blimpX - 20, blimpY);
-          
-          // Blinking lights
-          if (Math.sin(timestamp / 200 + i) > 0) {
-            ctx.fillStyle = '#FF0000';
-            ctx.beginPath();
-            ctx.arc(blimpX - 70, blimpY, 3, 0, Math.PI * 2);
-            ctx.arc(blimpX + 70, blimpY, 3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-        
-        // Flocks of birds avoiding pollution
-        for (let flock = 0; flock < 2; flock++) {
-          const flockX = (flock * 600 + timestamp / 120) % (width + 200) - 100;
-          const flockY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + flock) * 30;
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(20, 20, 20, 0.7)';
-          
-          for (let b = 0; b < 7; b++) {
-            const birdX = flockX + Math.cos(b * 0.5 + timestamp / 300) * 40;
-            const birdY = flockY + Math.sin(b * 0.8 + timestamp / 300) * 20;
-            const wingFlap = Math.sin(timestamp / 50 + b) * 0.5;
+        // Level-specific sky elements
+        switch (levelInZone) {
+          case 1: // Steam Age - Victorian era
+            // Coal smoke stacks
+            for (let s = 0; s < 4; s++) {
+              const stackX = width * (0.1 + s * 0.25);
+              const stackY = skyHeight * 0.6;
+              
+              // Brick chimney
+              ctx.fillStyle = '#8B4513';
+              ctx.fillRect(stackX - 20, stackY, 40, skyHeight * 0.4);
+              
+              // Chimney top
+              ctx.fillStyle = '#654321';
+              ctx.fillRect(stackX - 25, stackY - 10, 50, 20);
+              
+              // Smoke plumes
+              ctx.save();
+              for (let p = 0; p < 5; p++) {
+                const smokeY = stackY - 10 - p * 30 - Math.sin(timestamp / 1000 + s + p) * 10;
+                const smokeSize = 20 + p * 15;
+                ctx.globalAlpha = 0.3 - p * 0.05;
+                const smokeGrad = ctx.createRadialGradient(stackX, smokeY, 0, stackX, smokeY, smokeSize);
+                smokeGrad.addColorStop(0, 'rgba(60, 60, 60, 0.8)');
+                smokeGrad.addColorStop(1, 'rgba(80, 80, 80, 0)');
+                ctx.fillStyle = smokeGrad;
+                ctx.beginPath();
+                ctx.arc(stackX, smokeY, smokeSize, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
             
-            // Bird shape
-            ctx.beginPath();
-            ctx.moveTo(birdX, birdY);
-            ctx.lineTo(birdX - 8, birdY - 3 * wingFlap);
-            ctx.lineTo(birdX - 4, birdY);
-            ctx.lineTo(birdX, birdY + 2);
-            ctx.lineTo(birdX + 4, birdY);
-            ctx.lineTo(birdX + 8, birdY - 3 * wingFlap);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
+            // Gas lamps
+            for (let l = 0; l < 6; l++) {
+              const lampX = width * (0.05 + l * 0.18);
+              const lampY = skyHeight * 0.8;
+              
+              ctx.save();
+              // Lamp post
+              ctx.strokeStyle = '#2F4F4F';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(lampX, lampY + 20);
+              ctx.lineTo(lampX, lampY);
+              ctx.lineTo(lampX - 10, lampY - 15);
+              ctx.stroke();
+              
+              // Gas flame
+              ctx.fillStyle = '#FFA500';
+              ctx.shadowColor = '#FFA500';
+              ctx.shadowBlur = 15;
+              ctx.beginPath();
+              ctx.arc(lampX - 10, lampY - 15, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+            
+          case 2: // Assembly Era - 1950s factories
+            // Factory buildings with windows
+            for (let f = 0; f < 3; f++) {
+              const factoryX = width * (0.15 + f * 0.35);
+              const factoryY = skyHeight * 0.4;
+              const factoryW = 120;
+              const factoryH = skyHeight * 0.6;
+              
+              // Main building
+              ctx.fillStyle = '#4A5568';
+              ctx.fillRect(factoryX - factoryW/2, factoryY, factoryW, factoryH);
+              
+              // Windows
+              ctx.fillStyle = '#F0E68C';
+              for (let w = 0; w < 5; w++) {
+                for (let h = 0; h < 4; h++) {
+                  if (Math.random() > 0.3) {
+                    ctx.fillRect(factoryX - factoryW/2 + 10 + w * 22, factoryY + 10 + h * 30, 18, 25);
+                  }
+                }
+              }
+              
+              // Conveyor bridges between buildings
+              if (f < 2) {
+                ctx.strokeStyle = '#696969';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(factoryX + factoryW/2, factoryY + factoryH/2);
+                ctx.lineTo(factoryX + factoryW/2 + width * 0.35 - factoryW, factoryY + factoryH/2);
+                ctx.stroke();
+              }
+            }
+            
+            // Factory whistles
+            for (let w = 0; w < 2; w++) {
+              const whistleX = width * (0.3 + w * 0.4);
+              const whistleY = skyHeight * 0.3;
+              
+              if (Math.sin(timestamp / 2000 + w) > 0.8) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.lineWidth = 2;
+                for (let s = 0; s < 3; s++) {
+                  ctx.beginPath();
+                  ctx.arc(whistleX, whistleY - s * 15, 5 + s * 5, 0, Math.PI, true);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
+            }
+            break;
+            
+          case 3: // Heavy Industry - Modern steel mills
+            // Massive cranes
+            for (let c = 0; c < 2; c++) {
+              const craneX = width * (0.25 + c * 0.5);
+              const craneY = skyHeight * 0.2;
+              
+              ctx.save();
+              ctx.strokeStyle = '#FFD700';
+              ctx.lineWidth = 4;
+              
+              // Tower
+              ctx.beginPath();
+              ctx.moveTo(craneX, skyHeight);
+              ctx.lineTo(craneX, craneY);
+              ctx.stroke();
+              
+              // Arm
+              ctx.beginPath();
+              ctx.moveTo(craneX - 80, craneY);
+              ctx.lineTo(craneX + 80, craneY);
+              ctx.stroke();
+              
+              // Cable
+              const cableX = craneX + Math.sin(timestamp / 3000 + c) * 60;
+              ctx.beginPath();
+              ctx.moveTo(cableX, craneY);
+              ctx.lineTo(cableX, craneY + 100);
+              ctx.stroke();
+              
+              // Load
+              ctx.fillStyle = '#696969';
+              ctx.fillRect(cableX - 20, craneY + 100, 40, 30);
+              ctx.restore();
+            }
+            
+            // Molten metal glow
+            ctx.save();
+            ctx.globalAlpha = 0.6;
+            const glowGrad = ctx.createLinearGradient(0, skyHeight * 0.8, 0, skyHeight);
+            glowGrad.addColorStop(0, 'rgba(255, 140, 0, 0)');
+            glowGrad.addColorStop(1, 'rgba(255, 69, 0, 0.5)');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, skyHeight * 0.8, width, skyHeight * 0.2);
+            ctx.restore();
+            break;
+            
+          case 4: // Tech Manufacturing - Clean rooms
+            // Solar panels
+            for (let sp = 0; sp < 5; sp++) {
+              const panelX = width * (0.1 + sp * 0.2);
+              const panelY = skyHeight * 0.7;
+              const panelW = 60;
+              const panelH = 40;
+              
+              ctx.save();
+              ctx.fillStyle = '#191970';
+              ctx.fillRect(panelX - panelW/2, panelY, panelW, panelH);
+              
+              // Panel grid
+              ctx.strokeStyle = '#4169E1';
+              ctx.lineWidth = 1;
+              for (let g = 1; g < 4; g++) {
+                ctx.beginPath();
+                ctx.moveTo(panelX - panelW/2, panelY + g * 10);
+                ctx.lineTo(panelX + panelW/2, panelY + g * 10);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(panelX - panelW/2 + g * 15, panelY);
+                ctx.lineTo(panelX - panelW/2 + g * 15, panelY + panelH);
+                ctx.stroke();
+              }
+              
+              // Sun reflection
+              if (sp % 2 === 0) {
+                ctx.globalAlpha = 0.3;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(panelX - panelW/2 + 5, panelY + 5, 20, 10);
+              }
+              ctx.restore();
+            }
+            
+            // Clean room windows
+            for (let cr = 0; cr < 3; cr++) {
+              const roomX = width * (0.2 + cr * 0.3);
+              const roomY = skyHeight * 0.4;
+              
+              ctx.save();
+              // Window frame
+              ctx.fillStyle = '#E0E0E0';
+              ctx.fillRect(roomX - 50, roomY, 100, 60);
+              
+              // Clean room interior
+              ctx.fillStyle = '#F0F8FF';
+              ctx.fillRect(roomX - 45, roomY + 5, 90, 50);
+              
+              // Equipment silhouettes
+              ctx.fillStyle = '#4682B4';
+              ctx.fillRect(roomX - 30, roomY + 30, 20, 25);
+              ctx.fillRect(roomX + 10, roomY + 35, 15, 20);
+              ctx.restore();
+            }
+            break;
+            
+          case 5: // AI Factory - Fully automated
+            // Data streams in sky
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let d = 0; d < 8; d++) {
+              const streamX = (d * 150 + timestamp / 50) % (width + 100) - 50;
+              ctx.setLineDash([10, 5]);
+              ctx.lineDashOffset = -timestamp / 100;
+              ctx.beginPath();
+              ctx.moveTo(streamX, 0);
+              ctx.lineTo(streamX + 50, skyHeight);
+              ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Holographic displays
+            for (let h = 0; h < 3; h++) {
+              const holoX = width * (0.2 + h * 0.3);
+              const holoY = skyHeight * 0.5;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.7;
+              const holoGrad = ctx.createRadialGradient(holoX, holoY, 0, holoX, holoY, 50);
+              holoGrad.addColorStop(0, 'rgba(0, 191, 255, 0.8)');
+              holoGrad.addColorStop(0.5, 'rgba(30, 144, 255, 0.4)');
+              holoGrad.addColorStop(1, 'rgba(0, 191, 255, 0)');
+              ctx.fillStyle = holoGrad;
+              ctx.fillRect(holoX - 60, holoY - 40, 120, 80);
+              
+              // Holographic content
+              ctx.strokeStyle = '#00CED1';
+              ctx.lineWidth = 1;
+              for (let l = 0; l < 5; l++) {
+                const dataY = holoY - 30 + l * 15;
+                const dataLength = (Math.sin(timestamp / 300 + h + l) + 1) * 40;
+                ctx.beginPath();
+                ctx.moveTo(holoX - 50, dataY);
+                ctx.lineTo(holoX - 50 + dataLength, dataY);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            
+            // Drone swarms
+            for (let dr = 0; dr < 20; dr++) {
+              const droneX = (dr * 80 + timestamp / 40) % (width + 50) - 25;
+              const droneY = skyHeight * (0.2 + Math.sin(dr + timestamp / 1000) * 0.1);
+              
+              ctx.save();
+              ctx.fillStyle = '#00BFFF';
+              ctx.shadowColor = '#00BFFF';
+              ctx.shadowBlur = 5;
+              ctx.beginPath();
+              ctx.arc(droneX, droneY, 2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
         }
       }
       
-      // Factory complexes with smokestacks
-      for (let i = 0; i < 12; i++) { 
-        const silX = (i * 83 + timestamp / 700) % (width + 120) - 60; 
-        const silH = ((i * 31) % 30 + 15) / 100 * height; 
-        const silW = ((i * 67) % 70 + 40); 
-        const silY = height - silH - height * 0.2;
-        
-        // Factory building
-        const factGrad = ctx.createLinearGradient(silX, silY, silX, silY + silH);
-        factGrad.addColorStop(0, 'rgba(20, 20, 25, 0.8)');
-        factGrad.addColorStop(1, 'rgba(10, 10, 15, 0.9)');
-        ctx.fillStyle = factGrad;
-        ctx.fillRect(silX, silY, silW, silH); 
-        
-        // Windows
-        ctx.fillStyle = 'rgba(255, 200, 0, 0.3)';
-        for (let w = 0; w < 3; w++) {
-          for (let h = 0; h < 4; h++) {
-            if (((i + w * 5 + h * 13) % 10) > 3) { // Deterministic window pattern
-              ctx.fillRect(silX + 10 + w * 20, silY + 10 + h * 15, 10, 8);
+      // BOTTOM AREA (below player)
+      if (bottomAreaY < height) {
+        // Level-specific ground elements
+        switch (levelInZone) {
+          case 1: // Steam Age - Victorian industrial ground
+            // Cobblestone ground
+            const cobbleGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            cobbleGrad.addColorStop(0, '#5C4033');
+            cobbleGrad.addColorStop(0.5, '#6B4423');
+            cobbleGrad.addColorStop(1, '#4A3426');
+            ctx.fillStyle = cobbleGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Cobblestone pattern
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.lineWidth = 1;
+            for (let row = 0; row < 10; row++) {
+              const y = bottomAreaY + row * 20;
+              if (y < height) {
+                for (let col = 0; col < width / 40; col++) {
+                  const x = col * 40 + (row % 2) * 20;
+                  ctx.strokeRect(x, y, 40, 20);
+                }
+              }
             }
-          }
-        }
-        
-        // Smokestacks with animated smoke
-        if(((i*7)%10) < 4) { 
-          const stackX = silX + silW/2 - 5;
-          const stackY = silY - ((i*19)%30 + 30);
-          const stackH = (i*19)%30 + 30;
-          
-          // Stack
-          ctx.fillStyle = 'rgba(40, 40, 45, 0.9)';
-          ctx.fillRect(stackX, stackY, 10, stackH);
-          
-          // Stack top
-          ctx.fillStyle = 'rgba(200, 50, 0, 0.8)';
-          ctx.fillRect(stackX - 2, stackY, 14, 5);
-          
-          // Animated smoke
-          ctx.save();
-          for (let s = 0; s < 8; s++) {
-            const smokeY = stackY - s * 20 - (timestamp / 50) % 40;
-            const smokeX = stackX + 5 + Math.sin(s + timestamp / 300) * 15;
-            const smokeSize = 10 + s * 4;
-            ctx.globalAlpha = 0.4 - s * 0.04;
-            ctx.fillStyle = 'rgba(80, 80, 80, 0.6)';
-            ctx.beginPath();
-            ctx.arc(smokeX, smokeY, smokeSize, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        } 
-      } 
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Industrial pipes - reduced quantity and better spacing
+            
+            // Steam pipes along ground
             for (let p = 0; p < 3; p++) {
-              const pipeX = (p * 400 + i * 200) % width; // Better spacing
-              const pipeY = gapStart + gapHeight * 0.5;
-              const pipeLength = 80;
+              const pipeX = width * (0.2 + p * 0.3);
+              const pipeY = height - 40;
               
               ctx.save();
               // Main pipe
-              const pipeGrad = ctx.createLinearGradient(pipeX, pipeY - 10, pipeX, pipeY + 10);
-              pipeGrad.addColorStop(0, '#4A4A4A');
-              pipeGrad.addColorStop(0.5, '#5A5A5A');
-              pipeGrad.addColorStop(1, '#3A3A3A');
-              ctx.fillStyle = pipeGrad;
-              ctx.fillRect(pipeX, pipeY - 10, pipeLength, 20);
+              ctx.fillStyle = '#696969';
+              ctx.fillRect(pipeX - 100, pipeY, 200, 20);
               
-              // Pipe segments
-              ctx.strokeStyle = 'rgba(40, 40, 40, 0.6)';
-              ctx.lineWidth = 1;
-              for (let s = 0; s < 4; s++) {
-                const segX = pipeX + s * 20;
-                ctx.beginPath();
-                ctx.moveTo(segX, pipeY - 10);
-                ctx.lineTo(segX, pipeY + 10);
-                ctx.stroke();
+              // Pipe joints
+              ctx.fillStyle = '#808080';
+              for (let j = 0; j < 3; j++) {
+                ctx.fillRect(pipeX - 80 + j * 80, pipeY - 5, 20, 30);
               }
               
-              // Valve
-              if (p % 2 === 0) {
-                ctx.fillStyle = 'rgba(180, 60, 60, 0.7)';
-                ctx.beginPath();
-                ctx.arc(pipeX + pipeLength/2, pipeY - 15, 8, 0, Math.PI * 2);
-                ctx.fill();
-                // Valve handle
-                ctx.strokeStyle = 'rgba(140, 40, 40, 0.7)';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(pipeX + pipeLength/2 - 5, pipeY - 15);
-                ctx.lineTo(pipeX + pipeLength/2 + 5, pipeY - 15);
-                ctx.stroke();
-              }
-              
-              // Steam leak
-              if (p % 3 === 0) {
-                ctx.globalAlpha = 0.25;
-                for (let st = 0; st < 5; st++) {
-                  const steamY = pipeY - 10 - st * 5;
-                  const steamX = pipeX + pipeLength/3 + Math.sin(st) * 5;
-                  ctx.fillStyle = 'rgba(150, 150, 150, 0.3)';
+              // Steam vents
+              if (Math.sin(timestamp / 500 + p) > 0.5) {
+                ctx.globalAlpha = 0.6;
+                for (let s = 0; s < 3; s++) {
+                  const steamY = pipeY - 10 - s * 15;
+                  const steamSize = 10 + s * 5;
+                  const steamGrad = ctx.createRadialGradient(pipeX, steamY, 0, pipeX, steamY, steamSize);
+                  steamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+                  steamGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                  ctx.fillStyle = steamGrad;
                   ctx.beginPath();
-                  ctx.arc(steamX, steamY, 3 + st, 0, Math.PI * 2);
+                  ctx.arc(pipeX, steamY, Math.max(0.5, steamSize), 0, Math.PI * 2);
                   ctx.fill();
                 }
               }
               ctx.restore();
             }
+            break;
             
-            // Warning signs - reduced and spaced
-            for (let w = 0; w < 2; w++) {
-              const signX = (w * 600 + i * 300) % width;
-              const signY = gapStart + gapHeight * 0.3;
-              const signSize = 30;
-              
-              ctx.save();
-              // Sign post
-              ctx.fillStyle = 'rgba(60, 60, 60, 0.7)';
-              ctx.fillRect(signX + signSize/2 - 2, signY + signSize, 4, gapHeight * 0.4);
-              
-              // Warning triangle
-              ctx.fillStyle = 'rgba(180, 150, 60, 0.7)';
+          case 2: // Assembly Era - Factory floor
+            // Concrete floor
+            const concreteGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            concreteGrad.addColorStop(0, '#5A6C7D');
+            concreteGrad.addColorStop(0.5, '#4A5568');
+            concreteGrad.addColorStop(1, '#3A4556');
+            ctx.fillStyle = concreteGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Floor markings
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 0, 0.6)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([20, 20]);
+            for (let m = 0; m < 3; m++) {
               ctx.beginPath();
-              ctx.moveTo(signX + signSize/2, signY);
-              ctx.lineTo(signX, signY + signSize);
-              ctx.lineTo(signX + signSize, signY + signSize);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Warning symbol
-              ctx.fillStyle = 'rgba(40, 40, 40, 0.8)';
-              ctx.font = '18px Arial';
-              ctx.textAlign = 'center';
-              ctx.fillText('!', signX + signSize/2, signY + signSize * 0.8);
-              ctx.restore();
+              ctx.moveTo(0, bottomAreaY + (height - bottomAreaY) * (0.3 + m * 0.3));
+              ctx.lineTo(width, bottomAreaY + (height - bottomAreaY) * (0.3 + m * 0.3));
+              ctx.stroke();
             }
+            ctx.restore();
             
-            // Cargo containers
-            for (let c = 0; c < 2; c++) {
-              const containerX = (c * 600 + i * 300) % width;
-              const containerY = gapStart + gapHeight * 0.6;
-              const containerW = 100;
-              const containerH = gapHeight * 0.35;
+            // Assembly line equipment
+            for (let e = 0; e < 4; e++) {
+              const equipX = width * (0.1 + e * 0.25);
+              const equipY = height - (height - bottomAreaY) * 0.6;
               
-              ctx.save();
-              // Container body
-              const containerColors = ['rgba(100, 60, 30, 0.7)', 'rgba(40, 60, 60, 0.7)', 'rgba(60, 50, 100, 0.7)'];
-              ctx.fillStyle = containerColors[c % containerColors.length];
-              ctx.fillRect(containerX, containerY, containerW, containerH);
+              // Equipment base
+              ctx.fillStyle = '#2F4F4F';
+              ctx.fillRect(equipX - 30, equipY, 60, 50);
               
-              // Container ridges
-              ctx.strokeStyle = 'rgba(0,0,0,0.2)';
-              ctx.lineWidth = 1;
-              for (let r = 0; r < 8; r++) {
-                const ridgeX = containerX + r * (containerW / 8);
+              // Control panel
+              ctx.fillStyle = '#708090';
+              ctx.fillRect(equipX - 25, equipY + 5, 50, 30);
+              
+              // Indicator lights
+              const lights = ['#FF0000', '#FFFF00', '#00FF00'];
+              for (let l = 0; l < 3; l++) {
+                ctx.fillStyle = lights[l];
+                ctx.globalAlpha = Math.sin(timestamp / 300 + e + l) > 0 ? 0.9 : 0.3;
                 ctx.beginPath();
-                ctx.moveTo(ridgeX, containerY);
-                ctx.lineTo(ridgeX, containerY + containerH);
-                ctx.stroke();
-              }
-              
-              // Rust patches
-              ctx.fillStyle = 'rgba(100, 50, 15, 0.3)';
-              for (let rust = 0; rust < 5; rust++) {
-                const rustX = containerX + ((rust * 37 + c * 13) % 100) / 100 * containerW;
-                const rustY = containerY + ((rust * 61 + c * 7) % 100) / 100 * containerH;
-                ctx.beginPath();
-                ctx.arc(rustX, rustY, 2 + ((rust * 11 + c) % 4), 0, Math.PI * 2);
+                ctx.arc(equipX - 15 + l * 15, equipY + 20, 4, 0, Math.PI * 2);
                 ctx.fill();
               }
-              ctx.restore();
+              ctx.globalAlpha = 1;
+            }
+            break;
+            
+          case 3: // Heavy Industry - Steel mill floor
+            // Metal floor
+            const metalGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            metalGrad.addColorStop(0, '#36454F');
+            metalGrad.addColorStop(0.3, '#414A52');
+            metalGrad.addColorStop(0.7, '#414A52');
+            metalGrad.addColorStop(1, '#36454F');
+            ctx.fillStyle = metalGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Metal plates
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.lineWidth = 2;
+            for (let x = 0; x < width; x += 100) {
+              ctx.strokeRect(x, bottomAreaY, 100, height - bottomAreaY);
+              // Rivets
+              ctx.fillStyle = '#1C1C1C';
+              for (let r = 0; r < 4; r++) {
+                ctx.beginPath();
+                ctx.arc(x + 10, bottomAreaY + 20 + r * 30, 3, 0, Math.PI * 2);
+                ctx.arc(x + 90, bottomAreaY + 20 + r * 30, 3, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
             
-            // Storage tanks
-            for (let t = 0; t < 2; t++) {
-              const tankX = (t * 500 + i * 250) % width;
-              const tankY = gapStart + gapHeight * 0.4;
-              const tankR = 30;
-              const tankH = gapHeight * 0.5;
+            // Molten metal channels
+            for (let c = 0; c < 2; c++) {
+              const channelX = width * (0.3 + c * 0.4);
+              const channelY = height - 60;
+              const channelW = 80;
+              
+              // Channel walls
+              ctx.fillStyle = '#2F4F4F';
+              ctx.fillRect(channelX - channelW/2 - 5, channelY, 5, 40);
+              ctx.fillRect(channelX + channelW/2, channelY, 5, 40);
+              
+              // Molten metal
+              ctx.save();
+              const metalGrad = ctx.createLinearGradient(channelX - channelW/2, channelY + 20, channelX + channelW/2, channelY + 20);
+              metalGrad.addColorStop(0, '#FF4500');
+              metalGrad.addColorStop(0.5, '#FF6347');
+              metalGrad.addColorStop(1, '#FF4500');
+              ctx.fillStyle = metalGrad;
+              ctx.fillRect(channelX - channelW/2, channelY + 10, channelW, 20);
+              
+              // Glow effect
+              ctx.shadowColor = '#FF4500';
+              ctx.shadowBlur = 20;
+              ctx.fillRect(channelX - channelW/2, channelY + 10, channelW, 20);
+              ctx.restore();
+            }
+            break;
+            
+          case 4: // Tech Manufacturing - Clean floor
+            // Clean white floor
+            const cleanGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            cleanGrad.addColorStop(0, '#F0F8FF');
+            cleanGrad.addColorStop(0.5, '#E6E6FA');
+            cleanGrad.addColorStop(1, '#F0F8FF');
+            ctx.fillStyle = cleanGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Grid lines
+            ctx.strokeStyle = 'rgba(176, 196, 222, 0.5)';
+            ctx.lineWidth = 1;
+            for (let g = 0; g < width; g += 50) {
+              ctx.beginPath();
+              ctx.moveTo(g, bottomAreaY);
+              ctx.lineTo(g, height);
+              ctx.stroke();
+            }
+            for (let g = bottomAreaY; g < height; g += 50) {
+              ctx.beginPath();
+              ctx.moveTo(0, g);
+              ctx.lineTo(width, g);
+              ctx.stroke();
+            }
+            
+            // Robotic arms
+            for (let r = 0; r < 3; r++) {
+              const robotX = width * (0.2 + r * 0.3);
+              const robotY = height - 80;
               
               ctx.save();
-              // Tank body
-              const tankGrad = ctx.createLinearGradient(tankX - tankR, tankY, tankX + tankR, tankY);
-              tankGrad.addColorStop(0, '#595959');
-              tankGrad.addColorStop(0.5, '#656565');
-              tankGrad.addColorStop(1, '#595959');
-              ctx.fillStyle = tankGrad;
+              // Base
+              ctx.fillStyle = '#4682B4';
+              ctx.fillRect(robotX - 20, robotY + 40, 40, 40);
               
-              // Cylinder body
-              ctx.fillRect(tankX - tankR, tankY, tankR * 2, tankH);
+              // Arm segments
+              const angle1 = Math.sin(timestamp / 1000 + r) * 0.3;
+              const angle2 = Math.cos(timestamp / 800 + r) * 0.4;
               
-              // Top cap
+              ctx.strokeStyle = '#1E90FF';
+              ctx.lineWidth = 8;
+              ctx.lineCap = 'round';
+              
+              // First segment
+              ctx.save();
+              ctx.translate(robotX, robotY + 40);
+              ctx.rotate(angle1);
               ctx.beginPath();
-              ctx.ellipse(tankX, tankY, tankR, tankR * 0.3, 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, -40);
+              ctx.stroke();
               
-              // Bottom cap
+              // Second segment
+              ctx.translate(0, -40);
+              ctx.rotate(angle2);
               ctx.beginPath();
-              ctx.ellipse(tankX, tankY + tankH, tankR, tankR * 0.3, 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(0, -30);
+              ctx.stroke();
               
-              // Hazard stripes
-              ctx.fillStyle = 'rgba(160, 140, 50, 0.6)';
-              ctx.fillRect(tankX - tankR, tankY + tankH * 0.4, tankR * 2, 10);
-              ctx.fillStyle = 'rgba(20, 20, 20, 0.6)';
-              for (let s = 0; s < 8; s++) {
-                if (s % 2 === 0) {
-                  ctx.fillRect(tankX - tankR + s * (tankR * 2 / 8), tankY + tankH * 0.4, tankR * 2 / 8, 10);
+              // Gripper
+              ctx.fillStyle = '#00BFFF';
+              ctx.fillRect(-10, -35, 20, 10);
+              ctx.restore();
+              ctx.restore();
+            }
+            break;
+            
+          case 5: // AI Factory - Digital floor
+            // Digital grid floor
+            const digitalGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            digitalGrad.addColorStop(0, '#001a33');
+            digitalGrad.addColorStop(0.5, '#002244');
+            digitalGrad.addColorStop(1, '#001a33');
+            ctx.fillStyle = digitalGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Data flow patterns
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let d = 0; d < 10; d++) {
+              const flowX = (d * 100 + timestamp / 30) % (width + 100) - 50;
+              ctx.globalAlpha = 0.3 + Math.sin(d + timestamp / 500) * 0.2;
+              ctx.beginPath();
+              ctx.moveTo(flowX, bottomAreaY);
+              ctx.lineTo(flowX + 50, height);
+              ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Server racks
+            for (let s = 0; s < 4; s++) {
+              const serverX = width * (0.15 + s * 0.2);
+              const serverY = height - 100;
+              const serverH = 80;
+              
+              // Rack frame
+              ctx.fillStyle = '#1C1C1C';
+              ctx.fillRect(serverX - 25, serverY, 50, serverH);
+              
+              // Server modules
+              for (let m = 0; m < 4; m++) {
+                const modY = serverY + 5 + m * 18;
+                ctx.fillStyle = '#2F4F4F';
+                ctx.fillRect(serverX - 22, modY, 44, 15);
+                
+                // Activity lights
+                for (let l = 0; l < 5; l++) {
+                  const lightX = serverX - 18 + l * 8;
+                  const active = Math.random() > 0.3;
+                  ctx.fillStyle = active ? '#00FF00' : '#006600';
+                  ctx.beginPath();
+                  ctx.arc(lightX, modY + 7, 2, 0, Math.PI * 2);
+                  ctx.fill();
                 }
               }
               
-              // Tank label
-              ctx.fillStyle = 'rgba(200, 200, 200, 0.7)';
-              ctx.font = '11px Arial';
-              ctx.textAlign = 'center';
-              ctx.fillText(['FUEL', 'OIL', 'CHEM'][t % 3], tankX, tankY + tankH * 0.2);
-              ctx.restore();
-            }
-            
-            // Safety cones - reduced quantity
-            for (let c = 0; c < 2; c++) {
-              const coneX = (c * 500 + i * 250) % width;
-              const coneY = gapStart + gapHeight * 0.7;
-              
+              // Cooling vents with glow
               ctx.save();
-              // Cone body
-              ctx.fillStyle = 'rgba(180, 90, 40, 0.7)';
-              ctx.beginPath();
-              ctx.moveTo(coneX, coneY - 20);
-              ctx.lineTo(coneX - 15, coneY);
-              ctx.lineTo(coneX + 15, coneY);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Reflective stripe
-              ctx.fillStyle = 'rgba(220, 220, 220, 0.8)';
-              ctx.beginPath();
-              ctx.moveTo(coneX - 5, coneY - 12);
-              ctx.lineTo(coneX - 8, coneY - 8);
-              ctx.lineTo(coneX + 8, coneY - 8);
-              ctx.lineTo(coneX + 5, coneY - 12);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Base
-              ctx.fillStyle = 'rgba(20, 20, 20, 0.7)';
-              ctx.fillRect(coneX - 18, coneY, 36, 3);
+              ctx.fillStyle = '#00BFFF';
+              ctx.shadowColor = '#00BFFF';
+              ctx.shadowBlur = 10;
+              ctx.globalAlpha = 0.6;
+              ctx.fillRect(serverX - 20, serverY + serverH - 10, 40, 5);
               ctx.restore();
             }
-            
-            // Tool boxes
-            for (let b = 0; b < 2; b++) {
-              const boxX = (b * 450 + i * 225) % width;
-              const boxY = gapStart + gapHeight * 0.6;
-              const boxW = 50;
-              const boxH = 25;
-              
-              ctx.save();
-              // Box body
-              ctx.fillStyle = 'rgba(140, 60, 60, 0.8)';
-              ctx.fillRect(boxX, boxY, boxW, boxH);
-              
-              // Box lid
-              ctx.fillStyle = 'rgba(100, 50, 50, 0.8)';
-              ctx.beginPath();
-              ctx.moveTo(boxX, boxY);
-              ctx.lineTo(boxX + 5, boxY - 5);
-              ctx.lineTo(boxX + boxW + 5, boxY - 5);
-              ctx.lineTo(boxX + boxW, boxY);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Handle
-              ctx.strokeStyle = 'rgba(80, 80, 80, 0.6)';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(boxX + 15, boxY - 5);
-              ctx.lineTo(boxX + 15, boxY - 10);
-              ctx.lineTo(boxX + 35, boxY - 10);
-              ctx.lineTo(boxX + 35, boxY - 5);
-              ctx.stroke();
-              
-              // Latches
-              ctx.fillStyle = 'rgba(80, 80, 80, 0.7)';
-              ctx.fillRect(boxX + 10, boxY + 5, 5, 8);
-              ctx.fillRect(boxX + boxW - 15, boxY + 5, 5, 8);
-              ctx.restore();
-            }
-          }
+            break;
         }
       }
       
-      // Removed global pipes to reduce visual clutter
+      // MIDDLE AREA (between roads)
+      if (skyHeight > 0 && bottomAreaY > skyHeight) {
+        // Level-specific middle area elements
+        switch (levelInZone) {
+          case 1: // Steam Age - Industrial revolution activity
+            // Working class crowd
+            ctx.save();
+            ctx.fillStyle = 'rgba(50, 40, 30, 0.7)';
+            for (let w = 0; w < 20; w++) {
+              const workerX = (w * 80 + timestamp / 150) % (width + 50) - 25;
+              const workerY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              const workerH = 15 + Math.random() * 10;
+              
+              ctx.fillRect(workerX - 4, workerY - workerH, 8, workerH);
+            }
+            ctx.restore();
+            
+            // Horse-drawn carriages
+            for (let c = 0; c < 2; c++) {
+              const carriageX = (c * 600 + timestamp / 100) % (width + 150) - 75;
+              const carriageY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              
+              ctx.save();
+              // Carriage body
+              ctx.fillStyle = '#654321';
+              ctx.fillRect(carriageX, carriageY, 60, 30);
+              
+              // Wheels
+              ctx.fillStyle = '#2F4F4F';
+              ctx.beginPath();
+              ctx.arc(carriageX + 15, carriageY + 30, 8, 0, Math.PI * 2);
+              ctx.arc(carriageX + 45, carriageY + 30, 8, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Horse silhouette
+              ctx.fillStyle = '#3C2415';
+              ctx.fillRect(carriageX - 40, carriageY + 5, 35, 25);
+              ctx.restore();
+            }
+            break;
+            
+          case 2: // Assembly Era - Mid-century transport
+            // Vintage trucks
+            for (let t = 0; t < 3; t++) {
+              const truckX = (t * 500 + timestamp / 120) % (width + 100) - 50;
+              const truckY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              
+              ctx.save();
+              // Truck cab
+              ctx.fillStyle = '#556B2F';
+              ctx.fillRect(truckX, truckY, 30, 25);
+              
+              // Cargo area
+              ctx.fillStyle = '#6B8E23';
+              ctx.fillRect(truckX + 30, truckY + 5, 50, 20);
+              
+              // Windows
+              ctx.fillStyle = '#87CEEB';
+              ctx.fillRect(truckX + 5, truckY + 5, 20, 10);
+              ctx.restore();
+            }
+            
+            // Shift change whistle effect
+            if (Math.sin(timestamp / 3000) > 0.9) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+              ctx.lineWidth = 2;
+              const whistleX = width * 0.5;
+              const whistleY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
+              for (let w = 0; w < 3; w++) {
+                ctx.beginPath();
+                ctx.arc(whistleX, whistleY - w * 20, 10 + w * 10, 0, Math.PI, true);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            break;
+            
+          case 3: // Heavy Industry - Modern industrial
+            // Cargo containers
+            for (let c = 0; c < 4; c++) {
+              const containerX = width * (0.1 + c * 0.25);
+              const containerY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+              
+              // Container
+              const colors = ['#DC143C', '#4682B4', '#FFD700', '#228B22'];
+              ctx.fillStyle = colors[c % 4];
+              ctx.fillRect(containerX - 40, containerY, 80, 40);
+              
+              // Container details
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(containerX - 40, containerY, 80, 40);
+              
+              // Container number
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = 'bold 12px monospace';
+              ctx.fillText(`C${c + 1}021`, containerX - 20, containerY + 25);
+            }
+            
+            // Warning lights
+            for (let w = 0; w < 6; w++) {
+              const warnX = width * (0.05 + w * 0.18);
+              const warnY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
+              
+              ctx.save();
+              const flash = Math.sin(timestamp / 200 + w) > 0;
+              ctx.fillStyle = flash ? '#FF4500' : '#8B0000';
+              ctx.shadowColor = '#FF4500';
+              ctx.shadowBlur = flash ? 20 : 0;
+              ctx.beginPath();
+              ctx.arc(warnX, warnY, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+            
+          case 4: // Tech Manufacturing - Automated transport
+            // Automated guided vehicles (AGVs)
+            for (let a = 0; a < 3; a++) {
+              const agvX = (a * 400 + timestamp / 80) % (width + 80) - 40;
+              const agvY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              
+              ctx.save();
+              // AGV body
+              const agvGrad = ctx.createLinearGradient(agvX, agvY, agvX, agvY + 30);
+              agvGrad.addColorStop(0, '#E0E0E0');
+              agvGrad.addColorStop(1, '#B0C4DE');
+              ctx.fillStyle = agvGrad;
+              ctx.fillRect(agvX - 30, agvY, 60, 25);
+              
+              // Sensor array
+              ctx.fillStyle = '#4169E1';
+              ctx.fillRect(agvX - 25, agvY + 5, 50, 5);
+              
+              // Status lights
+              const statusColor = ['#00FF00', '#FFFF00', '#00FFFF'][a % 3];
+              ctx.fillStyle = statusColor;
+              ctx.shadowColor = statusColor;
+              ctx.shadowBlur = 10;
+              ctx.beginPath();
+              ctx.arc(agvX, agvY + 15, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Clean room air vents
+            for (let v = 0; v < 5; v++) {
+              const ventX = width * (0.1 + v * 0.2);
+              const ventY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
+              
+              ctx.save();
+              ctx.fillStyle = '#F0F8FF';
+              ctx.fillRect(ventX - 20, ventY - 10, 40, 20);
+              
+              // Vent grilles
+              ctx.strokeStyle = '#B0C4DE';
+              ctx.lineWidth = 1;
+              for (let g = 0; g < 5; g++) {
+                ctx.beginPath();
+                ctx.moveTo(ventX - 15 + g * 8, ventY - 8);
+                ctx.lineTo(ventX - 15 + g * 8, ventY + 8);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            break;
+            
+          case 5: // AI Factory - Data visualization
+            // Holographic data displays
+            for (let h = 0; h < 4; h++) {
+              const displayX = width * (0.15 + h * 0.2);
+              const displayY = skyHeight + (bottomAreaY - skyHeight) * 0.4;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.8;
+              // Display frame
+              const displayGrad = ctx.createRadialGradient(displayX, displayY, 0, displayX, displayY, 40);
+              displayGrad.addColorStop(0, 'rgba(0, 191, 255, 0.6)');
+              displayGrad.addColorStop(1, 'rgba(0, 191, 255, 0)');
+              ctx.fillStyle = displayGrad;
+              ctx.fillRect(displayX - 50, displayY - 30, 100, 60);
+              
+              // Data visualization
+              ctx.strokeStyle = '#00CED1';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              for (let d = 0; d < 10; d++) {
+                const dataX = displayX - 40 + d * 8;
+                const dataH = Math.sin(timestamp / 200 + h * 2 + d) * 20;
+                ctx.moveTo(dataX, displayY);
+                ctx.lineTo(dataX, displayY - dataH);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+            
+            // Network connection lines
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 10]);
+            for (let n = 0; n < 6; n++) {
+              const startX = width * (0.1 + n * 0.15);
+              const endX = width * (0.2 + n * 0.15);
+              ctx.beginPath();
+              ctx.moveTo(startX, skyHeight + 50);
+              ctx.lineTo(endX, bottomAreaY - 50);
+              ctx.stroke();
+            }
+            ctx.restore();
+            break;
+        }
+      }
+      
+      // ROAD RENDERING with level-specific styling
+      if (roadsRef.current && roadsRef.current.length > 0) {
+        for (const road of roadsRef.current) {
+          // Base road gradient
+          const roadGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
+          
+          switch (levelInZone) {
+            case 1: // Steam Age - cobblestone roads
+              roadGrad.addColorStop(0, '#3a3026');
+              roadGrad.addColorStop(0.5, '#4a3a2a');
+              roadGrad.addColorStop(1, '#3a3026');
+              break;
+            case 2: // Assembly Era - concrete roads
+              roadGrad.addColorStop(0, '#3a3a3a');
+              roadGrad.addColorStop(0.5, '#4d4d4d');
+              roadGrad.addColorStop(1, '#3a3a3a');
+              break;
+            case 3: // Heavy Industry - reinforced roads
+              roadGrad.addColorStop(0, '#2a2a2a');
+              roadGrad.addColorStop(0.5, '#3d3d3d');
+              roadGrad.addColorStop(1, '#2a2a2a');
+              break;
+            case 4: // Tech Manufacturing - clean roads
+              roadGrad.addColorStop(0, '#1a2a3a');
+              roadGrad.addColorStop(0.5, '#2d3d4d');
+              roadGrad.addColorStop(1, '#1a2a3a');
+              break;
+            case 5: // AI Factory - smart roads
+              roadGrad.addColorStop(0, '#0a1a2a');
+              roadGrad.addColorStop(0.5, '#1d2d3d');
+              roadGrad.addColorStop(1, '#0a1a2a');
+              break;
+          }
+          
+          ctx.fillStyle = roadGrad;
+          ctx.fillRect(0, road.y, width, road.height);
+          
+          // Level-specific road details
+          switch (levelInZone) {
+            case 1: // Steam Age - cobblestone texture
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+              ctx.lineWidth = 1;
+              // Cobblestone pattern
+              for (let row = 0; row < road.height / 10; row++) {
+                for (let col = 0; col < width / 30; col++) {
+                  const x = col * 30 + (row % 2) * 15;
+                  const y = road.y + row * 10;
+                  ctx.strokeRect(x, y, 30, 10);
+                }
+              }
+              // Oil stains
+              for (let o = 0; o < 2; o++) {
+                const oilX = (o * 400 + 200) % width;
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                ctx.fillStyle = '#2F4F4F';
+                ctx.beginPath();
+                ctx.ellipse(oilX, road.y + road.height / 2, 30, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+              break;
+              
+            case 2: // Assembly Era - road markings
+              // Center line
+              ctx.save();
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([30, 20]);
+              ctx.beginPath();
+              ctx.moveTo(0, road.y + road.height / 2);
+              ctx.lineTo(width, road.y + road.height / 2);
+              ctx.stroke();
+              ctx.restore();
+              // Crosswalk
+              if (Math.floor(road.y / 100) % 3 === 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                for (let s = 0; s < 8; s++) {
+                  ctx.fillRect(width / 2 - 60 + s * 15, road.y, 10, road.height);
+                }
+              }
+              break;
+              
+            case 3: // Heavy Industry - reinforced surface
+              // Metal plates
+              ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+              ctx.lineWidth = 2;
+              for (let p = 0; p < width / 150; p++) {
+                ctx.strokeRect(p * 150, road.y, 150, road.height);
+                // Rivets
+                ctx.fillStyle = 'rgba(60, 60, 60, 0.5)';
+                ctx.beginPath();
+                ctx.arc(p * 150 + 10, road.y + 10, 2, 0, Math.PI * 2);
+                ctx.arc(p * 150 + 140, road.y + 10, 2, 0, Math.PI * 2);
+                ctx.arc(p * 150 + 10, road.y + road.height - 10, 2, 0, Math.PI * 2);
+                ctx.arc(p * 150 + 140, road.y + road.height - 10, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              break;
+              
+            case 4: // Tech Manufacturing - guidance systems
+              // Lane guides
+              ctx.save();
+              ctx.strokeStyle = 'rgba(100, 150, 255, 0.4)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([40, 15]);
+              ctx.lineDashOffset = -timestamp / 80;
+              for (let l = 1; l < 4; l++) {
+                ctx.beginPath();
+                ctx.moveTo(0, road.y + (road.height / 4) * l);
+                ctx.lineTo(width, road.y + (road.height / 4) * l);
+                ctx.stroke();
+              }
+              ctx.restore();
+              // Sensor markers
+              ctx.fillStyle = 'rgba(0, 150, 255, 0.6)';
+              for (let s = 0; s < width / 100; s++) {
+                ctx.beginPath();
+                ctx.arc(s * 100 + 50, road.y + 10, 3, 0, Math.PI * 2);
+                ctx.arc(s * 100 + 50, road.y + road.height - 10, 3, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              break;
+              
+            case 5: // AI Factory - data roads
+              // Data flow visualization
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              const dataGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
+              dataGrad.addColorStop(0, 'rgba(0, 255, 255, 0)');
+              dataGrad.addColorStop(0.5, 'rgba(0, 255, 255, 0.3)');
+              dataGrad.addColorStop(1, 'rgba(0, 255, 255, 0)');
+              ctx.fillStyle = dataGrad;
+              ctx.fillRect(0, road.y, width, road.height);
+              
+              // Digital grid overlay
+              ctx.strokeStyle = 'rgba(0, 200, 255, 0.2)';
+              ctx.lineWidth = 1;
+              for (let g = 0; g < width; g += 20) {
+                const opacity = (Math.sin(g / 50 + timestamp / 500) + 1) * 0.15;
+                ctx.globalAlpha = opacity;
+                ctx.beginPath();
+                ctx.moveTo(g, road.y);
+                ctx.lineTo(g, road.y + road.height);
+                ctx.stroke();
+              }
+              ctx.restore();
+              break;
+          }
+          
+          // Common road edges with industrial styling
+          const edgeColors = {
+            1: '#8B7355', // Steam Age - brass
+            2: '#708090', // Assembly Era - steel blue
+            3: '#FFD700', // Heavy Industry - warning yellow
+            4: '#4169E1', // Tech Manufacturing - electric blue
+            5: '#00CED1'  // AI Factory - digital cyan
+          };
+          
+          ctx.strokeStyle = edgeColors[levelInZone];
+          ctx.lineWidth = 3;
+          ctx.shadowColor = edgeColors[levelInZone];
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.moveTo(0, road.y);
+          ctx.lineTo(width, road.y);
+          ctx.moveTo(0, road.y + road.height);
+          ctx.lineTo(width, road.y + road.height);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+      }
+      
+      // Particle system for industrial atmosphere
+      if (!particlesRef.current.industrialParticles) {
+        particlesRef.current.industrialParticles = [];
+      }
+      
+      // Level-specific particle configurations
+      const particleConfigs = {
+        1: { // Steam particles
+          max: 30,
+          colors: ['rgba(200, 200, 200, 0.6)', 'rgba(150, 150, 150, 0.4)'],
+          speed: 0.5,
+          rise: true
+        },
+        2: { // Factory smoke
+          max: 25,
+          colors: ['rgba(100, 100, 100, 0.5)', 'rgba(80, 80, 80, 0.3)'],
+          speed: 0.4,
+          rise: true
+        },
+        3: { // Sparks and embers
+          max: 35,
+          colors: ['#FF4500', '#FF6347', '#FFD700'],
+          speed: 0.8,
+          rise: false
+        },
+        4: { // Clean particles
+          max: 20,
+          colors: ['rgba(135, 206, 250, 0.4)', 'rgba(176, 224, 230, 0.3)'],
+          speed: 0.3,
+          rise: true
+        },
+        5: { // Data particles
+          max: 40,
+          colors: ['#00FFFF', '#00CED1', '#87CEEB'],
+          speed: 0.6,
+          rise: false
+        }
+      };
+      
+      const config = particleConfigs[levelInZone];
+      
+      // Add new particles
+      if (particlesRef.current.industrialParticles.length < config.max) {
+        particlesRef.current.industrialParticles.push({
+          x: Math.random() * width,
+          y: config.rise ? height : Math.random() * height,
+          vx: (Math.random() - 0.5) * config.speed,
+          vy: config.rise ? -Math.random() * config.speed - 0.2 : (Math.random() - 0.5) * config.speed,
+          size: Math.random() * 3 + 1,
+          color: config.colors[Math.floor(Math.random() * config.colors.length)],
+          life: 1,
+          glow: levelInZone >= 3
+        });
+      }
+      
+      // Update and draw particles
+      particlesRef.current.industrialParticles = particlesRef.current.industrialParticles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.008;
+        
+        // Add slight drift for steam/smoke
+        if (levelInZone <= 2) {
+          p.x += Math.sin(timestamp / 1000 + p.y) * 0.2;
+        }
+        
+        if (p.life > 0 && p.x > -10 && p.x < width + 10 && p.y > -10 && p.y < height + 10) {
+          ctx.save();
+          ctx.globalAlpha = p.life * 0.8;
+          ctx.fillStyle = p.color;
+          if (p.glow) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.5, p.size), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return true;
+        }
+        return false;
+      });
+      
       break; 
     }
     case 'apocalypticWasteland': { 
-      // Ensure variables are in local scope to prevent bundling issues
+      // Post-Apocalyptic Recovery Saga - Levels 26-30
+      // Journey from devastation to recovery
       const width = cssWidth;
       const height = cssHeight;
+      const levelInZone = level - 25; // 1-5 for levels 26-30
       
-      // Post-apocalyptic sky
-      const apocGrad = ctx.createLinearGradient(0, 0, 0, height); 
-      apocGrad.addColorStop(0, '#8B4513'); 
-      apocGrad.addColorStop(0.3, '#A0522D'); 
-      apocGrad.addColorStop(0.6, '#D2691E'); 
-      apocGrad.addColorStop(1, '#8B4513'); 
-      ctx.fillStyle = apocGrad; 
+      // Helper function for color interpolation
+      const lerpColor = (color1, color2, t) => {
+        const r1 = parseInt(color1.slice(1, 3), 16);
+        const g1 = parseInt(color1.slice(3, 5), 16);
+        const b1 = parseInt(color1.slice(5, 7), 16);
+        const r2 = parseInt(color2.slice(1, 3), 16);
+        const g2 = parseInt(color2.slice(3, 5), 16);
+        const b2 = parseInt(color2.slice(5, 7), 16);
+        
+        const r = Math.round(r1 + (r2 - r1) * t);
+        const g = Math.round(g1 + (g2 - g1) * t);
+        const b = Math.round(b1 + (b2 - b1) * t);
+        
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+      };
+      
+      // Level-specific sky colors showing recovery progression
+      const skyColors = {
+        1: { top: '#4a2a1a', mid: '#6b3d2d', bottom: '#8b5040' }, // Nuclear Winter - red-brown
+        2: { top: '#3a2a2a', mid: '#5d4d4d', bottom: '#807070' }, // Toxic Dawn - gray-brown
+        3: { top: '#2a3a3a', mid: '#4d5d5d', bottom: '#708080' }, // Early Recovery - blue-gray
+        4: { top: '#2a3a4a', mid: '#4d5d6d', bottom: '#708090' }, // Nature Returns - sky blue hints
+        5: { top: '#1a3a5a', mid: '#3d5d7d', bottom: '#6080a0' }  // New Hope - clear blue
+      };
+      
+      const currentSkyColors = skyColors[levelInZone];
+      
+      // Base gradient sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, currentSkyColors.top);
+      skyGrad.addColorStop(0.5, currentSkyColors.mid);
+      skyGrad.addColorStop(1, currentSkyColors.bottom);
+      ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height); 
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
-        // Dust storm clouds in sky
-        for (let i = 0; i < 4; i++) {
-          const cloudX = (i * 350 + timestamp / 1200) % (width + 300) - 150;
-          const cloudY = skyHeight * (0.2 + i * 0.15);
-          
-          ctx.save();
-          ctx.globalAlpha = 0.3;
-          const dustGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 80);
-          dustGrad.addColorStop(0, 'rgba(139, 90, 43, 0.5)');
-          dustGrad.addColorStop(0.5, 'rgba(160, 82, 45, 0.3)');
-          dustGrad.addColorStop(1, 'rgba(139, 90, 43, 0)');
-          ctx.fillStyle = dustGrad;
-          
-          // Natural cloud shape
-          ctx.beginPath();
-          ctx.arc(cloudX, cloudY, 60, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(cloudX - 30, cloudY + 10, 40, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(cloudX + 30, cloudY + 10, 40, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Dying sun with radiation
-        ctx.save();
-        const dyingSunX = width * 0.8;
-        const dyingSunY = skyHeight * 0.3;
-        const dyingSunGrad = ctx.createRadialGradient(dyingSunX, dyingSunY, 0, dyingSunX, dyingSunY, 60);
-        dyingSunGrad.addColorStop(0, '#FF4500');
-        dyingSunGrad.addColorStop(0.5, '#B22222');
-        dyingSunGrad.addColorStop(1, 'rgba(139, 0, 0, 0)');
-        ctx.fillStyle = dyingSunGrad;
-        ctx.beginPath();
-        ctx.arc(dyingSunX, dyingSunY, 60, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Sun spots
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.beginPath();
-        ctx.arc(dyingSunX - 15, dyingSunY - 10, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(dyingSunX + 10, dyingSunY + 15, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        
-        // Mutated flying creatures - reduced animation
-        for (let i = 0; i < 2; i++) {
-          const creatureX = (i * 700 + timestamp / 800) % (width + 200) - 100;
-          const creatureY = skyHeight * 0.4 + Math.sin(timestamp / 3000 + i * 2) * 15;
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(40, 20, 20, 0.6)';
-          
-          // Body
-          ctx.beginPath();
-          ctx.ellipse(creatureX, creatureY, 25, 12, Math.PI / 6, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Static wings (no flapping animation)
-          ctx.beginPath();
-          ctx.moveTo(creatureX - 10, creatureY);
-          ctx.lineTo(creatureX - 45, creatureY - 15);
-          ctx.lineTo(creatureX - 40, creatureY);
-          ctx.lineTo(creatureX - 10, creatureY + 5);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Second wing
-          ctx.beginPath();
-          ctx.moveTo(creatureX + 10, creatureY);
-          ctx.lineTo(creatureX + 35, creatureY - 10);
-          ctx.lineTo(creatureX + 30, creatureY);
-          ctx.lineTo(creatureX + 10, creatureY + 5);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Extra limbs
-          ctx.strokeStyle = 'rgba(50, 20, 20, 0.6)';
-          ctx.lineWidth = 2;
-          for (let l = 0; l < 3; l++) {
+        // Level-specific sky elements showing recovery progression
+        switch (levelInZone) {
+          case 1: // Nuclear Winter - heavy devastation
+            // Radioactive dust clouds
+            for (let i = 0; i < 5; i++) {
+              const cloudX = (i * 250 + timestamp / 1500) % (width + 200) - 100;
+              const cloudY = skyHeight * (0.1 + i * 0.15);
+              
+              ctx.save();
+              ctx.globalAlpha = 0.4;
+              const dustGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 100);
+              dustGrad.addColorStop(0, 'rgba(139, 69, 19, 0.6)');
+              dustGrad.addColorStop(0.5, 'rgba(160, 82, 45, 0.3)');
+              dustGrad.addColorStop(1, 'rgba(139, 69, 19, 0)');
+              ctx.fillStyle = dustGrad;
+              ctx.fillRect(cloudX - 150, cloudY - 100, 300, 200);
+              ctx.restore();
+            }
+            
+            // Dying red sun
+            ctx.save();
+            const dyingSunX = width * 0.8;
+            const dyingSunY = skyHeight * 0.3;
+            const sunGrad = ctx.createRadialGradient(dyingSunX, dyingSunY, 0, dyingSunX, dyingSunY, 80);
+            sunGrad.addColorStop(0, '#8B0000');
+            sunGrad.addColorStop(0.5, '#B22222');
+            sunGrad.addColorStop(1, 'rgba(139, 0, 0, 0)');
+            ctx.fillStyle = sunGrad;
             ctx.beginPath();
-            ctx.moveTo(creatureX + (l - 1) * 10, creatureY + 8);
-            ctx.lineTo(creatureX + (l - 1) * 12, creatureY + 15);
-            ctx.stroke();
-          }
-          
-          // Glowing eyes
-          ctx.fillStyle = 'rgba(0, 150, 0, 0.6)';
-          ctx.shadowColor = 'rgba(0, 150, 0, 0.4)';
-          ctx.shadowBlur = 3;
-          ctx.beginPath();
-          ctx.arc(creatureX - 15, creatureY - 2, 2, 0, Math.PI * 2);
-          ctx.arc(creatureX - 10, creatureY - 3, 2, 0, Math.PI * 2);
-          ctx.arc(creatureX - 5, creatureY - 2, 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Static debris particles (no rotation)
-        for (let i = 0; i < 4; i++) {
-          const debrisX = (i * 300 + timestamp / 600) % (width + 100) - 50;
-          const debrisY = skyHeight * 0.6 + Math.sin(timestamp / 1500 + i) * 15;
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(60, 45, 30, 0.4)';
-          
-          // Simple debris shapes
-          if (i % 2 === 0) {
-            ctx.fillRect(debrisX - 8, debrisY - 4, 16, 8);
-          } else {
-            ctx.beginPath();
-            ctx.arc(debrisX, debrisY, 6, 0, Math.PI * 2);
+            ctx.arc(dyingSunX, dyingSunY, 80, 0, Math.PI * 2);
             ctx.fill();
-          }
-          ctx.restore();
-        }
-        
-        // Broken satellite pieces
-        for (let i = 0; i < 2; i++) {
-          const satX = (i * 700 + timestamp / 300) % (width + 200) - 100;
-          const satY = skyHeight * (0.1 + i * 0.2);
-          
-          ctx.save();
-          ctx.fillStyle = 'rgba(80, 80, 85, 0.4)';
-          ctx.strokeStyle = 'rgba(100, 100, 110, 0.8)';
-          ctx.lineWidth = 1;
-          
-          // Main body (damaged)
-          ctx.fillRect(satX - 20, satY - 10, 40, 20);
-          
-          // Broken solar panel
-          ctx.beginPath();
-          ctx.moveTo(satX - 20, satY);
-          ctx.lineTo(satX - 50, satY - 5);
-          ctx.lineTo(satX - 45, satY + 8);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Dangling wires
-          ctx.strokeStyle = 'rgba(150, 150, 150, 0.5)';
-          ctx.beginPath();
-          ctx.moveTo(satX + 20, satY);
-          ctx.quadraticCurveTo(satX + 30, satY + 10, satX + 25, satY + 20);
-          ctx.stroke();
-          ctx.restore();
-        }
-        
-        // Lightning strikes in sky
-        if (Math.sin(timestamp / 500) > 0.8) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(255, 255, 0, 0.8)';
-          ctx.lineWidth = 2;
-          ctx.shadowColor = '#FFFF00';
-          ctx.shadowBlur = 10;
-          
-          const lightningX = Math.random() * width;
-          ctx.beginPath();
-          ctx.moveTo(lightningX, 0);
-          let currentX = lightningX;
-          let currentY = 0;
-          while (currentY < skyHeight) {
-            currentX += (Math.random() - 0.5) * 30;
-            currentY += Math.random() * 40 + 20;
-            ctx.lineTo(currentX, currentY);
-          }
-          ctx.stroke();
-          ctx.restore();
-        }
-        
-        // Ash particles in sky
-        ctx.fillStyle = 'rgba(100, 100, 100, 0.3)';
-        for (let i = 0; i < 30; i++) {
-          const ashX = (i * 40 + timestamp / 500) % width;
-          const ashY = (i * 25 + timestamp / 300) % skyHeight;
-          const ashSize = 2 + Math.random() * 2;
-          ctx.beginPath();
-          ctx.arc(ashX, ashY, ashSize, 0, Math.PI * 2);
-          ctx.fill();
+            ctx.restore();
+            
+            // Falling debris
+            for (let d = 0; d < 8; d++) {
+              const debrisX = (d * 150 + timestamp / 200) % (width + 50) - 25;
+              const debrisY = (d * 80 + timestamp / 150) % skyHeight;
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(40, 20, 10, 0.6)';
+              ctx.fillRect(debrisX - 5, debrisY - 2, 10, 4);
+              ctx.restore();
+            }
+            break;
+            
+          case 2: // Toxic Dawn - chemical atmosphere
+            // Toxic fog layers
+            for (let f = 0; f < 3; f++) {
+              ctx.save();
+              ctx.globalAlpha = 0.2 - f * 0.05;
+              const fogY = skyHeight * (0.5 + f * 0.2);
+              const fogGrad = ctx.createLinearGradient(0, fogY - 50, 0, fogY + 50);
+              fogGrad.addColorStop(0, 'rgba(0, 100, 0, 0)');
+              fogGrad.addColorStop(0.5, 'rgba(50, 150, 50, 0.5)');
+              fogGrad.addColorStop(1, 'rgba(0, 100, 0, 0)');
+              ctx.fillStyle = fogGrad;
+              ctx.fillRect(0, fogY - 50, width, 100);
+              ctx.restore();
+            }
+            
+            // Weak sun behind fog
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = '#FFDEAD';
+            ctx.beginPath();
+            ctx.arc(width * 0.7, skyHeight * 0.3, 60, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Chemical rain
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.2)';
+            ctx.lineWidth = 1;
+            for (let r = 0; r < 20; r++) {
+              const rainX = (r * 50 + timestamp / 100) % width;
+              const rainY = (r * 30 + timestamp / 80) % skyHeight;
+              ctx.beginPath();
+              ctx.moveTo(rainX, rainY);
+              ctx.lineTo(rainX - 5, rainY + 20);
+              ctx.stroke();
+            }
+            break;
+            
+          case 3: // Early Recovery - clearing skies
+            // Breaking clouds
+            for (let c = 0; c < 3; c++) {
+              const cloudX = (c * 400 + timestamp / 2000) % (width + 200) - 100;
+              const cloudY = skyHeight * (0.2 + c * 0.2);
+              
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              ctx.fillStyle = 'rgba(150, 150, 150, 0.5)';
+              // Cloud with gaps showing blue sky
+              ctx.beginPath();
+              ctx.arc(cloudX, cloudY, 60, 0, Math.PI * 2);
+              ctx.arc(cloudX - 40, cloudY + 10, 40, 0, Math.PI * 2);
+              ctx.arc(cloudX + 40, cloudY + 10, 40, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Partially visible sun
+            ctx.save();
+            const partialSunX = width * 0.6;
+            const partialSunY = skyHeight * 0.3;
+            const partialSunGrad = ctx.createRadialGradient(partialSunX, partialSunY, 0, partialSunX, partialSunY, 50);
+            partialSunGrad.addColorStop(0, '#FFE4B5');
+            partialSunGrad.addColorStop(0.7, '#FFD700');
+            partialSunGrad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = partialSunGrad;
+            ctx.beginPath();
+            ctx.arc(partialSunX, partialSunY, 50, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // First birds returning
+            for (let b = 0; b < 3; b++) {
+              const birdX = (b * 500 + timestamp / 150) % (width + 50) - 25;
+              const birdY = skyHeight * 0.4 + Math.sin(timestamp / 1000 + b) * 20;
+              
+              ctx.save();
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(birdX - 10, birdY);
+              ctx.lineTo(birdX, birdY - 5);
+              ctx.lineTo(birdX + 10, birdY);
+              ctx.stroke();
+              ctx.restore();
+            }
+            break;
+            
+          case 4: // Nature Returns - visible recovery
+            // Clear patches of blue sky
+            ctx.save();
+            ctx.fillStyle = 'rgba(135, 206, 235, 0.3)';
+            ctx.fillRect(0, 0, width, skyHeight);
+            ctx.restore();
+            
+            // Healthy sun
+            ctx.save();
+            const healthySunX = width * 0.8;
+            const healthySunY = skyHeight * 0.3;
+            const healthySunGrad = ctx.createRadialGradient(healthySunX, healthySunY, 0, healthySunX, healthySunY, 60);
+            healthySunGrad.addColorStop(0, '#FFFFE0');
+            healthySunGrad.addColorStop(0.6, '#FFD700');
+            healthySunGrad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = healthySunGrad;
+            ctx.beginPath();
+            ctx.arc(healthySunX, healthySunY, 60, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Sun rays
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.2)';
+            ctx.lineWidth = 2;
+            for (let r = 0; r < 8; r++) {
+              const angle = (r / 8) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(healthySunX, healthySunY);
+              ctx.lineTo(
+                healthySunX + Math.cos(angle) * 100,
+                healthySunY + Math.sin(angle) * 100
+              );
+              ctx.stroke();
+            }
+            ctx.restore();
+            
+            // Flying birds in formation
+            const formationX = (timestamp / 200) % (width + 200) - 100;
+            for (let b = 0; b < 5; b++) {
+              const birdX = formationX + b * 30 - 60;
+              const birdY = skyHeight * 0.3 + (b % 2) * 10;
+              
+              ctx.save();
+              ctx.strokeStyle = '#333333';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(birdX - 15, birdY);
+              ctx.lineTo(birdX, birdY - 8);
+              ctx.lineTo(birdX + 15, birdY);
+              ctx.stroke();
+              ctx.restore();
+            }
+            
+            // Small white clouds
+            for (let c = 0; c < 2; c++) {
+              const cloudX = (c * 600 + timestamp / 3000) % (width + 100) - 50;
+              const cloudY = skyHeight * 0.15;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.7;
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath();
+              ctx.arc(cloudX, cloudY, 30, 0, Math.PI * 2);
+              ctx.arc(cloudX - 20, cloudY + 5, 25, 0, Math.PI * 2);
+              ctx.arc(cloudX + 20, cloudY + 5, 25, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+            
+          case 5: // New Hope - thriving ecosystem
+            // Beautiful blue sky gradient
+            ctx.save();
+            const hopeGrad = ctx.createLinearGradient(0, 0, 0, skyHeight);
+            hopeGrad.addColorStop(0, 'rgba(135, 206, 250, 0.3)');
+            hopeGrad.addColorStop(1, 'rgba(135, 206, 235, 0.1)');
+            ctx.fillStyle = hopeGrad;
+            ctx.fillRect(0, 0, width, skyHeight);
+            ctx.restore();
+            
+            // Bright healthy sun
+            ctx.save();
+            const brightSunX = width * 0.85;
+            const brightSunY = skyHeight * 0.25;
+            const brightGrad = ctx.createRadialGradient(brightSunX, brightSunY, 0, brightSunX, brightSunY, 70);
+            brightGrad.addColorStop(0, '#FFFFFF');
+            brightGrad.addColorStop(0.3, '#FFFFE0');
+            brightGrad.addColorStop(0.7, '#FFD700');
+            brightGrad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = brightGrad;
+            ctx.beginPath();
+            ctx.arc(brightSunX, brightSunY, 70, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Abundant bird life
+            for (let f = 0; f < 3; f++) {
+              const flockX = (f * 400 + timestamp / 180) % (width + 200) - 100;
+              const flockY = skyHeight * (0.2 + f * 0.15);
+              
+              // Bird flock
+              for (let b = 0; b < 7; b++) {
+                const birdX = flockX + (b - 3) * 25 + Math.sin(timestamp / 500 + b) * 10;
+                const birdY = flockY + Math.cos(timestamp / 600 + b) * 15;
+                
+                ctx.save();
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(birdX - 12, birdY);
+                ctx.lineTo(birdX, birdY - 6);
+                ctx.lineTo(birdX + 12, birdY);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+            
+            // Beautiful cumulus clouds
+            for (let c = 0; c < 3; c++) {
+              const cloudX = (c * 500 + timestamp / 4000) % (width + 150) - 75;
+              const cloudY = skyHeight * 0.1;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.8;
+              ctx.fillStyle = '#FFFFFF';
+              // Fluffy cloud shape
+              ctx.beginPath();
+              ctx.arc(cloudX, cloudY, 35, 0, Math.PI * 2);
+              ctx.arc(cloudX - 25, cloudY + 10, 30, 0, Math.PI * 2);
+              ctx.arc(cloudX + 25, cloudY + 10, 30, 0, Math.PI * 2);
+              ctx.arc(cloudX - 15, cloudY - 5, 25, 0, Math.PI * 2);
+              ctx.arc(cloudX + 15, cloudY - 5, 25, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Rainbow after recovery
+            if (Math.sin(timestamp / 3000) > 0.5) {
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              const rainbowX = width * 0.3;
+              const rainbowY = skyHeight * 0.6;
+              const rainbowRadius = 150;
+              
+              const colors = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#9400D3'];
+              colors.forEach((color, i) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.arc(rainbowX, rainbowY, rainbowRadius - i * 10, Math.PI, 0, true);
+                ctx.stroke();
+              });
+              ctx.restore();
+            }
+            break;
         }
       }
       
-      // Ruined structures
-      for (let i = 0; i < 8; i++) { 
-        const ruinX = (i * 101 + timestamp / 800) % (width + 90) - 45; 
-        const ruinH = ((i * 47) % 25 + 10) / 100 * height; 
-        const ruinW = ((i * 59) % 50 + 20); 
-        const ruinBaseY = height - height * 0.2;
-        
-        // Ruin shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-        ctx.beginPath(); 
-        ctx.moveTo(ruinX + 5, ruinBaseY); 
-        ctx.lineTo(ruinX + ruinW/3 + 5, ruinBaseY - ruinH * ((((i*13)%5)/10) + 0.5)); 
-        ctx.lineTo(ruinX + (2*ruinW)/3 + 5, ruinBaseY - ruinH * ((((i*23)%4)/10) + 0.2)); 
-        ctx.lineTo(ruinX + ruinW + 5, ruinBaseY); 
-        ctx.closePath(); 
-        ctx.fill();
-        
-        // Ruin structure
-        const ruinGrad = ctx.createLinearGradient(ruinX, ruinBaseY - ruinH, ruinX, ruinBaseY);
-        ruinGrad.addColorStop(0, 'rgba(60, 40, 20, 0.7)');
-        ruinGrad.addColorStop(1, 'rgba(40, 30, 20, 0.8)');
-        ctx.fillStyle = ruinGrad;
-        ctx.beginPath(); 
-        ctx.moveTo(ruinX, ruinBaseY); 
-        ctx.lineTo(ruinX + ruinW/3, ruinBaseY - ruinH * ((((i*13)%5)/10) + 0.5)); 
-        ctx.lineTo(ruinX + (2*ruinW)/3, ruinBaseY - ruinH * ((((i*23)%4)/10) + 0.2)); 
-        ctx.lineTo(ruinX + ruinW, ruinBaseY); 
-        ctx.closePath(); 
-        ctx.fill(); 
-        
-        // Broken windows/holes
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        for (let h = 0; h < 3; h++) {
-          const holeX = ruinX + 10 + h * 15;
-          const holeY = ruinBaseY - ruinH * 0.5 + h * 10;
-          ctx.beginPath();
-          ctx.arc(holeX, holeY, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } 
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
-          
-          if (gapHeight > 20) {
-            // Rusted car wrecks - reduced quantity
-            for (let w = 0; w < 2; w++) {
-              const wreckX = (w * 600 + i * 300) % width;
-              const wreckY = gapStart + gapHeight * 0.6;
-              const wreckW = 70;
-              const wreckH = gapHeight * 0.35;
-              
-              ctx.save();
-              // Wreck body
-              const wreckGrad = ctx.createLinearGradient(wreckX, wreckY, wreckX, wreckY + wreckH);
-              wreckGrad.addColorStop(0, 'rgba(110, 65, 20, 0.7)');
-              wreckGrad.addColorStop(0.5, 'rgba(80, 50, 25, 0.7)');
-              wreckGrad.addColorStop(1, 'rgba(60, 40, 25, 0.7)');
-              ctx.fillStyle = wreckGrad;
-              ctx.fillRect(wreckX, wreckY, wreckW, wreckH);
-              
-              // Damage holes
-              ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-              for (let h = 0; h < 5; h++) {
-                const holeX = wreckX + Math.random() * wreckW;
-                const holeY = wreckY + Math.random() * wreckH;
-                const holeR = Math.random() * 5 + 3;
-                ctx.beginPath();
-                ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2);
-                ctx.fill();
-              }
-              
-              // Rust patches
-              ctx.fillStyle = 'rgba(140, 70, 0, 0.4)';
-              for (let r = 0; r < 8; r++) {
-                const rustX = wreckX + Math.random() * wreckW;
-                const rustY = wreckY + Math.random() * wreckH;
-                ctx.beginPath();
-                ctx.arc(rustX, rustY, Math.random() * 8 + 2, 0, Math.PI * 2);
-                ctx.fill();
-              }
-              
-              // Broken glass
-              ctx.strokeStyle = 'rgba(130, 160, 170, 0.3)';
-              ctx.lineWidth = 1;
-              const glassX = wreckX + wreckW * 0.3;
-              const glassY = wreckY + wreckH * 0.2;
-              for (let g = 0; g < 5; g++) {
-                ctx.beginPath();
-                ctx.moveTo(glassX, glassY);
-                ctx.lineTo(glassX + Math.random() * 20 - 10, glassY + Math.random() * 15);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
+      // BOTTOM AREA (below player)
+      if (bottomAreaY < height) {
+        // Level-specific ground elements showing recovery progression
+        switch (levelInZone) {
+          case 1: // Nuclear Winter - barren wasteland
+            // Cracked earth
+            const crackedGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            crackedGrad.addColorStop(0, '#3a2a1a');
+            crackedGrad.addColorStop(0.5, '#4a3020');
+            crackedGrad.addColorStop(1, '#3a2515');
+            ctx.fillStyle = crackedGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
             
-            // Makeshift barricades - reduced
-            for (let b = 0; b < 2; b++) {
-              const barrierX = (b * 700 + i * 350) % width;
-              const barrierY = gapStart + gapHeight * 0.4;
-              
-              ctx.save();
-              // Scrap metal pieces
-              for (let s = 0; s < 4; s++) {
-                const scrapX = barrierX + s * 15;
-                const scrapY = barrierY + Math.random() * 20;
-                const scrapW = 10 + Math.random() * 10;
-                const scrapH = 20 + Math.random() * 10;
-                
-                ctx.fillStyle = ['rgba(90, 90, 90, 0.6)', 'rgba(95, 100, 110, 0.6)', 'rgba(100, 105, 115, 0.6)'][Math.floor(Math.random() * 3)];
-                ctx.fillRect(scrapX, scrapY, scrapW, scrapH);
-                
-                // Barbed wire
-                if (s % 2 === 0) {
-                  ctx.strokeStyle = 'rgba(60, 60, 60, 0.6)';
-                  ctx.lineWidth = 1;
-                  ctx.beginPath();
-                  ctx.moveTo(scrapX, scrapY);
-                  for (let w = 0; w < 5; w++) {
-                    ctx.lineTo(scrapX + w * 3, scrapY - 5 + (w % 2) * 10);
-                  }
-                  ctx.stroke();
-                }
-              }
-              ctx.restore();
-            }
-            
-            // Radiation signs
-            for (let r = 0; r < 2; r++) {
-              const signX = (r * 600 + i * 300) % width;
-              const signY = gapStart + gapHeight * 0.3;
-              const signSize = 35;
-              
-              ctx.save();
-              // Sign post (tilted)
-              ctx.fillStyle = 'rgba(70, 70, 70, 0.7)';
-              ctx.save();
-              ctx.translate(signX + signSize/2, signY + signSize);
-              ctx.rotate(Math.PI / 12);
-              ctx.fillRect(-2, 0, 4, gapHeight * 0.5);
-              ctx.restore();
-              
-              // Radiation symbol background
-              ctx.fillStyle = 'rgba(160, 160, 0, 0.6)';
-              ctx.fillRect(signX, signY, signSize, signSize);
-              
-              // Radiation symbol
-              ctx.fillStyle = '#000000';
-              ctx.save();
-              ctx.translate(signX + signSize/2, signY + signSize/2);
-              for (let i = 0; i < 3; i++) {
-                ctx.rotate(Math.PI * 2 / 3);
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.arc(0, 0, signSize * 0.4, -Math.PI/6, Math.PI/6);
-                ctx.closePath();
-                ctx.fill();
-              }
+            // Cracks in ground
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.lineWidth = 2;
+            for (let c = 0; c < 8; c++) {
+              const crackX = (c * 150) % width;
+              const crackY = bottomAreaY + 20;
               ctx.beginPath();
-              ctx.arc(0, 0, signSize * 0.1, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-              ctx.restore();
-            }
-            
-            // Mutated plants - reduced and static
-            for (let p = 0; p < 3; p++) {
-              const plantX = (p * 500 + i * 250) % width;
-              const plantY = gapStart + gapHeight * 0.8;
-              
-              ctx.save();
-              // Twisted stem
-              ctx.strokeStyle = 'rgba(30, 100, 30, 0.6)';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.moveTo(plantX, plantY);
-              for (let s = 0; s < 5; s++) {
-                const sY = plantY - s * 8;
-                const sX = plantX + Math.sin(s) * 10;
-                ctx.lineTo(sX, sY);
+              ctx.moveTo(crackX, crackY);
+              for (let p = 0; p < 4; p++) {
+                ctx.lineTo(
+                  crackX + (Math.random() - 0.5) * 100,
+                  crackY + p * 30 + Math.random() * 20
+                );
               }
               ctx.stroke();
-              
-              // Wilted leaves
-              ctx.fillStyle = 'rgba(30, 100, 30, 0.3)';
-              for (let l = 0; l < 3; l++) {
-                const leafX = plantX + (l - 1) * 15;
-                const leafY = plantY - 20 - l * 10;
-                ctx.beginPath();
-                ctx.ellipse(leafX, leafY, 8 + Math.random() * 5, 5 + Math.random() * 3, Math.random() * Math.PI, 0, Math.PI * 2);
-                ctx.fill();
-                
-                // Dead spots instead of glowing
-                ctx.fillStyle = 'rgba(100, 50, 15, 0.3)';
-                ctx.beginPath();
-                ctx.arc(leafX + Math.random() * 6 - 3, leafY, 2, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = 'rgba(30, 100, 30, 0.3)';
-              }
-              ctx.restore();
             }
             
             // Debris piles
             for (let d = 0; d < 3; d++) {
-              const debrisX = (d * 400 + i * 200) % width;
-              const debrisY = gapStart + gapHeight * 0.7;
+              const debrisX = width * (0.2 + d * 0.3);
+              const debrisY = height - 60;
               
               ctx.save();
-              // Debris pile base
-              ctx.fillStyle = '#4B3621';
+              ctx.fillStyle = '#2a1a0a';
               ctx.beginPath();
-              ctx.moveTo(debrisX - 30, debrisY);
-              ctx.lineTo(debrisX - 20, debrisY - 15);
-              ctx.lineTo(debrisX - 10, debrisY - 20);
-              ctx.lineTo(debrisX + 5, debrisY - 25);
-              ctx.lineTo(debrisX + 15, debrisY - 18);
-              ctx.lineTo(debrisX + 25, debrisY - 10);
-              ctx.lineTo(debrisX + 30, debrisY);
+              ctx.moveTo(debrisX - 40, debrisY);
+              ctx.lineTo(debrisX - 20, debrisY - 30);
+              ctx.lineTo(debrisX + 10, debrisY - 25);
+              ctx.lineTo(debrisX + 30, debrisY - 15);
+              ctx.lineTo(debrisX + 40, debrisY);
               ctx.closePath();
               ctx.fill();
               
               // Debris pieces
-              const debrisColors = ['#696969', '#8B7355', '#554433', '#666666'];
-              for (let p = 0; p < 8; p++) {
-                ctx.fillStyle = debrisColors[p % debrisColors.length];
-                const px = debrisX + (Math.random() - 0.5) * 50;
-                const py = debrisY - Math.random() * 20;
-                const size = 5 + Math.random() * 10;
-                
-                if (p % 3 === 0) {
-                  // Rectangular debris
-                  ctx.fillRect(px - size/2, py - size/2, size, size * 0.6);
-                } else if (p % 3 === 1) {
-                  // Triangular debris
-                  ctx.beginPath();
-                  ctx.moveTo(px, py - size/2);
-                  ctx.lineTo(px - size/2, py + size/2);
-                  ctx.lineTo(px + size/2, py + size/2);
-                  ctx.closePath();
-                  ctx.fill();
-                } else {
-                  // Circular debris
-                  ctx.beginPath();
-                  ctx.arc(px, py, size/2, 0, Math.PI * 2);
-                  ctx.fill();
-                }
+              ctx.fillStyle = '#1a0a0a';
+              for (let p = 0; p < 5; p++) {
+                ctx.fillRect(
+                  debrisX - 30 + Math.random() * 60,
+                  debrisY - 20 + Math.random() * 20,
+                  10 + Math.random() * 10,
+                  5 + Math.random() * 10
+                );
+              }
+              ctx.restore();
+            }
+            break;
+            
+          case 2: // Toxic Dawn - contaminated ground
+            // Toxic ground
+            const toxicGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            toxicGrad.addColorStop(0, '#2a3a2a');
+            toxicGrad.addColorStop(0.5, '#3a4a3a');
+            toxicGrad.addColorStop(1, '#2a3a2a');
+            ctx.fillStyle = toxicGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Toxic puddles
+            for (let p = 0; p < 4; p++) {
+              const puddleX = width * (0.15 + p * 0.2);
+              const puddleY = height - 40;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.6;
+              const puddleGrad = ctx.createRadialGradient(puddleX, puddleY, 0, puddleX, puddleY, 30);
+              puddleGrad.addColorStop(0, 'rgba(0, 255, 0, 0.4)');
+              puddleGrad.addColorStop(0.5, 'rgba(50, 200, 50, 0.2)');
+              puddleGrad.addColorStop(1, 'rgba(0, 150, 0, 0)');
+              ctx.fillStyle = puddleGrad;
+              ctx.beginPath();
+              ctx.ellipse(puddleX, puddleY, 40, 20, 0, 0, Math.PI * 2);
+              ctx.fill();
+              
+              // Bubbles
+              ctx.fillStyle = 'rgba(0, 255, 0, 0.3)';
+              for (let b = 0; b < 3; b++) {
+                const bubbleX = puddleX + (Math.random() - 0.5) * 30;
+                const bubbleY = puddleY + (Math.random() - 0.5) * 10;
+                ctx.beginPath();
+                ctx.arc(bubbleX, bubbleY, 2 + Math.random() * 3, 0, Math.PI * 2);
+                ctx.fill();
               }
               ctx.restore();
             }
             
-            // Industrial warning lights and signals
-            for (let t = 0; t < 3; t++) {
-              const lightX = (t * 400 + i * 200) % width;
-              const lightY = gapStart + gapHeight * 0.15;
+            // Warning signs
+            for (let s = 0; s < 2; s++) {
+              const signX = width * (0.3 + s * 0.4);
+              const signY = height - 80;
               
               ctx.save();
-              // Industrial metal pole with rust
-              const poleGrad = ctx.createLinearGradient(lightX - 6, lightY, lightX + 6, lightY);
-              poleGrad.addColorStop(0, '#3a3a3a');
-              poleGrad.addColorStop(0.3, '#5a5a5a');
-              poleGrad.addColorStop(0.5, '#4a4a4a');
-              poleGrad.addColorStop(0.7, '#3a3a3a');
-              poleGrad.addColorStop(1, '#2a2a2a');
-              ctx.fillStyle = poleGrad;
-              ctx.fillRect(lightX - 6, lightY, 12, gapHeight * 0.8);
+              ctx.fillStyle = '#FFFF00';
+              ctx.beginPath();
+              ctx.moveTo(signX, signY);
+              ctx.lineTo(signX - 20, signY + 30);
+              ctx.lineTo(signX + 20, signY + 30);
+              ctx.closePath();
+              ctx.fill();
               
-              // Rust streaks
-              ctx.fillStyle = 'rgba(139, 69, 19, 0.4)';
-              for (let r = 0; r < 3; r++) {
-                const rustY = lightY + Math.random() * gapHeight * 0.6;
-                ctx.fillRect(lightX - 3 + Math.random() * 6, rustY, 2, gapHeight * 0.2);
+              ctx.fillStyle = '#000000';
+              ctx.font = 'bold 20px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText('!', signX, signY + 25);
+              ctx.restore();
+            }
+            break;
+            
+          case 3: // Early Recovery - first signs of life
+            // Recovering soil
+            const soilGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            soilGrad.addColorStop(0, '#3a3020');
+            soilGrad.addColorStop(0.5, '#4a3a2a');
+            soilGrad.addColorStop(1, '#3a2a1a');
+            ctx.fillStyle = soilGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Small grass patches
+            for (let g = 0; g < 6; g++) {
+              const grassX = width * (0.1 + g * 0.15);
+              const grassY = height - 30;
+              
+              ctx.save();
+              ctx.strokeStyle = 'rgba(50, 150, 50, 0.6)';
+              ctx.lineWidth = 2;
+              for (let b = 0; b < 5; b++) {
+                ctx.beginPath();
+                ctx.moveTo(grassX + b * 3, grassY);
+                ctx.lineTo(grassX + b * 3 - 1, grassY - 10 - Math.random() * 5);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            
+            // Small rocks
+            ctx.fillStyle = '#4a4a4a';
+            for (let r = 0; r < 8; r++) {
+              const rockX = Math.random() * width;
+              const rockY = bottomAreaY + Math.random() * (height - bottomAreaY);
+              ctx.beginPath();
+              ctx.arc(rockX, rockY, 3 + Math.random() * 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            break;
+            
+          case 4: // Nature Returns - flourishing vegetation
+            // Fertile ground
+            const fertileGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            fertileGrad.addColorStop(0, '#2d4a2d');
+            fertileGrad.addColorStop(0.5, '#3d5a3d');
+            fertileGrad.addColorStop(1, '#2d4a2d');
+            ctx.fillStyle = fertileGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Lush grass
+            ctx.fillStyle = 'rgba(34, 139, 34, 0.7)';
+            ctx.fillRect(0, bottomAreaY, width, 20);
+            
+            // Flowers
+            for (let f = 0; f < 10; f++) {
+              const flowerX = width * (0.05 + f * 0.09);
+              const flowerY = height - 40;
+              
+              // Stem
+              ctx.strokeStyle = '#228B22';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(flowerX, flowerY);
+              ctx.lineTo(flowerX, flowerY - 20);
+              ctx.stroke();
+              
+              // Petals
+              const petalColors = ['#FF69B4', '#FFD700', '#FF6347', '#DDA0DD'];
+              ctx.fillStyle = petalColors[f % petalColors.length];
+              for (let p = 0; p < 5; p++) {
+                const angle = (p / 5) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(
+                  flowerX + Math.cos(angle) * 8,
+                  flowerY - 20 + Math.sin(angle) * 8,
+                  5,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fill();
               }
               
-              // Industrial light housing with warning stripes
-              ctx.fillStyle = '#1a1a1a';
-              ctx.fillRect(lightX - 12, lightY - 7, 24, 35);
-              
-              // Warning stripes
+              // Center
               ctx.fillStyle = '#FFD700';
-              ctx.fillRect(lightX - 25, lightY - 15, 50, 5);
-              ctx.fillRect(lightX - 25, lightY + 55, 50, 5);
-              
-              // Diagonal warning stripes
-              ctx.save();
-              ctx.strokeStyle = '#FFD700';
-              ctx.lineWidth = 3;
-              ctx.setLineDash([5, 5]);
               ctx.beginPath();
-              ctx.moveTo(lightX - 25, lightY - 10);
-              ctx.lineTo(lightX - 25, lightY + 60);
-              ctx.moveTo(lightX + 25, lightY - 10);
-              ctx.lineTo(lightX + 25, lightY + 60);
-              ctx.stroke();
-              ctx.setLineDash([]);
-              ctx.restore();
-              
-              // Metal frame
-              ctx.strokeStyle = '#4a4a4a';
-              ctx.lineWidth = 3;
-              ctx.strokeRect(lightX - 25, lightY - 15, 50, 75);
-              
-              // Industrial lights with warning colors
-              const lightState = Math.floor(timestamp / 3000 + t) % 3;
-              
-              // Red warning light (top)
-              ctx.save();
-              if (lightState === 0) {
-                ctx.shadowColor = '#FF0000';
-                ctx.shadowBlur = 25;
-                ctx.fillStyle = '#FF0000';
-                // Smooth pulsing instead of strobe
-                ctx.globalAlpha = 0.7 + Math.sin(timestamp / 500) * 0.2;
-              } else {
-                ctx.fillStyle = '#440000';
-              }
-              ctx.beginPath();
-              ctx.arc(lightX, lightY + 3, 6, 0, Math.PI * 2);
+              ctx.arc(flowerX, flowerY - 20, 3, 0, Math.PI * 2);
               ctx.fill();
-              // Metal rim
-              ctx.strokeStyle = '#2a2a2a';
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              ctx.restore();
+            }
+            
+            // Bushes
+            for (let b = 0; b < 3; b++) {
+              const bushX = width * (0.2 + b * 0.3);
+              const bushY = height - 50;
               
-              // Amber warning light (middle)
               ctx.save();
-              if (lightState === 1) {
-                ctx.shadowColor = '#FFA500';
-                ctx.shadowBlur = 25;
-                ctx.fillStyle = '#FFA500';
-                // Smooth pulsing instead of strobe
-                ctx.globalAlpha = 0.7 + Math.sin(timestamp / 500) * 0.2;
-              } else {
-                ctx.fillStyle = '#553300';
-              }
+              ctx.fillStyle = 'rgba(34, 139, 34, 0.8)';
               ctx.beginPath();
-              ctx.arc(lightX, lightY + 14, 6, 0, Math.PI * 2);
+              ctx.arc(bushX, bushY, 25, 0, Math.PI * 2);
+              ctx.arc(bushX - 15, bushY + 5, 20, 0, Math.PI * 2);
+              ctx.arc(bushX + 15, bushY + 5, 20, 0, Math.PI * 2);
               ctx.fill();
-              ctx.strokeStyle = '#2a2a2a';
-              ctx.lineWidth = 2;
-              ctx.stroke();
               ctx.restore();
+            }
+            break;
+            
+          case 5: // New Hope - thriving ecosystem
+            // Rich earth
+            const richGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+            richGrad.addColorStop(0, '#1a3a1a');
+            richGrad.addColorStop(0.5, '#2a4a2a');
+            richGrad.addColorStop(1, '#1a3a1a');
+            ctx.fillStyle = richGrad;
+            ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
+            
+            // Thick grass layer
+            const grassGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 30);
+            grassGrad.addColorStop(0, '#228B22');
+            grassGrad.addColorStop(1, '#006400');
+            ctx.fillStyle = grassGrad;
+            ctx.fillRect(0, bottomAreaY, width, 30);
+            
+            // Trees
+            for (let t = 0; t < 4; t++) {
+              const treeX = width * (0.15 + t * 0.2);
+              const treeY = height - 100;
               
-              // Green go light (bottom)
+              // Trunk
+              ctx.fillStyle = '#8B4513';
+              ctx.fillRect(treeX - 10, treeY, 20, 80);
+              
+              // Foliage
               ctx.save();
-              if (lightState === 2) {
-                ctx.shadowColor = '#00FF00';
-                ctx.shadowBlur = 25;
-                ctx.fillStyle = '#00FF00';
-              } else {
-                ctx.fillStyle = '#003300';
-              }
+              ctx.fillStyle = '#228B22';
               ctx.beginPath();
-              ctx.arc(lightX, lightY + 25, 6, 0, Math.PI * 2);
+              ctx.moveTo(treeX, treeY - 40);
+              ctx.lineTo(treeX - 40, treeY);
+              ctx.lineTo(treeX + 40, treeY);
+              ctx.closePath();
               ctx.fill();
-              ctx.strokeStyle = '#2a2a2a';
-              ctx.lineWidth = 2;
-              ctx.stroke();
-              ctx.restore();
               
+              ctx.beginPath();
+              ctx.moveTo(treeX, treeY - 60);
+              ctx.lineTo(treeX - 30, treeY - 20);
+              ctx.lineTo(treeX + 30, treeY - 20);
+              ctx.closePath();
+              ctx.fill();
+              
+              ctx.beginPath();
+              ctx.moveTo(treeX, treeY - 80);
+              ctx.lineTo(treeX - 20, treeY - 40);
+              ctx.lineTo(treeX + 20, treeY - 40);
+              ctx.closePath();
+              ctx.fill();
               ctx.restore();
             }
             
-            // Rusted barrels
-            for (let b = 0; b < 3; b++) {
-              const barrelX = (b * 450 + i * 225) % width;
-              const barrelY = gapStart + gapHeight * 0.6;
-              const barrelR = 15;
-              const barrelH = 25;
-              
-              ctx.save();
-              // Barrel body
-              const barrelGrad = ctx.createLinearGradient(barrelX - barrelR, barrelY, barrelX + barrelR, barrelY);
-              barrelGrad.addColorStop(0, '#8B4513');
-              barrelGrad.addColorStop(0.5, '#A0522D');
-              barrelGrad.addColorStop(1, '#8B4513');
-              ctx.fillStyle = barrelGrad;
-              
-              // Barrel cylinder
-              ctx.fillRect(barrelX - barrelR, barrelY, barrelR * 2, barrelH);
-              
-              // Top rim
-              ctx.fillStyle = '#654321';
+            // Wildlife signs (tracks)
+            ctx.fillStyle = 'rgba(101, 67, 33, 0.5)';
+            for (let tr = 0; tr < 6; tr++) {
+              const trackX = Math.random() * width;
+              const trackY = bottomAreaY + 10 + Math.random() * 20;
               ctx.beginPath();
-              ctx.ellipse(barrelX, barrelY, barrelR, barrelR * 0.3, 0, 0, Math.PI * 2);
+              ctx.arc(trackX, trackY, 3, 0, Math.PI * 2);
               ctx.fill();
-              
-              // Bottom rim
-              ctx.beginPath();
-              ctx.ellipse(barrelX, barrelY + barrelH, barrelR, barrelR * 0.3, 0, 0, Math.PI * 2);
-              ctx.fill();
-              
-              // Rust and damage
-              ctx.fillStyle = 'rgba(205, 92, 0, 0.6)';
-              for (let r = 0; r < 6; r++) {
-                const rustX = barrelX + (Math.random() - 0.5) * barrelR * 2;
-                const rustY = barrelY + Math.random() * barrelH;
-                ctx.beginPath();
-                ctx.arc(rustX, rustY, Math.random() * 5 + 2, 0, Math.PI * 2);
-                ctx.fill();
-              }
-              
-              // Hazard symbol
-              if (b % 2 === 0) {
-                ctx.fillStyle = 'rgba(255, 255, 0, 0.6)';
-                ctx.save();
-                ctx.translate(barrelX, barrelY + barrelH/2);
-                for (let i = 0; i < 3; i++) {
-                  ctx.rotate(Math.PI * 2 / 3);
-                  ctx.beginPath();
-                  ctx.moveTo(0, 0);
-                  ctx.arc(0, 0, 8, -Math.PI/6, Math.PI/6);
-                  ctx.closePath();
-                  ctx.fill();
-                }
-                ctx.fillStyle = '#000000';
-                ctx.beginPath();
-                ctx.arc(0, 0, 2, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-              }
-              ctx.restore();
             }
-          }
+            break;
         }
       }
       
-      // Subtle dust haze on horizon instead of radioactive glow
-      ctx.save();
-      ctx.globalAlpha = 0.15;
-      const hazeGrad = ctx.createLinearGradient(0, height * 0.5, 0, height * 0.7);
-      hazeGrad.addColorStop(0, 'rgba(139, 90, 43, 0)');
-      hazeGrad.addColorStop(0.5, 'rgba(160, 82, 45, 0.3)');
-      hazeGrad.addColorStop(1, 'rgba(139, 90, 43, 0)');
-      ctx.fillStyle = hazeGrad;
-      ctx.fillRect(0, height * 0.5, width, height * 0.2);
-      ctx.restore();
+      // MIDDLE AREA (between roads)
+      if (skyHeight > 0 && bottomAreaY > skyHeight) {
+        // Level-specific middle area elements
+        switch (levelInZone) {
+          case 1: // Nuclear Winter - ruins and devastation
+            // Destroyed buildings
+            for (let r = 0; r < 4; r++) {
+              const ruinX = width * (0.1 + r * 0.25);
+              const ruinY = skyHeight + (bottomAreaY - skyHeight) * 0.3;
+              const ruinH = (bottomAreaY - skyHeight) * 0.6;
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(40, 30, 20, 0.7)';
+              ctx.beginPath();
+              ctx.moveTo(ruinX - 30, ruinY + ruinH);
+              ctx.lineTo(ruinX - 25, ruinY + Math.random() * ruinH);
+              ctx.lineTo(ruinX - 10, ruinY + Math.random() * ruinH * 0.8);
+              ctx.lineTo(ruinX + 5, ruinY + Math.random() * ruinH * 0.6);
+              ctx.lineTo(ruinX + 20, ruinY + Math.random() * ruinH * 0.9);
+              ctx.lineTo(ruinX + 30, ruinY + ruinH);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Holes
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+              for (let h = 0; h < 3; h++) {
+                ctx.beginPath();
+                ctx.arc(
+                  ruinX + (Math.random() - 0.5) * 40,
+                  ruinY + ruinH * 0.5 + (Math.random() - 0.5) * ruinH * 0.3,
+                  5 + Math.random() * 5,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+            break;
+            
+          case 2: // Toxic Dawn - abandoned vehicles
+            // Rusted cars
+            for (let c = 0; c < 3; c++) {
+              const carX = width * (0.15 + c * 0.3);
+              const carY = skyHeight + (bottomAreaY - skyHeight) * 0.6;
+              
+              ctx.save();
+              ctx.fillStyle = 'rgba(100, 50, 0, 0.7)';
+              ctx.fillRect(carX - 40, carY, 80, 30);
+              
+              // Rust patches
+              ctx.fillStyle = 'rgba(139, 69, 19, 0.5)';
+              for (let r = 0; r < 5; r++) {
+                ctx.beginPath();
+                ctx.arc(
+                  carX - 40 + Math.random() * 80,
+                  carY + Math.random() * 30,
+                  3 + Math.random() * 5,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fill();
+              }
+              
+              // Broken windows
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+              ctx.fillRect(carX - 30, carY + 5, 15, 15);
+              ctx.fillRect(carX + 15, carY + 5, 15, 15);
+              ctx.restore();
+            }
+            break;
+            
+          case 3: // Early Recovery - makeshift shelters
+            // Survivor camps
+            for (let s = 0; s < 2; s++) {
+              const campX = width * (0.25 + s * 0.5);
+              const campY = skyHeight + (bottomAreaY - skyHeight) * 0.5;
+              
+              // Tent
+              ctx.save();
+              ctx.fillStyle = 'rgba(139, 90, 43, 0.7)';
+              ctx.beginPath();
+              ctx.moveTo(campX, campY - 30);
+              ctx.lineTo(campX - 40, campY + 20);
+              ctx.lineTo(campX + 40, campY + 20);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Campfire
+              ctx.fillStyle = '#8B4513';
+              for (let l = 0; l < 3; l++) {
+                ctx.fillRect(
+                  campX - 15 + l * 15,
+                  campY + 25,
+                  5,
+                  15
+                );
+              }
+              
+              // Fire
+              ctx.fillStyle = '#FF4500';
+              ctx.globalAlpha = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(campX - 10, campY + 25);
+              ctx.lineTo(campX - 5, campY + 15);
+              ctx.lineTo(campX, campY + 10);
+              ctx.lineTo(campX + 5, campY + 15);
+              ctx.lineTo(campX + 10, campY + 25);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            break;
+            
+          case 4: // Nature Returns - wildlife
+            // Animals
+            for (let a = 0; a < 3; a++) {
+              const animalX = (a * 400 + timestamp / 200) % (width + 100) - 50;
+              const animalY = skyHeight + (bottomAreaY - skyHeight) * 0.7;
+              
+              // Simple deer silhouette
+              ctx.save();
+              ctx.fillStyle = 'rgba(101, 67, 33, 0.7)';
+              // Body
+              ctx.beginPath();
+              ctx.ellipse(animalX, animalY, 25, 15, 0, 0, Math.PI * 2);
+              ctx.fill();
+              // Head
+              ctx.beginPath();
+              ctx.arc(animalX + 20, animalY - 10, 8, 0, Math.PI * 2);
+              ctx.fill();
+              // Legs
+              ctx.strokeStyle = 'rgba(101, 67, 33, 0.7)';
+              ctx.lineWidth = 3;
+              for (let l = 0; l < 4; l++) {
+                ctx.beginPath();
+                ctx.moveTo(animalX - 15 + l * 10, animalY + 10);
+                ctx.lineTo(animalX - 15 + l * 10, animalY + 25);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            break;
+            
+          case 5: // New Hope - rebuilt structures
+            // New buildings
+            for (let b = 0; b < 3; b++) {
+              const buildingX = width * (0.2 + b * 0.3);
+              const buildingY = skyHeight + (bottomAreaY - skyHeight) * 0.2;
+              const buildingH = (bottomAreaY - skyHeight) * 0.7;
+              
+              // Building structure
+              ctx.fillStyle = '#4682B4';
+              ctx.fillRect(buildingX - 40, buildingY, 80, buildingH);
+              
+              // Windows
+              ctx.fillStyle = '#87CEEB';
+              for (let w = 0; w < 3; w++) {
+                for (let h = 0; h < 4; h++) {
+                  ctx.fillRect(
+                    buildingX - 30 + w * 25,
+                    buildingY + 10 + h * 20,
+                    15,
+                    15
+                  );
+                }
+              }
+              
+              // Solar panels on roof
+              ctx.fillStyle = '#191970';
+              ctx.fillRect(buildingX - 35, buildingY - 5, 70, 10);
+            }
+            
+            // Gardens
+            for (let g = 0; g < 2; g++) {
+              const gardenX = width * (0.35 + g * 0.3);
+              const gardenY = skyHeight + (bottomAreaY - skyHeight) * 0.8;
+              
+              ctx.save();
+              ctx.strokeStyle = '#8B4513';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(gardenX - 30, gardenY - 10, 60, 20);
+              
+              // Plants
+              ctx.fillStyle = '#228B22';
+              for (let p = 0; p < 5; p++) {
+                ctx.beginPath();
+                ctx.arc(gardenX - 20 + p * 10, gardenY, 5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+            break;
+        }
+      } 
+      
+      // ROAD RENDERING with recovery progression
+      if (roadsRef.current && roadsRef.current.length > 0) {
+        for (const road of roadsRef.current) {
+          // Base road gradient
+          const roadGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
+          
+          switch (levelInZone) {
+            case 1: // Nuclear Winter - destroyed roads
+              roadGrad.addColorStop(0, '#2a1a0a');
+              roadGrad.addColorStop(0.5, '#3a2515');
+              roadGrad.addColorStop(1, '#2a1a0a');
+              break;
+            case 2: // Toxic Dawn - contaminated roads
+              roadGrad.addColorStop(0, '#1a2a1a');
+              roadGrad.addColorStop(0.5, '#2a3a2a');
+              roadGrad.addColorStop(1, '#1a2a1a');
+              break;
+            case 3: // Early Recovery - clearing roads
+              roadGrad.addColorStop(0, '#2a2a2a');
+              roadGrad.addColorStop(0.5, '#3a3a3a');
+              roadGrad.addColorStop(1, '#2a2a2a');
+              break;
+            case 4: // Nature Returns - reclaimed roads
+              roadGrad.addColorStop(0, '#2a3a2a');
+              roadGrad.addColorStop(0.5, '#3a4a3a');
+              roadGrad.addColorStop(1, '#2a3a2a');
+              break;
+            case 5: // New Hope - restored roads
+              roadGrad.addColorStop(0, '#3a3a3a');
+              roadGrad.addColorStop(0.5, '#4a4a4a');
+              roadGrad.addColorStop(1, '#3a3a3a');
+              break;
+          }
+          
+          ctx.fillStyle = roadGrad;
+          ctx.fillRect(0, road.y, width, road.height);
+          
+          // Level-specific road details
+          switch (levelInZone) {
+            case 1: // Nuclear Winter - massive damage
+              // Huge cracks
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+              ctx.lineWidth = 3;
+              for (let c = 0; c < 5; c++) {
+                const crackX = (c * 200) % width;
+                ctx.beginPath();
+                ctx.moveTo(crackX, road.y);
+                for (let p = 0; p < 4; p++) {
+                  ctx.lineTo(
+                    crackX + (Math.random() - 0.5) * 50,
+                    road.y + (road.height / 4) * p + Math.random() * 20
+                  );
+                }
+                ctx.stroke();
+              }
+              // Debris on road
+              ctx.fillStyle = 'rgba(40, 30, 20, 0.6)';
+              for (let d = 0; d < 8; d++) {
+                ctx.fillRect(
+                  Math.random() * width,
+                  road.y + Math.random() * road.height,
+                  10 + Math.random() * 20,
+                  5 + Math.random() * 10
+                );
+              }
+              break;
+              
+            case 2: // Toxic Dawn - chemical damage
+              // Toxic stains
+              for (let s = 0; s < 3; s++) {
+                const stainX = (s * 300 + 150) % width;
+                ctx.save();
+                ctx.globalAlpha = 0.4;
+                ctx.fillStyle = 'rgba(0, 100, 0, 0.5)';
+                ctx.beginPath();
+                ctx.ellipse(stainX, road.y + road.height / 2, 50, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+              // Warning markings (faded)
+              ctx.strokeStyle = 'rgba(255, 255, 0, 0.2)';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([20, 20]);
+              ctx.beginPath();
+              ctx.moveTo(0, road.y + road.height / 2);
+              ctx.lineTo(width, road.y + road.height / 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              break;
+              
+            case 3: // Early Recovery - partial clearing
+              // Some remaining cracks
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+              ctx.lineWidth = 1;
+              for (let c = 0; c < 3; c++) {
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * width, road.y);
+                ctx.lineTo(Math.random() * width, road.y + road.height);
+                ctx.stroke();
+              }
+              // Patches of repair
+              ctx.fillStyle = 'rgba(60, 60, 60, 0.3)';
+              for (let p = 0; p < 4; p++) {
+                ctx.fillRect(
+                  p * 250,
+                  road.y + 5,
+                  100,
+                  road.height - 10
+                );
+              }
+              break;
+              
+            case 4: // Nature Returns - overgrowth
+              // Grass growing through cracks
+              ctx.save();
+              ctx.strokeStyle = 'rgba(34, 139, 34, 0.5)';
+              ctx.lineWidth = 2;
+              for (let g = 0; g < width; g += 30) {
+                if (Math.random() > 0.7) {
+                  ctx.beginPath();
+                  ctx.moveTo(g, road.y + road.height);
+                  ctx.lineTo(g - 2, road.y + road.height - 5);
+                  ctx.stroke();
+                }
+              }
+              ctx.restore();
+              // New road markings (partial)
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([30, 30]);
+              ctx.beginPath();
+              ctx.moveTo(0, road.y + road.height / 2);
+              ctx.lineTo(width, road.y + road.height / 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              break;
+              
+            case 5: // New Hope - restored infrastructure
+              // Clean road markings
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+              ctx.lineWidth = 3;
+              ctx.setLineDash([40, 20]);
+              ctx.beginPath();
+              ctx.moveTo(0, road.y + road.height / 2);
+              ctx.lineTo(width, road.y + road.height / 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              // Side lines
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(0, road.y + 5);
+              ctx.lineTo(width, road.y + 5);
+              ctx.moveTo(0, road.y + road.height - 5);
+              ctx.lineTo(width, road.y + road.height - 5);
+              ctx.stroke();
+              break;
+          }
+          
+          // Road edges with recovery-appropriate colors
+          const edgeColors = {
+            1: 'rgba(139, 69, 19, 0.7)', // Nuclear Winter - brown
+            2: 'rgba(0, 100, 0, 0.5)',   // Toxic Dawn - toxic green
+            3: 'rgba(128, 128, 128, 0.6)', // Early Recovery - gray
+            4: 'rgba(34, 139, 34, 0.6)',  // Nature Returns - green
+            5: 'rgba(255, 255, 255, 0.7)' // New Hope - white
+          };
+          
+          ctx.strokeStyle = edgeColors[levelInZone];
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, road.y);
+          ctx.lineTo(width, road.y);
+          ctx.moveTo(0, road.y + road.height);
+          ctx.lineTo(width, road.y + road.height);
+          ctx.stroke();
+        }
+      }
+      
+      // Particle system for atmospheric effects
+      if (!particlesRef.current.wastelandParticles) {
+        particlesRef.current.wastelandParticles = [];
+      }
+      
+      // Level-specific particle configurations
+      const particleConfigs = {
+        1: { // Ash and debris
+          max: 40,
+          colors: ['rgba(60, 60, 60, 0.6)', 'rgba(80, 80, 80, 0.4)', 'rgba(100, 100, 100, 0.3)'],
+          speed: 0.8,
+          fall: true
+        },
+        2: { // Toxic particles
+          max: 30,
+          colors: ['rgba(0, 255, 0, 0.3)', 'rgba(50, 200, 50, 0.2)', 'rgba(0, 150, 0, 0.4)'],
+          speed: 0.5,
+          fall: true
+        },
+        3: { // Dust settling
+          max: 25,
+          colors: ['rgba(150, 150, 150, 0.3)', 'rgba(180, 180, 180, 0.2)'],
+          speed: 0.3,
+          fall: true
+        },
+        4: { // Pollen and seeds
+          max: 35,
+          colors: ['rgba(255, 255, 224, 0.5)', 'rgba(255, 255, 200, 0.4)', 'rgba(255, 250, 205, 0.3)'],
+          speed: 0.4,
+          fall: false
+        },
+        5: { // Clean air particles (minimal)
+          max: 15,
+          colors: ['rgba(255, 255, 255, 0.2)', 'rgba(240, 248, 255, 0.3)'],
+          speed: 0.2,
+          fall: false
+        }
+      };
+      
+      const config = particleConfigs[levelInZone];
+      
+      // Add new particles
+      if (particlesRef.current.wastelandParticles.length < config.max) {
+        particlesRef.current.wastelandParticles.push({
+          x: Math.random() * width,
+          y: config.fall ? -10 : Math.random() * height,
+          vx: (Math.random() - 0.5) * config.speed,
+          vy: config.fall ? Math.random() * config.speed + 0.1 : (Math.random() - 0.5) * config.speed,
+          size: Math.random() * 4 + 1,
+          color: config.colors[Math.floor(Math.random() * config.colors.length)],
+          life: 1,
+          rotation: Math.random() * Math.PI * 2
+        });
+      }
+      
+      // Update and draw particles
+      particlesRef.current.wastelandParticles = particlesRef.current.wastelandParticles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.005;
+        
+        // Add drift for more natural movement
+        if (levelInZone <= 3) {
+          p.x += Math.sin(timestamp / 1000 + p.y) * 0.3;
+        }
+        
+        // Rotation for debris
+        if (levelInZone === 1) {
+          p.rotation += 0.02;
+        }
+        
+        if (p.life > 0 && p.x > -10 && p.x < width + 10 && p.y > -10 && p.y < height + 10) {
+          ctx.save();
+          ctx.globalAlpha = p.life * 0.8;
+          ctx.fillStyle = p.color;
+          
+          if (levelInZone === 1 && Math.random() > 0.7) {
+            // Draw as debris
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+            ctx.translate(-p.x, -p.y);
+          } else {
+            // Draw as particle
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(0.5, p.size), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          return true;
+        }
+        return false;
+      });
+      
       break; 
     }
     case 'volcano': {
