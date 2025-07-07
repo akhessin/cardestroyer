@@ -1,9 +1,26 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.2';
+export const APP_VERSION = '1.7.3';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.3',
+    date: '2025-07-07',
+    changes: [
+      '- Completely redesigned Enchanted Forest theme (levels 46-50) with magical immersion',
+      '- Enhanced sky area with twinkling stars, floating crystals, and realistic fireflies',
+      '- Added smoother aurora with color transitions and enhanced moon details',
+      '- Improved middle areas with mystical fog, animated vines, and magical portals',
+      '- Added glowing butterflies, enhanced mushroom varieties, and dynamic fairy circles',
+      '- Enhanced forest floor with waterfalls, diverse plants, and magical creatures',
+      '- Completely redesigned themed vehicles with stunning visual effects:',
+      '  • fairyCarriage: Animated wings, sparkle trail, magical crown, energy particles',
+      '  • mushroomCar: Glowing spores, pulsing cap, fairy dust, animated windows',
+      '  • crystalTransporter: Prismatic effects, floating shards, light refraction',
+      '- All animations use smooth sine-wave motion for ultra-smooth 60fps performance'
+    ]
+  },
   {
     version: '1.7.2',
     date: '2025-07-07',

@@ -9405,55 +9405,135 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       const width = cssWidth;
       const height = cssHeight;
       
-      // Base gradient - mystical forest atmosphere
+      // Base gradient - mystical forest atmosphere with depth
       const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-      baseGrad.addColorStop(0, '#1a0033'); // Deep purple night
-      baseGrad.addColorStop(0.3, '#2d1b69'); // Mystical purple
-      baseGrad.addColorStop(0.6, '#0f3d0f'); // Dark forest green
+      baseGrad.addColorStop(0, '#0a001a'); // Darkest purple night
+      baseGrad.addColorStop(0.2, '#1a0033'); // Deep purple
+      baseGrad.addColorStop(0.4, '#2d1b69'); // Mystical purple
+      baseGrad.addColorStop(0.7, '#0f3d0f'); // Dark forest green
       baseGrad.addColorStop(1, '#001a00'); // Deep forest floor
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
       
+      // Add subtle starfield before other elements
+      const starOpacity = 0.6;
+      for (let i = 0; i < 200; i++) {
+        const starX = (i * 97) % width;
+        const starY = (i * 43) % (skyHeight * 0.8);
+        const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
+        const starSize = (i % 3) * 0.5 + 0.5;
+        ctx.fillStyle = `rgba(255, 255, 255, ${twinkle * starOpacity})`;
+        ctx.fillRect(starX, starY, starSize, starSize);
+      }
+      
       // SKY AREA - Magical aurora and floating elements
       if (skyHeight > 0) {
-        // Mystical moon with phases
-        const moonX = width * 0.8;
-        const moonY = skyHeight * 0.3;
+        // Mystical moon with enhanced glow and phases
+        const moonX = width * 0.8 + Math.sin(timestamp / 30000) * 30;
+        const moonY = skyHeight * 0.3 + Math.cos(timestamp / 30000) * 10;
         const moonPhase = Math.sin(timestamp / 10000);
         
         ctx.save();
+        // Outer moon aura
+        const outerGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 80);
+        outerGlow.addColorStop(0, 'rgba(147, 112, 219, 0.3)');
+        outerGlow.addColorStop(0.5, 'rgba(138, 43, 226, 0.2)');
+        outerGlow.addColorStop(1, 'transparent');
+        ctx.fillStyle = outerGlow;
+        ctx.fillRect(moonX - 80, moonY - 80, 160, 160);
+        
         // Moon glow with magical colors
         const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
-        moonGlow.addColorStop(0, 'rgba(147, 112, 219, 0.8)'); // Medium purple
-        moonGlow.addColorStop(0.5, 'rgba(138, 43, 226, 0.4)'); // Blue violet
+        moonGlow.addColorStop(0, 'rgba(230, 230, 250, 0.8)'); // Lavender
+        moonGlow.addColorStop(0.3, 'rgba(147, 112, 219, 0.6)'); // Medium purple
+        moonGlow.addColorStop(0.6, 'rgba(138, 43, 226, 0.4)'); // Blue violet
         moonGlow.addColorStop(1, 'transparent');
         ctx.fillStyle = moonGlow;
         ctx.fillRect(moonX - 60, moonY - 60, 120, 120);
         
-        // Moon itself
-        ctx.fillStyle = '#E6E6FA'; // Lavender
+        // Moon itself with gradient
+        const moonGrad = ctx.createRadialGradient(moonX - 10, moonY - 10, 0, moonX, moonY, 35);
+        moonGrad.addColorStop(0, '#FFFFFF');
+        moonGrad.addColorStop(0.7, '#E6E6FA');
+        moonGrad.addColorStop(1, '#DDA0DD');
+        ctx.fillStyle = moonGrad;
         ctx.beginPath();
         ctx.arc(moonX, moonY, 30, 0, Math.PI * 2);
         ctx.fill();
         
-        // Moon markings
+        // Moon craters and markings
         ctx.fillStyle = 'rgba(147, 112, 219, 0.3)';
         ctx.beginPath();
         ctx.arc(moonX - 8, moonY - 5, 8, 0, Math.PI * 2);
         ctx.fill();
+        ctx.beginPath();
+        ctx.arc(moonX + 10, moonY + 8, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(moonX - 5, moonY + 12, 3, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
         
-        // Floating wisps
-        for (let w = 0; w < 15; w++) {
-          const wispX = (w * 80 + timestamp / 50) % (width + 100) - 50;
-          const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30;
+        // Floating magical crystals
+        for (let c = 0; c < 5; c++) {
+          const crystalX = (c * 150 + timestamp / 100) % (width + 100) - 50;
+          const crystalY = skyHeight * 0.3 + Math.sin(timestamp / 2000 + c * 2) * 40;
+          const rotation = timestamp / 1000 + c;
+          
+          ctx.save();
+          ctx.translate(crystalX, crystalY);
+          ctx.rotate(rotation);
+          
+          // Crystal body with prismatic effect
+          const crystalGrad = ctx.createLinearGradient(-10, -20, 10, 20);
+          crystalGrad.addColorStop(0, 'rgba(255, 182, 193, 0.8)');
+          crystalGrad.addColorStop(0.3, 'rgba(221, 160, 221, 0.8)');
+          crystalGrad.addColorStop(0.6, 'rgba(176, 224, 230, 0.8)');
+          crystalGrad.addColorStop(1, 'rgba(255, 218, 185, 0.8)');
+          
+          ctx.fillStyle = crystalGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, -20);
+          ctx.lineTo(-10, 0);
+          ctx.lineTo(-5, 20);
+          ctx.lineTo(5, 20);
+          ctx.lineTo(10, 0);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Crystal facets
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -20);
+          ctx.lineTo(0, 20);
+          ctx.moveTo(-10, 0);
+          ctx.lineTo(10, 0);
+          ctx.stroke();
+          
+          // Crystal glow
+          ctx.shadowColor = '#FF69B4';
+          ctx.shadowBlur = 20;
+          ctx.fillStyle = 'rgba(255, 105, 180, 0.3)';
+          ctx.fill();
+          
+          ctx.restore();
+        }
+        
+        // Enhanced floating wisps with particle trails
+        for (let w = 0; w < 20; w++) {
+          const wispX = (w * 60 + timestamp / 50) % (width + 100) - 50;
+          const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30 + Math.cos(timestamp / 1500 + w) * 20;
           const wispSize = 3 + Math.sin(timestamp / 500 + w) * 2;
           
           ctx.save();
           ctx.globalAlpha = 0.6 + Math.sin(timestamp / 300 + w) * 0.3;
+          
+          // Wisp core
           const wispGrad = ctx.createRadialGradient(wispX, wispY, 0, wispX, wispY, wispSize * 3);
           wispGrad.addColorStop(0, '#FFFFFF');
-          wispGrad.addColorStop(0.3, '#87CEEB');
+          wispGrad.addColorStop(0.2, '#E0FFFF');
+          wispGrad.addColorStop(0.5, '#87CEEB');
           wispGrad.addColorStop(1, 'transparent');
           
           ctx.fillStyle = wispGrad;
@@ -9461,41 +9541,100 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.arc(wispX, wispY, wispSize, 0, Math.PI * 2);
           ctx.fill();
           
-          // Wisp trail
+          // Enhanced wisp trail with particles
           ctx.strokeStyle = 'rgba(135, 206, 235, 0.3)';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(wispX, wispY);
-          for (let t = 1; t < 10; t++) {
-            const trailX = wispX - t * 3;
+          for (let t = 1; t < 15; t++) {
+            const trailX = wispX - t * 4;
             const trailY = wispY + Math.sin((timestamp / 1000 + w * 2) - t * 0.1) * 5;
             ctx.lineTo(trailX, trailY);
+            
+            // Trail particles
+            if (t % 3 === 0) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+              ctx.fillRect(trailX - 1, trailY - 1, 2, 2);
+            }
           }
           ctx.stroke();
+          
+          // Sparkle particles around wisp
+          for (let s = 0; s < 3; s++) {
+            const sparkleAngle = (timestamp / 500 + w + s) * 2;
+            const sparkleX = wispX + Math.cos(sparkleAngle) * 10;
+            const sparkleY = wispY + Math.sin(sparkleAngle) * 10;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.fillRect(sparkleX, sparkleY, 1, 1);
+          }
+          
           ctx.restore();
         }
         
-        // Magical aurora
+        // Fireflies with realistic movement
+        for (let f = 0; f < 25; f++) {
+          const baseX = (f * 40) % width;
+          const baseY = skyHeight * (0.3 + (f % 5) * 0.1);
+          const fireflyX = baseX + Math.sin(timestamp / 1000 + f * 3) * 30 + Math.cos(timestamp / 1500 + f * 2) * 20;
+          const fireflyY = baseY + Math.sin(timestamp / 1200 + f * 2) * 20 + Math.cos(timestamp / 800 + f) * 15;
+          const glowIntensity = Math.sin(timestamp / 200 + f * 5) * 0.5 + 0.5;
+          
+          ctx.save();
+          // Firefly glow
+          const fireflyGlow = ctx.createRadialGradient(fireflyX, fireflyY, 0, fireflyX, fireflyY, 8);
+          fireflyGlow.addColorStop(0, `rgba(255, 255, 0, ${glowIntensity})`);
+          fireflyGlow.addColorStop(0.3, `rgba(255, 255, 100, ${glowIntensity * 0.6})`);
+          fireflyGlow.addColorStop(1, 'transparent');
+          
+          ctx.fillStyle = fireflyGlow;
+          ctx.beginPath();
+          ctx.arc(fireflyX, fireflyY, 8, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Firefly body
+          ctx.fillStyle = `rgba(255, 255, 200, ${glowIntensity})`;
+          ctx.beginPath();
+          ctx.arc(fireflyX, fireflyY, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        
+        // Enhanced magical aurora with smoother transitions
         ctx.save();
         ctx.globalAlpha = 0.3;
-        for (let a = 0; a < 3; a++) {
+        for (let a = 0; a < 4; a++) {
           const auroraGrad = ctx.createLinearGradient(0, 0, width, 0);
-          const colorShift = (timestamp / 3000 + a) % 3;
-          const colors = [
-            ['#00FF00', '#00FF88', '#00FFFF'],
-            ['#FF00FF', '#FF88FF', '#8B008B'],
-            ['#FFD700', '#FFA500', '#FF6347']
-          ][Math.floor(colorShift)];
+          const colorPhase = (timestamp / 3000 + a) * 0.5;
+          const t = colorPhase % 1;
           
-          auroraGrad.addColorStop(0, colors[0]);
-          auroraGrad.addColorStop(0.5, colors[1]);
-          auroraGrad.addColorStop(1, colors[2]);
+          // Smooth color interpolation
+          const color1 = {r: 0, g: 255, b: 0};
+          const color2 = {r: 255, g: 0, b: 255};
+          const color3 = {r: 255, g: 215, b: 0};
+          
+          const currentColor = {
+            r: Math.floor(color1.r * (1-t) + color2.r * t),
+            g: Math.floor(color1.g * (1-t) + color2.g * t),
+            b: Math.floor(color1.b * (1-t) + color2.b * t)
+          };
+          
+          const nextColor = {
+            r: Math.floor(color2.r * (1-t) + color3.r * t),
+            g: Math.floor(color2.g * (1-t) + color3.g * t),
+            b: Math.floor(color2.b * (1-t) + color3.b * t)
+          };
+          
+          auroraGrad.addColorStop(0, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.3)`);
+          auroraGrad.addColorStop(0.5, `rgba(${nextColor.r}, ${nextColor.g}, ${nextColor.b}, 0.5)`);
+          auroraGrad.addColorStop(1, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.3)`);
           
           ctx.fillStyle = auroraGrad;
           ctx.beginPath();
-          ctx.moveTo(0, skyHeight * (0.2 + a * 0.1));
-          for (let x = 0; x <= width; x += 20) {
-            const y = skyHeight * (0.2 + a * 0.1) + Math.sin((x / 100) + timestamp / 1000 + a) * 20;
+          ctx.moveTo(0, skyHeight * (0.1 + a * 0.15));
+          for (let x = 0; x <= width; x += 15) {
+            const y = skyHeight * (0.1 + a * 0.15) + 
+                     Math.sin((x / 150) + timestamp / 1000 + a) * 25 +
+                     Math.sin((x / 80) + timestamp / 800 + a * 2) * 15;
             ctx.lineTo(x, y);
           }
           ctx.lineTo(width, 0);
@@ -9506,7 +9645,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.restore();
       }
       
-      // BETWEEN ROADS - Enchanted forest elements
+      // BETWEEN ROADS - Enhanced enchanted forest elements
       if (roadsRef.current.length > 1) {
         for (let i = 0; i < roadsRef.current.length - 1; i++) {
           const road1 = roadsRef.current[i];
@@ -9516,81 +9655,263 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           const gapHeight = gapEnd - gapStart;
           
           if (gapHeight > 20) {
-            // Ancient trees with faces
+            // Mystical fog that swirls between trees
+            ctx.save();
+            ctx.fillStyle = 'rgba(200, 162, 200, 0.15)';
+            for (let fog = 0; fog < 3; fog++) {
+              const fogX = (fog * 200 + timestamp / 50 + i * 100) % width;
+              const fogY = gapStart + gapHeight * 0.5 + Math.sin(timestamp / 1500 + fog) * 20;
+              const fogWidth = 150 + Math.sin(timestamp / 2000 + fog) * 50;
+              const fogHeight = 40 + Math.sin(timestamp / 1800 + fog * 2) * 20;
+              
+              ctx.beginPath();
+              ctx.ellipse(fogX, fogY, fogWidth, fogHeight, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+            
+            // Enhanced ancient trees with animated faces and vines
             for (let t = 0; t < 3; t++) {
               const treeX = (t * 250 + i * 100) % width;
               const treeY = gapStart;
               const treeHeight = gapHeight * 0.9;
+              const treeWidth = 40;
               
               ctx.save();
-              // Tree trunk
-              ctx.fillStyle = '#654321';
-              ctx.fillRect(treeX - 20, treeY, 40, treeHeight);
+              // Tree trunk with texture
+              const trunkGrad = ctx.createLinearGradient(treeX - treeWidth/2, treeY, treeX + treeWidth/2, treeY);
+              trunkGrad.addColorStop(0, '#4B3621');
+              trunkGrad.addColorStop(0.5, '#654321');
+              trunkGrad.addColorStop(1, '#3E2723');
+              ctx.fillStyle = trunkGrad;
+              ctx.fillRect(treeX - treeWidth/2, treeY, treeWidth, treeHeight);
               
-              // Tree face
-              ctx.fillStyle = '#543210';
-              // Eyes
-              ctx.beginPath();
-              ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 3, 0, Math.PI * 2);
-              ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 3, 0, Math.PI * 2);
-              ctx.fill();
+              // Tree bark texture
+              ctx.strokeStyle = '#3E2723';
+              ctx.lineWidth = 1;
+              for (let b = 0; b < 5; b++) {
+                ctx.beginPath();
+                ctx.moveTo(treeX - treeWidth/2 + b * 8, treeY);
+                ctx.lineTo(treeX - treeWidth/2 + b * 8 + 3, treeY + treeHeight);
+                ctx.stroke();
+              }
               
-              // Glowing eyes
-              ctx.fillStyle = '#00FF00';
-              ctx.shadowColor = '#00FF00';
-              ctx.shadowBlur = 10;
-              ctx.beginPath();
-              ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 1, 0, Math.PI * 2);
-              ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 1, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.shadowBlur = 0;
-              
-              // Mouth
-              ctx.strokeStyle = '#543210';
+              // Animated vines
+              ctx.strokeStyle = '#228B22';
               ctx.lineWidth = 2;
+              for (let v = 0; v < 2; v++) {
+                ctx.beginPath();
+                const vineX = treeX - treeWidth/2 + v * treeWidth;
+                ctx.moveTo(vineX, treeY);
+                for (let vy = 0; vy < treeHeight; vy += 10) {
+                  const sway = Math.sin((vy / 30) + timestamp / 1000 + v + t) * 5;
+                  ctx.lineTo(vineX + sway, treeY + vy);
+                }
+                ctx.stroke();
+                
+                // Vine leaves
+                ctx.fillStyle = '#32CD32';
+                for (let l = 0; l < 5; l++) {
+                  const leafY = treeY + l * treeHeight / 5;
+                  const leafX = vineX + Math.sin((leafY / 30) + timestamp / 1000 + v + t) * 5;
+                  ctx.beginPath();
+                  ctx.ellipse(leafX + 5, leafY, 4, 2, Math.PI / 4, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+              
+              // Animated tree face
+              const eyeBlink = Math.sin(timestamp / 500 + t * 2) > 0.9;
+              
+              // Eye sockets
+              ctx.fillStyle = '#2F1F0F';
               ctx.beginPath();
-              ctx.arc(treeX, treeY + treeHeight * 0.5, 10, 0, Math.PI);
+              ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 5, 0, Math.PI * 2);
+              ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 5, 0, Math.PI * 2);
+              ctx.fill();
+              
+              if (!eyeBlink) {
+                // Glowing eyes with pulsing effect
+                const eyeGlow = Math.sin(timestamp / 300 + t) * 0.3 + 0.7;
+                ctx.fillStyle = `rgba(0, 255, 0, ${eyeGlow})`;
+                ctx.shadowColor = '#00FF00';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 2, 0, Math.PI * 2);
+                ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.shadowBlur = 0;
+              
+              // Animated mouth
+              const mouthOpen = Math.sin(timestamp / 1000 + t * 3) * 0.5 + 0.5;
+              ctx.strokeStyle = '#2F1F0F';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.arc(treeX, treeY + treeHeight * 0.5, 10, 0, Math.PI * (0.8 + mouthOpen * 0.4));
               ctx.stroke();
+              
               ctx.restore();
             }
             
-            // Glowing mushrooms
-            for (let m = 0; m < 5; m++) {
-              const mushX = (m * 100 + i * 50) % width;
-              const mushY = gapEnd - 10;
-              const glowColor = ['#00FF00', '#FF00FF', '#00FFFF'][m % 3];
+            // Magical portals with swirling vortex
+            if (i % 2 === 0) {
+              const portalX = width * 0.5 + Math.sin(timestamp / 3000) * 100;
+              const portalY = gapStart + gapHeight * 0.5;
+              const portalRadius = 30 + Math.sin(timestamp / 1000) * 5;
               
               ctx.save();
-              // Mushroom stem
-              ctx.fillStyle = '#D3D3D3';
-              ctx.fillRect(mushX - 3, mushY - 8, 6, 8);
+              // Portal vortex effect
+              for (let p = 0; p < 5; p++) {
+                const spiralAngle = (timestamp / 500) + p * Math.PI / 2.5;
+                const spiralRadius = portalRadius * (1 - p * 0.15);
+                
+                const portalGrad = ctx.createRadialGradient(portalX, portalY, 0, portalX, portalY, spiralRadius);
+                portalGrad.addColorStop(0, `rgba(138, 43, 226, ${0.8 - p * 0.15})`);
+                portalGrad.addColorStop(0.5, `rgba(75, 0, 130, ${0.6 - p * 0.1})`);
+                portalGrad.addColorStop(1, `rgba(255, 0, 255, ${0.3 - p * 0.05})`);
+                
+                ctx.fillStyle = portalGrad;
+                ctx.save();
+                ctx.translate(portalX, portalY);
+                ctx.rotate(spiralAngle);
+                ctx.beginPath();
+                ctx.arc(0, 0, spiralRadius, 0, Math.PI * 1.8);
+                ctx.fill();
+                ctx.restore();
+              }
               
-              // Mushroom cap with glow
-              ctx.fillStyle = glowColor;
-              ctx.shadowColor = glowColor;
-              ctx.shadowBlur = 15;
+              // Portal rim
+              ctx.strokeStyle = '#FF00FF';
+              ctx.lineWidth = 3;
+              ctx.shadowColor = '#FF00FF';
+              ctx.shadowBlur = 20;
               ctx.beginPath();
-              ctx.arc(mushX, mushY - 10, 8, Math.PI, 0);
-              ctx.closePath();
-              ctx.fill();
+              ctx.arc(portalX, portalY, portalRadius, 0, Math.PI * 2);
+              ctx.stroke();
               
-              // Spots
-              ctx.fillStyle = '#FFFFFF';
-              ctx.shadowBlur = 0;
-              ctx.beginPath();
-              ctx.arc(mushX - 3, mushY - 12, 1, 0, Math.PI * 2);
-              ctx.arc(mushX + 3, mushY - 13, 1, 0, Math.PI * 2);
-              ctx.fill();
+              // Portal particles
+              for (let pp = 0; pp < 8; pp++) {
+                const particleAngle = (pp / 8) * Math.PI * 2 + timestamp / 800;
+                const particleR = portalRadius + Math.sin(timestamp / 400 + pp) * 10;
+                const particleX = portalX + Math.cos(particleAngle) * particleR;
+                const particleY = portalY + Math.sin(particleAngle) * particleR;
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.shadowColor = '#FFFFFF';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(particleX, particleY, 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
               ctx.restore();
             }
             
-            // Fairy circles
+            // Enhanced glowing mushroom varieties
+            for (let m = 0; m < 8; m++) {
+              const mushX = (m * 80 + i * 40) % width;
+              const mushY = gapEnd - 10 - (m % 3) * 5;
+              const mushType = m % 4;
+              const pulse = Math.sin(timestamp / 400 + m) * 0.5 + 0.5;
+              
+              ctx.save();
+              
+              switch(mushType) {
+                case 0: // Classic glowing mushroom
+                  const glowColor = ['#00FF00', '#FF00FF', '#00FFFF'][m % 3];
+                  // Mushroom stem
+                  ctx.fillStyle = '#D3D3D3';
+                  ctx.fillRect(mushX - 3, mushY - 8, 6, 8);
+                  
+                  // Mushroom cap with glow
+                  ctx.fillStyle = glowColor;
+                  ctx.shadowColor = glowColor;
+                  ctx.shadowBlur = 15 + pulse * 10;
+                  ctx.beginPath();
+                  ctx.arc(mushX, mushY - 10, 8 + pulse * 2, Math.PI, 0);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Spots
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.shadowBlur = 0;
+                  ctx.beginPath();
+                  ctx.arc(mushX - 3, mushY - 12, 1, 0, Math.PI * 2);
+                  ctx.arc(mushX + 3, mushY - 13, 1, 0, Math.PI * 2);
+                  ctx.arc(mushX, mushY - 15, 1, 0, Math.PI * 2);
+                  ctx.fill();
+                  break;
+                  
+                case 1: // Tall luminescent mushroom
+                  ctx.fillStyle = '#B0C4DE';
+                  ctx.fillRect(mushX - 2, mushY - 15, 4, 15);
+                  
+                  const tallGrad = ctx.createRadialGradient(mushX, mushY - 18, 0, mushX, mushY - 18, 10);
+                  tallGrad.addColorStop(0, 'rgba(173, 216, 230, 0.9)');
+                  tallGrad.addColorStop(1, 'rgba(135, 206, 250, 0.4)');
+                  ctx.fillStyle = tallGrad;
+                  ctx.beginPath();
+                  ctx.ellipse(mushX, mushY - 18, 6, 4, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  break;
+                  
+                case 2: // Cluster mushrooms
+                  for (let c = 0; c < 3; c++) {
+                    const clusterX = mushX + (c - 1) * 5;
+                    const clusterY = mushY - c * 2;
+                    ctx.fillStyle = '#FFB6C1';
+                    ctx.fillRect(clusterX - 1, clusterY - 4, 2, 4);
+                    
+                    ctx.fillStyle = '#FF69B4';
+                    ctx.shadowColor = '#FF69B4';
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(clusterX, clusterY - 5, 3, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                  ctx.shadowBlur = 0;
+                  break;
+                  
+                case 3: // Bioluminescent puffball
+                  const puffGrad = ctx.createRadialGradient(mushX, mushY - 5, 0, mushX, mushY - 5, 8 + pulse * 3);
+                  puffGrad.addColorStop(0, 'rgba(255, 255, 224, 0.9)');
+                  puffGrad.addColorStop(0.5, 'rgba(255, 255, 0, 0.6)');
+                  puffGrad.addColorStop(1, 'rgba(255, 215, 0, 0.2)');
+                  ctx.fillStyle = puffGrad;
+                  ctx.beginPath();
+                  ctx.arc(mushX, mushY - 5, 6 + pulse * 2, 0, Math.PI * 2);
+                  ctx.fill();
+                  
+                  // Spore particles
+                  ctx.fillStyle = 'rgba(255, 255, 200, 0.6)';
+                  for (let s = 0; s < 3; s++) {
+                    const sporeY = mushY - 10 - s * 5 - (timestamp / 100 % 20);
+                    ctx.beginPath();
+                    ctx.arc(mushX + (s - 1) * 3, sporeY, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  break;
+              }
+              ctx.restore();
+            }
+            
+            // Enhanced fairy circles with more dynamic effects
             for (let f = 0; f < 2; f++) {
               const circleX = (f * 300 + i * 150 + 50) % width;
               const circleY = gapStart + gapHeight / 2;
               const circleRadius = 30 + Math.sin(timestamp / 1000 + f) * 5;
               
               ctx.save();
+              
+              // Fairy ring ground glow
+              const groundGlow = ctx.createRadialGradient(circleX, circleY, circleRadius * 0.8, circleX, circleY, circleRadius * 1.2);
+              groundGlow.addColorStop(0, 'rgba(255, 215, 0, 0.2)');
+              groundGlow.addColorStop(1, 'transparent');
+              ctx.fillStyle = groundGlow;
+              ctx.fillRect(circleX - circleRadius * 1.5, circleY - circleRadius * 1.5, circleRadius * 3, circleRadius * 3);
+              
+              // Main fairy ring
               ctx.strokeStyle = '#FFD700';
               ctx.lineWidth = 2;
               ctx.shadowColor = '#FFD700';
@@ -9600,69 +9921,299 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.arc(circleX, circleY, circleRadius, 0, Math.PI * 2);
               ctx.stroke();
               
-              // Magical sparkles around circle
-              for (let s = 0; s < 8; s++) {
-                const angle = (s / 8) * Math.PI * 2 + timestamp / 1000;
-                const sparkleX = circleX + Math.cos(angle) * circleRadius;
-                const sparkleY = circleY + Math.sin(angle) * circleRadius;
+              // Inner ring
+              ctx.strokeStyle = '#FFA500';
+              ctx.lineWidth = 1;
+              ctx.shadowBlur = 15;
+              ctx.beginPath();
+              ctx.arc(circleX, circleY, circleRadius * 0.7, 0, Math.PI * 2);
+              ctx.stroke();
+              
+              // Magical sparkles around circle with trails
+              for (let s = 0; s < 12; s++) {
+                const angle = (s / 12) * Math.PI * 2 + timestamp / 1000;
+                const sparkleR = circleRadius + Math.sin(timestamp / 500 + s) * 5;
+                const sparkleX = circleX + Math.cos(angle) * sparkleR;
+                const sparkleY = circleY + Math.sin(angle) * sparkleR;
                 
+                // Sparkle trail
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(sparkleX, sparkleY);
+                const trailAngle = angle - 0.3;
+                ctx.lineTo(
+                  circleX + Math.cos(trailAngle) * sparkleR,
+                  circleY + Math.sin(trailAngle) * sparkleR
+                );
+                ctx.stroke();
+                
+                // Main sparkle
                 ctx.fillStyle = '#FFFFFF';
                 ctx.shadowColor = '#FFFFFF';
-                ctx.shadowBlur = 5;
+                ctx.shadowBlur = 8;
                 ctx.beginPath();
-                ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2);
+                ctx.arc(sparkleX, sparkleY, 2 + Math.sin(timestamp / 200 + s) * 1, 0, Math.PI * 2);
                 ctx.fill();
               }
+              
+              // Fairy dust particles
+              ctx.shadowBlur = 0;
+              for (let d = 0; d < 20; d++) {
+                const dustAngle = Math.random() * Math.PI * 2;
+                const dustR = Math.random() * circleRadius;
+                const dustX = circleX + Math.cos(dustAngle) * dustR;
+                const dustY = circleY + Math.sin(dustAngle) * dustR - (timestamp / 50 + d * 10) % 30;
+                const dustOpacity = 1 - ((timestamp / 50 + d * 10) % 30) / 30;
+                
+                ctx.fillStyle = `rgba(255, 215, 0, ${dustOpacity * 0.6})`;
+                ctx.fillRect(dustX, dustY, 1, 1);
+              }
+              
+              ctx.restore();
+            }
+            
+            // Glowing butterflies
+            for (let b = 0; b < 3; b++) {
+              const butterflyX = (b * 200 + timestamp / 30) % width;
+              const butterflyY = gapStart + gapHeight * 0.3 + 
+                                Math.sin(timestamp / 1000 + b * 2) * 20 + 
+                                Math.cos(timestamp / 800 + b) * 10;
+              const wingFlap = Math.sin(timestamp / 100 + b) * 0.5 + 0.5;
+              
+              ctx.save();
+              ctx.translate(butterflyX, butterflyY);
+              
+              // Butterfly body
+              ctx.fillStyle = '#4B0082';
+              ctx.fillRect(-1, -5, 2, 10);
+              
+              // Wings with gradient
+              const wingGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 15);
+              wingGrad.addColorStop(0, 'rgba(138, 43, 226, 0.8)');
+              wingGrad.addColorStop(0.5, 'rgba(255, 0, 255, 0.6)');
+              wingGrad.addColorStop(1, 'rgba(75, 0, 130, 0.2)');
+              
+              ctx.fillStyle = wingGrad;
+              // Left wing
+              ctx.save();
+              ctx.scale(wingFlap, 1);
+              ctx.beginPath();
+              ctx.ellipse(-10, 0, 10, 6, -Math.PI / 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              
+              // Right wing
+              ctx.save();
+              ctx.scale(wingFlap, 1);
+              ctx.beginPath();
+              ctx.ellipse(10, 0, 10, 6, Math.PI / 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+              
+              // Wing patterns
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+              ctx.beginPath();
+              ctx.arc(-5 * wingFlap, -2, 2, 0, Math.PI * 2);
+              ctx.arc(5 * wingFlap, -2, 2, 0, Math.PI * 2);
+              ctx.fill();
+              
               ctx.restore();
             }
           }
         }
       }
       
-      // BOTTOM AREA - Forest floor with magical elements
+      // BOTTOM AREA - Enhanced forest floor with magical elements
       if (bottomAreaY < height) {
-        // Forest floor gradient
+        // Forest floor gradient with moss texture
         const floorGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
         floorGrad.addColorStop(0, '#0f3d0f');
-        floorGrad.addColorStop(0.5, '#0a2e0a');
+        floorGrad.addColorStop(0.3, '#0a2e0a');
+        floorGrad.addColorStop(0.7, '#052005');
         floorGrad.addColorStop(1, '#001a00');
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
-        // Bioluminescent plants
-        for (let p = 0; p < 8; p++) {
-          const plantX = (p * 120) % width;
-          const plantY = bottomAreaY + 20;
+        // Moss patches
+        ctx.fillStyle = 'rgba(34, 139, 34, 0.3)';
+        for (let m = 0; m < 10; m++) {
+          const mossX = (m * 100) % width;
+          const mossY = bottomAreaY + Math.random() * 30;
+          ctx.beginPath();
+          ctx.ellipse(mossX, mossY, 40, 15, Math.random() * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        // Enchanted waterfall
+        if (width > 600) {
+          const waterfallX = width * 0.8;
+          const waterfallWidth = 40;
+          
+          // Waterfall flow
+          const waterGrad = ctx.createLinearGradient(waterfallX, bottomAreaY, waterfallX, height);
+          waterGrad.addColorStop(0, 'rgba(135, 206, 250, 0.4)');
+          waterGrad.addColorStop(0.5, 'rgba(173, 216, 230, 0.6)');
+          waterGrad.addColorStop(1, 'rgba(176, 224, 230, 0.8)');
+          
+          ctx.fillStyle = waterGrad;
+          ctx.fillRect(waterfallX, bottomAreaY, waterfallWidth, height - bottomAreaY);
+          
+          // Water shimmer
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+          ctx.lineWidth = 1;
+          for (let s = 0; s < 5; s++) {
+            const shimmerX = waterfallX + (s / 5) * waterfallWidth;
+            const shimmerOffset = Math.sin((timestamp / 200 + s) * 2) * 3;
+            ctx.beginPath();
+            ctx.moveTo(shimmerX + shimmerOffset, bottomAreaY);
+            ctx.lineTo(shimmerX + shimmerOffset, height);
+            ctx.stroke();
+          }
+          
+          // Splash particles
+          for (let sp = 0; sp < 8; sp++) {
+            const splashX = waterfallX + waterfallWidth / 2 + (Math.random() - 0.5) * 30;
+            const splashY = height - 20 + Math.sin(timestamp / 100 + sp) * 10;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.arc(splashX, splashY, Math.random() * 2 + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        
+        // Enhanced bioluminescent plants variety
+        for (let p = 0; p < 12; p++) {
+          const plantX = (p * 80) % width;
+          const plantY = bottomAreaY + 20 + (p % 3) * 15;
+          const plantType = p % 4;
           const pulse = Math.sin(timestamp / 400 + p) * 0.5 + 0.5;
           
           ctx.save();
-          // Plant stem
-          ctx.strokeStyle = '#228B22';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(plantX, plantY);
-          ctx.quadraticCurveTo(plantX + 10, plantY - 20, plantX + 5, plantY - 40);
-          ctx.stroke();
           
-          // Glowing flower
-          const flowerGrad = ctx.createRadialGradient(plantX + 5, plantY - 40, 0, plantX + 5, plantY - 40, 15);
-          flowerGrad.addColorStop(0, '#FFFFFF');
-          flowerGrad.addColorStop(0.3, '#87CEEB');
-          flowerGrad.addColorStop(1, 'rgba(135, 206, 235, 0)');
+          switch(plantType) {
+            case 0: // Original glowing flower
+              ctx.strokeStyle = '#228B22';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(plantX, plantY);
+              ctx.quadraticCurveTo(plantX + 10, plantY - 20, plantX + 5, plantY - 40);
+              ctx.stroke();
+              
+              const flowerGrad = ctx.createRadialGradient(plantX + 5, plantY - 40, 0, plantX + 5, plantY - 40, 15);
+              flowerGrad.addColorStop(0, '#FFFFFF');
+              flowerGrad.addColorStop(0.3, '#87CEEB');
+              flowerGrad.addColorStop(1, 'rgba(135, 206, 235, 0)');
+              
+              ctx.fillStyle = flowerGrad;
+              ctx.globalAlpha = 0.5 + pulse * 0.5;
+              ctx.beginPath();
+              ctx.arc(plantX + 5, plantY - 40, 10 + pulse * 5, 0, Math.PI * 2);
+              ctx.fill();
+              break;
+              
+            case 1: // Luminescent fern
+              ctx.strokeStyle = '#32CD32';
+              ctx.lineWidth = 2;
+              for (let f = 0; f < 5; f++) {
+                ctx.beginPath();
+                ctx.moveTo(plantX, plantY - f * 8);
+                const fernAngle = (f / 5) * Math.PI / 3 - Math.PI / 6;
+                ctx.lineTo(
+                  plantX + Math.cos(fernAngle) * (20 - f * 3),
+                  plantY - f * 8 + Math.sin(fernAngle) * 10
+                );
+                ctx.stroke();
+                
+                // Fern fronds
+                for (let fr = 0; fr < 3; fr++) {
+                  const frondX = plantX + Math.cos(fernAngle) * (fr + 1) * 5;
+                  const frondY = plantY - f * 8 + Math.sin(fernAngle) * (fr + 1) * 3;
+                  ctx.fillStyle = `rgba(50, 205, 50, ${0.8 - fr * 0.2})`;
+                  ctx.fillRect(frondX - 2, frondY - 1, 4, 2);
+                }
+              }
+              break;
+              
+            case 2: // Glowing moss cluster
+              const mossGrad = ctx.createRadialGradient(plantX, plantY - 10, 0, plantX, plantY - 10, 20);
+              mossGrad.addColorStop(0, 'rgba(0, 255, 127, 0.8)');
+              mossGrad.addColorStop(1, 'rgba(0, 255, 127, 0.1)');
+              ctx.fillStyle = mossGrad;
+              
+              for (let mc = 0; mc < 5; mc++) {
+                const mossClusterX = plantX + (mc - 2) * 8;
+                const mossClusterY = plantY - 10 + Math.sin(mc + pulse * 2) * 3;
+                ctx.beginPath();
+                ctx.arc(mossClusterX, mossClusterY, 5 + pulse * 2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              break;
+              
+            case 3: // Crystal flower
+              ctx.strokeStyle = '#4B0082';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(plantX, plantY);
+              ctx.lineTo(plantX, plantY - 30);
+              ctx.stroke();
+              
+              // Crystal petals
+              ctx.save();
+              ctx.translate(plantX, plantY - 30);
+              for (let cp = 0; cp < 6; cp++) {
+                ctx.rotate(Math.PI / 3);
+                const crystalGrad = ctx.createLinearGradient(0, 0, 10, 0);
+                crystalGrad.addColorStop(0, 'rgba(138, 43, 226, 0.8)');
+                crystalGrad.addColorStop(1, 'rgba(255, 0, 255, 0.4)');
+                ctx.fillStyle = crystalGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(10, -3);
+                ctx.lineTo(12, 0);
+                ctx.lineTo(10, 3);
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+              break;
+          }
+          ctx.restore();
+        }
+        
+        // Small magical creatures
+        for (let c = 0; c < 5; c++) {
+          const creatureX = (c * 150 + timestamp / 40) % width;
+          const creatureY = bottomAreaY + 30 + Math.sin(timestamp / 800 + c) * 10;
           
-          ctx.fillStyle = flowerGrad;
-          ctx.globalAlpha = 0.5 + pulse * 0.5;
+          ctx.save();
+          // Glowing beetle
+          const beetleGlow = ctx.createRadialGradient(creatureX, creatureY, 0, creatureX, creatureY, 10);
+          beetleGlow.addColorStop(0, 'rgba(0, 255, 0, 0.8)');
+          beetleGlow.addColorStop(1, 'transparent');
+          ctx.fillStyle = beetleGlow;
+          ctx.fillRect(creatureX - 10, creatureY - 10, 20, 20);
+          
+          // Beetle body
+          ctx.fillStyle = '#006400';
           ctx.beginPath();
-          ctx.arc(plantX + 5, plantY - 40, 10 + pulse * 5, 0, Math.PI * 2);
+          ctx.ellipse(creatureX, creatureY, 4, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Beetle glow spot
+          ctx.fillStyle = '#00FF00';
+          ctx.beginPath();
+          ctx.arc(creatureX, creatureY - 1, 1, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
         
-        // Magical runes that glow
-        for (let r = 0; r < 4; r++) {
-          const runeX = (r + 1) * width / 5;
+        // Enhanced magical runes with different patterns
+        for (let r = 0; r < 5; r++) {
+          const runeX = (r + 1) * width / 6;
           const runeY = bottomAreaY + 40;
           const glowIntensity = Math.sin(timestamp / 600 + r * 2) * 0.5 + 0.5;
+          const runeType = r % 3;
           
           ctx.save();
           ctx.strokeStyle = '#9370DB';
@@ -9671,31 +10222,116 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.shadowBlur = 20 * glowIntensity;
           ctx.globalAlpha = 0.5 + glowIntensity * 0.5;
           
-          // Draw mystical rune shapes
-          ctx.beginPath();
-          // Simple rune pattern
-          ctx.moveTo(runeX - 10, runeY - 10);
-          ctx.lineTo(runeX + 10, runeY - 10);
-          ctx.moveTo(runeX, runeY - 15);
-          ctx.lineTo(runeX, runeY + 5);
-          ctx.moveTo(runeX - 8, runeY - 5);
-          ctx.lineTo(runeX + 8, runeY);
-          ctx.stroke();
+          ctx.translate(runeX, runeY);
+          
+          switch(runeType) {
+            case 0: // Original rune
+              ctx.beginPath();
+              ctx.moveTo(-10, -10);
+              ctx.lineTo(10, -10);
+              ctx.moveTo(0, -15);
+              ctx.lineTo(0, 5);
+              ctx.moveTo(-8, -5);
+              ctx.lineTo(8, 0);
+              ctx.stroke();
+              break;
+              
+            case 1: // Circular rune
+              ctx.beginPath();
+              ctx.arc(0, 0, 12, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, -12);
+              ctx.lineTo(0, 12);
+              ctx.moveTo(-12, 0);
+              ctx.lineTo(12, 0);
+              ctx.stroke();
+              break;
+              
+            case 2: // Triangular rune
+              ctx.beginPath();
+              ctx.moveTo(0, -15);
+              ctx.lineTo(-13, 7.5);
+              ctx.lineTo(13, 7.5);
+              ctx.closePath();
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, 0, 5, 0, Math.PI * 2);
+              ctx.stroke();
+              break;
+          }
+          
           ctx.restore();
         }
       }
       
-      // Magical fog overlay
+      // Enhanced magical fog overlay with multiple layers
       ctx.save();
-      ctx.fillStyle = 'rgba(138, 43, 226, 0.1)';
-      for (let f = 0; f < 5; f++) {
-        const fogX = (f * 200 + timestamp / 30) % (width + 200) - 100;
-        const fogY = height - 100 + Math.sin(timestamp / 1000 + f) * 20;
+      
+      // Bottom fog layer
+      ctx.fillStyle = 'rgba(138, 43, 226, 0.08)';
+      for (let f = 0; f < 8; f++) {
+        const fogX = (f * 150 + timestamp / 40) % (width + 300) - 150;
+        const fogY = height - 80 + Math.sin(timestamp / 1500 + f) * 30;
+        const fogWidth = 200 + Math.sin(timestamp / 2000 + f * 2) * 50;
         
         ctx.beginPath();
-        ctx.arc(fogX, fogY, 100, 0, Math.PI * 2);
+        ctx.ellipse(fogX, fogY, fogWidth, 50, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      
+      // Mid-level fog wisps
+      ctx.fillStyle = 'rgba(147, 112, 219, 0.05)';
+      for (let f = 0; f < 5; f++) {
+        const wispX = (f * 200 + timestamp / 30) % (width + 200) - 100;
+        const wispY = height * 0.7 + Math.sin(timestamp / 1000 + f * 3) * 40;
+        
+        ctx.beginPath();
+        ctx.ellipse(wispX, wispY, 150, 30, Math.sin(timestamp / 2000 + f), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      
+      ctx.restore();
+      
+      // Floating particles throughout the scene
+      if (!particlesRef.current.enchantedParticles) {
+        particlesRef.current.enchantedParticles = [];
+        for (let i = 0; i < 50; i++) {
+          particlesRef.current.enchantedParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -Math.random() * 0.5 - 0.1,
+            size: Math.random() * 2 + 0.5,
+            color: ['#FFFFFF', '#FFD700', '#FF69B4', '#00CED1'][Math.floor(Math.random() * 4)],
+            life: Math.random() * 100 + 100
+          });
+        }
+      }
+      
+      // Update and draw floating particles
+      ctx.save();
+      particlesRef.current.enchantedParticles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        
+        if (p.life <= 0 || p.y < 0) {
+          p.x = Math.random() * width;
+          p.y = height + 10;
+          p.life = Math.random() * 100 + 100;
+        }
+        
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        
+        const opacity = Math.min(1, p.life / 20);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = opacity * 0.7;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
       ctx.restore();
       
       break;
@@ -12623,118 +13259,586 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.1, roofWidth * 0.25, roofHeight * 0.6);
                 ctx.fillRect(roofX + roofWidth * 0.65, roofY + roofHeight * 0.1, roofWidth * 0.25, roofHeight * 0.6);
             } else if (type === 'fairyCarriage') {
-                // Fairy Carriage - Enchanted theme
-                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                // Fairy Carriage - Enchanted theme with enhanced magical effects
+                roofHeight = height * 0.55; roofY = y - roofHeight * 0.65; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
                 
-                // Pumpkin-shaped body
-                ctx.fillStyle = '#FF8C00';
+                // Magical aura around carriage
+                ctx.save();
+                const auraGrad = ctx.createRadialGradient(x + width/2, roofY + roofHeight/2, 0, x + width/2, roofY + roofHeight/2, roofWidth * 0.8);
+                auraGrad.addColorStop(0, 'rgba(255, 182, 193, 0.3)');
+                auraGrad.addColorStop(0.5, 'rgba(255, 105, 180, 0.2)');
+                auraGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = auraGrad;
+                ctx.fillRect(x - roofWidth * 0.2, roofY - roofHeight * 0.2, width + roofWidth * 0.4, roofHeight * 1.4);
+                ctx.restore();
+                
+                // Animated fairy wings on sides
+                const wingFlap = Math.sin(timestamp / 100) * 0.3 + 0.7;
+                ctx.save();
+                ctx.globalAlpha = 0.8;
+                
+                // Left wing
+                const leftWingGrad = ctx.createLinearGradient(x, roofY, x - roofWidth * 0.3, roofY + roofHeight);
+                leftWingGrad.addColorStop(0, 'rgba(255, 182, 193, 0.9)');
+                leftWingGrad.addColorStop(0.5, 'rgba(221, 160, 221, 0.7)');
+                leftWingGrad.addColorStop(1, 'rgba(255, 105, 180, 0.3)');
+                ctx.fillStyle = leftWingGrad;
+                ctx.save();
+                ctx.translate(x + roofWidth * 0.1, roofY + roofHeight * 0.5);
+                ctx.scale(wingFlap, 1);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-roofWidth * 0.3, -roofHeight * 0.2, -roofWidth * 0.4, 0);
+                ctx.quadraticCurveTo(-roofWidth * 0.3, roofHeight * 0.2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+                
+                // Right wing
+                const rightWingGrad = ctx.createLinearGradient(x + width, roofY, x + width + roofWidth * 0.3, roofY + roofHeight);
+                rightWingGrad.addColorStop(0, 'rgba(255, 182, 193, 0.9)');
+                rightWingGrad.addColorStop(0.5, 'rgba(221, 160, 221, 0.7)');
+                rightWingGrad.addColorStop(1, 'rgba(255, 105, 180, 0.3)');
+                ctx.fillStyle = rightWingGrad;
+                ctx.save();
+                ctx.translate(x + width - roofWidth * 0.1, roofY + roofHeight * 0.5);
+                ctx.scale(wingFlap, 1);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(roofWidth * 0.3, -roofHeight * 0.2, roofWidth * 0.4, 0);
+                ctx.quadraticCurveTo(roofWidth * 0.3, roofHeight * 0.2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+                
+                // Wing sparkle effects
+                ctx.fillStyle = '#FFFFFF';
+                for (let ws = 0; ws < 8; ws++) {
+                    const sparkleX = x + (ws < 4 ? -roofWidth * 0.2 : width + roofWidth * 0.2) + Math.sin(timestamp / 300 + ws) * 10;
+                    const sparkleY = roofY + roofHeight * 0.5 + Math.cos(timestamp / 300 + ws) * roofHeight * 0.3;
+                    ctx.globalAlpha = Math.sin(timestamp / 200 + ws * 2) * 0.5 + 0.5;
+                    ctx.beginPath();
+                    ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+                
+                // Enhanced pumpkin-shaped carriage body with gradient
+                const bodyGrad = ctx.createRadialGradient(x + width/2, roofY + roofHeight/2, 0, x + width/2, roofY + roofHeight/2, roofWidth/2);
+                bodyGrad.addColorStop(0, '#FFB366');
+                bodyGrad.addColorStop(0.3, '#FF8C00');
+                bodyGrad.addColorStop(0.7, '#FF6347');
+                bodyGrad.addColorStop(1, '#E85D00');
+                ctx.fillStyle = bodyGrad;
                 ctx.beginPath();
                 ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth/2, roofHeight/1.5, 0, 0, Math.PI * 2);
                 ctx.fill();
                 
-                // Carriage details
+                // Glowing carriage grooves
                 ctx.strokeStyle = '#FFD700';
                 ctx.lineWidth = 2;
-                for (let i = 0; i < 5; i++) {
+                ctx.shadowColor = '#FFD700';
+                ctx.shadowBlur = 10;
+                for (let i = 0; i < 6; i++) {
                     ctx.beginPath();
-                    ctx.moveTo(x + width/2, roofY);
+                    ctx.moveTo(x + width/2, roofY - roofHeight * 0.1);
+                    const angle = (i / 6) * Math.PI;
                     ctx.quadraticCurveTo(
-                        x + width * (0.3 + i * 0.1), roofY + roofHeight * 0.5,
-                        x + width * (0.2 + i * 0.15), roofY + roofHeight
+                        x + width/2 + Math.cos(angle) * roofWidth * 0.4, 
+                        roofY + roofHeight * 0.5,
+                        x + width/2 + Math.cos(angle) * roofWidth * 0.3, 
+                        roofY + roofHeight * 1.1
                     );
                     ctx.stroke();
                 }
+                ctx.shadowBlur = 0;
                 
-                // Magical sparkles
+                // Magical crown on top
                 ctx.fillStyle = '#FFD700';
-                for (let i = 0; i < 5; i++) {
-                    const sparkleX = x + width * (0.1 + i * 0.2);
-                    const sparkleY = roofY - height * 0.1 + Math.sin(timestamp / 200 + i) * height * 0.1;
+                ctx.save();
+                ctx.translate(x + width/2, roofY - roofHeight * 0.2);
+                for (let c = 0; c < 5; c++) {
+                    const crownAngle = (c / 5) * Math.PI - Math.PI/2;
+                    const crownHeight = 8 + Math.sin(timestamp / 500 + c) * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(crownAngle) * 10, Math.sin(crownAngle) * 3);
+                    ctx.lineTo(Math.cos(crownAngle) * 15, Math.sin(crownAngle) * 3 - crownHeight);
+                    ctx.lineTo(Math.cos(crownAngle + 0.2) * 10, Math.sin(crownAngle + 0.2) * 3);
+                    ctx.fill();
+                }
+                ctx.restore();
+                
+                // Enchanted window with inner glow
+                const windowGrad = ctx.createRadialGradient(x + width/2, roofY + roofHeight * 0.4, 0, x + width/2, roofY + roofHeight * 0.4, roofHeight * 0.3);
+                windowGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+                windowGrad.addColorStop(0.3, 'rgba(255, 192, 203, 0.8)');
+                windowGrad.addColorStop(0.7, 'rgba(255, 182, 193, 0.6)');
+                windowGrad.addColorStop(1, 'rgba(255, 105, 180, 0.4)');
+                ctx.fillStyle = windowGrad;
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.4, roofHeight * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Window frame
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.4, roofHeight * 0.25, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // Sparkle trail behind carriage
+                for (let st = 0; st < 10; st++) {
+                    const trailX = x + width + st * 5;
+                    const trailY = y - height * 0.3 + Math.sin(timestamp / 200 + st) * 10;
+                    const sparkleOpacity = (1 - st / 10) * 0.7;
+                    
                     ctx.save();
-                    ctx.translate(sparkleX, sparkleY);
-                    ctx.rotate(timestamp / 500 + i);
-                    ctx.fillRect(-2, -6, 4, 12);
-                    ctx.fillRect(-6, -2, 12, 4);
+                    ctx.globalAlpha = sparkleOpacity * (Math.sin(timestamp / 100 + st) * 0.5 + 0.5);
+                    ctx.fillStyle = '#FFD700';
+                    ctx.translate(trailX, trailY);
+                    ctx.rotate(timestamp / 300 + st);
+                    
+                    // Star shape
+                    ctx.beginPath();
+                    for (let p = 0; p < 5; p++) {
+                        const angle = (p / 5) * Math.PI * 2 - Math.PI / 2;
+                        const innerAngle = angle + Math.PI / 5;
+                        ctx.lineTo(Math.cos(angle) * 4, Math.sin(angle) * 4);
+                        ctx.lineTo(Math.cos(innerAngle) * 2, Math.sin(innerAngle) * 2);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
                     ctx.restore();
                 }
                 
-                // Window
-                ctx.fillStyle = 'rgba(255, 192, 203, 0.6)';
-                ctx.beginPath();
-                ctx.arc(x + width/2, roofY + roofHeight * 0.4, roofHeight * 0.3, 0, Math.PI * 2);
-                ctx.fill();
+                // Magical energy particles around the carriage
+                for (let mp = 0; mp < 6; mp++) {
+                    const particleAngle = (mp / 6) * Math.PI * 2 + timestamp / 1000;
+                    const particleR = roofWidth * 0.7 + Math.sin(timestamp / 500 + mp) * 10;
+                    const particleX = x + width/2 + Math.cos(particleAngle) * particleR;
+                    const particleY = roofY + roofHeight/2 + Math.sin(particleAngle) * particleR * 0.5;
+                    
+                    ctx.save();
+                    ctx.globalAlpha = 0.6 + Math.sin(timestamp / 300 + mp) * 0.4;
+                    const particleGrad = ctx.createRadialGradient(particleX, particleY, 0, particleX, particleY, 5);
+                    particleGrad.addColorStop(0, '#FFFFFF');
+                    particleGrad.addColorStop(0.5, '#FFB6C1');
+                    particleGrad.addColorStop(1, 'transparent');
+                    ctx.fillStyle = particleGrad;
+                    ctx.beginPath();
+                    ctx.arc(particleX, particleY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
             } else if (type === 'mushroomCar') {
-                // Mushroom Car - Enchanted theme
-                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                // Mushroom Car - Enchanted theme with glowing spore effects
+                roofHeight = height * 0.65; roofY = y - roofHeight * 0.75; roofWidth = width * 0.85; roofX = x + (width - roofWidth) / 2;
                 
-                // Mushroom cap
-                ctx.fillStyle = '#DC143C';
+                // Spore particle effect around mushroom
+                for (let sp = 0; sp < 8; sp++) {
+                    const sporeAngle = (sp / 8) * Math.PI * 2 + timestamp / 2000;
+                    const sporeR = roofWidth * 0.6 + Math.sin(timestamp / 1000 + sp) * 15;
+                    const sporeX = x + width/2 + Math.cos(sporeAngle) * sporeR;
+                    const sporeY = roofY + roofHeight * 0.3 + Math.sin(sporeAngle) * roofHeight * 0.2;
+                    const sporeSize = 2 + Math.sin(timestamp / 500 + sp * 2) * 1;
+                    
+                    ctx.save();
+                    ctx.globalAlpha = 0.6 + Math.sin(timestamp / 300 + sp) * 0.3;
+                    const sporeGrad = ctx.createRadialGradient(sporeX, sporeY, 0, sporeX, sporeY, sporeSize * 2);
+                    sporeGrad.addColorStop(0, '#FFFFE0');
+                    sporeGrad.addColorStop(0.5, '#FFD700');
+                    sporeGrad.addColorStop(1, 'transparent');
+                    ctx.fillStyle = sporeGrad;
+                    ctx.beginPath();
+                    ctx.arc(sporeX, sporeY, sporeSize * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                
+                // Glowing aura under mushroom cap
+                ctx.save();
+                const capGlow = ctx.createRadialGradient(x + width/2, roofY + roofHeight * 0.4, 0, x + width/2, roofY + roofHeight * 0.4, roofWidth/2);
+                capGlow.addColorStop(0, 'rgba(255, 20, 147, 0.3)');
+                capGlow.addColorStop(0.5, 'rgba(220, 20, 60, 0.2)');
+                capGlow.addColorStop(1, 'transparent');
+                ctx.fillStyle = capGlow;
+                ctx.fillRect(x - roofWidth * 0.1, roofY, width + roofWidth * 0.2, roofHeight);
+                ctx.restore();
+                
+                // Enhanced mushroom cap with gradient and pulsing effect
+                const pulse = Math.sin(timestamp / 800) * 0.05 + 1;
+                const capGrad = ctx.createRadialGradient(x + width/2, roofY + roofHeight * 0.1, 0, x + width/2, roofY + roofHeight * 0.3, roofWidth/2 * pulse);
+                capGrad.addColorStop(0, '#FF1493');
+                capGrad.addColorStop(0.3, '#DC143C');
+                capGrad.addColorStop(0.7, '#B22222');
+                capGrad.addColorStop(1, '#8B0000');
+                ctx.fillStyle = capGrad;
+                ctx.save();
+                ctx.translate(x + width/2, roofY + roofHeight * 0.3);
+                ctx.scale(pulse, pulse);
                 ctx.beginPath();
-                ctx.arc(x + width/2, roofY + roofHeight * 0.3, roofWidth/2, Math.PI, 0, true);
+                ctx.arc(0, 0, roofWidth/2, Math.PI, 0, true);
                 ctx.closePath();
                 ctx.fill();
+                ctx.restore();
                 
-                // White spots
-                ctx.fillStyle = '#FFFFFF';
-                const spotPositions = [[0.3, 0.2], [0.7, 0.2], [0.5, 0.35], [0.2, 0.4], [0.8, 0.4]];
-                spotPositions.forEach(([xRatio, yRatio]) => {
+                // Cap edge highlight
+                ctx.strokeStyle = '#FF69B4';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#FF69B4';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.3, roofWidth/2 * pulse, Math.PI, 0, true);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                // Animated glowing spots with varying sizes
+                const spotPositions = [[0.3, 0.2], [0.7, 0.2], [0.5, 0.15], [0.2, 0.25], [0.8, 0.25], [0.4, 0.3], [0.6, 0.3]];
+                spotPositions.forEach(([xRatio, yRatio], i) => {
+                    const spotX = x + width * xRatio;
+                    const spotY = roofY + roofHeight * yRatio;
+                    const spotSize = Math.max(3, height * 0.06) * (0.8 + Math.sin(timestamp / 400 + i) * 0.2);
+                    const spotPulse = Math.sin(timestamp / 600 + i * 2) * 0.5 + 0.5;
+                    
+                    // Spot glow
+                    ctx.save();
+                    ctx.globalAlpha = 0.7 + spotPulse * 0.3;
+                    const spotGlow = ctx.createRadialGradient(spotX, spotY, 0, spotX, spotY, spotSize * 1.5);
+                    spotGlow.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+                    spotGlow.addColorStop(0.5, 'rgba(255, 255, 224, 0.5)');
+                    spotGlow.addColorStop(1, 'transparent');
+                    ctx.fillStyle = spotGlow;
                     ctx.beginPath();
-                    ctx.arc(x + width * xRatio, roofY + roofHeight * yRatio, Math.max(2, height * 0.08), 0, Math.PI * 2);
+                    ctx.arc(spotX, spotY, spotSize * 1.5, 0, Math.PI * 2);
                     ctx.fill();
+                    
+                    // Spot core
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(spotX, spotY, spotSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Inner spot detail
+                    ctx.fillStyle = 'rgba(255, 255, 240, 0.8)';
+                    ctx.beginPath();
+                    ctx.arc(spotX - spotSize * 0.3, spotY - spotSize * 0.3, spotSize * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
                 });
                 
-                // Mushroom stem
-                ctx.fillStyle = '#F5DEB3';
+                // Enhanced mushroom stem with texture
+                const stemGrad = ctx.createLinearGradient(roofX + roofWidth * 0.3, roofY + roofHeight * 0.3, roofX + roofWidth * 0.7, roofY + roofHeight);
+                stemGrad.addColorStop(0, '#FFF8DC');
+                stemGrad.addColorStop(0.3, '#F5DEB3');
+                stemGrad.addColorStop(0.7, '#DEB887');
+                stemGrad.addColorStop(1, '#D2691E');
+                ctx.fillStyle = stemGrad;
                 ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.3, roofWidth * 0.4, roofHeight * 0.7);
                 
-                // Door
-                ctx.fillStyle = '#8B4513';
+                // Stem texture lines
+                ctx.strokeStyle = '#CD853F';
+                ctx.lineWidth = 1;
+                for (let t = 0; t < 5; t++) {
+                    const lineX = roofX + roofWidth * (0.35 + t * 0.06);
+                    ctx.beginPath();
+                    ctx.moveTo(lineX, roofY + roofHeight * 0.35);
+                    ctx.lineTo(lineX + Math.sin(t) * 3, roofY + roofHeight);
+                    ctx.stroke();
+                }
+                
+                // Magical door with glow
+                const doorGlow = ctx.createRadialGradient(x + width/2, roofY + roofHeight * 0.65, 0, x + width/2, roofY + roofHeight * 0.65, roofHeight * 0.25);
+                doorGlow.addColorStop(0, 'rgba(139, 69, 19, 0.9)');
+                doorGlow.addColorStop(0.5, 'rgba(160, 82, 45, 0.7)');
+                doorGlow.addColorStop(1, 'rgba(139, 69, 19, 0.5)');
+                ctx.fillStyle = doorGlow;
                 ctx.beginPath();
                 ctx.arc(x + width/2, roofY + roofHeight * 0.65, roofHeight * 0.2, 0, Math.PI, true);
                 ctx.closePath();
                 ctx.fill();
-            } else if (type === 'crystalTransporter') {
-                // Crystal Transporter - Enchanted theme
-                roofHeight = height * 0.55; roofY = y - roofHeight * 0.65; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
                 
-                // Crystal formation body
-                ctx.fillStyle = '#E0FFFF';
+                // Door knob
+                ctx.fillStyle = '#FFD700';
+                ctx.shadowColor = '#FFD700';
+                ctx.shadowBlur = 5;
                 ctx.beginPath();
-                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
-                ctx.lineTo(roofX + roofWidth * 0.2, roofY + roofHeight);
-                ctx.lineTo(roofX, roofY + roofHeight);
-                ctx.lineTo(roofX + roofWidth * 0.3, roofY);
-                ctx.lineTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
-                ctx.lineTo(roofX + roofWidth * 0.7, roofY);
-                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
-                ctx.lineTo(roofX + roofWidth * 0.8, roofY + roofHeight);
-                ctx.closePath();
+                ctx.arc(x + width/2 + roofHeight * 0.08, roofY + roofHeight * 0.65, 3, 0, Math.PI * 2);
                 ctx.fill();
-                
-                // Crystal facets
-                ctx.strokeStyle = '#87CEEB';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
-                ctx.lineTo(roofX + roofWidth * 0.2, roofY + roofHeight);
-                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
-                ctx.lineTo(roofX + roofWidth * 0.8, roofY + roofHeight);
-                ctx.stroke();
-                
-                // Glowing cargo
-                ctx.fillStyle = '#FF69B4';
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = '#FF69B4';
-                for (let i = 0; i < 3; i++) {
-                    ctx.beginPath();
-                    ctx.arc(x + width * (0.3 + i * 0.2), roofY + roofHeight * 0.5, Math.max(3, height * 0.1), 0, Math.PI * 2);
-                    ctx.fill();
-                }
                 ctx.shadowBlur = 0;
                 
-                // Windows
-                ctx.fillStyle = 'rgba(176, 224, 230, 0.8)';
-                ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.2, roofWidth * 0.4, roofHeight * 0.5);
+                // Glowing windows
+                const windowY = roofY + roofHeight * 0.45;
+                for (let w = 0; w < 2; w++) {
+                    const windowX = x + width/2 + (w === 0 ? -roofWidth * 0.15 : roofWidth * 0.15);
+                    const windowGlow = Math.sin(timestamp / 1000 + w) * 0.3 + 0.7;
+                    
+                    ctx.save();
+                    ctx.fillStyle = `rgba(255, 255, 0, ${windowGlow})`;
+                    ctx.shadowColor = '#FFFF00';
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(windowX, windowY, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                
+                // Fairy dust particles falling from mushroom
+                for (let fd = 0; fd < 5; fd++) {
+                    const dustX = x + width * (0.2 + fd * 0.15) + Math.sin(timestamp / 500 + fd) * 5;
+                    const dustY = roofY + roofHeight * 0.3 + (timestamp / 50 + fd * 20) % (roofHeight * 0.7);
+                    const dustOpacity = 1 - ((dustY - roofY - roofHeight * 0.3) / (roofHeight * 0.7));
+                    
+                    ctx.save();
+                    ctx.globalAlpha = dustOpacity * 0.7;
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(dustX, dustY, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                
+                // Mushroom cap underside gills
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                ctx.strokeStyle = '#8B0000';
+                ctx.lineWidth = 1;
+                for (let g = 0; g < 12; g++) {
+                    const gillAngle = (g / 12) * Math.PI + Math.PI;
+                    ctx.beginPath();
+                    ctx.moveTo(x + width/2, roofY + roofHeight * 0.3);
+                    ctx.lineTo(
+                        x + width/2 + Math.cos(gillAngle) * roofWidth * 0.45,
+                        roofY + roofHeight * 0.3 + Math.sin(gillAngle) * roofHeight * 0.1
+                    );
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (type === 'crystalTransporter') {
+                // Crystal Transporter - Enchanted theme with prismatic light effects
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Prismatic energy field around vehicle
+                ctx.save();
+                const prismGlow = ctx.createRadialGradient(x + width/2, roofY + roofHeight/2, 0, x + width/2, roofY + roofHeight/2, roofWidth);
+                prismGlow.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+                prismGlow.addColorStop(0.3, 'rgba(176, 224, 230, 0.2)');
+                prismGlow.addColorStop(0.6, 'rgba(221, 160, 221, 0.15)');
+                prismGlow.addColorStop(1, 'transparent');
+                ctx.fillStyle = prismGlow;
+                ctx.fillRect(x - roofWidth * 0.3, roofY - roofHeight * 0.3, width + roofWidth * 0.6, roofHeight * 1.6);
+                ctx.restore();
+                
+                // Floating crystal shards around vehicle
+                for (let cs = 0; cs < 6; cs++) {
+                    const shardAngle = (cs / 6) * Math.PI * 2 + timestamp / 1500;
+                    const shardR = roofWidth * 0.7 + Math.sin(timestamp / 800 + cs) * 20;
+                    const shardX = x + width/2 + Math.cos(shardAngle) * shardR;
+                    const shardY = roofY + roofHeight/2 + Math.sin(shardAngle) * shardR * 0.4;
+                    const shardRotation = timestamp / 1000 + cs;
+                    
+                    ctx.save();
+                    ctx.translate(shardX, shardY);
+                    ctx.rotate(shardRotation);
+                    ctx.globalAlpha = 0.7 + Math.sin(timestamp / 500 + cs) * 0.3;
+                    
+                    // Crystal shard with gradient
+                    const shardGrad = ctx.createLinearGradient(-5, -10, 5, 10);
+                    shardGrad.addColorStop(0, 'rgba(255, 182, 193, 0.9)');
+                    shardGrad.addColorStop(0.3, 'rgba(176, 224, 230, 0.8)');
+                    shardGrad.addColorStop(0.6, 'rgba(221, 160, 221, 0.8)');
+                    shardGrad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+                    
+                    ctx.fillStyle = shardGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -10);
+                    ctx.lineTo(-5, 0);
+                    ctx.lineTo(0, 10);
+                    ctx.lineTo(5, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Shard glow
+                    ctx.shadowColor = '#E0FFFF';
+                    ctx.shadowBlur = 10;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                }
+                
+                // Main crystal formation body with enhanced gradients
+                const crystalGrad = ctx.createLinearGradient(roofX, roofY - height * 0.15, roofX + roofWidth, roofY + roofHeight);
+                crystalGrad.addColorStop(0, '#FFFFFF');
+                crystalGrad.addColorStop(0.2, '#E0FFFF');
+                crystalGrad.addColorStop(0.4, '#B0E0E6');
+                crystalGrad.addColorStop(0.6, '#87CEEB');
+                crystalGrad.addColorStop(0.8, '#ADD8E6');
+                crystalGrad.addColorStop(1, '#4682B4');
+                
+                ctx.fillStyle = crystalGrad;
+                ctx.save();
+                ctx.shadowColor = '#00CED1';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.15);
+                ctx.lineTo(roofX + roofWidth * 0.15, roofY + roofHeight * 0.3);
+                ctx.lineTo(roofX, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.2, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.3, roofY + roofHeight * 0.5);
+                ctx.lineTo(roofX + roofWidth * 0.5, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.7, roofY + roofHeight * 0.5);
+                ctx.lineTo(roofX + roofWidth * 0.8, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.85, roofY + roofHeight * 0.3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                
+                // Crystal facets with prismatic effect
+                ctx.save();
+                ctx.globalAlpha = 0.7;
+                // Main facets
+                const facetColors = ['#FFB6C1', '#DDA0DD', '#87CEEB', '#98FB98', '#F0E68C'];
+                for (let f = 0; f < 5; f++) {
+                    const facetX1 = roofX + roofWidth * (0.5 + Math.cos(f * Math.PI / 2.5) * 0.3);
+                    const facetY1 = roofY + roofHeight * (0.2 + Math.sin(f * Math.PI / 2.5) * 0.3);
+                    const facetX2 = roofX + roofWidth * (0.5 + Math.cos((f + 1) * Math.PI / 2.5) * 0.3);
+                    const facetY2 = roofY + roofHeight * (0.2 + Math.sin((f + 1) * Math.PI / 2.5) * 0.3);
+                    
+                    const facetGrad = ctx.createLinearGradient(facetX1, facetY1, facetX2, facetY2);
+                    facetGrad.addColorStop(0, facetColors[f]);
+                    facetGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.5)');
+                    facetGrad.addColorStop(1, facetColors[(f + 1) % 5]);
+                    
+                    ctx.fillStyle = facetGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.15);
+                    ctx.lineTo(facetX1, facetY1);
+                    ctx.lineTo(facetX2, facetY2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                // Facet edge highlights
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 1;
+                ctx.shadowColor = '#FFFFFF';
+                ctx.shadowBlur = 5;
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.15);
+                ctx.lineTo(roofX + roofWidth * 0.15, roofY + roofHeight * 0.3);
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.15);
+                ctx.lineTo(roofX + roofWidth * 0.85, roofY + roofHeight * 0.3);
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.5, roofY + roofHeight * 0.8);
+                ctx.stroke();
+                ctx.restore();
+                
+                // Energy core with pulsing effect
+                const corePulse = Math.sin(timestamp / 600) * 0.2 + 1;
+                const coreX = x + width/2;
+                const coreY = roofY + roofHeight * 0.5;
+                
+                // Outer energy field
+                ctx.save();
+                ctx.globalAlpha = 0.5;
+                const outerEnergy = ctx.createRadialGradient(coreX, coreY, 0, coreX, coreY, height * 0.3 * corePulse);
+                outerEnergy.addColorStop(0, 'rgba(255, 105, 180, 0.8)');
+                outerEnergy.addColorStop(0.3, 'rgba(147, 112, 219, 0.6)');
+                outerEnergy.addColorStop(0.6, 'rgba(123, 104, 238, 0.4)');
+                outerEnergy.addColorStop(1, 'transparent');
+                ctx.fillStyle = outerEnergy;
+                ctx.beginPath();
+                ctx.arc(coreX, coreY, height * 0.3 * corePulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                
+                // Glowing cargo orbs
+                for (let i = 0; i < 3; i++) {
+                    const orbX = x + width * (0.3 + i * 0.2);
+                    const orbY = coreY + Math.sin(timestamp / 1000 + i * 2) * 5;
+                    const orbSize = Math.max(4, height * 0.12) * (0.9 + Math.sin(timestamp / 700 + i) * 0.1);
+                    
+                    // Orb outer glow
+                    const orbGlow = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, orbSize * 1.5);
+                    orbGlow.addColorStop(0, 'rgba(255, 105, 180, 0.9)');
+                    orbGlow.addColorStop(0.4, 'rgba(255, 20, 147, 0.6)');
+                    orbGlow.addColorStop(1, 'transparent');
+                    ctx.fillStyle = orbGlow;
+                    ctx.beginPath();
+                    ctx.arc(orbX, orbY, orbSize * 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Orb core
+                    const orbCore = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, orbSize);
+                    orbCore.addColorStop(0, '#FFFFFF');
+                    orbCore.addColorStop(0.3, '#FF69B4');
+                    orbCore.addColorStop(0.7, '#FF1493');
+                    orbCore.addColorStop(1, '#C71585');
+                    ctx.fillStyle = orbCore;
+                    ctx.beginPath();
+                    ctx.arc(orbX, orbY, orbSize, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Energy connections between orbs
+                    if (i < 2) {
+                        const nextOrbX = x + width * (0.5 + i * 0.2);
+                        ctx.save();
+                        ctx.globalAlpha = 0.4 + Math.sin(timestamp / 500 + i) * 0.2;
+                        ctx.strokeStyle = '#FF69B4';
+                        ctx.lineWidth = 2;
+                        ctx.shadowColor = '#FF69B4';
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.moveTo(orbX, orbY);
+                        ctx.quadraticCurveTo(
+                            (orbX + nextOrbX) / 2, 
+                            orbY - 10, 
+                            nextOrbX, 
+                            orbY
+                        );
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+                
+                // Crystal windows with inner light
+                const windowGrad = ctx.createLinearGradient(roofX + roofWidth * 0.3, roofY, roofX + roofWidth * 0.7, roofY + roofHeight * 0.7);
+                windowGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+                windowGrad.addColorStop(0.3, 'rgba(176, 224, 230, 0.8)');
+                windowGrad.addColorStop(0.7, 'rgba(135, 206, 235, 0.7)');
+                windowGrad.addColorStop(1, 'rgba(70, 130, 180, 0.6)');
+                ctx.fillStyle = windowGrad;
+                ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.5);
+                
+                // Window frame
+                ctx.strokeStyle = '#4682B4';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.5);
+                
+                // Light refraction effects
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                for (let r = 0; r < 5; r++) {
+                    const refractionAngle = (r / 5) * Math.PI * 2 + timestamp / 2000;
+                    const refractionLength = roofWidth * 0.5 + Math.sin(timestamp / 1000 + r) * 20;
+                    const rx1 = x + width/2;
+                    const ry1 = roofY + roofHeight/2;
+                    const rx2 = rx1 + Math.cos(refractionAngle) * refractionLength;
+                    const ry2 = ry1 + Math.sin(refractionAngle) * refractionLength * 0.5;
+                    
+                    const refractionGrad = ctx.createLinearGradient(rx1, ry1, rx2, ry2);
+                    refractionGrad.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+                    refractionGrad.addColorStop(0.5, `rgba(${Math.floor(255 * Math.sin(r))}, ${Math.floor(255 * Math.sin(r + 2))}, ${Math.floor(255 * Math.sin(r + 4))}, 0.3)`);
+                    refractionGrad.addColorStop(1, 'transparent');
+                    
+                    ctx.strokeStyle = refractionGrad;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(rx1, ry1);
+                    ctx.lineTo(rx2, ry2);
+                    ctx.stroke();
+                }
+                ctx.restore();
             } else { // sedan, suv
                 if (type === 'suv') { roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; }
                 ctx.fillStyle = roofColor; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
