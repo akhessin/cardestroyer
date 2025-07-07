@@ -1,9 +1,25 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.4.0';
+export const APP_VERSION = '1.5.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.5.0',
+    date: '2025-07-07',
+    changes: [
+      '- Redesigned City Lights theme (levels 1-5) with Metropolitan Nightlife Journey',
+      '- Added dynamic time progression from Evening Rush Hour to Dawn Break',
+      '- Level 1: Evening Rush Hour (5-6 PM) with setting sun and food carts',
+      '- Level 2: Twilight Glow (7-8 PM) with bus stops and twilight sky',
+      '- Level 3: Nightfall Neon (9-10 PM) with neon signs and club entrances',
+      '- Level 4: Midnight City (12-1 AM) with 24-hour stores and delivery bikes',
+      '- Level 5: Dawn Break (4-5 AM) with rising sun and morning newspapers',
+      '- Enhanced street elements with dynamic lighting and time-specific details',
+      '- Added flying vehicles (airplanes and police helicopters) based on time',
+      '- Improved visual atmosphere with gradients and lighting effects'
+    ]
+  },
   {
     version: '1.4.0',
     date: '2025-07-07',

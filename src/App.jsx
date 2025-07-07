@@ -861,141 +861,364 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
   
   switch (bgType) { 
     case 'urbanNight': { 
+      // Metropolitan Nightlife Journey - Immersive City Experience
       // Ensure variables are in local scope to prevent bundling issues
       const width = cssWidth;
       const height = cssHeight;
       
-      // Base gradient for entire scene
+      // Dynamic time progression based on level (1-5)
+      const timePhase = (level - 1) / 4; // 0 to 1 from level 1 to 5
+      
+      // Helper function for color interpolation
+      function lerpColor(color1, color2, t) {
+        const r1 = parseInt(color1.slice(1, 3), 16);
+        const g1 = parseInt(color1.slice(3, 5), 16);
+        const b1 = parseInt(color1.slice(5, 7), 16);
+        const r2 = parseInt(color2.slice(1, 3), 16);
+        const g2 = parseInt(color2.slice(3, 5), 16);
+        const b2 = parseInt(color2.slice(5, 7), 16);
+        
+        const r = Math.round(r1 + (r2 - r1) * t);
+        const g = Math.round(g1 + (g2 - g1) * t);
+        const b = Math.round(b1 + (b2 - b1) * t);
+        
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+      }
+      
+      // Base sky gradient transitions from evening to dawn
       const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-      baseGrad.addColorStop(0, '#000428');
-      baseGrad.addColorStop(0.3, '#004e92');
-      baseGrad.addColorStop(0.7, '#1a2358');
-      baseGrad.addColorStop(1, '#0a0a1a');
+      
+      if (level === 1) {
+        // Level 1: Evening Rush Hour (5-6 PM)
+        baseGrad.addColorStop(0, '#ff7e5f');
+        baseGrad.addColorStop(0.3, '#feb47b');
+        baseGrad.addColorStop(0.6, '#765285');
+        baseGrad.addColorStop(0.8, '#351c75');
+        baseGrad.addColorStop(1, '#1a0033');
+      } else if (level === 2) {
+        // Level 2: Twilight Glow (7-8 PM)
+        baseGrad.addColorStop(0, '#2c3e50');
+        baseGrad.addColorStop(0.3, '#3498db');
+        baseGrad.addColorStop(0.6, '#2c3e50');
+        baseGrad.addColorStop(0.8, '#34495e');
+        baseGrad.addColorStop(1, '#0a0e27');
+      } else if (level === 3) {
+        // Level 3: Nightfall Neon (9-10 PM)
+        baseGrad.addColorStop(0, '#0f0c29');
+        baseGrad.addColorStop(0.3, '#302b63');
+        baseGrad.addColorStop(0.6, '#24243e');
+        baseGrad.addColorStop(0.8, '#0f0c29');
+        baseGrad.addColorStop(1, '#09071a');
+      } else if (level === 4) {
+        // Level 4: Midnight City (12-1 AM)
+        baseGrad.addColorStop(0, '#000428');
+        baseGrad.addColorStop(0.3, '#004e92');
+        baseGrad.addColorStop(0.6, '#1a2358');
+        baseGrad.addColorStop(0.8, '#0a1647');
+        baseGrad.addColorStop(1, '#000014');
+      } else {
+        // Level 5: Dawn Break (4-5 AM)
+        baseGrad.addColorStop(0, '#ffecd2');
+        baseGrad.addColorStop(0.3, '#fcb69f');
+        baseGrad.addColorStop(0.6, '#764ba2');
+        baseGrad.addColorStop(0.8, '#667eea');
+        baseGrad.addColorStop(1, '#1a237e');
+      }
+      
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
       
       // SKY AREA (above all roads)
       if (skyHeight > 0) {
-        // Sky gradient overlay
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, skyHeight);
-        skyGrad.addColorStop(0, '#000033');
-        skyGrad.addColorStop(0.5, '#000066');
-        skyGrad.addColorStop(1, '#003366');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, width, skyHeight);
-      
-        // Simple moon
-        const moonX = width * 0.8 + Math.sin(timestamp / 50000) * 20;
-        const moonY = skyHeight * 0.3;
-        const moonRadius = 30;
+        // Dynamic sky elements based on time
         
-        // Moon glow
-        ctx.shadowColor = '#FFFFE0';
-        ctx.shadowBlur = 30;
-        ctx.fillStyle = '#FFFACD';
-        ctx.beginPath();
-        ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        // Sun/Moon positioning and appearance
+        const celestialX = width * 0.8 + Math.sin(timestamp / 50000) * 20;
+        const celestialY = skyHeight * 0.3;
         
-        // Simple moon craters
-        ctx.fillStyle = 'rgba(200, 200, 180, 0.3)';
-        ctx.beginPath();
-        ctx.arc(moonX - 8, moonY - 5, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(moonX + 10, moonY + 3, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(moonX - 3, moonY + 8, 3, 0, Math.PI * 2);
-        ctx.fill();
+        if (level === 1) {
+          // Setting sun for Evening Rush Hour
+          const sunGrad = ctx.createRadialGradient(celestialX, celestialY, 0, celestialX, celestialY, 40);
+          sunGrad.addColorStop(0, '#ffeb3b');
+          sunGrad.addColorStop(0.4, '#ff9800');
+          sunGrad.addColorStop(0.8, '#ff5722');
+          sunGrad.addColorStop(1, 'transparent');
+          
+          ctx.save();
+          ctx.globalAlpha = 0.8;
+          ctx.fillStyle = sunGrad;
+          ctx.fillRect(celestialX - 60, celestialY - 60, 120, 120);
+          ctx.restore();
+          
+          // Sun rays
+          ctx.strokeStyle = 'rgba(255, 152, 0, 0.3)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 12; i++) {
+            const angle = (i * Math.PI * 2) / 12;
+            ctx.beginPath();
+            ctx.moveTo(celestialX + Math.cos(angle) * 35, celestialY + Math.sin(angle) * 35);
+            ctx.lineTo(celestialX + Math.cos(angle) * 60, celestialY + Math.sin(angle) * 60);
+            ctx.stroke();
+          }
+          
+        } else if (level === 2 || level === 3 || level === 4) {
+          // Moon for night levels
+          ctx.save();
+          const moonPhase = level === 2 ? 0.3 : level === 3 ? 0.5 : 0.8;
+          
+          // Moon glow
+          const glowGrad = ctx.createRadialGradient(celestialX, celestialY, 0, celestialX, celestialY, 50);
+          glowGrad.addColorStop(0, 'rgba(255, 255, 240, 0.6)');
+          glowGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = glowGrad;
+          ctx.fillRect(celestialX - 50, celestialY - 50, 100, 100);
+          
+          // Moon surface
+          ctx.fillStyle = '#fffacd';
+          ctx.beginPath();
+          ctx.arc(celestialX, celestialY, 30, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Moon phase shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          ctx.beginPath();
+          ctx.arc(celestialX - 10 * moonPhase, celestialY, 30, 0, Math.PI * 2);
+          ctx.fill();
+        
+          // Craters
+          ctx.fillStyle = 'rgba(200, 200, 180, 0.3)';
+          ctx.beginPath();
+          ctx.arc(celestialX - 8, celestialY - 5, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(celestialX + 10, celestialY + 3, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          
+        } else if (level === 5) {
+          // Rising sun for Dawn Break
+          const dawnGrad = ctx.createRadialGradient(celestialX, celestialY + 20, 0, celestialX, celestialY + 20, 50);
+          dawnGrad.addColorStop(0, '#ffe0b2');
+          dawnGrad.addColorStop(0.3, '#ffcc80');
+          dawnGrad.addColorStop(0.6, '#ffab40');
+          dawnGrad.addColorStop(1, 'transparent');
+          
+          ctx.save();
+          ctx.globalAlpha = 0.6;
+          ctx.fillStyle = dawnGrad;
+          ctx.fillRect(celestialX - 70, celestialY - 50, 140, 140);
+          
+          // Dawn rays
+          ctx.strokeStyle = 'rgba(255, 171, 64, 0.2)';
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 20; i++) {
+            const angle = (i * Math.PI) / 20 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(celestialX, celestialY + 20);
+            ctx.lineTo(celestialX + Math.cos(angle) * 100, celestialY + 20 + Math.sin(angle) * 100);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
       
-        // Simple starfield
-        for (let i = 0; i < 100; i++) {
+        // Dynamic starfield intensity based on time
+        const starOpacity = level === 1 ? 0.2 : level === 2 ? 0.5 : level === 3 ? 0.8 : level === 4 ? 1 : 0.3;
+        for (let i = 0; i < 150; i++) {
           const starX = (i * 97) % width;
           const starY = (i * 43) % skyHeight;
           const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
-          ctx.fillStyle = 'rgba(255, 255, 255, ' + twinkle + ')';
+          ctx.fillStyle = `rgba(255, 255, 255, ${twinkle * starOpacity})`;
           ctx.fillRect(starX, starY, 1 + (i % 3) * 0.5, 1 + (i % 3) * 0.5);
         }
         
-        // Enhanced city skyline with animated billboards
-        for (let i = 0; i < 20; i++) {
-          const buildingX = ((i * 60 + timestamp / 1000) % (width + 100)) - 50;
-          const buildingH = 30 + (i * 31) % 50;
-          const buildingW = 20 + (i * 17) % 20;
+        // City skyline with dynamic lighting
+        for (let i = 0; i < 25; i++) {
+          const buildingX = ((i * 50 + timestamp / 1500) % (width + 100)) - 50;
+          const buildingH = 40 + (i * 31) % 80;
+          const buildingW = 25 + (i * 17) % 35;
           const buildingY = skyHeight - buildingH;
           
-          // Building silhouette
-          ctx.fillStyle = '#0a0a0a';
+          // Building shadow/depth
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+          ctx.fillRect(buildingX + 3, buildingY + 3, buildingW, buildingH);
+          
+          // Building body with gradient
+          const buildingGrad = ctx.createLinearGradient(buildingX, buildingY, buildingX, buildingY + buildingH);
+          if (level <= 3) {
+            buildingGrad.addColorStop(0, '#1a1a2e');
+            buildingGrad.addColorStop(1, '#0a0a1a');
+          } else {
+            buildingGrad.addColorStop(0, '#2a2a3e');
+            buildingGrad.addColorStop(1, '#1a1a2e');
+          }
+          ctx.fillStyle = buildingGrad;
           ctx.fillRect(buildingX, buildingY, buildingW, buildingH);
           
-          // Simple windows
-          ctx.fillStyle = '#FFD700';
-          const windowRows = Math.floor(buildingH / 10);
-          const windowCols = Math.floor(buildingW / 8);
+          // Dynamic window lights based on time
+          const lightIntensity = level === 1 ? 0.9 : level === 2 ? 1 : level === 3 ? 0.8 : level === 4 ? 0.3 : 0.1;
+          const windowRows = Math.floor(buildingH / 12);
+          const windowCols = Math.floor(buildingW / 10);
+          
           for (let r = 0; r < windowRows; r++) {
             for (let c = 0; c < windowCols; c++) {
-              if (((i + r * 3 + c * 7) % 10) > 3) { // Deterministic window pattern
-                ctx.fillRect(buildingX + 4 + c * 8, buildingY + 4 + r * 10, 3, 4);
+              if (Math.random() < lightIntensity) {
+                const windowGlow = level <= 2 ? '#ffd700' : level === 3 ? '#ff69b4' : '#87ceeb';
+                ctx.fillStyle = windowGlow;
+                ctx.fillRect(buildingX + 5 + c * 10, buildingY + 5 + r * 12, 4, 6);
+                
+                // Window glow effect
+                ctx.save();
+                ctx.globalAlpha = 0.3;
+                ctx.shadowColor = windowGlow;
+                ctx.shadowBlur = 5;
+                ctx.fillRect(buildingX + 5 + c * 10, buildingY + 5 + r * 12, 4, 6);
+                ctx.restore();
               }
             }
           }
           
-          // Animated billboard on some buildings
-          if (i % 5 === 0 && buildingW > 25) {
-            ctx.save();
-            // Billboard frame
-            const billboardY = buildingY - 15;
-            ctx.fillStyle = '#222222';
-            ctx.fillRect(buildingX - 5, billboardY, buildingW + 10, 12);
+          // Rooftop details
+          if (i % 4 === 0) {
+            // Antenna
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(buildingX + buildingW / 2, buildingY);
+            ctx.lineTo(buildingX + buildingW / 2, buildingY - 15);
+            ctx.stroke();
             
-            // Animated text on billboard
-            ctx.fillStyle = '#00FF00';
-            ctx.font = 'bold 8px Arial';
+            // Blinking light
+            if (Math.sin(timestamp / 300 + i) > 0) {
+              ctx.fillStyle = '#ff0000';
+              ctx.beginPath();
+              ctx.arc(buildingX + buildingW / 2, buildingY - 15, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          
+          // Animated billboards and signs
+          if (i % 6 === 0 && buildingW > 30 && level <= 3) {
+            ctx.save();
+            const billboardY = buildingY + buildingH * 0.3;
+            
+            // Neon sign effect
+            const neonColors = ['#ff1744', '#00e676', '#ff6d00', '#2979ff', '#d500f9'];
+            const neonColor = neonColors[i % neonColors.length];
+            
+            // Sign backing
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(buildingX + 2, billboardY, buildingW - 4, 15);
+            
+            // Neon text with glow
+            ctx.shadowColor = neonColor;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = neonColor;
+            ctx.font = 'bold 10px Arial';
             ctx.textAlign = 'center';
-            const messages = ['CAR DESTROYER', 'LEVEL ' + level, 'DRIVE SAFE'];
-            const messageIndex = Math.floor(timestamp / 2000) % messages.length;
-            ctx.fillText(messages[messageIndex], buildingX + buildingW/2, billboardY + 9);
+            
+            const signs = ['CLUB', 'BAR', 'DINER', 'HOTEL', 'CASINO'];
+            const signText = signs[Math.floor(i / 6) % signs.length];
+            ctx.fillText(signText, buildingX + buildingW / 2, billboardY + 11);
             ctx.restore();
           }
         }
         
-        // Helicopter with searchlight
-        const heliX = (timestamp / 30) % (width + 200) - 100;
-        const heliY = skyHeight * 0.5 + Math.sin(timestamp / 1000) * 20;
+        // Flying vehicles based on time
+        if (level === 1 || level === 2) {
+          // Airplane with blinking lights
+          const planeX = (timestamp / 25) % (width + 300) - 150;
+          const planeY = skyHeight * 0.2 + Math.sin(timestamp / 2000) * 10;
+          
+          ctx.save();
+          // Plane body
+          ctx.fillStyle = '#2c3e50';
+          ctx.fillRect(planeX - 40, planeY - 5, 80, 10);
+          
+          // Wings
+          ctx.fillRect(planeX - 60, planeY - 2, 120, 4);
+          
+          // Tail
+          ctx.beginPath();
+          ctx.moveTo(planeX + 40, planeY);
+          ctx.lineTo(planeX + 50, planeY - 10);
+          ctx.lineTo(planeX + 50, planeY + 5);
+          ctx.closePath();
+          ctx.fill();
+          
+          // Blinking lights
+          if (Math.sin(timestamp / 200) > 0) {
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(planeX - 60, planeY, 2, 0, Math.PI * 2);
+            ctx.arc(planeX + 60, planeY, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          
+          // White navigation light
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(planeX + 50, planeY - 5, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
         
-        ctx.save();
-        // Helicopter body
-        ctx.fillStyle = '#1a1a1a';
-        ctx.fillRect(heliX - 20, heliY - 10, 40, 15);
-        
-        // Rotor blur
-        ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(heliX, heliY - 12, 25, 0, Math.PI * 2);
-        ctx.stroke();
-        
-        // Searchlight
-        const searchlightAngle = Math.sin(timestamp / 800) * 0.5;
-        const searchlightGrad = ctx.createLinearGradient(
-          heliX, heliY + 5,
-          heliX + Math.sin(searchlightAngle) * 150, 
-          cssHeight
-        );
-        searchlightGrad.addColorStop(0, 'rgba(255, 255, 200, 0.8)');
-        searchlightGrad.addColorStop(1, 'rgba(255, 255, 200, 0.1)');
-        
-        ctx.fillStyle = searchlightGrad;
-        ctx.beginPath();
-        ctx.moveTo(heliX - 5, heliY + 5);
-        ctx.lineTo(heliX + Math.sin(searchlightAngle - 0.3) * 150, height);
-        ctx.lineTo(heliX + Math.sin(searchlightAngle + 0.3) * 150, height);
-        ctx.lineTo(heliX + 5, heliY + 5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        if (level >= 2 && level <= 4) {
+          // Police helicopter with searchlight
+          const heliX = (timestamp / 35) % (width + 200) - 100;
+          const heliY = skyHeight * 0.4 + Math.sin(timestamp / 1500) * 20;
+          
+          ctx.save();
+          // Helicopter body
+          ctx.fillStyle = '#1a237e';
+          ctx.fillRect(heliX - 25, heliY - 12, 50, 20);
+          
+          // Tail boom
+          ctx.fillRect(heliX + 25, heliY - 5, 30, 8);
+          
+          // Tail rotor
+          ctx.strokeStyle = 'rgba(150, 150, 150, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(heliX + 55, heliY - 1, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          
+          // Main rotor blur
+          ctx.strokeStyle = 'rgba(100, 100, 100, 0.3)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(heliX, heliY - 15, 35, 0, Math.PI * 2);
+          ctx.stroke();
+          
+          // Police lights
+          if (Math.sin(timestamp / 100) > 0) {
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(heliX - 15, heliY + 8, 10, 3);
+          } else {
+            ctx.fillStyle = '#0000ff';
+            ctx.fillRect(heliX + 5, heliY + 8, 10, 3);
+          }
+          
+          // Searchlight
+          const searchAngle = Math.sin(timestamp / 1000) * 0.4;
+          const searchGrad = ctx.createLinearGradient(
+            heliX, heliY + 8,
+            heliX + Math.sin(searchAngle) * 200,
+            height
+          );
+          searchGrad.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+          searchGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.3)');
+          searchGrad.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
+          
+          ctx.fillStyle = searchGrad;
+          ctx.beginPath();
+          ctx.moveTo(heliX - 10, heliY + 8);
+          ctx.lineTo(heliX + Math.sin(searchAngle - 0.4) * 200, height);
+          ctx.lineTo(heliX + Math.sin(searchAngle + 0.4) * 200, height);
+          ctx.lineTo(heliX + 10, heliY + 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
       
       // BETWEEN ROADS AREA
@@ -1008,30 +1231,48 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           const gapHeight = gapEnd - gapStart;
           
           if (gapHeight > 20) {
-            // Clear, simple street lamps
-            for (let l = 0; l < 3; l++) {
-              const lampX = (l * 500 + i * 250) % width;
+            // Enhanced street lamps with dynamic lighting
+            for (let l = 0; l < 4; l++) {
+              const lampX = (l * 400 + i * 200) % width;
               const lampY = gapStart + gapHeight * 0.2;
               
               ctx.save();
-              // Lamp post - simple and clear
-              ctx.fillStyle = '#2A2A2A';
-              ctx.fillRect(lampX - 3, lampY, 6, gapHeight * 0.7);
+              // Lamp post with detail
+              const postGrad = ctx.createLinearGradient(lampX - 4, lampY, lampX + 4, lampY);
+              postGrad.addColorStop(0, '#4a4a4a');
+              postGrad.addColorStop(0.5, '#6a6a6a');
+              postGrad.addColorStop(1, '#4a4a4a');
+              ctx.fillStyle = postGrad;
+              ctx.fillRect(lampX - 4, lampY, 8, gapHeight * 0.7);
               
-              // Lamp head
-              ctx.fillStyle = '#FFD700';
-              ctx.shadowColor = '#FFD700';
-              ctx.shadowBlur = 20;
+              // Ornate lamp head based on level
+              const lampColor = level === 1 ? '#ffa726' : level === 2 ? '#ffeb3b' : 
+                               level === 3 ? '#e91e63' : level === 4 ? '#3f51b5' : '#ffab40';
+              
+              // Lamp glow
+              const glowGrad = ctx.createRadialGradient(lampX, lampY - 5, 0, lampX, lampY - 5, 40);
+              glowGrad.addColorStop(0, lampColor);
+              glowGrad.addColorStop(0.3, lampColor + '88');
+              glowGrad.addColorStop(1, 'transparent');
+              ctx.fillStyle = glowGrad;
+              ctx.fillRect(lampX - 40, lampY - 45, 80, 80);
+              
+              // Lamp fixture
+              ctx.fillStyle = '#2a2a2a';
               ctx.beginPath();
-              ctx.arc(lampX, lampY - 5, 15, 0, Math.PI * 2);
+              ctx.moveTo(lampX - 20, lampY - 5);
+              ctx.lineTo(lampX - 15, lampY - 25);
+              ctx.lineTo(lampX + 15, lampY - 25);
+              ctx.lineTo(lampX + 20, lampY - 5);
+              ctx.closePath();
               ctx.fill();
               
-              // Inner light
-              ctx.fillStyle = '#FFFFFF';
-              ctx.shadowBlur = 0;
+              // Light bulb
+              ctx.fillStyle = lampColor;
               ctx.beginPath();
-              ctx.arc(lampX, lampY - 5, 8, 0, Math.PI * 2);
+              ctx.arc(lampX, lampY - 15, 10, 0, Math.PI * 2);
               ctx.fill();
+              
               ctx.restore();
             }
             
@@ -1117,120 +1358,429 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.fillRect(rackX + 12, rackY - 2, 6, 4);
               ctx.restore();
             }
+            
+            // Dynamic street furniture based on level
+            if (level === 1) {
+              // Food carts for evening rush
+              for (let f = 0; f < 2; f++) {
+                const cartX = (f * 600 + i * 300 + timestamp / 2000) % width;
+                const cartY = gapStart + gapHeight * 0.5;
+                
+                ctx.save();
+                // Cart body
+                ctx.fillStyle = '#d32f2f';
+                ctx.fillRect(cartX - 30, cartY - 20, 60, 35);
+                
+                // Wheels
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.arc(cartX - 20, cartY + 20, 5, 0, Math.PI * 2);
+                ctx.arc(cartX + 20, cartY + 20, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Umbrella
+                ctx.fillStyle = '#ffeb3b';
+                ctx.beginPath();
+                ctx.arc(cartX, cartY - 25, 35, Math.PI, 0);
+                ctx.fill();
+                
+                // Sign
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('HOT DOGS', cartX, cartY);
+                ctx.restore();
+              }
+            } else if (level === 2) {
+              // Bus stops with waiting people
+              for (let b = 0; b < 2; b++) {
+                const stopX = (b * 700 + i * 350) % width;
+                const stopY = gapStart + gapHeight * 0.6;
+                
+                ctx.save();
+                // Bus stop shelter
+                ctx.fillStyle = 'rgba(50, 50, 50, 0.8)';
+                ctx.fillRect(stopX - 40, stopY - 40, 80, 50);
+                
+                // Glass panels
+                ctx.fillStyle = 'rgba(100, 149, 237, 0.2)';
+                ctx.fillRect(stopX - 35, stopY - 35, 30, 40);
+                ctx.fillRect(stopX + 5, stopY - 35, 30, 40);
+                
+                // Bench
+                ctx.fillStyle = '#8b4513';
+                ctx.fillRect(stopX - 30, stopY - 10, 60, 5);
+                ctx.fillRect(stopX - 25, stopY - 5, 5, 10);
+                ctx.fillRect(stopX + 20, stopY - 5, 5, 10);
+                
+                // Sign
+                ctx.fillStyle = '#1976d2';
+                ctx.fillRect(stopX + 35, stopY - 50, 3, 40);
+                ctx.fillRect(stopX + 25, stopY - 50, 25, 15);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('BUS', stopX + 37, stopY - 40);
+                ctx.restore();
+              }
+            } else if (level === 3) {
+              // Neon signs and club entrances
+              for (let n = 0; n < 3; n++) {
+                const signX = (n * 500 + i * 250) % width;
+                const signY = gapStart + gapHeight * 0.4;
+                
+                ctx.save();
+                // Building entrance
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(signX - 25, signY, 50, gapHeight * 0.6);
+                
+                // Door
+                ctx.fillStyle = '#2a2a2a';
+                ctx.fillRect(signX - 15, signY + 10, 30, gapHeight * 0.5);
+                
+                // Neon sign
+                const neonColors = ['#ff1744', '#d500f9', '#00e5ff', '#76ff03'];
+                const color = neonColors[n % neonColors.length];
+                
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 20;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(signX - 20, signY - 20, 40, 15);
+                
+                ctx.font = 'bold 10px Arial';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                const clubs = ['JAZZ', 'DANCE', 'LOUNGE', 'DISCO'];
+                ctx.fillText(clubs[n % clubs.length], signX, signY - 8);
+                
+                // Velvet rope
+                ctx.strokeStyle = '#8b0000';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(signX - 25, signY + 5);
+                ctx.quadraticCurveTo(signX, signY, signX + 25, signY + 5);
+                ctx.stroke();
+                ctx.restore();
+              }
+            } else if (level === 4) {
+              // 24-hour convenience stores
+              for (let c = 0; c < 2; c++) {
+                const storeX = (c * 600 + i * 300) % width;
+                const storeY = gapStart + gapHeight * 0.5;
+                
+                ctx.save();
+                // Store front
+                ctx.fillStyle = '#263238';
+                ctx.fillRect(storeX - 35, storeY - 25, 70, 40);
+                
+                // Windows
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillRect(storeX - 30, storeY - 20, 25, 30);
+                ctx.fillRect(storeX + 5, storeY - 20, 25, 30);
+                
+                // Door
+                ctx.fillStyle = '#37474f';
+                ctx.fillRect(storeX - 10, storeY - 15, 20, 25);
+                
+                // Sign
+                ctx.fillStyle = '#00e676';
+                ctx.fillRect(storeX - 35, storeY - 35, 70, 10);
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('24 HOURS', storeX, storeY - 28);
+                
+                // Products in window
+                ctx.fillStyle = '#f44336';
+                ctx.fillRect(storeX - 25, storeY - 10, 5, 8);
+                ctx.fillStyle = '#2196f3';
+                ctx.fillRect(storeX - 18, storeY - 10, 5, 8);
+                ctx.fillStyle = '#4caf50';
+                ctx.fillRect(storeX - 11, storeY - 10, 5, 8);
+                ctx.restore();
+              }
+            } else if (level === 5) {
+              // Early morning joggers path markers
+              for (let j = 0; j < 3; j++) {
+                const markerX = (j * 400 + i * 200) % width;
+                const markerY = gapStart + gapHeight * 0.7;
+                
+                ctx.save();
+                // Path marker post
+                ctx.fillStyle = '#4caf50';
+                ctx.fillRect(markerX - 3, markerY, 6, 20);
+                
+                // Distance marker
+                ctx.fillStyle = '#81c784';
+                ctx.fillRect(markerX - 15, markerY - 20, 30, 15);
+                
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${j + 1}KM`, markerX, markerY - 8);
+                
+                // Morning mist effect
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.fillRect(0, gapStart, width, gapHeight);
+                ctx.restore();
+              }
+            }
+            
+            // Common street elements
+            // Fire hydrants
+            for (let h = 0; h < 2; h++) {
+              const hydrantX = (h * 550 + i * 275) % width;
+              const hydrantY = gapStart + gapHeight * 0.8;
+              
+              ctx.save();
+              // Hydrant body
+              ctx.fillStyle = '#d32f2f';
+              ctx.fillRect(hydrantX - 8, hydrantY - 15, 16, 20);
+              
+              // Top cap
+              ctx.beginPath();
+              ctx.arc(hydrantX, hydrantY - 15, 10, Math.PI, 0);
+              ctx.fill();
+              
+              // Side outlets
+              ctx.fillStyle = '#b71c1c';
+              ctx.beginPath();
+              ctx.arc(hydrantX - 8, hydrantY - 5, 3, 0, Math.PI * 2);
+              ctx.arc(hydrantX + 8, hydrantY - 5, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
           }
         }
       }
           
-      // BOTTOM AREA (below player)
+      // BOTTOM AREA (below player) - Dynamic based on time
       if (bottomAreaY < height - touchControlsHeight) {
-        // Sidewalk with rain effect
-        const sidewalkGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 40);
-        sidewalkGrad.addColorStop(0, '#4a4a4a');
-        sidewalkGrad.addColorStop(0.5, '#5a5a5a');
-        sidewalkGrad.addColorStop(1, '#3a3a3a');
-        ctx.fillStyle = sidewalkGrad;
-        ctx.fillRect(0, bottomAreaY, width, 40);
+        // Ground gradient changes with time
+        const groundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, height);
+        if (level === 1) {
+          groundGrad.addColorStop(0, '#37474f');
+          groundGrad.addColorStop(1, '#263238');
+        } else if (level === 2) {
+          groundGrad.addColorStop(0, '#1a237e');
+          groundGrad.addColorStop(1, '#0d47a1');
+        } else if (level === 3) {
+          groundGrad.addColorStop(0, '#1a1a2e');
+          groundGrad.addColorStop(1, '#16162d');
+        } else if (level === 4) {
+          groundGrad.addColorStop(0, '#0f0f1e');
+          groundGrad.addColorStop(1, '#09071a');
+        } else {
+          groundGrad.addColorStop(0, '#4a4a5e');
+          groundGrad.addColorStop(1, '#3a3a4e');
+        }
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, bottomAreaY, width, height - bottomAreaY);
         
-        // Sidewalk texture lines
-        ctx.strokeStyle = '#333333';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < width; i += 60) {
-          ctx.beginPath();
-          ctx.moveTo(i, bottomAreaY);
-          ctx.lineTo(i, bottomAreaY + 40);
-          ctx.stroke();
+        // Animated road markings
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([20, 10]);
+        ctx.beginPath();
+        ctx.moveTo(0, bottomAreaY + 10);
+        ctx.lineTo(width, bottomAreaY + 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Time-specific ground elements
+        if (level === 1) {
+          // Rush hour traffic cones
+          for (let c = 0; c < 6; c++) {
+            const coneX = (c * 200 + timestamp / 1000) % (width + 100) - 50;
+            const coneY = bottomAreaY + 15;
+            
+            ctx.save();
+            // Cone body
+            ctx.fillStyle = '#ff6f00';
+            ctx.beginPath();
+            ctx.moveTo(coneX, coneY - 20);
+            ctx.lineTo(coneX - 10, coneY + 10);
+            ctx.lineTo(coneX + 10, coneY + 10);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Reflective stripes
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(coneX - 7, coneY - 10, 14, 3);
+            ctx.fillRect(coneX - 5, coneY, 10, 3);
+            ctx.restore();
+          }
+        } else if (level === 2) {
+          // Street vendors closing up
+          for (let v = 0; v < 3; v++) {
+            const vendorX = (v * 400 + 100) % width;
+            const vendorY = bottomAreaY + 10;
+            
+            ctx.save();
+            // Vendor cart
+            ctx.fillStyle = '#5d4037';
+            ctx.fillRect(vendorX - 25, vendorY, 50, 25);
+            
+            // Folded umbrella
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(vendorX, vendorY);
+            ctx.lineTo(vendorX, vendorY - 15);
+            ctx.stroke();
+            
+            // Closed sign
+            ctx.fillStyle = '#f44336';
+            ctx.fillRect(vendorX - 15, vendorY + 5, 30, 10);
+            ctx.fillStyle = '#fff';
+            ctx.font = '8px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('CLOSED', vendorX, vendorY + 12);
+            ctx.restore();
+          }
+        } else if (level === 3) {
+          // Nightclub queue barriers
+          for (let b = 0; b < 8; b++) {
+            const barrierX = (b * 150 + timestamp / 800) % (width + 100) - 50;
+            const barrierY = bottomAreaY + 20;
+            
+            ctx.save();
+            // Barrier post
+            ctx.fillStyle = '#424242';
+            ctx.fillRect(barrierX - 3, barrierY - 25, 6, 30);
+            
+            // Base
+            ctx.fillStyle = '#212121';
+            ctx.beginPath();
+            ctx.arc(barrierX, barrierY + 5, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Velvet rope connection point
+            ctx.fillStyle = '#ffd700';
+            ctx.beginPath();
+            ctx.arc(barrierX, barrierY - 20, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (level === 4) {
+          // Late night delivery bikes
+          for (let d = 0; d < 2; d++) {
+            const bikeX = (d * 500 + timestamp / 500) % (width + 100) - 50;
+            const bikeY = bottomAreaY + 15;
+            
+            ctx.save();
+            // Bike frame
+            ctx.strokeStyle = '#0277bd';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            // Main triangle
+            ctx.moveTo(bikeX - 15, bikeY);
+            ctx.lineTo(bikeX + 15, bikeY);
+            ctx.lineTo(bikeX, bikeY - 15);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Wheels
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(bikeX - 15, bikeY + 5, 8, 0, Math.PI * 2);
+            ctx.arc(bikeX + 15, bikeY + 5, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Delivery box
+            ctx.fillStyle = '#4caf50';
+            ctx.fillRect(bikeX - 10, bikeY - 25, 20, 15);
+            ctx.fillStyle = '#fff';
+            ctx.font = '8px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('24H', bikeX, bikeY - 15);
+            ctx.restore();
+          }
+        } else if (level === 5) {
+          // Morning newspaper stands opening
+          for (let n = 0; n < 4; n++) {
+            const standX = (n * 300 + 50) % width;
+            const standY = bottomAreaY + 10;
+            
+            ctx.save();
+            // Stand body
+            ctx.fillStyle = '#1565c0';
+            ctx.fillRect(standX - 20, standY - 25, 40, 30);
+            
+            // Open door
+            ctx.fillStyle = '#0d47a1';
+            ctx.beginPath();
+            ctx.moveTo(standX - 20, standY - 25);
+            ctx.lineTo(standX - 35, standY - 30);
+            ctx.lineTo(standX - 35, standY);
+            ctx.lineTo(standX - 20, standY + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Newspapers
+            ctx.fillStyle = '#eceff1';
+            ctx.fillRect(standX - 15, standY - 20, 30, 20);
+            
+            // Headlines
+            ctx.fillStyle = '#000';
+            ctx.font = '6px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('MORNING', standX, standY - 10);
+            ctx.fillText('EDITION', standX, standY - 3);
+            
+            // Steam from nearby coffee cart
+            if (n % 2 === 0) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+              ctx.lineWidth = 2;
+              for (let s = 0; s < 3; s++) {
+                const steamY = standY - 30 - s * 10;
+                const steamOffset = Math.sin(timestamp / 200 + s) * 5;
+                ctx.beginPath();
+                ctx.moveTo(standX + 30 + steamOffset, steamY);
+                ctx.quadraticCurveTo(
+                  standX + 35 + steamOffset, steamY - 5,
+                  standX + 30 + steamOffset, steamY - 10
+                );
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
         }
         
-        // Rain puddles with reflections
-        for (let p = 0; p < 5; p++) {
-          const puddleX = (p * 200 + 50) % width;
-          const puddleY = bottomAreaY + 20;
-          const puddleWidth = 40 + Math.sin(p * 2) * 20;
+        // Common ground elements for all times
+        // Manhole covers
+        for (let m = 0; m < 3; m++) {
+          const manholeX = (m * 400 + 150) % width;
+          const manholeY = bottomAreaY + 25;
           
           ctx.save();
-          // Puddle
-          ctx.fillStyle = 'rgba(100, 150, 200, 0.4)';
+          // Main cover
+          ctx.fillStyle = '#37474f';
           ctx.beginPath();
-          ctx.ellipse(puddleX, puddleY, puddleWidth, 5, 0, 0, Math.PI * 2);
+          ctx.arc(manholeX, manholeY, 15, 0, Math.PI * 2);
           ctx.fill();
           
-          // Reflection shimmer
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-          ctx.beginPath();
-          ctx.ellipse(puddleX - puddleWidth/3, puddleY, 10, 2, 0, 0, Math.PI * 2);
-          ctx.fill();
+          // Pattern
+          ctx.strokeStyle = '#263238';
+          ctx.lineWidth = 1;
+          for (let r = 0; r < 3; r++) {
+            ctx.beginPath();
+            ctx.arc(manholeX, manholeY, 5 + r * 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          
+          // Steam effect at night
+          if (level >= 3 && level <= 4) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            const steamSize = 20 + Math.sin(timestamp / 500 + m) * 10;
+            ctx.beginPath();
+            ctx.arc(manholeX, manholeY - 10, steamSize, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
-        }
-        
-        // Fire hydrants
-        for (let i = 0; i < 4; i++) {
-          const hydrantX = (i * 300 + timestamp / 1000) % (width + 100) - 50;
-          const hydrantY = bottomAreaY + 15;
-          
-          // Hydrant body
-          ctx.fillStyle = '#cc0000';
-          ctx.fillRect(hydrantX - 8, hydrantY, 16, 20);
-          
-          // Hydrant top
-          ctx.fillStyle = '#990000';
-          ctx.beginPath();
-          ctx.arc(hydrantX, hydrantY, 10, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Side valves
-          ctx.fillStyle = '#666666';
-          ctx.fillRect(hydrantX - 12, hydrantY + 5, 4, 4);
-          ctx.fillRect(hydrantX + 8, hydrantY + 5, 4, 4);
-        }
-        
-        // Trash cans
-        for (let i = 0; i < 3; i++) {
-          const trashX = (i * 400 + 200 + timestamp / 1200) % (width + 100) - 50;
-          const trashY = bottomAreaY + 10;
-          
-          // Can body
-          const canGrad = ctx.createLinearGradient(trashX - 15, trashY, trashX + 15, trashY);
-          canGrad.addColorStop(0, '#2a2a2a');
-          canGrad.addColorStop(0.5, '#3a3a3a');
-          canGrad.addColorStop(1, '#1a1a1a');
-          ctx.fillStyle = canGrad;
-          ctx.fillRect(trashX - 15, trashY, 30, 25);
-          
-          // Can lid
-          ctx.fillStyle = '#1a1a1a';
-          ctx.fillRect(trashX - 17, trashY - 3, 34, 5);
-          
-          // Handle
-          ctx.strokeStyle = '#666666';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(trashX, trashY - 3, 8, Math.PI, 0);
-          ctx.stroke();
-        }
-        
-        // Parking meters
-        for (let i = 0; i < 5; i++) {
-          const meterX = (i * 250 + 100 + timestamp / 900) % (width + 100) - 50;
-          const meterY = bottomAreaY + 5;
-          
-          // Pole
-          ctx.fillStyle = '#4a4a4a';
-          ctx.fillRect(meterX - 2, meterY + 20, 4, 20);
-          
-          // Meter head
-          const meterGrad = ctx.createRadialGradient(meterX, meterY + 10, 0, meterX, meterY + 10, 10);
-          meterGrad.addColorStop(0, '#666666');
-          meterGrad.addColorStop(1, '#333333');
-          ctx.fillStyle = meterGrad;
-          ctx.beginPath();
-          ctx.arc(meterX, meterY + 10, 10, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Display
-          ctx.fillStyle = '#00ff00';
-          ctx.font = '8px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText('2:50', meterX, meterY + 12);
         }
       }
       

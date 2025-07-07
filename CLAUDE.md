@@ -129,6 +129,24 @@ npm run deploy:all
 3. Adjust `getLevelTarget()` for difficulty
 4. Test road generation with `getNumberOfRoads()`
 
+### Themed Vehicles System (v1.4.0+)
+Each zone has 3 unique themed vehicles that:
+- Appear ~50% of the time in their respective levels
+- Give 1.5x points (15 base instead of 10)
+- Have unique visual designs
+
+Theme mapping:
+- City Lights (1-5): taxi, deliveryVan, cityBus
+- Desert (6-10): duneBuggy, safariJeep, camelTruck
+- Ice World (11-15): snowplow, iceCreamTruck, skiPatrol
+- Neon City (16-20): cybertruck, hoverCar, neonRacer
+- Industrial (21-25): forklift, dumpTruck, cargoHauler
+- Wasteland (26-30): warRig, scavengerBuggy, fuelTanker
+- Volcanic (31-35): lavaTruck, researchRover, magmaTransport
+- Coastal (36-40): beachBuggy, surfVan, lifeguardTruck
+- Cosmic (41-45): spaceRover, antiGravCar, cosmicTransport
+- Enchanted (46-50): fairyCarriage, mushroomCar, crystalTransporter
+
 ### Translation Workflow
 ```bash
 # After adding new keys:
@@ -248,4 +266,4 @@ When Claude makes an error, add it here to prevent recurrence:
 
 ---
 Last Updated: 2025-07-06
-Version: 1.3.7
+Version: 1.4.0
