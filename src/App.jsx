@@ -9417,7 +9417,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       // Add subtle starfield before other elements
       const starOpacity = 0.6;
-      for (let i = 0; i < 200; i++) {
+      for (let i = 0; i < 50; i++) {
         const starX = (i * 97) % width;
         const starY = (i * 43) % (skyHeight * 0.8);
         const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
@@ -9512,8 +9512,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.stroke();
           
           // Crystal glow
-          ctx.shadowColor = '#FF69B4';
-          ctx.shadowBlur = 20;
           ctx.fillStyle = 'rgba(255, 105, 180, 0.3)';
           ctx.fill();
           
@@ -9521,7 +9519,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Enhanced floating wisps with particle trails
-        for (let w = 0; w < 20; w++) {
+        for (let w = 0; w < 8; w++) {
           const wispX = (w * 60 + timestamp / 50) % (width + 100) - 50;
           const wispY = skyHeight * 0.5 + Math.sin(timestamp / 1000 + w * 2) * 30 + Math.cos(timestamp / 1500 + w) * 20;
           const wispSize = 3 + Math.sin(timestamp / 500 + w) * 2;
@@ -9572,7 +9570,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Fireflies with realistic movement
-        for (let f = 0; f < 25; f++) {
+        for (let f = 0; f < 10; f++) {
           const baseX = (f * 40) % width;
           const baseY = skyHeight * (0.3 + (f % 5) * 0.1);
           const fireflyX = baseX + Math.sin(timestamp / 1000 + f * 3) * 30 + Math.cos(timestamp / 1500 + f * 2) * 20;
@@ -9734,14 +9732,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 // Glowing eyes with pulsing effect
                 const eyeGlow = Math.sin(timestamp / 300 + t) * 0.3 + 0.7;
                 ctx.fillStyle = `rgba(0, 255, 0, ${eyeGlow})`;
-                ctx.shadowColor = '#00FF00';
-                ctx.shadowBlur = 15;
                 ctx.beginPath();
                 ctx.arc(treeX - 8, treeY + treeHeight * 0.3, 2, 0, Math.PI * 2);
                 ctx.arc(treeX + 8, treeY + treeHeight * 0.3, 2, 0, Math.PI * 2);
                 ctx.fill();
               }
-              ctx.shadowBlur = 0;
               
               // Animated mouth
               const mouthOpen = Math.sin(timestamp / 1000 + t * 3) * 0.5 + 0.5;
@@ -9784,8 +9779,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               // Portal rim
               ctx.strokeStyle = '#FF00FF';
               ctx.lineWidth = 3;
-              ctx.shadowColor = '#FF00FF';
-              ctx.shadowBlur = 20;
               ctx.beginPath();
               ctx.arc(portalX, portalY, portalRadius, 0, Math.PI * 2);
               ctx.stroke();
@@ -9798,8 +9791,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 const particleY = portalY + Math.sin(particleAngle) * particleR;
                 
                 ctx.fillStyle = '#FFFFFF';
-                ctx.shadowColor = '#FFFFFF';
-                ctx.shadowBlur = 10;
                 ctx.beginPath();
                 ctx.arc(particleX, particleY, 2, 0, Math.PI * 2);
                 ctx.fill();
@@ -9825,8 +9816,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                   
                   // Mushroom cap with glow
                   ctx.fillStyle = glowColor;
-                  ctx.shadowColor = glowColor;
-                  ctx.shadowBlur = 15 + pulse * 10;
                   ctx.beginPath();
                   ctx.arc(mushX, mushY - 10, 8 + pulse * 2, Math.PI, 0);
                   ctx.closePath();
@@ -10083,7 +10072,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Enhanced bioluminescent plants variety
-        for (let p = 0; p < 12; p++) {
+        for (let p = 0; p < 8; p++) {
           const plantX = (p * 80) % width;
           const plantY = bottomAreaY + 20 + (p % 3) * 15;
           const plantType = p % 4;
@@ -10182,7 +10171,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Small magical creatures
-        for (let c = 0; c < 5; c++) {
+        for (let c = 0; c < 3; c++) {
           const creatureX = (c * 150 + timestamp / 40) % width;
           const creatureY = bottomAreaY + 30 + Math.sin(timestamp / 800 + c) * 10;
           
@@ -10209,7 +10198,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         // Enhanced magical runes with different patterns
-        for (let r = 0; r < 5; r++) {
+        for (let r = 0; r < 3; r++) {
           const runeX = (r + 1) * width / 6;
           const runeY = bottomAreaY + 40;
           const glowIntensity = Math.sin(timestamp / 600 + r * 2) * 0.5 + 0.5;
@@ -10218,8 +10207,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.save();
           ctx.strokeStyle = '#9370DB';
           ctx.lineWidth = 2;
-          ctx.shadowColor = '#9370DB';
-          ctx.shadowBlur = 20 * glowIntensity;
           ctx.globalAlpha = 0.5 + glowIntensity * 0.5;
           
           ctx.translate(runeX, runeY);
@@ -10270,7 +10257,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       // Bottom fog layer
       ctx.fillStyle = 'rgba(138, 43, 226, 0.08)';
-      for (let f = 0; f < 8; f++) {
+      for (let f = 0; f < 4; f++) {
         const fogX = (f * 150 + timestamp / 40) % (width + 300) - 150;
         const fogY = height - 80 + Math.sin(timestamp / 1500 + f) * 30;
         const fogWidth = 200 + Math.sin(timestamp / 2000 + f * 2) * 50;
@@ -10282,7 +10269,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       
       // Mid-level fog wisps
       ctx.fillStyle = 'rgba(147, 112, 219, 0.05)';
-      for (let f = 0; f < 5; f++) {
+      for (let f = 0; f < 3; f++) {
         const wispX = (f * 200 + timestamp / 30) % (width + 200) - 100;
         const wispY = height * 0.7 + Math.sin(timestamp / 1000 + f * 3) * 40;
         
@@ -13410,7 +13397,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 }
                 
                 // Magical energy particles around the carriage
-                for (let mp = 0; mp < 6; mp++) {
+                for (let mp = 0; mp < 3; mp++) {
                     const particleAngle = (mp / 6) * Math.PI * 2 + timestamp / 1000;
                     const particleR = roofWidth * 0.7 + Math.sin(timestamp / 500 + mp) * 10;
                     const particleX = x + width/2 + Math.cos(particleAngle) * particleR;
@@ -13433,7 +13420,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 roofHeight = height * 0.65; roofY = y - roofHeight * 0.75; roofWidth = width * 0.85; roofX = x + (width - roofWidth) / 2;
                 
                 // Spore particle effect around mushroom
-                for (let sp = 0; sp < 8; sp++) {
+                for (let sp = 0; sp < 4; sp++) {
                     const sporeAngle = (sp / 8) * Math.PI * 2 + timestamp / 2000;
                     const sporeR = roofWidth * 0.6 + Math.sin(timestamp / 1000 + sp) * 15;
                     const sporeX = x + width/2 + Math.cos(sporeAngle) * sporeR;
@@ -13627,7 +13614,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.restore();
                 
                 // Floating crystal shards around vehicle
-                for (let cs = 0; cs < 6; cs++) {
+                for (let cs = 0; cs < 3; cs++) {
                     const shardAngle = (cs / 6) * Math.PI * 2 + timestamp / 1500;
                     const shardR = roofWidth * 0.7 + Math.sin(timestamp / 800 + cs) * 20;
                     const shardX = x + width/2 + Math.cos(shardAngle) * shardR;

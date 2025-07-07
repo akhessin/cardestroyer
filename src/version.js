@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.3';
+export const APP_VERSION = '1.7.4';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.4',
+    date: '2025-07-07',
+    changes: [
+      '- Performance optimizations for Enchanted Forest theme (levels 46-50)',
+      '- Reduced particle counts: stars (200→50), fireflies (25→10), wisps (20→8)',
+      '- Removed excessive shadow effects throughout rendering',
+      '- Simplified vehicle animations and effects',
+      '- Optimized fog layers and environmental particles',
+      '- Achieved stable 60fps performance'
+    ]
+  },
   {
     version: '1.7.3',
     date: '2025-07-07',
