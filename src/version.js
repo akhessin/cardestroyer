@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.6';
+export const APP_VERSION = '1.7.7';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.7',
+    date: '2025-07-07',
+    changes: [
+      '- Complete rebalancing of difficulty curve for all 50 levels',
+      '- Reduced target requirements for levels 36-50 (now 31-45 cars instead of 38-68)',
+      '- Improved difficulty multiplier (2.5x to 1.67x) for more vehicle availability',
+      '- Capped bicycle ratio at 35% maximum (was reaching 40%)',
+      '- Enhanced help mode activates at 40% time remaining',
+      '- All 50 levels are now mathematically winnable',
+      '- Smoother progression curve throughout the game'
+    ]
+  },
   {
     version: '1.7.6',
     date: '2025-07-07',

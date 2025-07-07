@@ -367,10 +367,10 @@ const getLevelTarget = (level) => {
   if (level <= 20) return 16 + Math.floor((level - 10) / 2); // 16-21 cars for levels 11-20
   if (level <= 30) return 21 + Math.floor((level - 20) / 3); // 21-24 cars for levels 21-30
   if (level <= 35) return 25 + Math.floor((level - 30) * 2); // 27-35 cars for levels 31-35
-  if (level <= 40) return 36 + Math.floor((level - 35) * 2); // 38-46 cars for levels 36-40
-  if (level <= 45) return 47 + Math.floor((level - 40) * 2); // 49-57 cars for levels 41-45
-  if (level <= 50) return 58 + Math.floor((level - 45) * 2); // 60-68 cars for levels 46-50
-  return 68; // Cap at 68 for any higher levels
+  if (level <= 40) return 30 + Math.floor((level - 35)); // 31-35 cars for levels 36-40
+  if (level <= 45) return 35 + Math.floor((level - 40)); // 36-40 cars for levels 41-45
+  if (level <= 50) return 40 + Math.floor((level - 45)); // 41-45 cars for levels 46-50
+  return 45; // Cap at 45 for any higher levels
 };
 const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
 
@@ -387,8 +387,8 @@ const getMaxVehiclesOnScreen = (level) => {
 // Total vehicles to spawn based on target with difficulty multiplier
 const getTotalVehiclesToSpawn = (level) => {
   const target = getLevelTarget(level);
-  const difficultyMultiplier = 2.0 - (level / 100); // 1.95x to 1.5x
-  const bicycleRatio = 0.25 + (level / 200); // 25% to 50% bicycles
+  const difficultyMultiplier = 2.5 - (level / 60); // 2.5x to 1.67x (more vehicles at high levels)
+  const bicycleRatio = Math.min(0.35, 0.20 + (level / 250)); // 20% to 35% bicycles (cap at 35%)
   
   const totalVehicles = Math.floor(target * difficultyMultiplier);
   const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
@@ -405,7 +405,7 @@ const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accur
   // Accuracy adjustment: spawn faster if player is accurate (reward skill)
   const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
   
-  const minInterval = level <= 30 ? 600 : 500; // Never too fast
+  const minInterval = level <= 30 ? 600 : (level <= 40 ? 500 : 400); // Faster spawning for highest levels
   
   return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
 };
@@ -10879,7 +10879,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         // Dynamic car spawn probability based on progress and needs
         let carSpawnProbability = 0.7;
         if (carsNeededToReachTarget > 0 && carsAvailableToSpawn > 0) {
-            if (timeRemainingRatio < 0.3 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.7) {
+            if (timeRemainingRatio < 0.4 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.8) {
+                carSpawnProbability = 0.95; // Enhanced help mode
+            } else if (timeRemainingRatio < 0.3 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.7) {
                 carSpawnProbability = 0.9; // Help mode
             } else if (timeRemainingRatio < 0.5 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.5) {
                 carSpawnProbability = 0.85;
