@@ -10466,7 +10466,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     };
     
     // Reset UI progress
-    setSuperSkillProgress({ hits: 0, required: getSuperSkillHitsRequired(currentLevelRef.current), ready: false });
+    setSuperSkillProgress({ hits: 0, required: getSuperSkillHitsRequired(level), ready: false });
     
     // Apply immediate super skill effects
     switch (skillData.type) {
@@ -11452,7 +11452,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                   superSkillHitsRef.current += 1;
                   
                   // Update UI progress
-                  const requiredHits = getSuperSkillHitsRequired(currentLevelRef.current);
+                  const requiredHits = getSuperSkillHitsRequired(level);
                   setSuperSkillProgress(prev => ({
                     hits: superSkillHitsRef.current,
                     required: requiredHits,
@@ -11461,7 +11461,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                   
                   // Check if super skill should activate
                   const skillData = SUPER_SKILLS[selectedDestroyerId];
-                  if (skillData && superSkillHitsRef.current >= getSuperSkillHitsRequired(currentLevelRef.current)) {
+                  if (skillData && superSkillHitsRef.current >= getSuperSkillHitsRequired(level)) {
                     activateSuperSkill(cssCanvasWidth, cssCanvasHeight);
                   }
                 }
