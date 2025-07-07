@@ -363,14 +363,14 @@ const DESTROYERS_DATA_BASE = [
   { id: 'nuke', color: 'darkolivegreen', cost: 5000, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb', fireRate: 0.3, damage: 5, hasSpecial: true },
 ];
 const getLevelTarget = (level) => { 
-  if (level <= 10) return level + 6; // 7-16 cars for levels 1-10
-  if (level <= 20) return 16 + Math.floor((level - 10) / 2); // 16-21 cars for levels 11-20
-  if (level <= 30) return 21 + Math.floor((level - 20) / 3); // 21-24 cars for levels 21-30
-  if (level <= 35) return 25 + Math.floor((level - 30) * 2); // 27-35 cars for levels 31-35
-  if (level <= 40) return 28 + Math.floor((level - 35) * 1.2); // 29-33 cars for levels 36-40
-  if (level <= 45) return 35 + Math.floor((level - 40)); // 36-40 cars for levels 41-45
-  if (level <= 50) return 40 + Math.floor((level - 45)); // 41-45 cars for levels 46-50
-  return 45; // Cap at 45 for any higher levels
+  if (level <= 10) return level + 6; // Keep same: 7-16 cars
+  if (level <= 20) return 16 + Math.floor((level - 10) / 2); // Keep same: 16-21 cars
+  if (level <= 30) return 19 + Math.floor((level - 20) / 4); // Reduced: 19-21 cars (was 21-24)
+  if (level <= 35) return 22 + Math.floor((level - 30)); // Reduced: 23-27 cars (was 27-35)
+  if (level <= 40) return 27 + Math.floor((level - 35) * 0.6); // Reduced: 28-30 cars (was 29-33)
+  if (level <= 45) return 30 + Math.floor((level - 40) * 0.8); // Reduced: 31-34 cars (was 36-40)
+  if (level <= 50) return 34 + Math.floor((level - 45) * 0.8); // Reduced: 35-38 cars (was 41-45)
+  return 38; // Cap at 38 for any higher levels
 };
 const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
 
@@ -387,9 +387,13 @@ const getMaxVehiclesOnScreen = (level) => {
 // Total vehicles to spawn based on target with difficulty multiplier
 const getTotalVehiclesToSpawn = (level) => {
   const target = getLevelTarget(level);
-  // Multiply entire difficulty calculation by 1.15 for exact 15% increase
-  const difficultyMultiplier = (2.5 - (level / 60)) * 1.15; // Now 2.875x to 1.92x
-  const bicycleRatio = Math.min(0.35, 0.20 + (level / 250)); // 20% to 35% bicycles (cap at 35%)
+  // Progressive multiplier: higher bonus for harder levels
+  const baseMultiplier = 2.5 - (level / 60);
+  const levelBonus = 1.15 + (level / 200); // 1.15x to 1.40x
+  const difficultyMultiplier = baseMultiplier * levelBonus;
+  
+  // Reduce bicycle ratio for higher levels
+  const bicycleRatio = Math.min(0.30, 0.20 + (level / 300)); // Cap at 30% (was 35%)
   
   const totalVehicles = Math.floor(target * difficultyMultiplier);
   const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
@@ -399,16 +403,17 @@ const getTotalVehiclesToSpawn = (level) => {
 
 // Smart spawn interval that adapts to current game state
 const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
-  // Reduce base interval by ~13% to fit 15% more vehicles in same time
-  const baseInterval = 1300 - level * 18; // Was: 1500 - level * 20 (now 1282ms to 400ms)
+  // Even faster base spawning for higher levels
+  const baseInterval = 1200 - level * 16; // Was: 1300 - level * 18 (now 1184ms to 400ms)
   // Increase density penalty to prevent overcrowding
-  const densityPenalty = currentVehicleCount * 35; // Was: * 30
+  const densityPenalty = currentVehicleCount * 40; // Increased from 35
   const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
   
   // Accuracy adjustment: spawn faster if player is accurate (reward skill)
   const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
   
-  const minInterval = level <= 30 ? 600 : (level <= 40 ? 500 : 400); // Faster spawning for highest levels
+  // Lower minimum intervals for faster spawning
+  const minInterval = level <= 30 ? 500 : (level <= 40 ? 400 : 300);
   
   return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
 };

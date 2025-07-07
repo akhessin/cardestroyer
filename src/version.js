@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.10';
+export const APP_VERSION = '1.7.11';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.11',
+    date: '2025-07-07',
+    changes: [
+      '- Rebalanced difficulty curve for smoother progression',
+      '- Reduced target requirements for levels 25-50 (now 19-38 cars)',
+      '- Increased vehicle spawning with progressive multipliers (up to 40% more)',
+      '- Reduced bicycle ratio cap from 35% to 30%',
+      '- Made levels 30-50 more accessible while maintaining challenge',
+      '- Improved spawn intervals for even faster vehicle flow'
+    ]
+  },
   {
     version: '1.7.10',
     date: '2025-07-07',
