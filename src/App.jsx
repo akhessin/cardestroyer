@@ -2745,7 +2745,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           for (let s = 0; s < particleCount; s++) {
             const snowX = (s * 31 + timestamp / (10 - snowIntensity * 5)) % (width + 100) - 50;
             const snowY = (s * 17 + timestamp / (15 - snowIntensity * 10)) % (height + 100) - 50;
-            const snowSize = 1 + Math.sin(s * 0.5) * 2 + snowIntensity * 2;
+            const snowSize = Math.max(0.5, 1 + Math.sin(s * 0.5) * 2 + snowIntensity * 2);
             const drift = Math.sin((snowY + timestamp) / 200) * windStrength * 40;
             const opacity = 0.3 + Math.sin(s * 0.7) * 0.3 + snowIntensity * 0.2;
             
@@ -3244,7 +3244,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                     for (let s = 0; s < 5; s++) {
                       const sparkleX = treeX + (Math.random() - 0.5) * 40;
                       const sparkleY = treeY - 50 + Math.random() * 50;
-                      const sparkleSize = Math.random() * 2;
+                      const sparkleSize = Math.max(0.5, Math.random() * 2); // Ensure minimum radius
                       ctx.beginPath();
                       ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
                       ctx.fill();
@@ -6644,6 +6644,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             vehicleHeight = Math.round(themedVehicleData.height * vehicleScale);
             vehicleColor = themedVehicleData.color;
             vehicleSpeedMultiplier = themedVehicleData.speedMultiplier;
+        } else if (themedVehicles && vehicleTypeToSpawn && ['warRig', 'scavengerBuggy', 'fuelTanker', 'snowplow', 'iceCreamTruck', 'skiPatrol', 'neonRacer', 'hoverbike', 'deliveryDrone', 'forklift', 'dumpTruck', 'cargoHauler', 'lavaTruck', 'researchRover', 'magmaTransport', 'beachBuggy', 'surfVan', 'lifeguardTruck', 'antiGravCar', 'cosmicTransport', 'starCruiser', 'mushroomCar', 'butterflyVan', 'flowerTruck'].includes(vehicleTypeToSpawn)) {
+            // This is a themed vehicle type but not for this level - skip it
+            return;
         } else {
             // Regular vehicles
             switch(vehicleTypeToSpawn) {
@@ -7766,7 +7769,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       vehiclesRef.current.forEach(vehicle => {
         ctx.save();
         ctx.globalAlpha=vehicle.opacity||1;
-        const { x, y, width, height, type } = vehicle;
+        let { x, y, width, height, type } = vehicle;
+        
+        // Safety check: ensure positive dimensions
+        width = Math.abs(width) || 50;
+        height = Math.abs(height) || 30;
         
         // Draw shadow
         ctx.save();
@@ -8590,12 +8597,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 // Skull ornament
                 ctx.fillStyle = '#FFFAF0';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.9, roofY + roofHeight * 0.3, height * 0.15, 0, Math.PI * 2);
+                const skullRadius = Math.max(3, Math.abs(height * 0.15)); // Ensure positive radius
+                ctx.arc(x + width * 0.9, roofY + roofHeight * 0.3, skullRadius, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#000000';
                 ctx.beginPath();
-                ctx.arc(x + width * 0.87, roofY + roofHeight * 0.25, height * 0.03, 0, Math.PI * 2);
-                ctx.arc(x + width * 0.93, roofY + roofHeight * 0.25, height * 0.03, 0, Math.PI * 2);
+                const eyeRadius = Math.max(1, Math.abs(height * 0.03)); // Ensure positive radius
+                ctx.arc(x + width * 0.87, roofY + roofHeight * 0.25, eyeRadius, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.93, roofY + roofHeight * 0.25, eyeRadius, 0, Math.PI * 2);
                 ctx.fill();
                 
                 // Window bars
