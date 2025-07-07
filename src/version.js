@@ -1,9 +1,25 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.6.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.6.0',
+    date: '2025-07-07',
+    changes: [
+      '- Redesigned Winter theme (levels 11-15) with Winter Wonderland Journey',
+      '- Added dynamic weather progression from light snow to blizzard conditions',
+      '- Level 11: Light Snowfall with clear winter morning and peaceful village',
+      '- Level 12: Moderate Snow with ski resort elements and lodge',
+      '- Level 13: Heavy Snow with mountain rescue station and emergency vehicles',
+      '- Level 14: Blizzard Conditions with aurora borealis and survival shelter',
+      '- Level 15: Post-Blizzard Dawn with rainbow and serene morning mist',
+      '- Enhanced snow effects with realistic particle physics and wind',
+      '- Added level-specific winter activities and scenery',
+      '- Improved mountain ranges with dynamic snow coverage'
+    ]
+  },
   {
     version: '1.5.0',
     date: '2025-07-07',

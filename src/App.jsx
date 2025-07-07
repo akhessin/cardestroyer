@@ -2667,729 +2667,944 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         }
         
         case 'snowyPass': { 
+          // Winter Wonderland Journey - Immersive Winter Experience (Levels 11-15)
           // Ensure variables are in local scope to prevent bundling issues
           const width = cssWidth;
           const height = cssHeight;
           
-      // Base winter gradient
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-      baseGrad.addColorStop(0, '#B8E6F5');
-      baseGrad.addColorStop(0.4, '#D4E9F7');
-      baseGrad.addColorStop(0.8, '#E8F4F8');
-      baseGrad.addColorStop(1, '#F0F8FF');
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, width, height);
-      
-      // Dynamic blizzard visibility effect
-      const blizzardIntensity = (Math.sin(timestamp / 12000) + 1) * 0.3; // Varies from 0 to 0.6
-      
-      if (blizzardIntensity > 0.1) {
-        ctx.save();
-        // White-out effect
-        ctx.fillStyle = `rgba(240, 248, 255, ${blizzardIntensity})`;
-        ctx.fillRect(0, 0, width, height);
-        
-        // Heavy snow particles (capped at 30 for performance)
-        for (let s = 0; s < Math.min(30, 100 * blizzardIntensity); s++) {
-          const snowX = (s * 30 + timestamp / 5) % (width + 50) - 25;
-          const snowY = (s * 20 + timestamp / 10) % (height + 50) - 25;
-          const snowSize = 3 + ((s * 7) % 5); // Deterministic size
-          const drift = Math.sin((snowY + timestamp) / 100) * 20;
+          // Dynamic weather progression based on level (11-15)
+          const weatherPhase = (level - 11) / 4; // 0 to 1 from level 11 to 15
           
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.6 + ((s * 13) % 40) / 100})`; // Deterministic opacity
-          ctx.beginPath();
-          ctx.arc(snowX + drift, snowY, snowSize, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        
-        // Wind streaks
-        ctx.strokeStyle = `rgba(255, 255, 255, ${blizzardIntensity * 0.5})`;
-        ctx.lineWidth = 2;
-        for (let w = 0; w < 10; w++) {
-          const streakY = ((w * 137) % 100) / 100 * height; // Deterministic Y
-          const streakLength = 50 + ((w * 23) % 100); // Deterministic length
+          // Helper function for color interpolation
+          function lerpColor(color1, color2, t) {
+            const r1 = parseInt(color1.slice(1, 3), 16);
+            const g1 = parseInt(color1.slice(3, 5), 16);
+            const b1 = parseInt(color1.slice(5, 7), 16);
+            const r2 = parseInt(color2.slice(1, 3), 16);
+            const g2 = parseInt(color2.slice(3, 5), 16);
+            const b2 = parseInt(color2.slice(5, 7), 16);
+            
+            const r = Math.round(r1 + (r2 - r1) * t);
+            const g = Math.round(g1 + (g2 - g1) * t);
+            const b = Math.round(b1 + (b2 - b1) * t);
+            
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+          }
           
-          ctx.beginPath();
-          ctx.moveTo(0, streakY);
-          ctx.lineTo(streakLength, streakY + (((w * 17) % 20) - 10)); // Deterministic angle
-          ctx.stroke();
-        }
-        
-        // Visibility warning - disabled for cleaner visuals
-        /* if (blizzardIntensity > 0.4) {
-          ctx.fillStyle = 'rgba(255, 100, 100, 0.8)';
-          ctx.font = 'bold 20px Arial';
-          ctx.textAlign = 'center';
-          ctx.fillText('⚠ REDUCED VISIBILITY ⚠', width / 2, 30);
-        } */
-        
-        ctx.restore();
-      }
-      
-      // SKY AREA
-      if (skyHeight > 0) {
-      
-        // Winter sun in sky
-        ctx.save();
-        const winterSunX = width * 0.3;
-        const winterSunY = skyHeight * 0.4;
-        const sunGlow = ctx.createRadialGradient(winterSunX, winterSunY, 0, winterSunX, winterSunY, 70);
-        sunGlow.addColorStop(0, 'rgba(255, 255, 230, 0.9)');
-        sunGlow.addColorStop(0.5, 'rgba(255, 255, 240, 0.5)');
-        sunGlow.addColorStop(1, 'rgba(255, 255, 250, 0)');
-        ctx.fillStyle = sunGlow;
-        ctx.beginPath();
-        ctx.arc(winterSunX, winterSunY, 70, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Sun core
-        ctx.fillStyle = '#FFFEF7';
-        ctx.beginPath();
-        ctx.arc(winterSunX, winterSunY, 30, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      
-        // Mountain ranges in sky
-        for (let layer = 0; layer < 3; layer++) {
+          // Base sky gradient transitions from clear to storm
+          const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
+          
+          if (level === 11) {
+            // Level 11: Light Snowfall (Clear Winter Morning)
+            baseGrad.addColorStop(0, '#87CEEB'); // Sky blue
+            baseGrad.addColorStop(0.3, '#B0E0E6'); // Powder blue
+            baseGrad.addColorStop(0.6, '#E0F6FF');
+            baseGrad.addColorStop(0.8, '#F0F8FF');
+            baseGrad.addColorStop(1, '#FFFFFF');
+          } else if (level === 12) {
+            // Level 12: Moderate Snow (Overcast Afternoon)
+            baseGrad.addColorStop(0, '#708090'); // Slate gray
+            baseGrad.addColorStop(0.3, '#A9A9A9'); // Dark gray
+            baseGrad.addColorStop(0.6, '#C0C0C0');
+            baseGrad.addColorStop(0.8, '#D3D3D3');
+            baseGrad.addColorStop(1, '#E8E8E8');
+          } else if (level === 13) {
+            // Level 13: Heavy Snow (Evening Storm)
+            baseGrad.addColorStop(0, '#4B5563'); // Storm gray
+            baseGrad.addColorStop(0.3, '#6B7280');
+            baseGrad.addColorStop(0.6, '#9CA3AF');
+            baseGrad.addColorStop(0.8, '#D1D5DB');
+            baseGrad.addColorStop(1, '#E5E7EB');
+          } else if (level === 14) {
+            // Level 14: Blizzard Conditions (Night Storm)
+            baseGrad.addColorStop(0, '#1F2937'); // Dark storm
+            baseGrad.addColorStop(0.3, '#374151');
+            baseGrad.addColorStop(0.6, '#4B5563');
+            baseGrad.addColorStop(0.8, '#6B7280');
+            baseGrad.addColorStop(1, '#9CA3AF');
+          } else if (level === 15) {
+            // Level 15: Post-Blizzard Dawn (Clearing Morning)
+            baseGrad.addColorStop(0, '#FFE4E1'); // Misty rose dawn
+            baseGrad.addColorStop(0.3, '#E6E6FA'); // Lavender
+            baseGrad.addColorStop(0.6, '#DDA0DD');
+            baseGrad.addColorStop(0.8, '#D8BFD8');
+            baseGrad.addColorStop(1, '#F0E6FF');
+          }
+          
+          ctx.fillStyle = baseGrad;
+          ctx.fillRect(0, 0, width, height);
+          
+          // Dynamic weather effects based on level
+          const snowIntensity = level === 11 ? 0.2 : level === 12 ? 0.4 : level === 13 ? 0.6 : level === 14 ? 0.8 : 0.3;
+          const windStrength = level === 14 ? 1.0 : weatherPhase * 0.7;
+          const visibility = 1 - (snowIntensity * 0.5);
+          
+          // Snow particle system
           ctx.save();
-          const layerDepth = layer / 3;
-          ctx.globalAlpha = 0.5 + layerDepth * 0.3;
-          
-          const mountainY = skyHeight * (0.6 + layer * 0.15);
-          const scrollSpeed = 4000 + layer * 1000;
-        
-          // Mountain silhouettes
-          const mountainGrad = ctx.createLinearGradient(0, mountainY - 50, 0, skyHeight);
-          mountainGrad.addColorStop(0, `hsl(210, 20%, ${60 - layer * 10}%)`);
-          mountainGrad.addColorStop(1, `hsl(210, 15%, ${40 - layer * 10}%)`);
-          ctx.fillStyle = mountainGrad;
-          ctx.beginPath();
-          ctx.moveTo(0, skyHeight);
-          
-          for (let x = 0; x <= width + 200; x += 15) {
-            const xOffset = (timestamp / scrollSpeed) % 200;
-            const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
-            ctx.lineTo(x, peakHeight);
-          }
-          ctx.lineTo(width, skyHeight);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Snow caps with gradient
-          const snowGrad = ctx.createLinearGradient(0, mountainY - 80, 0, mountainY);
-          snowGrad.addColorStop(0, '#FFFFFF');
-          snowGrad.addColorStop(1, 'rgba(255, 255, 255, 0.8)');
-          ctx.fillStyle = snowGrad;
-          ctx.beginPath();
-          for (let x = 0; x <= width + 200; x += 15) {
-            const xOffset = (timestamp / scrollSpeed) % 200;
-            const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
-            const snowLine = peakHeight + 20 + layer * 8;
-            if (x === 0) ctx.moveTo(x, snowLine);
-            else ctx.lineTo(x, snowLine);
-          }
-          for (let x = width + 200; x >= 0; x -= 15) {
-            const xOffset = (timestamp / scrollSpeed) % 200;
-            const peakHeight = mountainY - (Math.sin((x + xOffset) / 80) * 40 + Math.sin((x + xOffset) / 40) * 20) * (1 - layerDepth * 0.4);
-            ctx.lineTo(x, peakHeight);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Subtle northern lights
-        ctx.save();
-        ctx.globalAlpha = 0.15;
-        const auroraGrad = ctx.createLinearGradient(0, 0, width, skyHeight * 0.5);
-        auroraGrad.addColorStop(0, 'rgba(0, 255, 100, 0)');
-        auroraGrad.addColorStop(0.5, 'rgba(0, 200, 255, 0.3)');
-        auroraGrad.addColorStop(1, 'rgba(0, 255, 100, 0)');
-        ctx.fillStyle = auroraGrad;
-        
-        // Simple aurora band
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        for (let x = 0; x <= width; x += 20) {
-          const waveY = skyHeight * 0.3 + Math.sin((x + timestamp) / 300) * 20;
-          ctx.lineTo(x, waveY);
-        }
-        ctx.lineTo(width, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-        
-        // Avalanche warnings and falling ice chunks
-        const avalancheActive = Math.sin(timestamp / 10000) > 0.7; // Periodic avalanche events
-        
-        if (avalancheActive) {
-          // Warning sign
-          ctx.save();
-          ctx.fillStyle = 'rgba(255, 0, 0, 0.8)';
-          ctx.font = 'bold 24px Arial';
-          ctx.textAlign = 'center';
-          ctx.fillText('⚠ AVALANCHE WARNING ⚠', width / 2, skyHeight * 0.9);
-          
-          // Flashing border
-          const flashAlpha = 0.3 + Math.sin(timestamp / 100) * 0.3;
-          ctx.strokeStyle = `rgba(255, 0, 0, ${flashAlpha})`;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(5, 5, width - 10, skyHeight - 10);
-          ctx.restore();
-          
-          // Falling ice chunks from mountains
-          for (let i = 0; i < 8; i++) {
-            const chunkX = ((i * 137) % 100) / 100 * width; // Deterministic X
-            const chunkY = (timestamp / 20 + i * 100) % (height + 100) - 50;
-            const chunkSize = 10 + ((i * 23) % 20); // Deterministic size
-            const rotation = (timestamp / 100 + i) % (Math.PI * 2);
+          const particleCount = Math.floor(snowIntensity * 200);
+          for (let s = 0; s < particleCount; s++) {
+            const snowX = (s * 31 + timestamp / (10 - snowIntensity * 5)) % (width + 100) - 50;
+            const snowY = (s * 17 + timestamp / (15 - snowIntensity * 10)) % (height + 100) - 50;
+            const snowSize = 1 + Math.sin(s * 0.5) * 2 + snowIntensity * 2;
+            const drift = Math.sin((snowY + timestamp) / 200) * windStrength * 40;
+            const opacity = 0.3 + Math.sin(s * 0.7) * 0.3 + snowIntensity * 0.2;
             
-            ctx.save();
-            ctx.translate(chunkX, chunkY);
-            ctx.rotate(rotation);
-            
-            // Ice chunk with gradient
-            const iceGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, chunkSize);
-            iceGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-            iceGrad.addColorStop(0.5, 'rgba(200, 230, 255, 0.8)');
-            iceGrad.addColorStop(1, 'rgba(150, 200, 255, 0.6)');
-            ctx.fillStyle = iceGrad;
-            
-            // Irregular ice shape
+            ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
             ctx.beginPath();
-            for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
-              const radius = chunkSize * (0.7 + ((i + angle * 10) % 30) / 100); // Deterministic radius
-              const x = Math.cos(angle) * radius;
-              const y = Math.sin(angle) * radius;
-              if (angle === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+            ctx.arc(snowX + drift, snowY, snowSize, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Add glow for larger snowflakes
+            if (snowSize > 3) {
+              ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+              ctx.shadowBlur = snowSize * 2;
+              ctx.fill();
+              ctx.shadowBlur = 0;
             }
-            ctx.closePath();
-            ctx.fill();
-            
-            // Ice shine
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-            ctx.beginPath();
-            ctx.arc(-chunkSize/3, -chunkSize/3, chunkSize/4, 0, Math.PI * 2);
-            ctx.fill();
-            
-            ctx.restore();
           }
-        }
-      }
-      
-      // BETWEEN ROADS AREA
-      if (roadsRef.current.length > 1) {
-        for (let i = 0; i < roadsRef.current.length - 1; i++) {
-          const road1 = roadsRef.current[i];
-          const road2 = roadsRef.current[i + 1];
-          const gapStart = road1.y + road1.height;
-          const gapEnd = road2.y;
-          const gapHeight = gapEnd - gapStart;
           
-          if (gapHeight > 20) {
-            // Snow-covered pine trees between roads
-            for (let t = 0; t < 5; t++) {
-              const treeX = (t * 250 + i * 100) % width;
-              const treeY = gapStart + gapHeight * 0.7;
-              const treeScale = 0.8 + (t % 3) * 0.2;
+          // Wind effects for blizzard conditions
+          if (level >= 13) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${snowIntensity * 0.3})`;
+            ctx.lineWidth = 1 + windStrength;
+            for (let w = 0; w < 15; w++) {
+              const streakY = (w * height / 15) + Math.sin(timestamp / 500 + w) * 20;
+              const streakLength = 100 + windStrength * 100;
+              const angle = -0.3 + windStrength * 0.2;
               
-              // Tree shadow on snow
+              ctx.beginPath();
+              ctx.moveTo(0, streakY);
+              ctx.lineTo(streakLength, streakY + streakLength * angle);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+          
+          // SKY AREA
+          if (skyHeight > 0) {
+            // Dynamic celestial objects based on level
+            if (level === 11) {
+              // Bright winter sun
+              const sunX = width * 0.7;
+              const sunY = skyHeight * 0.3;
+              const sunGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 80);
+              sunGlow.addColorStop(0, 'rgba(255, 255, 200, 0.9)');
+              sunGlow.addColorStop(0.5, 'rgba(255, 255, 220, 0.5)');
+              sunGlow.addColorStop(1, 'rgba(255, 255, 240, 0)');
+              ctx.fillStyle = sunGlow;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, 80, 0, Math.PI * 2);
+              ctx.fill();
+              
+              ctx.fillStyle = '#FFFACD';
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, 35, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (level === 15) {
+              // Dawn sun breaking through clouds
+              const sunX = width * 0.8;
+              const sunY = skyHeight * 0.6;
+              const dawnGlow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 100);
+              dawnGlow.addColorStop(0, 'rgba(255, 182, 193, 0.8)');
+              dawnGlow.addColorStop(0.5, 'rgba(255, 218, 185, 0.5)');
+              dawnGlow.addColorStop(1, 'rgba(255, 228, 225, 0)');
+              ctx.fillStyle = dawnGlow;
+              ctx.beginPath();
+              ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            
+            // Mountain ranges with dynamic snow coverage
+            for (let layer = 0; layer < 3; layer++) {
+              ctx.save();
+              ctx.globalAlpha = visibility * (0.7 - layer * 0.2);
+              
+              const mountainY = skyHeight * (0.5 + layer * 0.2);
+              const scrollSpeed = 5000 + layer * 2000;
+              const mountainColor = lerpColor('#4A5568', '#E2E8F0', weatherPhase * 0.5 + layer * 0.1);
+              
+              // Mountain silhouettes
+              ctx.fillStyle = mountainColor;
+              ctx.beginPath();
+              ctx.moveTo(0, skyHeight);
+              
+              for (let x = 0; x <= width + 300; x += 20) {
+                const xOffset = (timestamp / scrollSpeed) % 300;
+                const peak1 = Math.sin((x + xOffset) / 100) * 50;
+                const peak2 = Math.sin((x + xOffset) / 60) * 30;
+                const peakHeight = mountainY - (peak1 + peak2) * (1 - layer * 0.3);
+                ctx.lineTo(x, peakHeight);
+              }
+              ctx.lineTo(width, skyHeight);
+              ctx.closePath();
+              ctx.fill();
+              
+              // Enhanced snow caps
+              const snowCapGrad = ctx.createLinearGradient(0, mountainY - 100, 0, mountainY);
+              snowCapGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+              snowCapGrad.addColorStop(0.5, 'rgba(240, 248, 255, 0.85)');
+              snowCapGrad.addColorStop(1, 'rgba(230, 240, 250, 0.7)');
+              ctx.fillStyle = snowCapGrad;
+              
+              ctx.beginPath();
+              for (let x = 0; x <= width + 300; x += 20) {
+                const xOffset = (timestamp / scrollSpeed) % 300;
+                const peak1 = Math.sin((x + xOffset) / 100) * 50;
+                const peak2 = Math.sin((x + xOffset) / 60) * 30;
+                const peakHeight = mountainY - (peak1 + peak2) * (1 - layer * 0.3);
+                const snowLine = peakHeight + 30 - weatherPhase * 20;
+                
+                if (x === 0) ctx.moveTo(x, snowLine);
+                else ctx.lineTo(x, snowLine);
+              }
+              for (let x = width + 300; x >= 0; x -= 20) {
+                const xOffset = (timestamp / scrollSpeed) % 300;
+                const peak1 = Math.sin((x + xOffset) / 100) * 50;
+                const peak2 = Math.sin((x + xOffset) / 60) * 30;
+                const peakHeight = mountainY - (peak1 + peak2) * (1 - layer * 0.3);
+                ctx.lineTo(x, peakHeight);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+            
+            // Aurora Borealis for night levels
+            if (level === 14) {
               ctx.save();
               ctx.globalAlpha = 0.3;
-              ctx.fillStyle = '#4169E1';
-              ctx.beginPath();
-              ctx.ellipse(treeX, treeY, 25 * treeScale, 8 * treeScale, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
+              const auroraTime = timestamp / 3000;
               
-              // Tree trunk
-              const trunkGrad = ctx.createLinearGradient(treeX - 5 * treeScale, treeY - 30 * treeScale, treeX + 5 * treeScale, treeY);
-              trunkGrad.addColorStop(0, '#654321');
-              trunkGrad.addColorStop(1, '#4B3621');
-              ctx.fillStyle = trunkGrad;
-              ctx.fillRect(treeX - 5 * treeScale, treeY - 30 * treeScale, 10 * treeScale, 30 * treeScale);
-              
-              // Tree layers with proper connected structure
-              ctx.save();
-              // Main tree body - continuous green silhouette
-              const treeGrad = ctx.createLinearGradient(treeX, treeY - 90 * treeScale, treeX, treeY - 30 * treeScale);
-              treeGrad.addColorStop(0, '#0A4A0A');
-              treeGrad.addColorStop(0.5, '#0F5F0F');
-              treeGrad.addColorStop(1, '#0A3A0A');
-              ctx.fillStyle = treeGrad;
+              // Green aurora
+              const auroraGrad1 = ctx.createLinearGradient(0, 0, width, skyHeight * 0.6);
+              auroraGrad1.addColorStop(0, 'rgba(0, 255, 0, 0)');
+              auroraGrad1.addColorStop(0.3, 'rgba(0, 255, 100, 0.3)');
+              auroraGrad1.addColorStop(0.5, 'rgba(0, 200, 255, 0.4)');
+              auroraGrad1.addColorStop(0.7, 'rgba(0, 150, 255, 0.3)');
+              auroraGrad1.addColorStop(1, 'rgba(0, 100, 200, 0)');
+              ctx.fillStyle = auroraGrad1;
               
               ctx.beginPath();
-              // Start from top
-              ctx.moveTo(treeX, treeY - 90 * treeScale);
-              // Right side - continuous taper
-              ctx.lineTo(treeX + 8 * treeScale, treeY - 75 * treeScale);
-              ctx.lineTo(treeX + 15 * treeScale, treeY - 60 * treeScale);
-              ctx.lineTo(treeX + 22 * treeScale, treeY - 45 * treeScale);
-              ctx.lineTo(treeX + 30 * treeScale, treeY - 30 * treeScale);
-              // Bottom
-              ctx.lineTo(treeX - 30 * treeScale, treeY - 30 * treeScale);
-              // Left side - continuous taper
-              ctx.lineTo(treeX - 22 * treeScale, treeY - 45 * treeScale);
-              ctx.lineTo(treeX - 15 * treeScale, treeY - 60 * treeScale);
-              ctx.lineTo(treeX - 8 * treeScale, treeY - 75 * treeScale);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Snow accumulation on branches
-              ctx.fillStyle = '#FFFFFF';
-              const snowLevels = [
-                { y: -75, width: 8 },
-                { y: -60, width: 15 },
-                { y: -45, width: 22 },
-                { y: -35, width: 28 }
-              ];
-              
-              snowLevels.forEach(level => {
-                ctx.beginPath();
-                ctx.moveTo(treeX - level.width * treeScale, treeY + level.y * treeScale);
-                ctx.quadraticCurveTo(
-                  treeX, treeY + (level.y - 5) * treeScale,
-                  treeX + level.width * treeScale, treeY + level.y * treeScale
-                );
-                ctx.lineTo(treeX + (level.width - 2) * treeScale, treeY + (level.y + 3) * treeScale);
-                ctx.quadraticCurveTo(
-                  treeX, treeY + (level.y - 2) * treeScale,
-                  treeX - (level.width - 2) * treeScale, treeY + (level.y + 3) * treeScale
-                );
-                ctx.closePath();
-                ctx.fill();
-              });
-              
-              // Snow cap on top
-              ctx.beginPath();
-              ctx.moveTo(treeX, treeY - 90 * treeScale);
-              ctx.lineTo(treeX - 5 * treeScale, treeY - 82 * treeScale);
-              ctx.quadraticCurveTo(treeX, treeY - 85 * treeScale, treeX + 5 * treeScale, treeY - 82 * treeScale);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            }
-            
-            // Snow drifts
-            for (let d = 0; d < 3; d++) {
-              const driftX = (d * 350 + i * 150) % width;
-              const driftY = gapStart + gapHeight * 0.8;
-              
-              ctx.save();
-              ctx.globalAlpha = 0.9;
-              const driftGrad = ctx.createLinearGradient(driftX - 50, driftY - 20, driftX + 50, driftY);
-              driftGrad.addColorStop(0, '#FFFFFF');
-              driftGrad.addColorStop(1, '#E0E0E0');
-              ctx.fillStyle = driftGrad;
-              
-              ctx.beginPath();
-              ctx.moveTo(driftX - 50, driftY);
-              ctx.quadraticCurveTo(driftX - 25, driftY - 20, driftX, driftY - 15);
-              ctx.quadraticCurveTo(driftX + 25, driftY - 18, driftX + 50, driftY);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            }
-            
-            // Winter cabin/ski lodge silhouettes
-            for (let c = 0; c < 2; c++) {
-              const cabinX = (c * 600 + i * 300) % width;
-              const cabinY = gapStart + gapHeight * 0.3;
-              const cabinW = 60 * (0.8 + c * 0.2);
-              const cabinH = 40 * (0.8 + c * 0.2);
-              
-              ctx.save();
-              // Cabin body
-              const cabinGrad = ctx.createLinearGradient(cabinX, cabinY, cabinX, cabinY + cabinH);
-              cabinGrad.addColorStop(0, '#8B4513');
-              cabinGrad.addColorStop(1, '#654321');
-              ctx.fillStyle = cabinGrad;
-              ctx.fillRect(cabinX - cabinW/2, cabinY, cabinW, cabinH);
-              
-              // Snow-covered roof
-              ctx.fillStyle = '#654321';
-              ctx.beginPath();
-              ctx.moveTo(cabinX - cabinW/2 - 10, cabinY);
-              ctx.lineTo(cabinX, cabinY - cabinH * 0.5);
-              ctx.lineTo(cabinX + cabinW/2 + 10, cabinY);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Snow on roof
-              ctx.fillStyle = '#FFFFFF';
-              ctx.beginPath();
-              ctx.moveTo(cabinX - cabinW/2 - 10, cabinY);
-              ctx.lineTo(cabinX, cabinY - cabinH * 0.5);
-              ctx.lineTo(cabinX + cabinW/2 + 10, cabinY);
-              ctx.lineTo(cabinX + cabinW/2 + 10, cabinY - 5);
-              ctx.lineTo(cabinX, cabinY - cabinH * 0.5 - 8);
-              ctx.lineTo(cabinX - cabinW/2 - 10, cabinY - 5);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Chimney with smoke
-              ctx.fillStyle = '#8B4513';
-              ctx.fillRect(cabinX + cabinW/4, cabinY - cabinH * 0.4, 8, cabinH * 0.3);
-              
-              // Smoke
-              ctx.save();
-              ctx.globalAlpha = 0.4;
-              for (let s = 0; s < 5; s++) {
-                const smokeY = cabinY - cabinH * 0.4 - s * 10 - (timestamp / 100) % 20;
-                const smokeX = cabinX + cabinW/4 + 4 + Math.sin(s + timestamp / 500) * 5;
-                ctx.fillStyle = 'rgba(200, 200, 200, 0.5)';
-                ctx.beginPath();
-                ctx.arc(smokeX, smokeY, 3 + s, 0, Math.PI * 2);
-                ctx.fill();
+              ctx.moveTo(0, 0);
+              for (let x = 0; x <= width; x += 30) {
+                const waveY = skyHeight * 0.2 + Math.sin((x / 100) + auroraTime) * 40 + 
+                            Math.sin((x / 60) + auroraTime * 1.5) * 20;
+                ctx.lineTo(x, waveY);
               }
-              ctx.restore();
-              
-              // Warm glowing windows
-              ctx.fillStyle = '#FFD700';
-              ctx.shadowColor = '#FFD700';
-              ctx.shadowBlur = 10;
-              ctx.fillRect(cabinX - cabinW/3, cabinY + cabinH * 0.3, 12, 12);
-              ctx.fillRect(cabinX + cabinW/3 - 12, cabinY + cabinH * 0.3, 12, 12);
-              ctx.shadowBlur = 0;
-              ctx.restore();
-            }
-            
-            // Frozen bushes
-            for (let b = 0; b < 3; b++) {
-              const bushX = (b * 400 + i * 200) % width;
-              const bushY = gapStart + gapHeight * 0.6;
-              
-              ctx.save();
-              // Ice-covered bush
-              const bushGrad = ctx.createRadialGradient(bushX, bushY, 0, bushX, bushY, 20);
-              bushGrad.addColorStop(0, '#E0E8F0');
-              bushGrad.addColorStop(0.5, '#B0C4DE');
-              bushGrad.addColorStop(1, '#778899');
-              ctx.fillStyle = bushGrad;
-              
-              // Bush shape
-              ctx.beginPath();
-              ctx.arc(bushX, bushY, 18, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(bushX - 12, bushY - 5, 12, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.beginPath();
-              ctx.arc(bushX + 10, bushY - 3, 10, 0, Math.PI * 2);
+              ctx.lineTo(width, 0);
+              ctx.closePath();
               ctx.fill();
               
-              // Ice crystals
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-              ctx.lineWidth = 1;
-              for (let c = 0; c < 6; c++) {
-                const angle = (c / 6) * Math.PI * 2;
-                ctx.beginPath();
-                ctx.moveTo(bushX, bushY);
-                ctx.lineTo(bushX + Math.cos(angle) * 15, bushY + Math.sin(angle) * 15);
-                ctx.stroke();
+              // Purple aurora
+              const auroraGrad2 = ctx.createLinearGradient(width, 0, 0, skyHeight * 0.5);
+              auroraGrad2.addColorStop(0, 'rgba(138, 43, 226, 0)');
+              auroraGrad2.addColorStop(0.5, 'rgba(138, 43, 226, 0.3)');
+              auroraGrad2.addColorStop(1, 'rgba(75, 0, 130, 0)');
+              ctx.fillStyle = auroraGrad2;
+              
+              ctx.beginPath();
+              ctx.moveTo(width, 0);
+              for (let x = width; x >= 0; x -= 30) {
+                const waveY = skyHeight * 0.3 + Math.sin((x / 80) - auroraTime * 0.8) * 30;
+                ctx.lineTo(x, waveY);
               }
-              ctx.restore();
-            }
-            
-            // Snow-covered rocks
-            for (let r = 0; r < 4; r++) {
-              const rockX = (r * 300 + i * 150) % width;
-              const rockY = gapStart + gapHeight * 0.75;
-              
-              ctx.save();
-              // Rock base
-              ctx.fillStyle = '#696969';
-              ctx.beginPath();
-              ctx.moveTo(rockX - 15, rockY);
-              ctx.lineTo(rockX - 10, rockY - 10);
-              ctx.lineTo(rockX + 5, rockY - 12);
-              ctx.lineTo(rockX + 15, rockY - 8);
-              ctx.lineTo(rockX + 20, rockY);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Snow cap
-              ctx.fillStyle = '#FFFFFF';
-              ctx.beginPath();
-              ctx.moveTo(rockX - 10, rockY - 10);
-              ctx.lineTo(rockX - 8, rockY - 12);
-              ctx.lineTo(rockX + 5, rockY - 14);
-              ctx.lineTo(rockX + 13, rockY - 11);
-              ctx.lineTo(rockX + 15, rockY - 8);
-              ctx.lineTo(rockX + 5, rockY - 12);
-              ctx.lineTo(rockX - 10, rockY - 10);
+              ctx.lineTo(0, 0);
               ctx.closePath();
               ctx.fill();
               ctx.restore();
             }
             
-            // Dynamic icicles that drip and reform
-            for (let ic = 0; ic < 6; ic++) {
-              const icicleX = (ic * 200 + i * 100) % width;
-              const icicleBaseY = gapStart + 10;
-              const icicleLength = 20 + Math.sin(timestamp / 2000 + ic) * 10;
-              const dripPhase = (timestamp / 1000 + ic * 2) % 10;
-              
-              ctx.save();
-              // Main icicle
-              const icicleGrad = ctx.createLinearGradient(icicleX, icicleBaseY, icicleX, icicleBaseY + icicleLength);
-              icicleGrad.addColorStop(0, 'rgba(200, 230, 255, 0.9)');
-              icicleGrad.addColorStop(0.5, 'rgba(150, 200, 255, 0.8)');
-              icicleGrad.addColorStop(1, 'rgba(100, 150, 200, 0.6)');
-              ctx.fillStyle = icicleGrad;
-              
-              ctx.beginPath();
-              ctx.moveTo(icicleX - 5, icicleBaseY);
-              ctx.quadraticCurveTo(icicleX - 3, icicleBaseY + icicleLength * 0.7, icicleX, icicleBaseY + icicleLength);
-              ctx.quadraticCurveTo(icicleX + 3, icicleBaseY + icicleLength * 0.7, icicleX + 5, icicleBaseY);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Ice shine
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-              ctx.beginPath();
-              ctx.moveTo(icicleX - 2, icicleBaseY + 5);
-              ctx.lineTo(icicleX - 1, icicleBaseY + icicleLength * 0.6);
-              ctx.lineTo(icicleX + 1, icicleBaseY + icicleLength * 0.6);
-              ctx.lineTo(icicleX, icicleBaseY + 5);
-              ctx.closePath();
-              ctx.fill();
-              
-              // Dripping water drop
-              if (dripPhase < 5) {
-                const dropY = icicleBaseY + icicleLength + dripPhase * 10;
-                ctx.fillStyle = 'rgba(100, 150, 255, 0.8)';
-                ctx.beginPath();
-                ctx.arc(icicleX, dropY, 2, 0, Math.PI * 2);
-                ctx.fill();
+            // Weather-specific sky elements
+            if (level === 12 || level === 13) {
+              // Storm clouds
+              for (let c = 0; c < 5; c++) {
+                const cloudX = (c * 200 + timestamp / 20) % (width + 200) - 100;
+                const cloudY = skyHeight * (0.2 + c * 0.1);
+                const cloudScale = 1 + weatherPhase * 0.5;
                 
-                // Water drop tail
-                ctx.beginPath();
-                ctx.moveTo(icicleX, dropY - 2);
-                ctx.lineTo(icicleX - 1, dropY - 4);
-                ctx.lineTo(icicleX + 1, dropY - 4);
-                ctx.closePath();
-                ctx.fill();
-              }
-              
-              ctx.restore();
-            }
-          }
-        }
-      }
-      
-      // BOTTOM AREA
-      if (bottomAreaY < height - touchControlsHeight) {
-        // Snow-covered ground
-        const snowGroundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 60);
-        snowGroundGrad.addColorStop(0, '#FFFFFF');
-        snowGroundGrad.addColorStop(0.3, '#F0F8FF');
-        snowGroundGrad.addColorStop(1, '#E0E8F0');
-        ctx.fillStyle = snowGroundGrad;
-        ctx.fillRect(0, bottomAreaY, width, 60);
-        
-        // Snow texture
-        ctx.fillStyle = 'rgba(200, 200, 255, 0.3)';
-        for (let i = 0; i < 100; i++) {
-          const sparkleX = ((i * 137) % 100) / 100 * width; // Deterministic X
-          const sparkleY = bottomAreaY + ((i * 73) % 60); // Deterministic Y
-          const sparkleSize = ((i * 11) % 20) / 10; // Deterministic size (0-2)
-          ctx.save();
-          ctx.globalAlpha = 0.2 + ((i * 17) % 50) / 100; // Deterministic alpha (0.2-0.7)
-          ctx.beginPath();
-          ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        
-        // Ski equipment racks
-        for (let i = 0; i < 3; i++) {
-          const rackX = (i * 400 + timestamp / 1500) % (width + 100) - 50;
-          const rackY = bottomAreaY + 20;
-          
-          // Rack posts
-          ctx.fillStyle = '#4B3621';
-          ctx.fillRect(rackX - 30, rackY, 5, 30);
-          ctx.fillRect(rackX + 25, rackY, 5, 30);
-          
-          // Rack bar
-          ctx.fillRect(rackX - 30, rackY, 60, 5);
-          
-          // Skis
-          const skiColors = ['#FF0000', '#0000FF', '#00FF00', '#FF00FF'];
-          for (let s = 0; s < 3; s++) {
-            const skiOffset = s * 15 - 15;
-            ctx.fillStyle = skiColors[s % skiColors.length];
-            ctx.fillRect(rackX + skiOffset - 2, rackY - 5, 4, 35);
-            
-            // Ski tips
-            ctx.beginPath();
-            ctx.arc(rackX + skiOffset, rackY - 5, 4, Math.PI, 0);
-            ctx.fill();
-          }
-        }
-        
-        // Snowmen
-        for (let i = 0; i < 2; i++) {
-          const snowmanX = (i * 600 + 300 + timestamp / 2000) % (width + 100) - 50;
-          const snowmanY = bottomAreaY + 35;
-          
-          ctx.save();
-          // Bottom ball
-          const bottomGrad = ctx.createRadialGradient(snowmanX - 5, snowmanY - 5, 0, snowmanX, snowmanY, 20);
-          bottomGrad.addColorStop(0, '#FFFFFF');
-          bottomGrad.addColorStop(1, '#E0E0E0');
-          ctx.fillStyle = bottomGrad;
-          ctx.beginPath();
-          ctx.arc(snowmanX, snowmanY, 20, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Middle ball
-          const middleGrad = ctx.createRadialGradient(snowmanX - 3, snowmanY - 28, 0, snowmanX, snowmanY - 25, 15);
-          middleGrad.addColorStop(0, '#FFFFFF');
-          middleGrad.addColorStop(1, '#E0E0E0');
-          ctx.fillStyle = middleGrad;
-          ctx.beginPath();
-          ctx.arc(snowmanX, snowmanY - 25, 15, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Head
-          const headGrad = ctx.createRadialGradient(snowmanX - 2, snowmanY - 43, 0, snowmanX, snowmanY - 40, 10);
-          headGrad.addColorStop(0, '#FFFFFF');
-          headGrad.addColorStop(1, '#E0E0E0');
-          ctx.fillStyle = headGrad;
-          ctx.beginPath();
-          ctx.arc(snowmanX, snowmanY - 40, 10, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Eyes
-          ctx.fillStyle = '#000000';
-          ctx.beginPath();
-          ctx.arc(snowmanX - 3, snowmanY - 42, 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(snowmanX + 3, snowmanY - 42, 2, 0, Math.PI * 2);
-          ctx.fill();
-          
-          // Carrot nose
-          ctx.fillStyle = '#FF6600';
-          ctx.beginPath();
-          ctx.moveTo(snowmanX, snowmanY - 40);
-          ctx.lineTo(snowmanX + 8, snowmanY - 38);
-          ctx.lineTo(snowmanX, snowmanY - 36);
-          ctx.closePath();
-          ctx.fill();
-          
-          // Hat
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(snowmanX - 8, snowmanY - 50, 16, 2);
-          ctx.fillRect(snowmanX - 6, snowmanY - 55, 12, 8);
-          
-          // Buttons
-          ctx.fillStyle = '#000000';
-          for (let b = 0; b < 3; b++) {
-            ctx.beginPath();
-            ctx.arc(snowmanX, snowmanY - 25 + b * 8, 2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          
-          // Stick arms
-          ctx.strokeStyle = '#4B3621';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(snowmanX - 15, snowmanY - 25);
-          ctx.lineTo(snowmanX - 25, snowmanY - 30);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(snowmanX + 15, snowmanY - 25);
-          ctx.lineTo(snowmanX + 25, snowmanY - 30);
-          ctx.stroke();
-          ctx.restore();
-        }
-        
-        // Footprints in snow
-        ctx.fillStyle = 'rgba(100, 100, 150, 0.3)';
-        for (let i = 0; i < 10; i++) {
-          const footX = (i * 100 + timestamp / 500) % width;
-          const footY = bottomAreaY + 10 + Math.sin(i) * 5;
-          ctx.beginPath();
-          ctx.ellipse(footX, footY, 8, 4, Math.PI / 6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(footX + 15, footY + 5, 8, 4, -Math.PI / 6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        
-        // Frozen lake section with reflections
-        const lakeY = bottomAreaY + 50;
-        const lakeHeight = 30;
-        
-        if (lakeY < height) {
-          ctx.save();
-          // Frozen lake surface
-          const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, lakeY + lakeHeight);
-          lakeGrad.addColorStop(0, 'rgba(150, 200, 255, 0.8)');
-          lakeGrad.addColorStop(0.5, 'rgba(180, 220, 255, 0.6)');
-          lakeGrad.addColorStop(1, 'rgba(200, 230, 255, 0.4)');
-          ctx.fillStyle = lakeGrad;
-          ctx.fillRect(0, lakeY, width, lakeHeight);
-          
-          // Ice cracks
-          ctx.strokeStyle = 'rgba(100, 150, 200, 0.3)';
-          ctx.lineWidth = 1;
-          for (let c = 0; c < 5; c++) {
-            const crackX1 = Math.random() * width;
-            const crackX2 = crackX1 + (Math.random() - 0.5) * 100;
-            const crackY1 = lakeY + Math.random() * lakeHeight;
-            const crackY2 = lakeY + Math.random() * lakeHeight;
-            
-            ctx.beginPath();
-            ctx.moveTo(crackX1, crackY1);
-            ctx.lineTo(crackX2, crackY2);
-            ctx.stroke();
-          }
-          
-          // Vehicle reflections on ice
-          vehiclesRef.current.forEach((vehicle, idx) => {
-            // Only reflect vehicles that are close enough to the lake
-            if (vehicle.y > height * 0.5 && vehicle.y < lakeY - 50) {
-              const reflectionY = lakeY + (lakeY - vehicle.y) * 0.1;
-              const reflectionOpacity = 0.3 - (Math.abs(vehicle.y - lakeY) / 200) * 0.2;
-              
-              if (reflectionOpacity > 0) {
                 ctx.save();
-                ctx.globalAlpha = reflectionOpacity;
+                ctx.globalAlpha = 0.6 + weatherPhase * 0.2;
                 
-                // Flip and distort reflection
-                ctx.translate(vehicle.x + vehicle.width/2, reflectionY);
-                ctx.scale(1, -0.4);
+                const stormGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, 60 * cloudScale);
+                stormGrad.addColorStop(0, 'rgba(70, 70, 90, 0.8)');
+                stormGrad.addColorStop(0.5, 'rgba(90, 90, 110, 0.6)');
+                stormGrad.addColorStop(1, 'rgba(110, 110, 130, 0)');
+                ctx.fillStyle = stormGrad;
                 
-                // Simplified vehicle shape
-                const reflectionGrad = ctx.createLinearGradient(0, 0, 0, vehicle.height);
-                reflectionGrad.addColorStop(0, 'rgba(100, 150, 200, 0.5)');
-                reflectionGrad.addColorStop(1, 'rgba(150, 200, 255, 0.2)');
-                ctx.fillStyle = reflectionGrad;
-                
-                ctx.fillRect(-vehicle.width/2, 0, vehicle.width, vehicle.height * 0.5);
-                
-                // Add ripple effect
-                const ripplePhase = (timestamp / 500 + idx) % (Math.PI * 2);
-                ctx.strokeStyle = 'rgba(200, 230, 255, 0.3)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.arc(0, vehicle.height * 0.25, 20 + Math.sin(ripplePhase) * 10, 0, Math.PI * 2);
-                ctx.stroke();
-                
+                // Cloud puffs
+                for (let p = 0; p < 6; p++) {
+                  const puffX = cloudX + (p - 3) * 25 * cloudScale;
+                  const puffY = cloudY + Math.sin(p + timestamp / 1000) * 10;
+                  const puffSize = 30 * cloudScale + Math.sin(p * 2) * 10;
+                  ctx.beginPath();
+                  ctx.arc(puffX, puffY, puffSize, 0, Math.PI * 2);
+                  ctx.fill();
+                }
                 ctx.restore();
               }
             }
-          });
+          }
           
-          ctx.restore();
-        }
-      }
-      break; 
+          // BETWEEN ROADS AREA
+          if (roadsRef.current.length > 1) {
+            for (let i = 0; i < roadsRef.current.length - 1; i++) {
+              const road1 = roadsRef.current[i];
+              const road2 = roadsRef.current[i + 1];
+              const gapStart = road1.y + road1.height;
+              const gapEnd = road2.y;
+              const gapHeight = gapEnd - gapStart;
+              
+              if (gapHeight > 20) {
+                // Level-specific scenery
+                if (level === 11) {
+                  // Peaceful winter village
+                  for (let h = 0; h < 3; h++) {
+                    const houseX = (h * 300 + i * 150) % width;
+                    const houseY = gapStart + gapHeight * 0.4;
+                    
+                    // Cozy cottage
+                    ctx.save();
+                    const houseGrad = ctx.createLinearGradient(houseX, houseY, houseX, houseY + 40);
+                    houseGrad.addColorStop(0, '#8B6F47');
+                    houseGrad.addColorStop(1, '#654321');
+                    ctx.fillStyle = houseGrad;
+                    ctx.fillRect(houseX - 30, houseY, 60, 40);
+                    
+                    // Chimney with smoke
+                    ctx.fillStyle = '#4A4A4A';
+                    ctx.fillRect(houseX + 15, houseY - 15, 10, 20);
+                    
+                    // Animated smoke
+                    ctx.globalAlpha = 0.5;
+                    for (let s = 0; s < 8; s++) {
+                      const smokeY = houseY - 15 - s * 8 - (timestamp / 100) % 30;
+                      const smokeX = houseX + 20 + Math.sin(s + timestamp / 300) * 8;
+                      const smokeSize = 3 + s * 0.5;
+                      ctx.fillStyle = 'rgba(200, 200, 200, 0.4)';
+                      ctx.beginPath();
+                      ctx.arc(smokeX, smokeY, smokeSize, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    
+                    // Glowing windows
+                    ctx.fillStyle = '#FFD700';
+                    ctx.shadowColor = '#FFD700';
+                    ctx.shadowBlur = 15;
+                    ctx.fillRect(houseX - 20, houseY + 10, 15, 15);
+                    ctx.fillRect(houseX + 5, houseY + 10, 15, 15);
+                    ctx.shadowBlur = 0;
+                    
+                    // Snow-covered roof
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.moveTo(houseX - 35, houseY);
+                    ctx.lineTo(houseX, houseY - 25);
+                    ctx.lineTo(houseX + 35, houseY);
+                    ctx.lineTo(houseX + 35, houseY - 5);
+                    ctx.lineTo(houseX, houseY - 30);
+                    ctx.lineTo(houseX - 35, houseY - 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                  }
+                  
+                  // Children's snowmen
+                  for (let s = 0; s < 2; s++) {
+                    const snowmanX = (s * 400 + i * 200 + 100) % width;
+                    const snowmanY = gapStart + gapHeight * 0.7;
+                    
+                    ctx.save();
+                    // Snowman with scarf
+                    const snowGrad = ctx.createRadialGradient(snowmanX, snowmanY - 10, 0, snowmanX, snowmanY, 15);
+                    snowGrad.addColorStop(0, '#FFFFFF');
+                    snowGrad.addColorStop(1, '#F0F0F0');
+                    
+                    // Body
+                    ctx.fillStyle = snowGrad;
+                    ctx.beginPath();
+                    ctx.arc(snowmanX, snowmanY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(snowmanX, snowmanY - 20, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(snowmanX, snowmanY - 35, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Colorful scarf
+                    const scarfColor = s % 2 === 0 ? '#FF0000' : '#0000FF';
+                    ctx.fillStyle = scarfColor;
+                    ctx.fillRect(snowmanX - 8, snowmanY - 25, 16, 4);
+                    ctx.fillRect(snowmanX + 5, snowmanY - 25, 4, 15);
+                    
+                    // Face
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(snowmanX - 2, snowmanY - 37, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(snowmanX + 2, snowmanY - 37, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Carrot nose
+                    ctx.fillStyle = '#FF6600';
+                    ctx.beginPath();
+                    ctx.moveTo(snowmanX, snowmanY - 35);
+                    ctx.lineTo(snowmanX + 5, snowmanY - 34);
+                    ctx.lineTo(snowmanX, snowmanY - 33);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                  }
+                } else if (level === 12) {
+                  // Ski resort elements
+                  for (let l = 0; l < 2; l++) {
+                    const liftX = (l * 500 + i * 250) % width;
+                    
+                    // Ski lift poles
+                    ctx.strokeStyle = '#4A4A4A';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(liftX, gapStart);
+                    ctx.lineTo(liftX, gapEnd);
+                    ctx.stroke();
+                    
+                    // Cable
+                    ctx.strokeStyle = '#333333';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(liftX - 100, gapStart + 20);
+                    ctx.quadraticCurveTo(liftX, gapStart + 30, liftX + 100, gapStart + 20);
+                    ctx.stroke();
+                    
+                    // Ski lift chair
+                    const chairX = liftX - 50 + (timestamp / 30) % 100;
+                    const chairY = gapStart + 25 + Math.sin(chairX / 20) * 5;
+                    ctx.fillStyle = '#FF0000';
+                    ctx.fillRect(chairX - 10, chairY, 20, 15);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(chairX, chairY);
+                    ctx.lineTo(chairX, chairY - 10);
+                    ctx.stroke();
+                  }
+                  
+                  // Ski slope markers
+                  for (let m = 0; m < 4; m++) {
+                    const markerX = (m * 200 + i * 100 + 50) % width;
+                    const markerY = gapStart + gapHeight * 0.5;
+                    
+                    ctx.fillStyle = m % 2 === 0 ? '#FF0000' : '#0000FF';
+                    ctx.fillRect(markerX - 2, markerY - 20, 4, 30);
+                    
+                    // Flag on top
+                    ctx.beginPath();
+                    ctx.moveTo(markerX + 2, markerY - 20);
+                    ctx.lineTo(markerX + 15, markerY - 15);
+                    ctx.lineTo(markerX + 15, markerY - 10);
+                    ctx.closePath();
+                    ctx.fill();
+                  }
+                } else if (level === 13) {
+                  // Mountain rescue station
+                  const stationX = (i * 400 + 200) % width;
+                  const stationY = gapStart + gapHeight * 0.3;
+                  
+                  ctx.save();
+                  // Rescue station building
+                  const stationGrad = ctx.createLinearGradient(stationX, stationY, stationX, stationY + 50);
+                  stationGrad.addColorStop(0, '#CC0000');
+                  stationGrad.addColorStop(1, '#990000');
+                  ctx.fillStyle = stationGrad;
+                  ctx.fillRect(stationX - 40, stationY, 80, 50);
+                  
+                  // White cross
+                  ctx.fillStyle = '#FFFFFF';
+                  ctx.fillRect(stationX - 15, stationY + 10, 30, 8);
+                  ctx.fillRect(stationX - 4, stationY + 5, 8, 30);
+                  
+                  // Helicopter pad
+                  ctx.strokeStyle = '#FFFF00';
+                  ctx.lineWidth = 3;
+                  ctx.beginPath();
+                  ctx.arc(stationX + 60, stationY + 25, 20, 0, Math.PI * 2);
+                  ctx.stroke();
+                  ctx.font = 'bold 16px Arial';
+                  ctx.fillStyle = '#FFFF00';
+                  ctx.textAlign = 'center';
+                  ctx.fillText('H', stationX + 60, stationY + 30);
+                  
+                  // Emergency lights (flashing)
+                  const flash = Math.sin(timestamp / 100) > 0;
+                  if (flash) {
+                    ctx.shadowColor = '#FF0000';
+                    ctx.shadowBlur = 20;
+                    ctx.fillStyle = '#FF0000';
+                    ctx.beginPath();
+                    ctx.arc(stationX - 30, stationY - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(stationX + 30, stationY - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                  }
+                  ctx.restore();
+                } else if (level === 14) {
+                  // Abandoned research station in blizzard
+                  const baseX = (i * 500 + 250) % width;
+                  const baseY = gapStart + gapHeight * 0.4;
+                  
+                  ctx.save();
+                  ctx.globalAlpha = 0.6; // Reduced visibility
+                  
+                  // Research dome
+                  const domeGrad = ctx.createRadialGradient(baseX, baseY - 20, 0, baseX, baseY, 40);
+                  domeGrad.addColorStop(0, '#4A5568');
+                  domeGrad.addColorStop(1, '#2D3748');
+                  ctx.fillStyle = domeGrad;
+                  ctx.beginPath();
+                  ctx.arc(baseX, baseY, 40, Math.PI, 0);
+                  ctx.fill();
+                  
+                  // Base structure
+                  ctx.fillStyle = '#2D3748';
+                  ctx.fillRect(baseX - 40, baseY, 80, 20);
+                  
+                  // Antenna with warning light
+                  ctx.strokeStyle = '#718096';
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(baseX, baseY - 40);
+                  ctx.lineTo(baseX, baseY - 60);
+                  ctx.stroke();
+                  
+                  // Blinking warning light
+                  if (Math.sin(timestamp / 200) > 0) {
+                    ctx.fillStyle = '#FF0000';
+                    ctx.shadowColor = '#FF0000';
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(baseX, baseY - 60, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                  }
+                  
+                  // Snow accumulation on structure
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                  ctx.beginPath();
+                  ctx.arc(baseX, baseY - 20, 42, Math.PI, 0);
+                  ctx.fill();
+                  ctx.restore();
+                } else if (level === 15) {
+                  // Post-storm serenity
+                  for (let t = 0; t < 4; t++) {
+                    const treeX = (t * 250 + i * 125) % width;
+                    const treeY = gapStart + gapHeight * 0.6;
+                    
+                    // Snow-laden evergreens
+                    ctx.save();
+                    const treeGrad = ctx.createLinearGradient(treeX, treeY - 60, treeX, treeY);
+                    treeGrad.addColorStop(0, '#0F4C0F');
+                    treeGrad.addColorStop(1, '#0A3A0A');
+                    ctx.fillStyle = treeGrad;
+                    
+                    // Tree shape
+                    ctx.beginPath();
+                    ctx.moveTo(treeX, treeY - 60);
+                    for (let layer = 0; layer < 3; layer++) {
+                      const layerY = treeY - 50 + layer * 20;
+                      const layerWidth = 20 + layer * 10;
+                      ctx.lineTo(treeX + layerWidth, layerY);
+                      ctx.lineTo(treeX + layerWidth - 5, layerY + 10);
+                      ctx.lineTo(treeX - layerWidth + 5, layerY + 10);
+                      ctx.lineTo(treeX - layerWidth, layerY);
+                    }
+                    ctx.lineTo(treeX, treeY - 60);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Fresh snow on branches
+                    ctx.fillStyle = '#FFFFFF';
+                    for (let layer = 0; layer < 3; layer++) {
+                      const layerY = treeY - 50 + layer * 20;
+                      const layerWidth = 20 + layer * 10;
+                      ctx.beginPath();
+                      ctx.moveTo(treeX - layerWidth, layerY);
+                      ctx.quadraticCurveTo(treeX, layerY - 5, treeX + layerWidth, layerY);
+                      ctx.lineTo(treeX + layerWidth - 5, layerY + 3);
+                      ctx.quadraticCurveTo(treeX, layerY - 2, treeX - layerWidth + 5, layerY + 3);
+                      ctx.closePath();
+                      ctx.fill();
+                    }
+                    
+                    // Sparkling snow effect
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    for (let s = 0; s < 5; s++) {
+                      const sparkleX = treeX + (Math.random() - 0.5) * 40;
+                      const sparkleY = treeY - 50 + Math.random() * 50;
+                      const sparkleSize = Math.random() * 2;
+                      ctx.beginPath();
+                      ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                    ctx.restore();
+                  }
+                  
+                  // Rainbow after storm
+                  ctx.save();
+                  ctx.globalAlpha = 0.2;
+                  const rainbowX = width * 0.7;
+                  const rainbowY = gapStart + gapHeight * 0.3;
+                  const rainbowRadius = 150;
+                  
+                  const colors = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#9400D3'];
+                  colors.forEach((color, idx) => {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(rainbowX, rainbowY, rainbowRadius - idx * 7, Math.PI, 0, true);
+                    ctx.stroke();
+                  });
+                  ctx.restore();
+                }
+                
+                // Common winter elements across all levels
+                // Dynamic icicles
+                for (let ic = 0; ic < 5; ic++) {
+                  const icicleX = (ic * 200 + i * 100) % width;
+                  const icicleY = gapStart + 5;
+                  const icicleLength = 15 + Math.sin(timestamp / 2000 + ic) * 10 + weatherPhase * 10;
+                  
+                  ctx.save();
+                  const icicleGrad = ctx.createLinearGradient(icicleX, icicleY, icicleX, icicleY + icicleLength);
+                  icicleGrad.addColorStop(0, 'rgba(200, 230, 255, 0.9)');
+                  icicleGrad.addColorStop(0.5, 'rgba(150, 200, 255, 0.8)');
+                  icicleGrad.addColorStop(1, 'rgba(100, 150, 200, 0.6)');
+                  ctx.fillStyle = icicleGrad;
+                  
+                  ctx.beginPath();
+                  ctx.moveTo(icicleX - 4, icicleY);
+                  ctx.quadraticCurveTo(icicleX - 2, icicleY + icicleLength * 0.7, icicleX, icicleY + icicleLength);
+                  ctx.quadraticCurveTo(icicleX + 2, icicleY + icicleLength * 0.7, icicleX + 4, icicleY);
+                  ctx.closePath();
+                  ctx.fill();
+                  
+                  // Ice shine
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                  ctx.fillRect(icicleX - 1, icicleY + 3, 2, icicleLength * 0.4);
+                  
+                  // Drip effect for warmer levels
+                  if (level === 11 || level === 15) {
+                    const dripPhase = (timestamp / 500 + ic * 3) % 20;
+                    if (dripPhase < 10) {
+                      const dropY = icicleY + icicleLength + dripPhase * 3;
+                      ctx.fillStyle = 'rgba(100, 150, 255, 0.6)';
+                      ctx.beginPath();
+                      ctx.arc(icicleX, dropY, 1.5, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                  }
+                  ctx.restore();
+                }
+              }
+            }
+          }
+          
+          // BOTTOM AREA
+          if (bottomAreaY < height - touchControlsHeight) {
+            // Snow ground with depth based on weather
+            const snowDepth = 40 + weatherPhase * 30;
+            const snowGroundGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + snowDepth);
+            snowGroundGrad.addColorStop(0, '#FFFFFF');
+            snowGroundGrad.addColorStop(0.3, '#F8F8FF');
+            snowGroundGrad.addColorStop(0.7, '#F0F0FF');
+            snowGroundGrad.addColorStop(1, '#E8E8F8');
+            ctx.fillStyle = snowGroundGrad;
+            ctx.fillRect(0, bottomAreaY, width, snowDepth);
+            
+            // Snow texture and sparkles
+            ctx.save();
+            for (let i = 0; i < 150; i++) {
+              const sparkleX = (i * 13) % width;
+              const sparkleY = bottomAreaY + (i * 7) % snowDepth;
+              const sparkleSize = 0.5 + (i % 3) * 0.5;
+              const sparkleOpacity = 0.3 + (i % 5) * 0.1;
+              
+              ctx.fillStyle = `rgba(255, 255, 255, ${sparkleOpacity})`;
+              ctx.beginPath();
+              ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+            
+            // Level-specific bottom elements
+            if (level === 11) {
+              // Sledding hill with children
+              for (let s = 0; s < 2; s++) {
+                const sledX = (s * 400 + timestamp / 10) % width;
+                const sledY = bottomAreaY + 15;
+                
+                // Sled
+                ctx.fillStyle = '#FF0000';
+                ctx.fillRect(sledX - 15, sledY, 30, 5);
+                ctx.beginPath();
+                ctx.arc(sledX - 15, sledY + 2, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(sledX + 15, sledY + 2, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Child on sled (simplified)
+                ctx.fillStyle = '#4169E1';
+                ctx.fillRect(sledX - 5, sledY - 10, 10, 10);
+                ctx.fillStyle = '#FDB0C0';
+                ctx.beginPath();
+                ctx.arc(sledX, sledY - 15, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Sled tracks
+                ctx.strokeStyle = 'rgba(100, 100, 150, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(sledX - 100, sledY + 3);
+                ctx.lineTo(sledX - 15, sledY + 3);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(sledX - 100, sledY + 7);
+                ctx.lineTo(sledX + 15, sledY + 7);
+                ctx.stroke();
+              }
+            } else if (level === 12) {
+              // Ski equipment and lodge
+              const lodgeX = width * 0.5;
+              const lodgeY = bottomAreaY + 10;
+              
+              // Ski lodge
+              ctx.save();
+              const lodgeGrad = ctx.createLinearGradient(lodgeX - 60, lodgeY, lodgeX + 60, lodgeY + 40);
+              lodgeGrad.addColorStop(0, '#8B4513');
+              lodgeGrad.addColorStop(0.5, '#A0522D');
+              lodgeGrad.addColorStop(1, '#8B4513');
+              ctx.fillStyle = lodgeGrad;
+              ctx.fillRect(lodgeX - 60, lodgeY, 120, 40);
+              
+              // Lodge windows with warm light
+              ctx.fillStyle = '#FFD700';
+              ctx.shadowColor = '#FFD700';
+              ctx.shadowBlur = 10;
+              for (let w = 0; w < 4; w++) {
+                ctx.fillRect(lodgeX - 50 + w * 30, lodgeY + 10, 15, 20);
+              }
+              ctx.shadowBlur = 0;
+              
+              // "SKI LODGE" sign
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = 'bold 12px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText('SKI LODGE', lodgeX, lodgeY - 5);
+              ctx.restore();
+              
+              // Parked skis
+              for (let p = 0; p < 3; p++) {
+                const skiX = lodgeX - 80 + p * 20;
+                const skiY = lodgeY + 20;
+                
+                ctx.strokeStyle = ['#FF0000', '#0000FF', '#00FF00'][p];
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(skiX, skiY - 30);
+                ctx.lineTo(skiX + 5, skiY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(skiX + 5, skiY - 30);
+                ctx.lineTo(skiX + 10, skiY);
+                ctx.stroke();
+                
+                // Ski poles
+                ctx.strokeStyle = '#666666';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(skiX - 5, skiY - 25);
+                ctx.lineTo(skiX - 3, skiY);
+                ctx.stroke();
+              }
+            } else if (level === 13) {
+              // Emergency vehicles
+              for (let v = 0; v < 2; v++) {
+                const vehicleX = (v * 500 + timestamp / 15) % width;
+                const vehicleY = bottomAreaY + 20;
+                
+                // Snow rescue vehicle
+                ctx.fillStyle = '#FF0000';
+                ctx.fillRect(vehicleX - 30, vehicleY - 15, 60, 25);
+                
+                // Tracks
+                ctx.fillStyle = '#333333';
+                ctx.fillRect(vehicleX - 35, vehicleY + 5, 70, 8);
+                
+                // Cabin
+                ctx.fillStyle = '#CC0000';
+                ctx.fillRect(vehicleX - 20, vehicleY - 25, 30, 15);
+                
+                // Windows
+                ctx.fillStyle = '#87CEEB';
+                ctx.fillRect(vehicleX - 18, vehicleY - 23, 12, 8);
+                ctx.fillRect(vehicleX + 2, vehicleY - 23, 12, 8);
+                
+                // Emergency lights
+                if (Math.sin(timestamp / 100) > 0) {
+                  ctx.fillStyle = '#FFFF00';
+                  ctx.shadowColor = '#FFFF00';
+                  ctx.shadowBlur = 10;
+                  ctx.fillRect(vehicleX - 25, vehicleY - 28, 5, 5);
+                  ctx.fillRect(vehicleX + 15, vehicleY - 28, 5, 5);
+                  ctx.shadowBlur = 0;
+                }
+                
+                // Track marks in snow
+                ctx.strokeStyle = 'rgba(50, 50, 50, 0.3)';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(vehicleX - 200, vehicleY + 9);
+                ctx.lineTo(vehicleX - 35, vehicleY + 9);
+                ctx.stroke();
+              }
+            } else if (level === 14) {
+              // Survival shelter in blizzard
+              const shelterX = width * 0.3;
+              const shelterY = bottomAreaY + 15;
+              
+              ctx.save();
+              ctx.globalAlpha = 0.7; // Reduced visibility
+              
+              // Emergency igloo shelter
+              const iglooGrad = ctx.createRadialGradient(shelterX, shelterY, 0, shelterX, shelterY + 10, 40);
+              iglooGrad.addColorStop(0, '#E0E0E0');
+              iglooGrad.addColorStop(1, '#C0C0C0');
+              ctx.fillStyle = iglooGrad;
+              ctx.beginPath();
+              ctx.arc(shelterX, shelterY + 10, 40, Math.PI, 0);
+              ctx.fill();
+              
+              // Entrance
+              ctx.fillStyle = '#333333';
+              ctx.beginPath();
+              ctx.arc(shelterX + 20, shelterY + 10, 12, Math.PI, 0);
+              ctx.fill();
+              
+              // Emergency beacon
+              if (Math.sin(timestamp / 150) > 0.5) {
+                ctx.strokeStyle = '#FF0000';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#FF0000';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(shelterX, shelterY - 20, 15, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(shelterX, shelterY - 20, 25, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+              }
+              
+              // Supplies box
+              ctx.fillStyle = '#654321';
+              ctx.fillRect(shelterX - 60, shelterY, 20, 15);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '10px Arial';
+              ctx.textAlign = 'center';
+              ctx.fillText('SUPPLY', shelterX - 50, shelterY + 8);
+              ctx.restore();
+            } else if (level === 15) {
+              // Peaceful morning scene
+              // Wildlife tracks
+              ctx.strokeStyle = 'rgba(100, 100, 150, 0.2)';
+              ctx.lineWidth = 1;
+              for (let t = 0; t < 15; t++) {
+                const trackX = (t * 80 + timestamp / 50) % width;
+                const trackY = bottomAreaY + 10 + Math.sin(t * 0.5) * 5;
+                
+                // Deer hoofprints
+                ctx.beginPath();
+                ctx.moveTo(trackX, trackY);
+                ctx.lineTo(trackX - 3, trackY + 3);
+                ctx.moveTo(trackX, trackY);
+                ctx.lineTo(trackX + 3, trackY + 3);
+                ctx.stroke();
+              }
+              
+              // Morning mist
+              ctx.save();
+              ctx.globalAlpha = 0.3;
+              const mistGrad = ctx.createLinearGradient(0, bottomAreaY, 0, bottomAreaY + 40);
+              mistGrad.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+              mistGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              ctx.fillStyle = mistGrad;
+              
+              for (let m = 0; m < 5; m++) {
+                const mistX = (m * 200 + timestamp / 40) % (width + 200) - 100;
+                const mistY = bottomAreaY + 20;
+                ctx.beginPath();
+                ctx.ellipse(mistX, mistY, 100, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+              
+              // Ice crystals on ground
+              ctx.save();
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+              ctx.lineWidth = 1;
+              for (let c = 0; c < 20; c++) {
+                const crystalX = (c * 50) % width;
+                const crystalY = bottomAreaY + 5 + (c * 3) % 20;
+                const crystalSize = 3 + (c % 3) * 2;
+                
+                // Six-pointed ice crystal
+                for (let a = 0; a < 6; a++) {
+                  const angle = (a / 6) * Math.PI * 2;
+                  ctx.beginPath();
+                  ctx.moveTo(crystalX, crystalY);
+                  ctx.lineTo(
+                    crystalX + Math.cos(angle) * crystalSize,
+                    crystalY + Math.sin(angle) * crystalSize
+                  );
+                  ctx.stroke();
+                }
+              }
+              ctx.restore();
+            }
+            
+            // Frozen stream (appears in later levels)
+            if (level >= 13 && bottomAreaY + snowDepth + 20 < height) {
+              const streamY = bottomAreaY + snowDepth + 10;
+              ctx.save();
+              
+              // Ice surface
+              const iceGrad = ctx.createLinearGradient(0, streamY, 0, streamY + 15);
+              iceGrad.addColorStop(0, 'rgba(173, 216, 230, 0.8)');
+              iceGrad.addColorStop(0.5, 'rgba(135, 206, 235, 0.7)');
+              iceGrad.addColorStop(1, 'rgba(100, 149, 237, 0.6)');
+              ctx.fillStyle = iceGrad;
+              ctx.fillRect(0, streamY, width, 15);
+              
+              // Ice cracks
+              ctx.strokeStyle = 'rgba(70, 130, 180, 0.4)';
+              ctx.lineWidth = 1;
+              for (let c = 0; c < 8; c++) {
+                const crackX = (c * 150) % width;
+                ctx.beginPath();
+                ctx.moveTo(crackX, streamY);
+                ctx.lineTo(crackX + 20, streamY + 15);
+                ctx.moveTo(crackX + 10, streamY);
+                ctx.lineTo(crackX - 10, streamY + 15);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+          break; 
     }
         case 'cyberpunkCity': { 
           // Ensure variables are in local scope to prevent bundling issues
