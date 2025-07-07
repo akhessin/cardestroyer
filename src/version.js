@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.6.0';
+export const APP_VERSION = '1.6.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.6.1',
+    date: '2025-07-07',
+    changes: [
+      '- Fixed critical "negative radius" error in levels 11-15',
+      '- Added Math.max() protection to all arc() and ellipse() calls',
+      '- Ensured minimum radius values for all circular drawing operations',
+      '- Fixed vehicle dimension validation to prevent negative values',
+      '- Improved stability for Winter Wonderland theme rendering'
+    ]
+  },
   {
     version: '1.6.0',
     date: '2025-07-07',
