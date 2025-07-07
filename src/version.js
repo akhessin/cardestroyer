@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.9';
+export const APP_VERSION = '1.7.10';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.10',
+    date: '2025-07-07',
+    changes: [
+      '- Increased vehicle spawning by 15% across all levels for more dynamic gameplay',
+      '- Optimized spawn intervals for smoother vehicle flow (13% faster spawning)',
+      '- Increased maximum on-screen vehicles to 20 for levels 41-50',
+      '- Enhanced density management to maintain 60fps performance',
+      '- Adjusted spawn timing algorithm to prevent overcrowding'
+    ]
+  },
   {
     version: '1.7.9',
     date: '2025-07-07',

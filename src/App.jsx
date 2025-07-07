@@ -380,14 +380,15 @@ const getMaxVehiclesOnScreen = (level) => {
   if (level <= 20) return 12 + Math.floor(level / 10); // 13-14
   if (level <= 30) return 14 + Math.floor(level / 15); // 15-16
   if (level <= 40) return 16 + Math.floor(level / 20); // 16-18
-  if (level <= 50) return 18; // Cap at 18 for complex themes
-  return 18;
+  if (level <= 50) return 20; // Increased from 18 to 20 for complex themes
+  return 20;
 };
 
 // Total vehicles to spawn based on target with difficulty multiplier
 const getTotalVehiclesToSpawn = (level) => {
   const target = getLevelTarget(level);
-  const difficultyMultiplier = 2.5 - (level / 60); // 2.5x to 1.67x (more vehicles at high levels)
+  // Multiply entire difficulty calculation by 1.15 for exact 15% increase
+  const difficultyMultiplier = (2.5 - (level / 60)) * 1.15; // Now 2.875x to 1.92x
   const bicycleRatio = Math.min(0.35, 0.20 + (level / 250)); // 20% to 35% bicycles (cap at 35%)
   
   const totalVehicles = Math.floor(target * difficultyMultiplier);
@@ -398,8 +399,10 @@ const getTotalVehiclesToSpawn = (level) => {
 
 // Smart spawn interval that adapts to current game state
 const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
-  const baseInterval = 1500 - level * 20; // 1480ms to 500ms
-  const densityPenalty = currentVehicleCount * 30; // Slower when crowded
+  // Reduce base interval by ~13% to fit 15% more vehicles in same time
+  const baseInterval = 1300 - level * 18; // Was: 1500 - level * 20 (now 1282ms to 400ms)
+  // Increase density penalty to prevent overcrowding
+  const densityPenalty = currentVehicleCount * 35; // Was: * 30
   const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
   
   // Accuracy adjustment: spawn faster if player is accurate (reward skill)
