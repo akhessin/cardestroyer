@@ -484,6 +484,85 @@ const SUPER_SKILLS = {
   }
 };
 
+// Themed vehicles configuration - 3 unique vehicles per theme that yield 1.5x points
+const THEMED_VEHICLES = {
+  // City Lights (1-5)
+  cityLights: [
+    { type: 'taxi', width: 60, height: 30, speedMultiplier: 1.1, color: '#FFD700' },
+    { type: 'deliveryVan', width: 70, height: 40, speedMultiplier: 0.85, color: '#8B4513' },
+    { type: 'cityBus', width: 100, height: 50, speedMultiplier: 0.6, color: '#1E90FF' }
+  ],
+  // Desert Adventures (6-10)
+  desert: [
+    { type: 'duneBuggy', width: 55, height: 35, speedMultiplier: 1.3, color: '#F4A460' },
+    { type: 'safariJeep', width: 65, height: 38, speedMultiplier: 1.0, color: '#8B7355' },
+    { type: 'camelTruck', width: 80, height: 45, speedMultiplier: 0.7, color: '#DEB887' }
+  ],
+  // Ice World (11-15)
+  ice: [
+    { type: 'snowplow', width: 75, height: 42, speedMultiplier: 0.75, color: '#FF8C00' },
+    { type: 'iceCreamTruck', width: 70, height: 45, speedMultiplier: 0.8, color: '#FFB6C1' },
+    { type: 'skiPatrol', width: 60, height: 35, speedMultiplier: 1.2, color: '#DC143C' }
+  ],
+  // Neon City (16-20)
+  neon: [
+    { type: 'cybertruck', width: 65, height: 35, speedMultiplier: 1.1, color: '#7B68EE' },
+    { type: 'hoverCar', width: 55, height: 25, speedMultiplier: 1.4, color: '#00FFFF' },
+    { type: 'neonRacer', width: 50, height: 22, speedMultiplier: 1.5, color: '#FF1493' }
+  ],
+  // Industrial District (21-25)
+  industrial: [
+    { type: 'forklift', width: 50, height: 40, speedMultiplier: 0.6, color: '#FF8C00' },
+    { type: 'dumpTruck', width: 85, height: 50, speedMultiplier: 0.65, color: '#696969' },
+    { type: 'cargoHauler', width: 90, height: 45, speedMultiplier: 0.7, color: '#2F4F4F' }
+  ],
+  // Wasteland (26-30)
+  wasteland: [
+    { type: 'warRig', width: 85, height: 45, speedMultiplier: 0.9, color: '#8B4513' },
+    { type: 'scavengerBuggy', width: 55, height: 32, speedMultiplier: 1.2, color: '#A0522D' },
+    { type: 'fuelTanker', width: 95, height: 48, speedMultiplier: 0.65, color: '#708090' }
+  ],
+  // Volcanic Zone (31-35)
+  volcanic: [
+    { type: 'lavaTruck', width: 70, height: 40, speedMultiplier: 0.85, color: '#FF4500' },
+    { type: 'researchRover', width: 65, height: 38, speedMultiplier: 0.9, color: '#FFA500' },
+    { type: 'magmaTransport', width: 80, height: 45, speedMultiplier: 0.75, color: '#B22222' }
+  ],
+  // Coastal Paradise (36-40)
+  coastal: [
+    { type: 'beachBuggy', width: 52, height: 28, speedMultiplier: 1.3, color: '#40E0D0' },
+    { type: 'surfVan', width: 70, height: 40, speedMultiplier: 0.95, color: '#20B2AA' },
+    { type: 'lifeguardTruck', width: 65, height: 35, speedMultiplier: 1.1, color: '#FF6347' }
+  ],
+  // Cosmic Nebula (41-45)
+  cosmic: [
+    { type: 'spaceRover', width: 60, height: 35, speedMultiplier: 1.0, color: '#9370DB' },
+    { type: 'antiGravCar', width: 55, height: 22, speedMultiplier: 1.6, color: '#4B0082' },
+    { type: 'cosmicTransport', width: 75, height: 38, speedMultiplier: 1.1, color: '#8A2BE2' }
+  ],
+  // Enchanted Forest (46-50)
+  enchanted: [
+    { type: 'fairyCarriage', width: 65, height: 40, speedMultiplier: 0.9, color: '#FF69B4' },
+    { type: 'mushroomCar', width: 58, height: 42, speedMultiplier: 0.85, color: '#DC143C' },
+    { type: 'crystalTransporter', width: 70, height: 35, speedMultiplier: 1.05, color: '#9400D3' }
+  ]
+};
+
+// Helper function to get themed vehicles for a level
+const getThemedVehiclesForLevel = (level) => {
+  if (level >= 1 && level <= 5) return THEMED_VEHICLES.cityLights;
+  if (level >= 6 && level <= 10) return THEMED_VEHICLES.desert;
+  if (level >= 11 && level <= 15) return THEMED_VEHICLES.ice;
+  if (level >= 16 && level <= 20) return THEMED_VEHICLES.neon;
+  if (level >= 21 && level <= 25) return THEMED_VEHICLES.industrial;
+  if (level >= 26 && level <= 30) return THEMED_VEHICLES.wasteland;
+  if (level >= 31 && level <= 35) return THEMED_VEHICLES.volcanic;
+  if (level >= 36 && level <= 40) return THEMED_VEHICLES.coastal;
+  if (level >= 41 && level <= 45) return THEMED_VEHICLES.cosmic;
+  if (level >= 46 && level <= 50) return THEMED_VEHICLES.enchanted;
+  return null;
+};
+
 const calculateAndSetRoads = (canvasEl, currentLevel, playerY, playerHeight, roadsRefSetter, cssCanvasWidth, cssCanvasHeight) => {
   if (!canvasEl || cssCanvasWidth === 0 || cssCanvasHeight === 0) return;
   const numRoads = getNumberOfRoads(currentLevel);
@@ -5756,39 +5835,63 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         if (Math.random() > carSpawnProbability) {
             vehicleTypeToSpawn = 'bicycle';
         } else {
-            let availableCarTypes = ['sedan'];
-            if (level >= 3) availableCarTypes.push('convertible');
-            if (level >= 5) availableCarTypes.push('suv');
-            if (level >= 8) availableCarTypes.push('truck');
-            if (level >= 12) availableCarTypes.push('bus');
-            if (level >= 2) availableCarTypes.push('sedan');
-            if (level >= 6) availableCarTypes.push('suv');
+            // Check if we should spawn a themed vehicle (50% chance)
+            const themedVehicles = getThemedVehiclesForLevel(level);
+            if (themedVehicles && Math.random() < 0.5) {
+                // Spawn a themed vehicle
+                const themedVehicle = themedVehicles[Math.floor(Math.random() * themedVehicles.length)];
+                vehicleTypeToSpawn = themedVehicle.type;
+            } else {
+                // Spawn a regular vehicle
+                let availableCarTypes = ['sedan'];
+                if (level >= 3) availableCarTypes.push('convertible');
+                if (level >= 5) availableCarTypes.push('suv');
+                if (level >= 8) availableCarTypes.push('truck');
+                if (level >= 12) availableCarTypes.push('bus');
+                if (level >= 2) availableCarTypes.push('sedan');
+                if (level >= 6) availableCarTypes.push('suv');
 
-            vehicleTypeToSpawn = availableCarTypes[Math.floor(Math.random() * availableCarTypes.length)];
+                vehicleTypeToSpawn = availableCarTypes[Math.floor(Math.random() * availableCarTypes.length)];
+            }
+            
             if (vehicleTypeToSpawn !== 'bicycle' && vehicleTypeToSpawn !== 'ambulance' && vehicleTypeToSpawn !== 'police') carsSpawnedThisLevelRef.current++;
         }
         
-        // Add emergency vehicles in City Lights theme (levels 1-5)
-        if (level >= 1 && level <= 5 && Math.random() < 0.15) {
+        // Add emergency vehicles in City Lights theme (levels 1-5) - reduced chance when themed vehicles are present
+        if (level >= 1 && level <= 5 && Math.random() < 0.1) {
             vehicleTypeToSpawn = Math.random() < 0.5 ? 'ambulance' : 'police';
         }
 
-        let vehicleWidth, vehicleHeight, vehicleColor, vehicleSpeedMultiplier;
+        let vehicleWidth, vehicleHeight, vehicleColor, vehicleSpeedMultiplier, isThemed = false;
         const randomHue = Math.random() * 360;
 
         // Apply adaptive scale to vehicle sizes
         const vehicleScale = Math.max(0.9, Math.min(1.4, cssCanvasWidth / 800));
         
-        switch(vehicleTypeToSpawn) {
-            case 'bicycle': vehicleWidth = Math.round(45 * vehicleScale); vehicleHeight = Math.round(25 * vehicleScale); vehicleColor = `hsl(${120 + Math.random() * 60}, 80%, 55%)`; vehicleSpeedMultiplier = 0.8 + Math.random() * 0.4; break;
-            case 'sedan': vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
-            case 'suv': vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = `hsl(${randomHue}, 65%, 55%)`; vehicleSpeedMultiplier = 0.9; break;
-            case 'truck': vehicleWidth = Math.round(75 * vehicleScale); vehicleHeight = Math.round(40 * vehicleScale); vehicleColor = `hsl(${randomHue}, 60%, 50%)`; vehicleSpeedMultiplier = 0.7; break;
-            case 'bus': vehicleWidth = Math.round(90 * vehicleScale); vehicleHeight = Math.round(45 * vehicleScale); vehicleColor = `hsl(${randomHue}, 75%, 65%)`; vehicleSpeedMultiplier = 0.55; break;
-            case 'convertible': vehicleWidth = Math.round(50 * vehicleScale); vehicleHeight = Math.round(26 * vehicleScale); vehicleColor = `hsl(${randomHue}, 80%, 60%)`; vehicleSpeedMultiplier = 1.1; break;
-            case 'ambulance': vehicleWidth = Math.round(70 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = '#FFFFFF'; vehicleSpeedMultiplier = 1.3; break;
-            case 'police': vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(30 * vehicleScale); vehicleColor = '#000080'; vehicleSpeedMultiplier = 1.4; break;
-            default: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
+        // Check if this is a themed vehicle
+        const themedVehicles = getThemedVehiclesForLevel(level);
+        const themedVehicleData = themedVehicles?.find(v => v.type === vehicleTypeToSpawn);
+        
+        if (themedVehicleData) {
+            // This is a themed vehicle
+            isThemed = true;
+            vehicleWidth = Math.round(themedVehicleData.width * vehicleScale);
+            vehicleHeight = Math.round(themedVehicleData.height * vehicleScale);
+            vehicleColor = themedVehicleData.color;
+            vehicleSpeedMultiplier = themedVehicleData.speedMultiplier;
+        } else {
+            // Regular vehicles
+            switch(vehicleTypeToSpawn) {
+                case 'bicycle': vehicleWidth = Math.round(45 * vehicleScale); vehicleHeight = Math.round(25 * vehicleScale); vehicleColor = `hsl(${120 + Math.random() * 60}, 80%, 55%)`; vehicleSpeedMultiplier = 0.8 + Math.random() * 0.4; break;
+                case 'sedan': vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
+                case 'suv': vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = `hsl(${randomHue}, 65%, 55%)`; vehicleSpeedMultiplier = 0.9; break;
+                case 'truck': vehicleWidth = Math.round(75 * vehicleScale); vehicleHeight = Math.round(40 * vehicleScale); vehicleColor = `hsl(${randomHue}, 60%, 50%)`; vehicleSpeedMultiplier = 0.7; break;
+                case 'bus': vehicleWidth = Math.round(90 * vehicleScale); vehicleHeight = Math.round(45 * vehicleScale); vehicleColor = `hsl(${randomHue}, 75%, 65%)`; vehicleSpeedMultiplier = 0.55; break;
+                case 'convertible': vehicleWidth = Math.round(50 * vehicleScale); vehicleHeight = Math.round(26 * vehicleScale); vehicleColor = `hsl(${randomHue}, 80%, 60%)`; vehicleSpeedMultiplier = 1.1; break;
+                case 'ambulance': vehicleWidth = Math.round(70 * vehicleScale); vehicleHeight = Math.round(35 * vehicleScale); vehicleColor = '#FFFFFF'; vehicleSpeedMultiplier = 1.3; break;
+                case 'police': vehicleWidth = Math.round(60 * vehicleScale); vehicleHeight = Math.round(30 * vehicleScale); vehicleColor = '#000080'; vehicleSpeedMultiplier = 1.4; break;
+                default: vehicleWidth = Math.round(55 * vehicleScale); vehicleHeight = Math.round(28 * vehicleScale); vehicleColor = `hsl(${randomHue}, 70%, 60%)`; vehicleSpeedMultiplier = 1.0; break;
+            }
         }
 
         const speed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
@@ -5810,7 +5913,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           opacity: 1, 
           roofColor: null,
           lean: 0, // For movement animation
-          prevX: 0 // Track previous position for lean calculation
+          prevX: 0, // Track previous position for lean calculation
+          isThemed: isThemed // Mark if this is a themed vehicle for bonus points
         });
     };
     const spawnIntervalTime = Math.max(250, 1300 - level * 45);
@@ -6229,9 +6333,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               createVehicleHitEffect(vehicle.x + vehicle.width / 2, vehicle.y + vehicle.height / 2, vehicle.type);
               
               if (vehicle.type !== 'bicycle') {
-                // Sniper destroyer gives 50% more points
+                // Calculate score multipliers
                 const baseScore = p.damage || 10;
-                const scoreMultiplier = p.isSniper ? 1.5 : 1;
+                let scoreMultiplier = p.isSniper ? 1.5 : 1;
+                
+                // Themed vehicles give 1.5x points
+                if (vehicle.isThemed) {
+                  scoreMultiplier *= 1.5;
+                }
+                
                 scoreRef.current += Math.floor(baseScore * scoreMultiplier); 
                 carsDestroyedRef.current += 1;
                 
@@ -7290,6 +7400,976 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 ctx.fillStyle = windowColor;
                 ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
                 ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+            } else if (type === 'taxi') {
+                // Taxi - City Lights theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle = '#FFD700'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Taxi sign on top
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(x + width * 0.4, roofY - 8, width * 0.2, 8);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 6px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('TAXI', x + width/2, roofY - 2);
+                
+                // Checker pattern on sides
+                ctx.fillStyle = '#000000';
+                const checkerSize = height * 0.15;
+                for (let i = 0; i < 2; i++) {
+                    ctx.fillRect(x + width * 0.1 + i * checkerSize * 2, y + height * 0.4, checkerSize, checkerSize);
+                    ctx.fillRect(x + width * 0.7 + i * checkerSize * 2, y + height * 0.4, checkerSize, checkerSize);
+                }
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+            } else if (type === 'deliveryVan') {
+                // Delivery Van - City Lights theme
+                roofHeight = height * 0.65; roofY = y - roofHeight * 0.8; roofWidth = width * 0.85; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle = '#8B4513'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.05,height*0.05,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Delivery company logo area
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(x + width * 0.3, roofY + roofHeight * 0.3, width * 0.4, roofHeight * 0.4);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + width * 0.3, roofY + roofHeight * 0.3, width * 0.4, roofHeight * 0.4);
+                
+                // Front window only
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.1, roofWidth * 0.3, roofHeight * 0.4);
+            } else if (type === 'cityBus') {
+                // City Bus - City Lights theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.95; roofX = x + (width-roofWidth)/2;
+                ctx.fillStyle = '#4169E1'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.08,height*0.08,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Route number display
+                ctx.fillStyle = '#FFFF00';
+                ctx.fillRect(x + width * 0.85, roofY + roofHeight * 0.1, width * 0.12, roofHeight * 0.3);
+                ctx.fillStyle = '#000000';
+                ctx.font = 'bold ' + (height * 0.15) + 'px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('42', x + width * 0.91, roofY + roofHeight * 0.3);
+                
+                // Multiple windows
+                ctx.fillStyle = windowColor;
+                const busWindows = 4;
+                const busWindowSpacing = roofWidth / busWindows;
+                const busWindowWidth = busWindowSpacing * 0.7;
+                const busWindowHeight = roofHeight * 0.5;
+                for(let i = 0; i < busWindows; i++) {
+                    ctx.fillRect(roofX + (busWindowSpacing - busWindowWidth)/2 + i*busWindowSpacing, roofY + roofHeight*0.15, busWindowWidth, busWindowHeight);
+                }
+            } else if (type === 'duneBuggy') {
+                // Dune Buggy - Desert theme
+                roofHeight = height * 0.3; roofY = y - roofHeight * 0.4; roofWidth = width * 0.5; roofX = x + (width - roofWidth) / 2;
+                
+                // Roll cage
+                ctx.strokeStyle = '#FF6347';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.2, y);
+                ctx.lineTo(x + width * 0.3, roofY);
+                ctx.lineTo(x + width * 0.7, roofY);
+                ctx.lineTo(x + width * 0.8, y);
+                ctx.moveTo(x + width * 0.3, y);
+                ctx.lineTo(x + width * 0.3, roofY);
+                ctx.moveTo(x + width * 0.7, y);
+                ctx.lineTo(x + width * 0.7, roofY);
+                ctx.stroke();
+                
+                // Windshield
+                ctx.fillStyle = windowColor;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.25, y - height * 0.2);
+                ctx.lineTo(x + width * 0.35, roofY + roofHeight * 0.2);
+                ctx.lineTo(x + width * 0.65, roofY + roofHeight * 0.2);
+                ctx.lineTo(x + width * 0.75, y - height * 0.2);
+                ctx.closePath();
+                ctx.fill();
+            } else if (type === 'safariJeep') {
+                // Safari Jeep - Desert theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
+                
+                // Canvas top
+                ctx.fillStyle = '#DEB887';
+                ctx.beginPath();
+                ctx.moveTo(roofX, roofY + roofHeight);
+                ctx.quadraticCurveTo(roofX + roofWidth/2, roofY - height * 0.1, roofX + roofWidth, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
+                ctx.lineTo(roofX, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Roof rack
+                ctx.strokeStyle = '#654321';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(roofX - width * 0.05, roofY - height * 0.05, roofWidth + width * 0.1, height * 0.05);
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.2, roofWidth * 0.35, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.6, roofY + roofHeight * 0.2, roofWidth * 0.35, roofHeight * 0.6);
+            } else if (type === 'camelTruck') {
+                // Camel Truck - Desert theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; roofWidth = width * 0.4; roofX = x + width * 0.05;
+                ctx.fillStyle = '#D2691E'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                ctx.fillStyle = windowColor; ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+                
+                // Cargo area with camel pattern
+                ctx.fillStyle = '#F4A460';
+                ctx.fillRect(x + roofWidth + width*0.02, y - height * 0.4, width - (roofWidth + width*0.02) - width*0.02, height * 1.4);
+                
+                // Camel silhouette
+                ctx.fillStyle = '#8B4513';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.65, y + height * 0.3, height * 0.2, 0, Math.PI, true);
+                ctx.arc(x + width * 0.75, y + height * 0.3, height * 0.15, 0, Math.PI, true);
+                ctx.fill();
+            } else if (type === 'snowplow') {
+                // Snowplow - Ice theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.5; roofX = x + width * 0.1;
+                ctx.fillStyle = '#FF8C00'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Plow blade
+                ctx.fillStyle = '#C0C0C0';
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.95, y + height * 0.3);
+                ctx.lineTo(x + width * 1.1, y);
+                ctx.lineTo(x + width * 1.1, y + height);
+                ctx.lineTo(x + width * 0.95, y + height * 0.7);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Warning stripes
+                ctx.fillStyle = '#000000';
+                for (let i = 0; i < 3; i++) {
+                    ctx.save();
+                    ctx.translate(x + width * 1.05, y + height * 0.2 + i * height * 0.3);
+                    ctx.rotate(-Math.PI / 6);
+                    ctx.fillRect(-width * 0.1, 0, width * 0.2, height * 0.1);
+                    ctx.restore();
+                }
+                
+                // Window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.7, roofHeight * 0.5);
+            } else if (type === 'iceCreamTruck') {
+                // Ice Cream Truck - Ice theme
+                roofHeight = height * 0.7; roofY = y - roofHeight * 0.85; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Main body with pastel stripes
+                const stripeColors = ['#FFB6C1', '#87CEEB', '#FFB6C1'];
+                const stripeHeight = roofHeight / stripeColors.length;
+                stripeColors.forEach((color, i) => {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(roofX, roofY + i * stripeHeight, roofWidth, stripeHeight);
+                });
+                
+                // Ice cream cone on top
+                ctx.fillStyle = '#F0E68C';
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.45, roofY - height * 0.15);
+                ctx.lineTo(x + width * 0.5, roofY);
+                ctx.lineTo(x + width * 0.55, roofY - height * 0.15);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Ice cream scoop
+                ctx.fillStyle = '#FFC0CB';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.5, roofY - height * 0.2, height * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Service window
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(x + width * 0.6, roofY + roofHeight * 0.3, width * 0.25, roofHeight * 0.4);
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x + width * 0.6, roofY + roofHeight * 0.3, width * 0.25, roofHeight * 0.4);
+                
+                // Front window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.1, roofWidth * 0.3, roofHeight * 0.3);
+            } else if (type === 'skiPatrol') {
+                // Ski Patrol - Ice theme
+                roofHeight = height * 0.55; roofY = y - roofHeight * 0.65; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
+                ctx.fillStyle = '#DC143C'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // White cross
+                ctx.fillStyle = '#FFFFFF';
+                const crossSize2 = Math.min(roofWidth, roofHeight) * 0.3;
+                const crossX2 = roofX + roofWidth/2;
+                const crossY2 = roofY + roofHeight/2;
+                ctx.fillRect(crossX2 - crossSize2/2, crossY2 - crossSize2/6, crossSize2, crossSize2/3);
+                ctx.fillRect(crossX2 - crossSize2/6, crossY2 - crossSize2/2, crossSize2/3, crossSize2);
+                
+                // Ski rack on top
+                ctx.strokeStyle = '#696969';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.1, roofY - 5);
+                ctx.lineTo(roofX + roofWidth * 0.9, roofY - 5);
+                ctx.stroke();
+                
+                // Skis
+                ctx.strokeStyle = '#4169E1';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 2; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(roofX + roofWidth * 0.2 + i * roofWidth * 0.6, roofY - 8);
+                    ctx.lineTo(roofX + roofWidth * 0.3 + i * roofWidth * 0.6, roofY - 8);
+                    ctx.stroke();
+                }
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+            } else if (type === 'cybertruck') {
+                // Cybertruck - Neon theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Angular body
+                ctx.fillStyle = '#708090';
+                ctx.beginPath();
+                ctx.moveTo(roofX, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.3, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.7, roofY);
+                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Neon edge lighting
+                ctx.strokeStyle = '#00FFFF';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#00FFFF';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                // Cyber window
+                ctx.fillStyle = 'rgba(0, 255, 255, 0.3)';
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.35, roofY + roofHeight * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.65, roofY + roofHeight * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.7, roofY + roofHeight * 0.7);
+                ctx.lineTo(roofX + roofWidth * 0.3, roofY + roofHeight * 0.7);
+                ctx.closePath();
+                ctx.fill();
+            } else if (type === 'hoverCar') {
+                // Hover Car - Neon theme
+                roofHeight = height * 0.4; roofY = y - roofHeight * 0.5; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                
+                // Sleek body
+                ctx.fillStyle = '#4B0082';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth/2, roofHeight/2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Hover glow effect
+                ctx.fillStyle = 'rgba(138, 43, 226, 0.5)';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, y + height + 5, width/2, height * 0.1, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Energy rings
+                ctx.strokeStyle = '#8A2BE2';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 3; i++) {
+                    ctx.globalAlpha = 0.7 - i * 0.2;
+                    ctx.beginPath();
+                    ctx.ellipse(x + width/2, y + height + 5 + i * 3, width/2 + i * 5, height * 0.1, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+                
+                // Window
+                ctx.fillStyle = 'rgba(138, 43, 226, 0.7)';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth * 0.4, roofHeight * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'neonRacer') {
+                // Neon Racer - Neon theme
+                roofHeight = height * 0.35; roofY = y - roofHeight * 0.45; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
+                
+                // Aerodynamic body
+                ctx.fillStyle = '#FF1493';
+                ctx.beginPath();
+                ctx.moveTo(roofX - width * 0.1, roofY + roofHeight);
+                ctx.quadraticCurveTo(roofX + roofWidth * 0.2, roofY - height * 0.1, roofX + roofWidth * 0.5, roofY);
+                ctx.quadraticCurveTo(roofX + roofWidth * 0.8, roofY - height * 0.1, roofX + roofWidth + width * 0.1, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Racing stripes with glow
+                ctx.strokeStyle = '#00FF00';
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#00FF00';
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.1, y + height * 0.5);
+                ctx.lineTo(x + width * 0.9, y + height * 0.5);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                // Spoiler
+                ctx.fillStyle = '#FF1493';
+                ctx.fillRect(x + width * 0.05, roofY - height * 0.2, width * 0.1, height * 0.2);
+                ctx.fillRect(x + width * 0.02, roofY - height * 0.25, width * 0.16, height * 0.05);
+                
+                // Window
+                ctx.fillStyle = 'rgba(255, 20, 147, 0.5)';
+                ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.2, roofWidth * 0.4, roofHeight * 0.6);
+            } else if (type === 'forklift') {
+                // Forklift - Industrial theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.4; roofX = x + width * 0.1;
+                ctx.fillStyle = '#FFD700'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Fork mechanism
+                ctx.fillStyle = '#696969';
+                ctx.fillRect(x + width * 0.85, y - height * 0.3, width * 0.1, height * 1.3);
+                ctx.fillRect(x + width * 0.75, y + height * 0.7, width * 0.25, height * 0.1);
+                
+                // Fork prongs
+                ctx.fillStyle = '#C0C0C0';
+                ctx.fillRect(x + width * 0.95, y + height * 0.4, width * 0.15, height * 0.05);
+                ctx.fillRect(x + width * 0.95, y + height * 0.6, width * 0.15, height * 0.05);
+                
+                // Warning light
+                ctx.fillStyle = '#FFA500';
+                ctx.beginPath();
+                ctx.arc(roofX + roofWidth/2, roofY - 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                if (Math.sin(timestamp / 200) > 0) {
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#FFA500';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'dumpTruck') {
+                // Dump Truck - Industrial theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; roofWidth = width * 0.35; roofX = x + width * 0.05;
+                ctx.fillStyle = '#B8860B'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Dump bed
+                ctx.fillStyle = '#696969';
+                ctx.beginPath();
+                ctx.moveTo(x + roofWidth + width * 0.05, y - height * 0.5);
+                ctx.lineTo(x + width * 0.95, y - height * 0.5);
+                ctx.lineTo(x + width * 0.95, y + height);
+                ctx.lineTo(x + roofWidth + width * 0.05, y + height);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Hydraulic arm
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(x + roofWidth + width * 0.1, y + height * 0.8);
+                ctx.lineTo(x + width * 0.7, y);
+                ctx.stroke();
+                
+                // Window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'cargoHauler') {
+                // Cargo Hauler - Industrial theme
+                roofHeight = height * 0.65; roofY = y - roofHeight * 0.8; roofWidth = width * 0.3; roofX = x + width * 0.02;
+                ctx.fillStyle = '#2F4F4F'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Cargo container
+                ctx.fillStyle = '#B22222';
+                ctx.fillRect(x + roofWidth + width * 0.05, y - height * 0.6, width - (roofWidth + width * 0.07), height * 1.6);
+                
+                // Container details
+                ctx.strokeStyle = '#8B0000';
+                ctx.lineWidth = 2;
+                const containerX = x + roofWidth + width * 0.05;
+                const containerWidth = width - (roofWidth + width * 0.07);
+                for (let i = 0; i < 3; i++) {
+                    ctx.strokeRect(containerX + i * containerWidth/3, y - height * 0.5, containerWidth/3, height * 1.4);
+                }
+                
+                // Window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.15, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'warRig') {
+                // War Rig - Wasteland theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; roofWidth = width * 0.4; roofX = x + width * 0.05;
+                ctx.fillStyle = '#8B4513'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Armor plating
+                ctx.fillStyle = '#696969';
+                for (let i = 0; i < 3; i++) {
+                    ctx.fillRect(x + width * 0.15 + i * width * 0.25, y - height * 0.3, width * 0.2, height * 0.8);
+                }
+                
+                // Spikes
+                ctx.fillStyle = '#C0C0C0';
+                for (let i = 0; i < 5; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + width * (0.1 + i * 0.2), y + height * 0.5);
+                    ctx.lineTo(x + width * (0.15 + i * 0.2), y + height * 0.3);
+                    ctx.lineTo(x + width * (0.2 + i * 0.2), y + height * 0.5);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                // Skull ornament
+                ctx.fillStyle = '#FFFAF0';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.9, roofY + roofHeight * 0.3, height * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.87, roofY + roofHeight * 0.25, height * 0.03, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.93, roofY + roofHeight * 0.25, height * 0.03, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Window bars
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+                ctx.strokeStyle = '#696969';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(roofX + roofWidth * (0.2 + i * 0.3), roofY + roofHeight * 0.2);
+                    ctx.lineTo(roofX + roofWidth * (0.2 + i * 0.3), roofY + roofHeight * 0.7);
+                    ctx.stroke();
+                }
+            } else if (type === 'scavengerBuggy') {
+                // Scavenger Buggy - Wasteland theme
+                roofHeight = height * 0.3; roofY = y - roofHeight * 0.4; roofWidth = width * 0.5; roofX = x + (width - roofWidth) / 2;
+                
+                // Makeshift frame
+                ctx.strokeStyle = '#8B4513';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.15, y);
+                ctx.lineTo(x + width * 0.25, roofY);
+                ctx.lineTo(x + width * 0.75, roofY);
+                ctx.lineTo(x + width * 0.85, y);
+                ctx.moveTo(x + width * 0.25, y);
+                ctx.lineTo(x + width * 0.25, roofY);
+                ctx.moveTo(x + width * 0.75, y);
+                ctx.lineTo(x + width * 0.75, roofY);
+                ctx.stroke();
+                
+                // Scrap metal panels
+                ctx.fillStyle = '#A0522D';
+                ctx.fillRect(x + width * 0.3, y - height * 0.2, width * 0.15, height * 0.4);
+                ctx.fillStyle = '#D2691E';
+                ctx.fillRect(x + width * 0.55, y - height * 0.15, width * 0.2, height * 0.35);
+                
+                // Salvaged parts
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.1, y + height * 0.3, height * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Windshield (cracked)
+                ctx.fillStyle = windowColor;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.3, y - height * 0.15);
+                ctx.lineTo(x + width * 0.35, roofY + roofHeight * 0.3);
+                ctx.lineTo(x + width * 0.65, roofY + roofHeight * 0.3);
+                ctx.lineTo(x + width * 0.7, y - height * 0.15);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Crack
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.4, roofY + roofHeight * 0.4);
+                ctx.lineTo(x + width * 0.5, y - height * 0.1);
+                ctx.lineTo(x + width * 0.6, roofY + roofHeight * 0.5);
+                ctx.stroke();
+            } else if (type === 'fuelTanker') {
+                // Fuel Tanker - Wasteland theme
+                roofHeight = height * 0.55; roofY = y - roofHeight * 0.7; roofWidth = width * 0.35; roofX = x + width * 0.05;
+                ctx.fillStyle = '#556B2F'; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
+                
+                // Cylindrical tank
+                ctx.fillStyle = '#8B7355';
+                ctx.beginPath();
+                ctx.ellipse(x + width * 0.65, y + height * 0.3, width * 0.25, height * 0.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Rust patches
+                ctx.fillStyle = '#CD853F';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x + width * (0.5 + i * 0.15), y + height * (0.2 + i * 0.2), height * 0.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Hazard symbol
+                ctx.fillStyle = '#FF0000';
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.65, y - height * 0.1);
+                ctx.lineTo(x + width * 0.6, y + height * 0.1);
+                ctx.lineTo(x + width * 0.7, y + height * 0.1);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Window
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'lavaTruck') {
+                // Lava Truck - Volcanic theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; roofWidth = width * 0.5; roofX = x + width * 0.1;
+                
+                // Heat-resistant body
+                ctx.fillStyle = '#8B0000';
+                ctx.beginPath();
+                if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]);
+                else ctx.rect(roofX, roofY, roofWidth, roofHeight);
+                ctx.fill();
+                
+                // Lava container
+                ctx.fillStyle = '#FF4500';
+                ctx.fillRect(x + roofWidth + width * 0.15, y - height * 0.4, width - (roofWidth + width * 0.2), height * 1.4);
+                
+                // Glowing lava effect
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#FF6347';
+                ctx.fillStyle = '#FFD700';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x + width * (0.65 + i * 0.1), y + height * 0.3, height * 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                
+                // Heat shields
+                ctx.fillStyle = '#696969';
+                ctx.fillRect(x + width * 0.05, y + height * 0.7, width * 0.9, height * 0.15);
+                
+                // Window with heat tinting
+                ctx.fillStyle = 'rgba(255, 69, 0, 0.3)';
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'researchRover') {
+                // Research Rover - Volcanic theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                
+                // Scientific white body
+                ctx.fillStyle = '#F5F5F5';
+                ctx.beginPath();
+                if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.15,height*0.15,0,0]);
+                else ctx.rect(roofX, roofY, roofWidth, roofHeight);
+                ctx.fill();
+                
+                // Research equipment
+                ctx.fillStyle = '#FF8C00';
+                ctx.fillRect(x + width * 0.7, roofY - height * 0.2, width * 0.1, height * 0.2);
+                
+                // Antenna array
+                ctx.strokeStyle = '#696969';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.3, roofY);
+                ctx.lineTo(x + width * 0.3, roofY - height * 0.3);
+                ctx.moveTo(x + width * 0.5, roofY);
+                ctx.lineTo(x + width * 0.5, roofY - height * 0.25);
+                ctx.stroke();
+                
+                // Sensor dish
+                ctx.beginPath();
+                ctx.arc(x + width * 0.3, roofY - height * 0.3, height * 0.08, Math.PI, 0, true);
+                ctx.stroke();
+                
+                // Sample containers
+                ctx.fillStyle = '#32CD32';
+                ctx.fillRect(x + width * 0.15, y + height * 0.3, width * 0.1, height * 0.4);
+                ctx.fillStyle = '#FF4500';
+                ctx.fillRect(x + width * 0.75, y + height * 0.3, width * 0.1, height * 0.4);
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.6, roofY + roofHeight * 0.15, roofWidth * 0.35, roofHeight * 0.6);
+            } else if (type === 'magmaTransport') {
+                // Magma Transport - Volcanic theme
+                roofHeight = height * 0.65; roofY = y - roofHeight * 0.8; roofWidth = width * 0.4; roofX = x + width * 0.05;
+                
+                // Reinforced cab
+                ctx.fillStyle = '#2F4F4F';
+                ctx.beginPath();
+                if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [3,3,0,0]);
+                else ctx.rect(roofX, roofY, roofWidth, roofHeight);
+                ctx.fill();
+                
+                // Magma container
+                ctx.fillStyle = '#B22222';
+                const containerStartX = x + roofWidth + width * 0.1;
+                ctx.beginPath();
+                ctx.arc(containerStartX + width * 0.2, y + height * 0.3, height * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Molten magma visible through windows
+                ctx.fillStyle = '#FF0000';
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.arc(containerStartX + width * 0.15, y + height * 0.25, height * 0.1, 0, Math.PI * 2);
+                ctx.arc(containerStartX + width * 0.25, y + height * 0.35, height * 0.12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                
+                // Cooling vents
+                ctx.fillStyle = '#696969';
+                for (let i = 0; i < 4; i++) {
+                    ctx.fillRect(containerStartX + i * width * 0.1, y - height * 0.1, width * 0.05, height * 0.15);
+                }
+                
+                // Window
+                ctx.fillStyle = 'rgba(255, 140, 0, 0.4)';
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.2, roofWidth * 0.8, roofHeight * 0.5);
+            } else if (type === 'beachBuggy') {
+                // Beach Buggy - Coastal theme
+                roofHeight = height * 0.25; roofY = y - roofHeight * 0.3; roofWidth = width * 0.6; roofX = x + (width - roofWidth) / 2;
+                
+                // Colorful canopy
+                ctx.fillStyle = '#00CED1';
+                ctx.beginPath();
+                ctx.moveTo(roofX, roofY + roofHeight);
+                ctx.quadraticCurveTo(roofX + roofWidth/2, roofY - height * 0.15, roofX + roofWidth, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Surfboard rack
+                ctx.fillStyle = '#FFFF00';
+                ctx.save();
+                ctx.translate(x + width * 0.5, roofY - height * 0.1);
+                ctx.rotate(-Math.PI / 12);
+                ctx.fillRect(-width * 0.3, -height * 0.05, width * 0.6, height * 0.1);
+                ctx.restore();
+                
+                // Beach ball
+                ctx.fillStyle = '#FF69B4';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.8, y + height * 0.3, height * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x + width * 0.8, y + height * 0.3, height * 0.15, 0, Math.PI / 3);
+                ctx.stroke();
+                
+                // Windshield
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.2, roofY, roofWidth * 0.6, roofHeight * 0.8);
+            } else if (type === 'surfVan') {
+                // Surf Van - Coastal theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Van body with beach colors
+                ctx.fillStyle = '#FF6347';
+                ctx.beginPath();
+                if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]);
+                else ctx.rect(roofX, roofY, roofWidth, roofHeight);
+                ctx.fill();
+                
+                // Wave pattern
+                ctx.strokeStyle = '#1E90FF';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(x + width * 0.1, y + height * 0.5);
+                for (let i = 0; i < 3; i++) {
+                    ctx.quadraticCurveTo(
+                        x + width * (0.2 + i * 0.3), y + height * 0.3,
+                        x + width * (0.3 + i * 0.3), y + height * 0.5
+                    );
+                }
+                ctx.stroke();
+                
+                // Surfboards on roof
+                ctx.fillStyle = '#FFFF00';
+                ctx.fillRect(roofX + roofWidth * 0.2, roofY - height * 0.08, roofWidth * 0.6, height * 0.08);
+                ctx.fillStyle = '#00FF00';
+                ctx.fillRect(roofX + roofWidth * 0.3, roofY - height * 0.04, roofWidth * 0.4, height * 0.04);
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.3, roofHeight * 0.5);
+                ctx.fillRect(roofX + roofWidth * 0.4, roofY + roofHeight * 0.15, roofWidth * 0.25, roofHeight * 0.5);
+                ctx.fillRect(roofX + roofWidth * 0.7, roofY + roofHeight * 0.15, roofWidth * 0.25, roofHeight * 0.5);
+            } else if (type === 'lifeguardTruck') {
+                // Lifeguard Truck - Coastal theme
+                roofHeight = height * 0.55; roofY = y - roofHeight * 0.65; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                
+                // Red lifeguard body
+                ctx.fillStyle = '#DC143C';
+                ctx.beginPath();
+                if(ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]);
+                else ctx.rect(roofX, roofY, roofWidth, roofHeight);
+                ctx.fill();
+                
+                // White cross
+                ctx.fillStyle = '#FFFFFF';
+                const lgCrossSize = Math.min(roofWidth, roofHeight) * 0.3;
+                const lgCrossX = roofX + roofWidth/2;
+                const lgCrossY = roofY + roofHeight/2;
+                ctx.fillRect(lgCrossX - lgCrossSize/2, lgCrossY - lgCrossSize/6, lgCrossSize, lgCrossSize/3);
+                ctx.fillRect(lgCrossX - lgCrossSize/6, lgCrossY - lgCrossSize/2, lgCrossSize/3, lgCrossSize);
+                
+                // Rescue equipment
+                ctx.fillStyle = '#FFA500';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.85, y + height * 0.3, height * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.85, y + height * 0.3, height * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Emergency lights
+                ctx.fillStyle = '#FF0000';
+                if (Math.sin(timestamp / 150) > 0) {
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#FF0000';
+                }
+                ctx.beginPath();
+                ctx.arc(x + width * 0.2, roofY - 5, 5, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.8, roofY - 5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Windows
+                ctx.fillStyle = windowColor;
+                ctx.fillRect(roofX + roofWidth * 0.05, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.55, roofY + roofHeight * 0.15, roofWidth * 0.4, roofHeight * 0.6);
+            } else if (type === 'spaceRover') {
+                // Space Rover - Cosmic theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
+                
+                // Futuristic white body
+                ctx.fillStyle = '#E0E0E0';
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.1, roofY + roofHeight);
+                ctx.quadraticCurveTo(roofX, roofY + roofHeight * 0.5, roofX + roofWidth * 0.2, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.8, roofY);
+                ctx.quadraticCurveTo(roofX + roofWidth, roofY + roofHeight * 0.5, roofX + roofWidth * 0.9, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Solar panels
+                ctx.fillStyle = '#000080';
+                ctx.fillRect(roofX - width * 0.1, roofY - height * 0.1, roofWidth * 0.3, height * 0.08);
+                ctx.fillRect(roofX + roofWidth * 0.8, roofY - height * 0.1, roofWidth * 0.3, height * 0.08);
+                
+                // Grid pattern on panels
+                ctx.strokeStyle = '#4169E1';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(roofX - width * 0.1 + i * roofWidth * 0.1, roofY - height * 0.1);
+                    ctx.lineTo(roofX - width * 0.1 + i * roofWidth * 0.1, roofY - height * 0.02);
+                    ctx.stroke();
+                }
+                
+                // Communication dish
+                ctx.beginPath();
+                ctx.arc(x + width * 0.5, roofY - height * 0.15, height * 0.1, Math.PI, 0, true);
+                ctx.fillStyle = '#C0C0C0';
+                ctx.fill();
+                
+                // Dome window
+                ctx.fillStyle = 'rgba(0, 191, 255, 0.6)';
+                ctx.beginPath();
+                ctx.arc(roofX + roofWidth/2, roofY + roofHeight * 0.4, roofHeight * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'antiGravCar') {
+                // Anti-Grav Car - Cosmic theme
+                roofHeight = height * 0.4; roofY = y - roofHeight * 0.5; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Sleek metallic body
+                ctx.fillStyle = '#4682B4';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth/2, roofHeight/1.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Anti-gravity field
+                ctx.strokeStyle = '#00BFFF';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                for (let i = 0; i < 3; i++) {
+                    ctx.globalAlpha = 0.5 - i * 0.15;
+                    ctx.beginPath();
+                    ctx.ellipse(x + width/2, y + height + 10, width/2 + i * 10, height * 0.2, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+                ctx.globalAlpha = 1;
+                
+                // Thruster ports
+                ctx.fillStyle = '#00FFFF';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#00FFFF';
+                ctx.beginPath();
+                ctx.arc(x + width * 0.2, y + height * 0.8, height * 0.08, 0, Math.PI * 2);
+                ctx.arc(x + width * 0.8, y + height * 0.8, height * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Cockpit
+                ctx.fillStyle = 'rgba(0, 191, 255, 0.8)';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth * 0.3, roofHeight * 0.4, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'cosmicTransport') {
+                // Cosmic Transport - Cosmic theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; roofWidth = width * 0.85; roofX = x + (width - roofWidth) / 2;
+                
+                // Crystalline structure
+                ctx.fillStyle = '#9370DB';
+                ctx.beginPath();
+                ctx.moveTo(roofX, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.2, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.4, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.6, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.8, roofY);
+                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Energy core
+                ctx.fillStyle = '#FF1493';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#FF1493';
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.5, height * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFB6C1';
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.5, height * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Crystal panels
+                ctx.fillStyle = 'rgba(147, 112, 219, 0.5)';
+                ctx.fillRect(roofX + roofWidth * 0.1, roofY + roofHeight * 0.1, roofWidth * 0.25, roofHeight * 0.6);
+                ctx.fillRect(roofX + roofWidth * 0.65, roofY + roofHeight * 0.1, roofWidth * 0.25, roofHeight * 0.6);
+            } else if (type === 'fairyCarriage') {
+                // Fairy Carriage - Enchanted theme
+                roofHeight = height * 0.5; roofY = y - roofHeight * 0.6; roofWidth = width * 0.7; roofX = x + (width - roofWidth) / 2;
+                
+                // Pumpkin-shaped body
+                ctx.fillStyle = '#FF8C00';
+                ctx.beginPath();
+                ctx.ellipse(x + width/2, roofY + roofHeight/2, roofWidth/2, roofHeight/1.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Carriage details
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 5; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + width/2, roofY);
+                    ctx.quadraticCurveTo(
+                        x + width * (0.3 + i * 0.1), roofY + roofHeight * 0.5,
+                        x + width * (0.2 + i * 0.15), roofY + roofHeight
+                    );
+                    ctx.stroke();
+                }
+                
+                // Magical sparkles
+                ctx.fillStyle = '#FFD700';
+                for (let i = 0; i < 5; i++) {
+                    const sparkleX = x + width * (0.1 + i * 0.2);
+                    const sparkleY = roofY - height * 0.1 + Math.sin(timestamp / 200 + i) * height * 0.1;
+                    ctx.save();
+                    ctx.translate(sparkleX, sparkleY);
+                    ctx.rotate(timestamp / 500 + i);
+                    ctx.fillRect(-2, -6, 4, 12);
+                    ctx.fillRect(-6, -2, 12, 4);
+                    ctx.restore();
+                }
+                
+                // Window
+                ctx.fillStyle = 'rgba(255, 192, 203, 0.6)';
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.4, roofHeight * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'mushroomCar') {
+                // Mushroom Car - Enchanted theme
+                roofHeight = height * 0.6; roofY = y - roofHeight * 0.7; roofWidth = width * 0.8; roofX = x + (width - roofWidth) / 2;
+                
+                // Mushroom cap
+                ctx.fillStyle = '#DC143C';
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.3, roofWidth/2, Math.PI, 0, true);
+                ctx.closePath();
+                ctx.fill();
+                
+                // White spots
+                ctx.fillStyle = '#FFFFFF';
+                const spotPositions = [[0.3, 0.2], [0.7, 0.2], [0.5, 0.35], [0.2, 0.4], [0.8, 0.4]];
+                spotPositions.forEach(([xRatio, yRatio]) => {
+                    ctx.beginPath();
+                    ctx.arc(x + width * xRatio, roofY + roofHeight * yRatio, height * 0.08, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Mushroom stem
+                ctx.fillStyle = '#F5DEB3';
+                ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.3, roofWidth * 0.4, roofHeight * 0.7);
+                
+                // Door
+                ctx.fillStyle = '#8B4513';
+                ctx.beginPath();
+                ctx.arc(x + width/2, roofY + roofHeight * 0.65, roofHeight * 0.2, 0, Math.PI, true);
+                ctx.closePath();
+                ctx.fill();
+            } else if (type === 'crystalTransporter') {
+                // Crystal Transporter - Enchanted theme
+                roofHeight = height * 0.55; roofY = y - roofHeight * 0.65; roofWidth = width * 0.75; roofX = x + (width - roofWidth) / 2;
+                
+                // Crystal formation body
+                ctx.fillStyle = '#E0FFFF';
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.2, roofY + roofHeight);
+                ctx.lineTo(roofX, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.3, roofY);
+                ctx.lineTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.7, roofY);
+                ctx.lineTo(roofX + roofWidth, roofY + roofHeight);
+                ctx.lineTo(roofX + roofWidth * 0.8, roofY + roofHeight);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Crystal facets
+                ctx.strokeStyle = '#87CEEB';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.2, roofY + roofHeight);
+                ctx.moveTo(roofX + roofWidth * 0.5, roofY - height * 0.1);
+                ctx.lineTo(roofX + roofWidth * 0.8, roofY + roofHeight);
+                ctx.stroke();
+                
+                // Glowing cargo
+                ctx.fillStyle = '#FF69B4';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#FF69B4';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x + width * (0.3 + i * 0.2), roofY + roofHeight * 0.5, height * 0.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                
+                // Windows
+                ctx.fillStyle = 'rgba(176, 224, 230, 0.8)';
+                ctx.fillRect(roofX + roofWidth * 0.3, roofY + roofHeight * 0.2, roofWidth * 0.4, roofHeight * 0.5);
             } else { // sedan, suv
                 if (type === 'suv') { roofHeight = height * 0.6; roofY = y - roofHeight * 0.75; }
                 ctx.fillStyle = roofColor; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(roofX, roofY, roofWidth, roofHeight, [height*0.1,height*0.1,0,0]); else ctx.rect(roofX, roofY, roofWidth, roofHeight); ctx.fill();
