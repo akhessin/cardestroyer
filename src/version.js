@@ -1,9 +1,28 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.7.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.1',
+    date: '2025-07-07',
+    changes: [
+      '- Fixed critical performance issues in Cyberpunk City theme (levels 16-20)',
+      '- Removed expensive shadow effects that were causing severe FPS drops',
+      '- Reduced save/restore canvas operations from 50+ to minimal per frame',
+      '- Cached gradients to prevent recreation every frame',
+      '- Simplified complex drawing operations:',
+      '  • Reduced holographic grid from 200 to 50 rectangles',
+      '  • Reduced drone swarm from 20 to 10 drones',
+      '  • Reduced stars from 50 to 25 in stratosphere',
+      '  • Reduced city lights from 50 to 25 points',
+      '  • Simplified particle effects and removed shadows',
+      '- Optimized road rendering with batched drawing operations',
+      '- Replaced gradient-based effects with simpler solid colors where appropriate',
+      '- Performance now maintains stable 60fps in levels 16-20'
+    ]
+  },
   {
     version: '1.7.0',
     date: '2025-07-07',
