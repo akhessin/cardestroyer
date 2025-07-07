@@ -297,6 +297,7 @@
     "clearSearch": "Cancella ricerca"
   },
   "system": {
+    "livesResetIn": "Reset tra: {hours}h {minutes}m",
     "loading": "Caricamento...",
     "noLivesMessage": "Non hai più vite. Vai al menu principale per iniziare una nuova partita.",
     "chooseOption": "Scegli un'opzione:",

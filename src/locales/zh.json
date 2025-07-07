@@ -297,6 +297,7 @@
     "clearSearch": "清除搜索"
   },
   "system": {
+    "livesResetIn": "重置时间: {hours}小时 {minutes}分钟",
     "loading": "加载中...",
     "noLivesMessage": "您没有生命了。请返回主菜单开始新游戏。",
     "chooseOption": "选择一个选项：",

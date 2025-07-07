@@ -297,6 +297,7 @@
     "clearSearch": "Șterge căutarea"
   },
   "system": {
+    "livesResetIn": "Resetare în: {hours}h {minutes}m",
     "loading": "Se încarcă...",
     "noLivesMessage": "Nu mai ai vieți. Mergi la meniul principal pentru a începe un joc nou.",
     "chooseOption": "Alege o opțiune:",

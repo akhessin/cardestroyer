@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.11';
+export const APP_VERSION = '1.7.12';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.12',
+    date: '2025-07-07',
+    changes: [
+      '- Fixed lives reset exploit - lives now reset only at midnight',
+      '- Added timestamp tracking for when lives are consumed',
+      '- Lives only restore at scheduled midnight time, not on page reload',
+      '- Added countdown timer showing time until next lives reset',
+      '- Prevents players from exploiting the daily reset by reloading'
+    ]
+  },
   {
     version: '1.7.11',
     date: '2025-07-07',

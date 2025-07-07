@@ -297,6 +297,7 @@
     "clearSearch": "Limpiar búsqueda"
   },
   "system": {
+    "livesResetIn": "Reinicio en: {hours}h {minutes}m",
     "loading": "Cargando...",
     "noLivesMessage": "No tienes más vidas. Ve al menú principal para comenzar un nuevo juego.",
     "chooseOption": "Elige una opción:",

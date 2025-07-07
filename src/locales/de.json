@@ -409,6 +409,7 @@
     }
   },
   "system": {
+    "livesResetIn": "Zurücksetzen in: {hours}h {minutes}m",
     "noLivesMessage": "Du hast keine Leben mehr. Gehe zum Hauptmenü, um ein neues Spiel zu starten.",
     "chooseOption": "Wähle eine Option:",
     "switchAccountDesc": "Starte von vorne mit einem neuen Namen. Dein aktueller Fortschritt wird zurückgesetzt, aber du erhältst einen frischen Start.",

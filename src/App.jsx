@@ -94,7 +94,9 @@ const initialPlayerData = {
     ownedSuperSkills: [], // List of destroyer IDs that have super skills purchased
     superSkillsEnabled: {}, // Map of destroyer ID to boolean for enabling super skills
     isGuestAccount: true, // All accounts are guest accounts now
-    guestUUID: null // Unique identifier for guest accounts
+    guestUUID: null, // Unique identifier for guest accounts
+    livesLastConsumedAt: null, // Track when lives were last used
+    nextLivesResetTime: null // Track when lives should reset next
 };
 
 const getLeaderboardCollectionPath = (weekId) => `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
@@ -344,6 +346,15 @@ const checkNameAvailability = async (name) => {
 const getWeekId = (date = new Date()) => { const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())); d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); const weekNumber = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7); return `${d.getUTCFullYear()}-W${String(weekNumber).padStart(2, '0')}`; };
 const getPreviousWeekId = (currentWeekId) => { const [yearStr, weekNumStr] = currentWeekId.split('-W'); const year = parseInt(yearStr); const weekNum = parseInt(weekNumStr); const dateInCurrentWeek = new Date(Date.UTC(year, 0, (weekNum - 1) * 7 + 4)); dateInCurrentWeek.setUTCDate(dateInCurrentWeek.getUTCDate() - 7); return getWeekId(dateInCurrentWeek); };
 const getCurrentDateString = () => new Date().toISOString().slice(0,10);
+
+const getTimeUntilReset = (resetTime) => {
+  const now = Date.now();
+  const diff = resetTime - now;
+  if (diff <= 0) return null;
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  return { hours, minutes };
+};
 const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes('-W')) return weekId; const [yearStr, weekNumStr] = weekId.split('-W'); const year = parseInt(yearStr); const weekNum = parseInt(weekNumStr); const firstDayOfYear = new Date(Date.UTC(year, 0, 1)); const daysToThursdayOfFirstWeek = (11 - (firstDayOfYear.getUTCDay() || 7)) % 7; const firstThursday = new Date(Date.UTC(year, 0, 1 + daysToThursdayOfFirstWeek)); const mondayOfWeek = new Date(firstThursday); mondayOfWeek.setUTCDate(firstThursday.getUTCDate() + (weekNum - 1) * 7 - 3); const sundayOfWeek = new Date(mondayOfWeek); sundayOfWeek.setUTCDate(mondayOfWeek.getUTCDate() + 6); const startDay = mondayOfWeek.getUTCDate(); const startMonth = mondayOfWeek.toLocaleDateString('de-DE', { month: 'short', timeZone: 'UTC' }); const endDay = sundayOfWeek.getUTCDate(); const endMonth = sundayOfWeek.toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' }); const sYear = sundayOfWeek.getUTCFullYear(); return `${startDay}. ${startMonth}. – ${endDay}. ${endMonth} ${sYear}`; };
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
@@ -16039,7 +16050,10 @@ const App = () => {
         let livesToSet = firestoreData.playerLives !== undefined ? firestoreData.playerLives : 5;
         let lastResetToSet = firestoreData.lastDailyReset || null;
 
-        if (lastResetToSet !== today && livesToSet < 5) {
+        // Only reset if past the scheduled reset time
+        if (firestoreData.nextLivesResetTime && 
+            Date.now() >= firestoreData.nextLivesResetTime && 
+            livesToSet < 5) {
           livesToSet = 5;
           lastResetToSet = today;
         }
@@ -16467,9 +16481,15 @@ const App = () => {
 
     let currentPlayerData = { ...playerData };
     const today = getCurrentDateString();
-    if (currentPlayerData.lastDailyReset !== today && currentPlayerData.playerLives < 5) {
+    
+    // Check if it's past the scheduled reset time
+    if (currentPlayerData.nextLivesResetTime && 
+        Date.now() >= currentPlayerData.nextLivesResetTime && 
+        currentPlayerData.playerLives < 5) {
       currentPlayerData.playerLives = 5;
       currentPlayerData.lastDailyReset = today;
+      currentPlayerData.nextLivesResetTime = null;
+      currentPlayerData.livesLastConsumedAt = null;
     }
     if (currentPlayerData.playerLives <= 0) {
       const fee = Math.floor(currentPlayerData.lastSessionScoreForFee * 0.50);
@@ -16534,6 +16554,15 @@ const App = () => {
     } else {
         newLives = Math.max(0, playerStateBeforeThisLevelEnd.playerLives - 1);
         updatedPlayerData.playerLives = newLives;
+        updatedPlayerData.livesLastConsumedAt = Date.now();
+        
+        // Set next reset time to midnight of the next day
+        if (newLives < 5 && !updatedPlayerData.nextLivesResetTime) {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            updatedPlayerData.nextLivesResetTime = tomorrow.getTime();
+        }
     }
 
     if (newLives <= 0) {
@@ -17645,6 +17674,17 @@ const App = () => {
                           />
                         ))}
             </div>
+                      {playerData.playerLives < 5 && playerData.nextLivesResetTime && (() => {
+                        const timeLeft = getTimeUntilReset(playerData.nextLivesResetTime);
+                        if (timeLeft) {
+                          return (
+                            <ResponsiveText size="xs" className="ml-1 text-gray-400">
+                              ({t('system.livesResetIn', { hours: timeLeft.hours, minutes: timeLeft.minutes })})
+                            </ResponsiveText>
+                          );
+                        }
+                        return null;
+                      })()}
                       {playerData.playerLives <= 0 && (
                         <ResponsiveText size="sm" className="ml-1 text-red-400 font-semibold animate-shake">
                           ({t('game.gameOver')})

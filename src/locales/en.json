@@ -409,6 +409,7 @@
     }
   },
   "system": {
+    "livesResetIn": "Reset in: {hours}h {minutes}m",
     "noLivesMessage": "You have no lives left. Go to the main menu to start a new game.",
     "chooseOption": "Choose an option:",
     "switchAccountDesc": "Log out and switch to another account. Your current progress will be saved and you can return anytime with your name and PIN.",

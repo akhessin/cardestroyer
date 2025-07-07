@@ -297,6 +297,7 @@
     "clearSearch": "Effacer la recherche"
   },
   "system": {
+    "livesResetIn": "Réinitialisation dans: {hours}h {minutes}m",
     "loading": "Chargement...",
     "noLivesMessage": "Vous n'avez plus de vies. Allez au menu principal pour commencer une nouvelle partie.",
     "chooseOption": "Choisissez une option :",
