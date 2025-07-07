@@ -10416,7 +10416,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const targetCarsForLevelRef = useRef(getLevelTarget(level));
   // New refs for improved spawning system
   const totalVehiclesSpawnedRef = useRef(0);
-  const shotsFiresRef = useRef(0);
+  const shotsFiredRef = useRef(0);
   const shotsMissedRef = useRef(0);
   
   // Super skill tracking
@@ -10791,7 +10791,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     lastCssDimensions.current = { width: cssDisplayWidth, height: cssDisplayHeight };
   }, [level]);
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; totalVehiclesSpawnedRef.current = 0; shotsFiresRef.current = 0; shotsMissedRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; totalVehiclesSpawnedRef.current = 0; shotsFiredRef.current = 0; shotsMissedRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
   useEffect(() => { const handleKeyDown = (e) => { keysPressedRef.current[e.key] = true; }; const handleKeyUp = (e) => { keysPressedRef.current[e.key] = false; }; window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp); return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); }; }, []);
   
