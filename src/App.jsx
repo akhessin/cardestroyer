@@ -373,6 +373,43 @@ const getLevelTarget = (level) => {
   return 68; // Cap at 68 for any higher levels
 };
 const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
+
+// New vehicle spawning system for better performance and gameplay
+const getMaxVehiclesOnScreen = (level) => {
+  if (level <= 10) return 8 + Math.floor(level / 2);   // 8-13
+  if (level <= 20) return 12 + Math.floor(level / 10); // 13-14
+  if (level <= 30) return 14 + Math.floor(level / 15); // 15-16
+  if (level <= 40) return 16 + Math.floor(level / 20); // 16-18
+  if (level <= 50) return 18; // Cap at 18 for complex themes
+  return 18;
+};
+
+// Total vehicles to spawn based on target with difficulty multiplier
+const getTotalVehiclesToSpawn = (level) => {
+  const target = getLevelTarget(level);
+  const difficultyMultiplier = 2.0 - (level / 100); // 1.95x to 1.5x
+  const bicycleRatio = 0.25 + (level / 200); // 25% to 50% bicycles
+  
+  const totalVehicles = Math.floor(target * difficultyMultiplier);
+  const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
+  
+  return { totalVehicles, totalCars, bicycles: totalVehicles - totalCars };
+};
+
+// Smart spawn interval that adapts to current game state
+const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
+  const baseInterval = 1500 - level * 20; // 1480ms to 500ms
+  const densityPenalty = currentVehicleCount * 30; // Slower when crowded
+  const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
+  
+  // Accuracy adjustment: spawn faster if player is accurate (reward skill)
+  const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
+  
+  const minInterval = level <= 30 ? 600 : 500; // Never too fast
+  
+  return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
+};
+
 const TOTAL_LEVELS = 50; const GAME_DURATION = 30;
 const LEADERBOARD_PAGE_SIZE = 10;
 
@@ -10377,6 +10414,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const lastCssDimensions = useRef({ width: 0, height: 0 });
   const carsSpawnedThisLevelRef = useRef(0);
   const targetCarsForLevelRef = useRef(getLevelTarget(level));
+  // New refs for improved spawning system
+  const totalVehiclesSpawnedRef = useRef(0);
+  const shotsFiresRef = useRef(0);
+  const shotsMissedRef = useRef(0);
   
   // Super skill tracking
   const superSkillHitsRef = useRef(0);
@@ -10750,7 +10791,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     lastCssDimensions.current = { width: cssDisplayWidth, height: cssDisplayHeight };
   }, [level]);
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; setupCanvasAndPlayer(true); vehiclesRef.current = [];  projectilesRef.current = [];  particlesRef.current = []; keysPressedRef.current = {}; activeTouchesRef.current.clear(); vehicleIdCounterRef.current = 0; scoreRef.current = 0; carsDestroyedRef.current = 0; carsSpawnedThisLevelRef.current = 0; targetCarsForLevelRef.current = getLevelTarget(level); gameTimeMsRef.current = initialTime * 1000; gameEndedRef.current = false;  gamePausedRef.current = false; lastTimestampRef.current = 0; totalVehiclesSpawnedRef.current = 0; shotsFiresRef.current = 0; shotsMissedRef.current = 0; }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
   useEffect(() => { const handleKeyDown = (e) => { keysPressedRef.current[e.key] = true; }; const handleKeyUp = (e) => { keysPressedRef.current[e.key] = false; }; window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp); return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); }; }, []);
   
@@ -10794,29 +10835,66 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   useEffect(() => {
     const canvas = canvasRef.current; if (!canvas || roadsRef.current.length === 0) return;
     let isGameActive = true;
+    let spawnTimer = null;
+    
+    const scheduleNextSpawn = () => {
+      if (!isGameActive || gameEndedRef.current || gamePausedRef.current) return;
+      
+      // Calculate dynamic spawn interval
+      const currentVehicleCount = vehiclesRef.current.length;
+      const maxVehicles = getMaxVehiclesOnScreen(level);
+      const targetProgress = carsDestroyedRef.current / targetCarsForLevelRef.current;
+      
+      // Calculate current accuracy
+      const totalShots = shotsFiredRef.current;
+      const accuracy = totalShots > 0 ? (totalShots - shotsMissedRef.current) / totalShots : 1;
+      
+      const spawnInterval = getSmartSpawnInterval(level, currentVehicleCount, targetProgress, accuracy);
+      
+      spawnTimer = setTimeout(() => {
+        spawnVehicle();
+        scheduleNextSpawn();
+      }, spawnInterval);
+    };
+    
     const spawnVehicle = () => {
-        if (!isGameActive || vehiclesRef.current.length > (level + 15) || gameEndedRef.current || gamePausedRef.current) return;
+        // Check max vehicles on screen
+        const maxVehicles = getMaxVehiclesOnScreen(level);
+        if (!isGameActive || vehiclesRef.current.length >= maxVehicles || gameEndedRef.current || gamePausedRef.current) return;
+        
+        // Check total vehicles spawned limit
+        const { totalVehicles } = getTotalVehiclesToSpawn(level);
+        if (totalVehiclesSpawnedRef.current >= totalVehicles) return;
+        
         const cssCanvasWidth = canvas.clientWidth; if(cssCanvasWidth === 0) return;
         const roadIndex = Math.floor(Math.random() * roadsRef.current.length);
         const road = roadsRef.current[roadIndex]; if (!road || typeof road.y !== 'number') return;
 
         let vehicleTypeToSpawn = 'sedan';
         const carsNeededToReachTarget = targetCarsForLevelRef.current - carsDestroyedRef.current;
-        const carsAvailableToSpawn = targetCarsForLevelRef.current * 1.5 - carsSpawnedThisLevelRef.current;
+        const { totalCars, bicycles } = getTotalVehiclesToSpawn(level);
+        const carsAvailableToSpawn = totalCars - carsSpawnedThisLevelRef.current;
         const timeRemainingRatio = gameTimeMsRef.current / (GAME_DURATION * 1000);
 
-        let carSpawnProbability = 0.65;
+        // Dynamic car spawn probability based on progress and needs
+        let carSpawnProbability = 0.7;
         if (carsNeededToReachTarget > 0 && carsAvailableToSpawn > 0) {
-            if (timeRemainingRatio < 0.5 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.5) carSpawnProbability = 0.85;
-            else if (timeRemainingRatio < 0.75 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.75) carSpawnProbability = 0.75;
-        } else if (carsAvailableToSpawn <= 0) { carSpawnProbability = 0.5; }
+            if (timeRemainingRatio < 0.3 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.7) {
+                carSpawnProbability = 0.9; // Help mode
+            } else if (timeRemainingRatio < 0.5 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.5) {
+                carSpawnProbability = 0.85;
+            }
+        } else if (carsAvailableToSpawn <= 0) { 
+            carSpawnProbability = 0.4; // More bicycles when out of cars
+        }
 
         if (Math.random() > carSpawnProbability) {
             vehicleTypeToSpawn = 'bicycle';
         } else {
-            // Check if we should spawn a themed vehicle (50% chance)
+            // Check if we should spawn a themed vehicle (reduced chance for complex themes)
             const themedVehicles = getThemedVehiclesForLevel(level);
-            if (themedVehicles && Math.random() < 0.5) {
+            const themedChance = level >= 41 ? 0.3 : 0.5; // Reduce themed vehicles in complex levels
+            if (themedVehicles && Math.random() < themedChance) {
                 // Spawn a themed vehicle
                 const themedVehicle = themedVehicles[Math.floor(Math.random() * themedVehicles.length)];
                 vehicleTypeToSpawn = themedVehicle.type;
@@ -10878,12 +10956,34 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
 
         const speed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
         const direction = Math.random() < 0.5 ? 1 : -1;
+        const startX = direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50;
+        const startY = road.y + (road.height / 2) - (vehicleHeight / 2);
+        
+        // Visual clarity check - ensure minimum spacing between vehicles
+        const MIN_VEHICLE_SPACING = 100; // Minimum pixels between vehicles
+        let canSpawn = true;
+        
+        for (const existingVehicle of vehiclesRef.current) {
+          // Check if vehicle is on the same road
+          if (Math.abs(existingVehicle.y - startY) < 20) {
+            // Check horizontal distance
+            const distance = Math.abs(existingVehicle.x - startX);
+            if (distance < MIN_VEHICLE_SPACING + vehicleWidth) {
+              canSpawn = false;
+              break;
+            }
+          }
+        }
+        
+        // Don't spawn if too close to another vehicle
+        if (!canSpawn) return;
+        
         const newVehicleId = vehicleIdCounterRef.current++;
         vehiclesRef.current.push({ 
           id: newVehicleId, 
           type: vehicleTypeToSpawn, 
-          x: direction === 1 ? -vehicleWidth - Math.random() * 50 : cssCanvasWidth + Math.random() * 50, 
-          y: road.y + (road.height / 2) - (vehicleHeight / 2), 
+          x: startX, 
+          y: startY, 
           width: Math.max(10, Math.abs(vehicleWidth)), 
           height: Math.max(10, Math.abs(vehicleHeight)), 
           color: vehicleColor, 
@@ -10898,10 +10998,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           prevX: 0, // Track previous position for lean calculation
           isThemed: isThemed // Mark if this is a themed vehicle for bonus points
         });
+        
+        // Track total vehicles spawned
+        totalVehiclesSpawnedRef.current++;
     };
-    const spawnIntervalTime = Math.max(250, 1300 - level * 45);
-    const spawnVehicleInterval = setInterval(spawnVehicle, spawnIntervalTime);
-    return () => { isGameActive = false; clearInterval(spawnVehicleInterval); };
+    
+    // Start spawning
+    scheduleNextSpawn();
+    
+    return () => { 
+      isGameActive = false; 
+      if (spawnTimer) clearTimeout(spawnTimer);
+    };
   }, [level, gameTimeMsRef, carsDestroyedRef]);
 
 
@@ -10975,6 +11083,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         
         if (keysPressedRef.current[' '] && (now - lastShotTimeRef.current > modifiedFireRate)) {
           lastShotTimeRef.current = now;
+          
+          // Track shots fired for accuracy calculation
+          shotsFiredRef.current++;
           
           // Add recoil effect
           player.recoil = 1; 
@@ -11469,6 +11580,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             p.y + p.height > 0 && p.y < cssCanvasHeight && 
             p.x + p.width > 0 && p.x < cssCanvasWidth) { 
           newProjectiles.push(p); 
+        } else if (!projectileHitVehicle && (p.y + p.height <= 0 || p.y >= cssCanvasHeight || 
+                   p.x + p.width <= 0 || p.x >= cssCanvasWidth)) {
+          // Projectile went off screen without hitting anything - count as miss
+          shotsMissedRef.current++;
         }
       });
       projectilesRef.current = newProjectiles;
@@ -11540,23 +11655,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         const targetLean = Math.max(-0.2, Math.min(0.2, velocityX * 0.02)); // Max 20% lean
         vehicle.lean += (targetLean - vehicle.lean) * 0.15; // Smooth transition 
         
-        // Bounce at edges with momentum
-        if ((vehicle.speed > 0 && vehicle.x >= cssCanvasWidth) || (vehicle.speed < 0 && vehicle.x + vehicle.width <= 0)) { 
-          vehicle.speed *= -1; 
-          vehicle.floatX += vehicle.speed * 1.2 * (deltaTimeMs / 16.67);
-          vehicle.x = Math.round(vehicle.floatX * 2) / 2; 
-          
-          // Smart lane change on bounce
-          const roads = roadsRef.current;
-          if (roads.length > 1 && Math.random() < 0.3) {
-            const currentRoadIndex = vehicle.roadIndex;
-            const newRoadIndex = currentRoadIndex + (Math.random() < 0.5 ? -1 : 1);
-            if (newRoadIndex >= 0 && newRoadIndex < roads.length) {
-              const newRoad = roads[newRoadIndex];
-              vehicle.roadIndex = newRoadIndex;
-              vehicle.y = newRoad.y + (newRoad.height / 2) - (vehicle.height / 2);
-            }
-          }
+        // Aggressive culling - remove vehicles that go 50 pixels off screen
+        if ((vehicle.speed > 0 && vehicle.x >= cssCanvasWidth + 50) || (vehicle.speed < 0 && vehicle.x + vehicle.width <= -50)) { 
+          // Mark vehicle for removal instead of bouncing
+          vehicle.health = 0;
         } 
         
         if (vehicle.slowed) { 

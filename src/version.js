@@ -1,9 +1,25 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.4';
+export const APP_VERSION = '1.7.5';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.5',
+    date: '2025-07-07',
+    changes: [
+      '- Major vehicle spawning optimization for all 50 levels',
+      '- Capped maximum vehicles on screen at 18 (down from 65 for complex levels)',
+      '- Implemented smart spawn intervals based on vehicle density and player progress',
+      '- Added accuracy-based difficulty adjustment (faster spawning for skilled players)',
+      '- Added visual clarity rules with minimum 100px spacing between vehicles',
+      '- Implemented aggressive vehicle culling (removed at 50px off-screen instead of bouncing)',
+      '- Added total vehicle spawn limits (1.5-2x the target requirement)',
+      '- Reduced themed vehicle spawn chance in complex levels (50%→30%)',
+      '- Added accuracy tracking for shots fired vs shots missed',
+      '- Performance now stable even on lower-end devices like M2 Silicon'
+    ]
+  },
   {
     version: '1.7.4',
     date: '2025-07-07',
