@@ -10421,16 +10421,16 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     'standard': 450,
     'hyper': 150,      // Very fast
     'double': 400,     // Slightly faster than standard
-    'mega': 500,       // Slightly slower for balance
-    'laser': 800,      // Slow but powerful
-    'spread': 350,     // Faster for spray pattern
-    'plasma': 600,     // Slower for homing
-    'sniper': 300,     // Faster than standard for rapid fire
-    'frost': 700,      // Slow area effect
-    'gravity': 400,    // Faster for better pulling
-    'lightning': 550,  // Medium for chain effect
-    'nuke': 1200,      // Very slow for balance
-    'ferrara': 800     // 0.8x fire rate as specified
+    'mega': 450,       // Same as standard (was 500)
+    'laser': 600,      // Faster than before (was 800)
+    'spread': 450,     // Slower than before (was 350) for balance
+    'plasma': 500,     // Faster for dual projectiles (was 600)
+    'sniper': 400,     // Slower for balance (was 300)
+    'frost': 600,      // Faster than before (was 700)
+    'gravity': 300,    // Much faster for DPS (was 400)
+    'lightning': 400,  // Faster for chain effect (was 550)
+    'nuke': 800,       // Much faster than before (was 1200)
+    'ferrara': 500     // Much faster for DPS (was 800)
   };
   const fireRate = fireRates[destroyerData.weaponType] || 450;
   const gameEndedRef = useRef(false); const lastTimestampRef = useRef(0); const gamePausedRef = useRef(false);
@@ -10633,8 +10633,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       }
         
       case 'plasmaStorm': {
-        // Create 5 seeking plasma orbs
-        for (let i = 0; i < 5; i++) {
+        // Create 8 seeking plasma orbs
+        for (let i = 0; i < 8; i++) {
           const plasmaSize = 20 * destroyerData.projectileSize;
           const plasma = {
             id: `plasmastorm-${Date.now()}-${i}`,
@@ -11240,7 +11240,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'line', 
                 speed: 25, // Much faster
-                damage: 10
+                damage: 8
               };
               projectilesRef.current.push(projectile);
               break;
@@ -11257,7 +11257,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'rect', 
                 speed: 15,
-                damage: 8 // Slightly less damage per projectile
+                damage: 10
               };
               const spacing = 5 * destroyerData.projectileSize;
               
@@ -11286,7 +11286,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'rect', 
                 speed: 14,
-                damage: 12
+                damage: 15
               };
               const spacing = 16 * destroyerData.projectileSize;
               projectilesRef.current.push({...baseProj, id: `${baseProj.id}-1`, x: player.x + player.width / 2 - spacing - projWidth / 2});
@@ -11306,7 +11306,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'laser', 
                 speed: 0, // Instant
-                damage: 15,
+                damage: 20,
                 isPiercing: true,
                 lifetime: 10 // Visible for 10 frames
               };
@@ -11326,7 +11326,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'rect', 
                 speed: 16,
-                damage: 7
+                damage: 6
               };
               for (let i = 0; i < 5; i++) {
                 const angle = -0.4 + (i * 0.2); // -0.4 to 0.4 radians
@@ -11335,22 +11335,25 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               break;
             }
             case 'plasma': {
-              // Plasma with homing capability
+              // Plasma with homing capability - now fires 2 projectiles
               const plasmaSize = 10 * destroyerData.projectileSize;
-              const plasma = { 
-                id: `plasma-${Date.now()}-${Math.random()}`, 
-                x: player.x + player.width / 2 - plasmaSize / 2, 
+              const basePlasma = { 
+                id: `plasma-${Date.now()}`, 
                 y: player.y - plasmaSize, 
                 width: plasmaSize, 
                 height: plasmaSize, 
                 color: destroyerData.projectileColor, 
                 shape: 'pulse_circle', 
                 speed: 12,
-                damage: 18,
+                damage: 25,
                 isHoming: true,
                 homingStrength: 0.05
               };
-              projectilesRef.current.push(plasma);
+              const spacing = 8 * destroyerData.projectileSize;
+              
+              // Fire 2 plasma projectiles side by side
+              projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-1`, x: player.x + player.width / 2 - spacing - plasmaSize / 2});
+              projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-2`, x: player.x + player.width / 2 + spacing - plasmaSize / 2});
               break;
             }
             case 'sniper': {
@@ -11366,7 +11369,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'narrow_rect', 
                 speed: 40, // Very fast
-                damage: 25,
+                damage: 35,
                 showTrail: true,
                 isSniper: true
               };
@@ -11385,7 +11388,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'wave_circle', 
                 speed: 10,
-                damage: 5,
+                damage: 15,
                 isFrost: true,
                 slowDuration: 5000, // 5 seconds in milliseconds
                 slowFactor: 0, // Complete freeze (0% speed)
@@ -11406,10 +11409,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'wave_circle', 
                 speed: 8,
-                damage: 8,
+                damage: 20,
                 isGravity: true,
-                pullRadius: 150 * destroyerData.projectileSize,
-                pullStrength: 0.35
+                pullRadius: 200 * destroyerData.projectileSize,
+                pullStrength: 0.5
               };
               projectilesRef.current.push(gravity);
               break;
@@ -11427,9 +11430,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'zigzag', 
                 speed: 20,
-                damage: 12,
+                damage: 30,
                 isLightning: true,
-                chainCount: 2,
+                chainCount: 3,
                 chainRadius: 100 * destroyerData.projectileSize
               };
               projectilesRef.current.push(lightning);
@@ -11447,9 +11450,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'explosion_circle', 
                 speed: 10,
-                damage: 30,
+                damage: 50,
                 isNuke: true,
-                explosionRadius: 120 * destroyerData.projectileSize
+                explosionRadius: 200 * destroyerData.projectileSize
               };
               projectilesRef.current.push(nuke);
               break;
@@ -11466,7 +11469,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 color: destroyerData.projectileColor, 
                 shape: 'fireball', 
                 speed: 12,
-                damage: 20, // 2x damage
+                damage: 40, // High damage for expensive weapon
                 isFerrara: true
               };
               projectilesRef.current.push(fireball);
@@ -11678,7 +11681,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                   if (chainTargets.length > 0) {
                     const chain = chainTargets[0];
                     createVehicleHitEffect(chain.vehicle.x + chain.vehicle.width / 2, chain.vehicle.y + chain.vehicle.height / 2, chain.vehicle.type);
-                    scoreRef.current += Math.floor(p.damage * 0.7);
+                    scoreRef.current += p.damage;
                     carsDestroyedRef.current += 1;
                     // Create visual chain effect
                     projectilesRef.current.push({

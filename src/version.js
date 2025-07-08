@@ -1,9 +1,24 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.12';
+export const APP_VERSION = '1.7.13';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.13',
+    date: '2025-07-08',
+    changes: [
+      '- Major destroyer balance overhaul - cost now reflects power',
+      '- Significantly buffed expensive destroyers (Nuke, Ferrara, Lightning)',
+      '- Adjusted fire rates and damage for better progression',
+      '- Plasma now fires 2 homing projectiles (was 1)',
+      '- Gravity pull strength increased from 0.35 to 0.5',
+      '- Lightning chains to 3 vehicles (was 2) with no damage reduction',
+      '- Nuke explosion radius increased from 120 to 200',
+      '- Plasma Storm creates 8 orbs (was 5)',
+      '- Fixed value-for-money issues across all destroyers'
+    ]
+  },
   {
     version: '1.7.12',
     date: '2025-07-07',
