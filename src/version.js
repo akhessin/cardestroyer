@@ -1,9 +1,26 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.13';
+export const APP_VERSION = '1.7.14';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.14',
+    date: '2025-07-08',
+    changes: [
+      '- Complete destroyer rebalancing focused on player-perceivable differences',
+      '- Organized destroyers into 4 clear tiers with appropriate pricing',
+      '- Tier 1 (0-600 coins): Basic mechanics with fast fire rates',
+      '- Tier 2 (800-1200 coins): Enhanced basics with wider/piercing shots',
+      '- Tier 3 (1500-3500 coins): Special properties (homing, freezing, chains)',
+      '- Tier 4 (5000-7000 coins): Ultimate destruction capabilities',
+      '- Removed damage stats (irrelevant since vehicles die in one hit)',
+      '- Enhanced special mechanics: Plasma fires 3 homing projectiles, Lightning chains to 4',
+      '- Bigger visual effects for expensive weapons',
+      '- Super skills enhanced: Plasma Storm creates 10 orbs, Perfect Shot destroys 7 vehicles',
+      '- Fire rates carefully tuned for each tier to create distinct gameplay feel'
+    ]
+  },
   {
     version: '1.7.13',
     date: '2025-07-08',

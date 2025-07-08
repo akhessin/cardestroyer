@@ -359,19 +359,26 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes('-W
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
 const DESTROYERS_DATA_BASE = [
+  // Tier 1: Basic Mechanics (0-600 coins)
   { id: 'standard', color: 'red', cost: 0, weaponType: 'standard', projectileColor: '#FFAA00', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Rocket', fireRate: 1, damage: 1, hasSpecial: false },
-  { id: 'double', color: 'blue', cost: 150, weaponType: 'double', projectileColor: '#00DDFF', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Shirt', fireRate: 1, damage: 1, hasSpecial: true },
-  { id: 'spread', color: 'orange', cost: 250, weaponType: 'spread', projectileColor: '#FF4500', projectileShape: 'rect', projectileSize: 1, iconName: 'ShieldAlert', fireRate: 0.8, damage: 0.8, hasSpecial: true },
-  { id: 'mega', color: 'darkblue', cost: 300, weaponType: 'mega', projectileColor: '#00FF88', projectileShape: 'rect', projectileSize: 1.3, iconName: 'Shield', fireRate: 0.9, damage: 1, hasSpecial: true },
-  { id: 'hyper', color: 'purple', cost: 500, weaponType: 'hyper', projectileColor: '#FF1493', projectileShape: 'line', projectileSize: 1.5, iconName: 'Glasses', fireRate: 3, damage: 0.7, hasSpecial: true },
+  { id: 'double', color: 'blue', cost: 200, weaponType: 'double', projectileColor: '#00DDFF', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Shirt', fireRate: 1, damage: 1, hasSpecial: true },
+  { id: 'spread', color: 'orange', cost: 400, weaponType: 'spread', projectileColor: '#FF4500', projectileShape: 'rect', projectileSize: 1, iconName: 'ShieldAlert', fireRate: 0.8, damage: 0.8, hasSpecial: true },
+  { id: 'hyper', color: 'purple', cost: 600, weaponType: 'hyper', projectileColor: '#FF1493', projectileShape: 'line', projectileSize: 1.5, iconName: 'Glasses', fireRate: 3, damage: 0.7, hasSpecial: true },
+  
+  // Tier 2: Enhanced Basics (800-1200 coins)
+  { id: 'mega', color: 'darkblue', cost: 800, weaponType: 'mega', projectileColor: '#00FF88', projectileShape: 'rect', projectileSize: 1.3, iconName: 'Shield', fireRate: 0.9, damage: 1, hasSpecial: true },
   { id: 'laser', color: 'green', cost: 1200, weaponType: 'laser', projectileColor: '#00FFFF', projectileShape: 'laser', projectileSize: 2, iconName: 'Zap', fireRate: 0.5, damage: 2, hasSpecial: true },
-  { id: 'sniper', color: 'darkgreen', cost: 1400, weaponType: 'sniper', projectileColor: '#FFFF00', projectileShape: 'narrow_rect', projectileSize: 1.5, iconName: 'Eye', fireRate: 0.6, damage: 3, hasSpecial: true },
-  { id: 'plasma', color: 'blueviolet', cost: 1800, weaponType: 'plasma', projectileColor: '#FF69B4', projectileShape: 'pulse_circle', projectileSize: 1.2, iconName: 'Atom', fireRate: 0.7, damage: 1.5, hasSpecial: true },
+  
+  // Tier 3: Special Properties (1500-3500 coins)
+  { id: 'sniper', color: 'darkgreen', cost: 1500, weaponType: 'sniper', projectileColor: '#FFFF00', projectileShape: 'narrow_rect', projectileSize: 1.5, iconName: 'Eye', fireRate: 0.6, damage: 3, hasSpecial: true },
   { id: 'frost', color: 'lightblue', cost: 1800, weaponType: 'frost', projectileColor: '#87CEEB', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Snowflake', fireRate: 0.8, damage: 1.2, hasSpecial: true },
-  { id: 'gravity', color: 'purple', cost: 2300, weaponType: 'gravity', projectileColor: '#FF00FF', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Waves', fireRate: 0.6, damage: 1.8, hasSpecial: true },
-  { id: 'lightning', color: 'gold', cost: 2500, weaponType: 'lightning', projectileColor: '#FFFFAA', projectileShape: 'zigzag', projectileSize: 1.5, iconName: 'Crown', fireRate: 0.7, damage: 2, hasSpecial: true },
-  { id: 'ferrara', color: 'firebrick', cost: 4000, weaponType: 'ferrara', projectileColor: '#FF4500', projectileShape: 'fireball', projectileSize: 1.4, iconName: 'Flame', fireRate: 0.8, damage: 2, hasSpecial: true },
-  { id: 'nuke', color: 'darkolivegreen', cost: 5000, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb', fireRate: 0.3, damage: 5, hasSpecial: true },
+  { id: 'plasma', color: 'blueviolet', cost: 2200, weaponType: 'plasma', projectileColor: '#FF69B4', projectileShape: 'pulse_circle', projectileSize: 1.2, iconName: 'Atom', fireRate: 0.7, damage: 1.5, hasSpecial: true },
+  { id: 'gravity', color: 'purple', cost: 2800, weaponType: 'gravity', projectileColor: '#FF00FF', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Waves', fireRate: 0.6, damage: 1.8, hasSpecial: true },
+  { id: 'lightning', color: 'gold', cost: 3500, weaponType: 'lightning', projectileColor: '#FFFFAA', projectileShape: 'zigzag', projectileSize: 1.5, iconName: 'Crown', fireRate: 0.7, damage: 2, hasSpecial: true },
+  
+  // Tier 4: Ultimate Destruction (5000-7000 coins)
+  { id: 'ferrara', color: 'firebrick', cost: 5000, weaponType: 'ferrara', projectileColor: '#FF4500', projectileShape: 'fireball', projectileSize: 1.4, iconName: 'Flame', fireRate: 0.8, damage: 2, hasSpecial: true },
+  { id: 'nuke', color: 'darkolivegreen', cost: 7000, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb', fireRate: 0.3, damage: 5, hasSpecial: true },
 ];
 const getLevelTarget = (level) => { 
   if (level <= 10) return level + 6; // Keep same: 7-16 cars
@@ -10418,19 +10425,26 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const screenShakeRef = useRef({ intensity: 0, duration: 0 });
   const destroyerData = destroyersData.find(d => d.id === selectedDestroyerId);
   const fireRates = {
-    'standard': 450,
-    'hyper': 150,      // Very fast
-    'double': 400,     // Slightly faster than standard
-    'mega': 450,       // Same as standard (was 500)
-    'laser': 600,      // Faster than before (was 800)
-    'spread': 450,     // Slower than before (was 350) for balance
-    'plasma': 500,     // Faster for dual projectiles (was 600)
-    'sniper': 400,     // Slower for balance (was 300)
-    'frost': 600,      // Faster than before (was 700)
-    'gravity': 300,    // Much faster for DPS (was 400)
-    'lightning': 400,  // Faster for chain effect (was 550)
-    'nuke': 800,       // Much faster than before (was 1200)
-    'ferrara': 500     // Much faster for DPS (was 800)
+    // Tier 1: Basic weapons (fast, simple mechanics)
+    'standard': 400,   // Baseline single shot
+    'hyper': 150,      // Machine gun style
+    'double': 450,     // Slightly slower (fires 2 projectiles)
+    'spread': 550,     // Slower (fires 5 projectiles)
+    
+    // Tier 2: Enhanced basics
+    'mega': 500,       // Wide projectiles
+    'laser': 350,      // Fast piercing beam
+    
+    // Tier 3: Special mechanics
+    'sniper': 300,     // Very fast precision shots
+    'plasma': 400,     // Balanced for dual homing
+    'frost': 700,      // Slower but freezes entire road
+    'gravity': 600,    // Slower but pulls vehicles
+    'lightning': 450,  // Balanced for chain damage
+    
+    // Tier 4: Ultimate destruction
+    'ferrara': 800,    // Slower but persistent damage zones
+    'nuke': 1200       // Slowest but massive explosions
   };
   const fireRate = fireRates[destroyerData.weaponType] || 450;
   const gameEndedRef = useRef(false); const lastTimestampRef = useRef(0); const gamePausedRef = useRef(false);
@@ -10597,8 +10611,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         break;
         
       case 'deathRay': {
-        // Create massive screen-clearing laser
-        const laserWidth = cssCanvasWidth * 0.8;
+        // Create massive screen-clearing laser for 1200 coin destroyer
+        const laserWidth = cssCanvasWidth * 0.9;  // Even wider
         const laser = {
           id: `deathray-${Date.now()}`,
           x: playerRef.current.x + playerRef.current.width / 2 - laserWidth / 2,
@@ -10617,10 +10631,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       }
         
       case 'perfectShot': {
-        // Instantly destroy 5 vehicles
+        // Instantly destroy 7 vehicles for 1400 coin sniper
         let destroyed = 0;
         vehiclesRef.current = vehiclesRef.current.filter(v => {
-          if (destroyed < 5 && v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
+          if (destroyed < 7 && v.type !== 'bicycle' && v.type !== 'ambulance' && v.type !== 'police') {
             createVehicleHitEffect(v.x + v.width / 2, v.y + v.height / 2, v.type);
             scoreRef.current += 50;
             carsDestroyedRef.current += 1;
@@ -10633,8 +10647,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       }
         
       case 'plasmaStorm': {
-        // Create 8 seeking plasma orbs
-        for (let i = 0; i < 8; i++) {
+        // Create 10 seeking plasma orbs for 1800 coin destroyer
+        for (let i = 0; i < 10; i++) {
           const plasmaSize = 20 * destroyerData.projectileSize;
           const plasma = {
             id: `plasmastorm-${Date.now()}-${i}`,
@@ -10672,7 +10686,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       }
         
       case 'blackHole': {
-        // Will be handled in main loop
+        // Create a powerful gravity well at center of screen
+        const blackHole = {
+          id: `blackhole-${Date.now()}`,
+          x: cssCanvasWidth / 2,
+          y: cssCanvasHeight / 3,
+          radius: 300,
+          pullStrength: 15,
+          lifetime: skillData.duration / 16, // Convert to frames
+          active: true
+        };
+        // Store in a special ref that will be handled in main loop
+        if (!window.activeBlackHole) window.activeBlackHole = blackHole;
         break;
       }
         
@@ -11275,8 +11300,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               break;
             }
             case 'mega': {
-              // Mega triple projectiles
-              const projWidth = 8 * destroyerData.projectileSize;
+              // Mega wide projectiles for visual impact
+              const projWidth = 12 * destroyerData.projectileSize;  // Increased from 8
               const projHeight = 18 * destroyerData.projectileSize;
               const baseProj = { 
                 id: `proj-${Date.now()}`, 
@@ -11288,15 +11313,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 14,
                 damage: 15
               };
-              const spacing = 16 * destroyerData.projectileSize;
-              projectilesRef.current.push({...baseProj, id: `${baseProj.id}-1`, x: player.x + player.width / 2 - spacing - projWidth / 2});
-              projectilesRef.current.push({...baseProj, id: `${baseProj.id}-2`, x: player.x + player.width / 2 - projWidth / 2});
-              projectilesRef.current.push({...baseProj, id: `${baseProj.id}-3`, x: player.x + player.width / 2 + spacing - projWidth / 2});
+              // Fire 2 wide projectiles instead of 3 normal ones
+              const spacing = 8 * destroyerData.projectileSize;
+              projectilesRef.current.push({...baseProj, id: `${baseProj.id}-1`, x: player.x + player.width / 2 - projWidth - spacing / 2});
+              projectilesRef.current.push({...baseProj, id: `${baseProj.id}-2`, x: player.x + player.width / 2 + spacing / 2});
               break;
             }
             case 'laser': {
               // Laser beam that pierces through vehicles
-              const laserWidth = 4 * destroyerData.projectileSize;
+              const laserWidth = 6 * destroyerData.projectileSize;  // Wider beam for 1200 coin destroyer
               const laser = { 
                 id: `laser-${Date.now()}-${Math.random()}`, 
                 x: player.x + player.width / 2 - laserWidth / 2, 
@@ -11314,7 +11339,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               break;
             }
             case 'spread': {
-              // Spread shot with 5 projectiles
+              // Spread shot with 5 projectiles in wider arc
               const projWidth = 6 * destroyerData.projectileSize;
               const projHeight = 12 * destroyerData.projectileSize;
               const baseProj = { 
@@ -11329,13 +11354,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 damage: 6
               };
               for (let i = 0; i < 5; i++) {
-                const angle = -0.4 + (i * 0.2); // -0.4 to 0.4 radians
+                const angle = -0.5 + (i * 0.25); // Wider spread: -0.5 to 0.5 radians
                 projectilesRef.current.push({...baseProj, id: `${baseProj.id}-${i}`, angle: angle});
               }
               break;
             }
             case 'plasma': {
-              // Plasma with homing capability - now fires 2 projectiles
+              // Plasma with homing capability - now fires 3 projectiles for 1800 coin destroyer
               const plasmaSize = 10 * destroyerData.projectileSize;
               const basePlasma = { 
                 id: `plasma-${Date.now()}`, 
@@ -11347,13 +11372,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 12,
                 damage: 25,
                 isHoming: true,
-                homingStrength: 0.05
+                homingStrength: 0.08  // Increased from 0.05 for better tracking
               };
-              const spacing = 8 * destroyerData.projectileSize;
+              const spacing = 12 * destroyerData.projectileSize;
               
-              // Fire 2 plasma projectiles side by side
+              // Fire 3 plasma projectiles in a spread pattern
               projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-1`, x: player.x + player.width / 2 - spacing - plasmaSize / 2});
-              projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-2`, x: player.x + player.width / 2 + spacing - plasmaSize / 2});
+              projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-2`, x: player.x + player.width / 2 - plasmaSize / 2});
+              projectilesRef.current.push({...basePlasma, id: `${basePlasma.id}-3`, x: player.x + player.width / 2 + spacing - plasmaSize / 2});
               break;
             }
             case 'sniper': {
@@ -11390,9 +11416,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 10,
                 damage: 15,
                 isFrost: true,
-                slowDuration: 5000, // 5 seconds in milliseconds
+                slowDuration: 6000, // Increased to 6 seconds
                 slowFactor: 0, // Complete freeze (0% speed)
-                freezeRoad: true // New flag to freeze entire road
+                freezeRoad: true, // Freezes entire road
+                freezeRadius: 150 * destroyerData.projectileSize  // Area of effect for visual clarity
               };
               projectilesRef.current.push(frost);
               break;
@@ -11411,8 +11438,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 8,
                 damage: 20,
                 isGravity: true,
-                pullRadius: 200 * destroyerData.projectileSize,
-                pullStrength: 0.5
+                pullRadius: 250 * destroyerData.projectileSize,  // Increased from 200
+                pullStrength: 0.8  // Increased from 0.5 for stronger pull
               };
               projectilesRef.current.push(gravity);
               break;
@@ -11432,15 +11459,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 20,
                 damage: 30,
                 isLightning: true,
-                chainCount: 3,
-                chainRadius: 100 * destroyerData.projectileSize
+                chainCount: 4,  // Increased from 3 for 2500 coin destroyer
+                chainRadius: 150 * destroyerData.projectileSize  // Increased from 100
               };
               projectilesRef.current.push(lightning);
               break;
             }
             case 'nuke': {
               // Nuke with massive explosion
-              const nukeSize = 20 * destroyerData.projectileSize;
+              const nukeSize = 25 * destroyerData.projectileSize;  // Bigger projectile for 5000 coin destroyer
               const nuke = { 
                 id: `nuke-${Date.now()}-${Math.random()}`, 
                 x: player.x + player.width / 2 - nukeSize / 2, 
@@ -11452,14 +11479,14 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 speed: 10,
                 damage: 50,
                 isNuke: true,
-                explosionRadius: 200 * destroyerData.projectileSize
+                explosionRadius: 300 * destroyerData.projectileSize  // Massive increase from 200 for 5000 coin destroyer
               };
               projectilesRef.current.push(nuke);
               break;
             }
             case 'ferrara': {
               // Fire projectile that creates burning spot
-              const fireballSize = 14 * destroyerData.projectileSize;
+              const fireballSize = 18 * destroyerData.projectileSize;  // Bigger fireball for 4000 coin destroyer
               const fireball = { 
                 id: `ferrara-${Date.now()}-${Math.random()}`, 
                 x: player.x + player.width / 2 - fireballSize / 2, 
