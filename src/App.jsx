@@ -359,26 +359,26 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes('-W
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
 const DESTROYERS_DATA_BASE = [
-  // Tier 1: Basic Mechanics (0-600 coins)
+  // Tier 1: Basic Mechanics (0-500 coins)
   { id: 'standard', color: 'red', cost: 0, weaponType: 'standard', projectileColor: '#FFAA00', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Rocket', fireRate: 1, damage: 1, hasSpecial: false },
-  { id: 'double', color: 'blue', cost: 200, weaponType: 'double', projectileColor: '#00DDFF', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Shirt', fireRate: 1, damage: 1, hasSpecial: true },
-  { id: 'spread', color: 'orange', cost: 400, weaponType: 'spread', projectileColor: '#FF4500', projectileShape: 'rect', projectileSize: 1, iconName: 'ShieldAlert', fireRate: 0.8, damage: 0.8, hasSpecial: true },
-  { id: 'hyper', color: 'purple', cost: 600, weaponType: 'hyper', projectileColor: '#FF1493', projectileShape: 'line', projectileSize: 1.5, iconName: 'Glasses', fireRate: 3, damage: 0.7, hasSpecial: true },
+  { id: 'double', color: 'blue', cost: 150, weaponType: 'double', projectileColor: '#00DDFF', projectileShape: 'rect', projectileSize: 1.2, iconName: 'Shirt', fireRate: 1, damage: 1, hasSpecial: true },
+  { id: 'spread', color: 'orange', cost: 300, weaponType: 'spread', projectileColor: '#FF4500', projectileShape: 'rect', projectileSize: 1, iconName: 'ShieldAlert', fireRate: 0.8, damage: 0.8, hasSpecial: true },
+  { id: 'hyper', color: 'purple', cost: 500, weaponType: 'hyper', projectileColor: '#FF1493', projectileShape: 'line', projectileSize: 1.5, iconName: 'Glasses', fireRate: 3, damage: 0.7, hasSpecial: true },
   
-  // Tier 2: Enhanced Basics (800-1200 coins)
-  { id: 'mega', color: 'darkblue', cost: 800, weaponType: 'mega', projectileColor: '#00FF88', projectileShape: 'rect', projectileSize: 1.3, iconName: 'Shield', fireRate: 0.9, damage: 1, hasSpecial: true },
-  { id: 'laser', color: 'green', cost: 1200, weaponType: 'laser', projectileColor: '#00FFFF', projectileShape: 'laser', projectileSize: 2, iconName: 'Zap', fireRate: 0.5, damage: 2, hasSpecial: true },
+  // Tier 2: Enhanced Basics (600-800 coins)
+  { id: 'mega', color: 'darkblue', cost: 600, weaponType: 'mega', projectileColor: '#00FF88', projectileShape: 'rect', projectileSize: 1.3, iconName: 'Shield', fireRate: 0.9, damage: 1, hasSpecial: true },
+  { id: 'laser', color: 'green', cost: 800, weaponType: 'laser', projectileColor: '#00FFFF', projectileShape: 'laser', projectileSize: 2, iconName: 'Zap', fireRate: 0.5, damage: 2, hasSpecial: true },
   
-  // Tier 3: Special Properties (1500-3500 coins)
-  { id: 'sniper', color: 'darkgreen', cost: 1500, weaponType: 'sniper', projectileColor: '#FFFF00', projectileShape: 'narrow_rect', projectileSize: 1.5, iconName: 'Eye', fireRate: 0.6, damage: 3, hasSpecial: true },
-  { id: 'frost', color: 'lightblue', cost: 1800, weaponType: 'frost', projectileColor: '#87CEEB', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Snowflake', fireRate: 0.8, damage: 1.2, hasSpecial: true },
-  { id: 'plasma', color: 'blueviolet', cost: 2200, weaponType: 'plasma', projectileColor: '#FF69B4', projectileShape: 'pulse_circle', projectileSize: 1.2, iconName: 'Atom', fireRate: 0.7, damage: 1.5, hasSpecial: true },
-  { id: 'gravity', color: 'purple', cost: 2800, weaponType: 'gravity', projectileColor: '#FF00FF', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Waves', fireRate: 0.6, damage: 1.8, hasSpecial: true },
-  { id: 'lightning', color: 'gold', cost: 3500, weaponType: 'lightning', projectileColor: '#FFFFAA', projectileShape: 'zigzag', projectileSize: 1.5, iconName: 'Crown', fireRate: 0.7, damage: 2, hasSpecial: true },
+  // Tier 3: Special Properties (1000-2200 coins)
+  { id: 'sniper', color: 'darkgreen', cost: 1000, weaponType: 'sniper', projectileColor: '#FFFF00', projectileShape: 'narrow_rect', projectileSize: 1.5, iconName: 'Eye', fireRate: 0.6, damage: 3, hasSpecial: true },
+  { id: 'frost', color: 'lightblue', cost: 1200, weaponType: 'frost', projectileColor: '#87CEEB', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Snowflake', fireRate: 0.8, damage: 1.2, hasSpecial: true },
+  { id: 'plasma', color: 'blueviolet', cost: 1500, weaponType: 'plasma', projectileColor: '#FF69B4', projectileShape: 'pulse_circle', projectileSize: 1.2, iconName: 'Atom', fireRate: 0.7, damage: 1.5, hasSpecial: true },
+  { id: 'gravity', color: 'purple', cost: 1800, weaponType: 'gravity', projectileColor: '#FF00FF', projectileShape: 'wave_circle', projectileSize: 1.5, iconName: 'Waves', fireRate: 0.6, damage: 1.8, hasSpecial: true },
+  { id: 'lightning', color: 'gold', cost: 2200, weaponType: 'lightning', projectileColor: '#FFFFAA', projectileShape: 'zigzag', projectileSize: 1.5, iconName: 'Crown', fireRate: 0.7, damage: 2, hasSpecial: true },
   
-  // Tier 4: Ultimate Destruction (5000-7000 coins)
-  { id: 'ferrara', color: 'firebrick', cost: 5000, weaponType: 'ferrara', projectileColor: '#FF4500', projectileShape: 'fireball', projectileSize: 1.4, iconName: 'Flame', fireRate: 0.8, damage: 2, hasSpecial: true },
-  { id: 'nuke', color: 'darkolivegreen', cost: 7000, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb', fireRate: 0.3, damage: 5, hasSpecial: true },
+  // Tier 4: Ultimate Destruction (3000-4500 coins)
+  { id: 'ferrara', color: 'firebrick', cost: 3000, weaponType: 'ferrara', projectileColor: '#FF4500', projectileShape: 'fireball', projectileSize: 1.4, iconName: 'Flame', fireRate: 0.8, damage: 2, hasSpecial: true },
+  { id: 'nuke', color: 'darkolivegreen', cost: 4500, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb', fireRate: 0.3, damage: 5, hasSpecial: true },
 ];
 const getLevelTarget = (level) => { 
   if (level <= 10) return level + 6; // Keep same: 7-16 cars
@@ -405,15 +405,13 @@ const getMaxVehiclesOnScreen = (level) => {
 // Total vehicles to spawn based on target with difficulty multiplier
 const getTotalVehiclesToSpawn = (level) => {
   const target = getLevelTarget(level);
-  // Progressive multiplier: higher bonus for harder levels
-  const baseMultiplier = 2.5 - (level / 60);
-  const levelBonus = 1.15 + (level / 200); // 1.15x to 1.40x
-  const difficultyMultiplier = baseMultiplier * levelBonus;
+  // Increasing multiplier for higher levels to ensure enough vehicles
+  const baseMultiplier = 2.8 + (level / 50); // 2.8x → 3.8x (was decreasing 2.5 → 1.67)
   
-  // Reduce bicycle ratio for higher levels
-  const bicycleRatio = Math.min(0.30, 0.20 + (level / 300)); // Cap at 30% (was 35%)
+  // Reduced bicycle ratio for more cars to destroy
+  const bicycleRatio = Math.min(0.20, 0.15 + (level / 500)); // Cap at 20% (was 30%)
   
-  const totalVehicles = Math.floor(target * difficultyMultiplier);
+  const totalVehicles = Math.floor(target * baseMultiplier);
   const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
   
   return { totalVehicles, totalCars, bicycles: totalVehicles - totalCars };
@@ -421,17 +419,20 @@ const getTotalVehiclesToSpawn = (level) => {
 
 // Smart spawn interval that adapts to current game state
 const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
-  // Even faster base spawning for higher levels
-  const baseInterval = 1200 - level * 16; // Was: 1300 - level * 18 (now 1184ms to 400ms)
-  // Increase density penalty to prevent overcrowding
-  const densityPenalty = currentVehicleCount * 40; // Increased from 35
+  // Much faster base spawning for better game flow
+  const baseInterval = 1000 - level * 12; // Faster scaling: 988ms → 400ms (was 1200-16*level)
+  // Reduced density penalty to prevent spawn starvation
+  const densityPenalty = currentVehicleCount * 20; // Reduced from 40
   const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
   
   // Accuracy adjustment: spawn faster if player is accurate (reward skill)
   const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
   
-  // Lower minimum intervals for faster spawning
-  const minInterval = level <= 30 ? 500 : (level <= 40 ? 400 : 300);
+  // Progressive minimum intervals for each difficulty tier
+  const minInterval = level <= 10 ? 600 : 
+                     (level <= 20 ? 500 : 
+                     (level <= 30 ? 400 : 
+                     (level <= 40 ? 350 : 300)));
   
   return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
 };
@@ -441,9 +442,9 @@ const LEADERBOARD_PAGE_SIZE = 10;
 
 // Get super skill hits required based on level
 const getSuperSkillHitsRequired = (level) => {
-  if (level <= 20) return 10;
-  if (level <= 40) return 8;
-  return 6; // levels 41-50
+  if (level <= 15) return 8;   // was 10
+  if (level <= 30) return 6;   // was 8
+  return 4;                     // was 6 - more frequent epic moments!
 };
 
 // Super Skills definitions
@@ -10475,7 +10476,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     vehicleClustering: false, // Whether to cluster vehicles
     speedReduction: 1, // Vehicle speed multiplier (1 = normal)
     hitboxExpansion: 1, // Hitbox size multiplier (1 = normal)
-    bicycleSuppression: false // Whether to suppress bicycle spawning
+    bicycleSuppression: 0, // Bicycle suppression strength (0-1)
+    spawnMultiplier: 1 // Spawn rate multiplier (1 = normal)
   });
 
   // Removed problematic useEffect that was causing game restarts
@@ -10521,30 +10523,48 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       adjustments.aimAssist = 0;
     }
     
-    // 2. Vehicle Clustering - when behind schedule
+    // 2. Vehicle Clustering & Spawn Boost - when behind schedule
     const expectedProgress = 1 - timeRemaining;
     adjustments.vehicleClustering = progress < expectedProgress * 0.8;
     
-    // 3. Speed Reduction - when struggling
-    if (recentAccuracy < 0.4 && progress < expectedProgress * 0.7) {
-      adjustments.speedReduction = 0.8; // 20% slower
+    // NEW: Spawn multiplier when struggling
+    if (progress < 0.4 && timeRemaining < 0.4) {
+      adjustments.spawnMultiplier = 1.5;     // 50% more vehicles
+      adjustments.bicycleSuppression = 0.8;  // 80% fewer bicycles
+    } else if (progress < expectedProgress * 0.7) {
+      adjustments.spawnMultiplier = 1.25;    // 25% more vehicles
+      adjustments.bicycleSuppression = 0.5;  // 50% fewer bicycles
+    } else {
+      adjustments.spawnMultiplier = 1.0;
+      adjustments.bicycleSuppression = 0;
+    }
+    
+    // 3. Speed Reduction - more aggressive help
+    if (progress < 0.4 && timeRemaining < 0.4) {
+      adjustments.speedReduction = 0.7;      // 30% slower for crisis
+    } else if (recentAccuracy < 0.4 && progress < expectedProgress * 0.7) {
+      adjustments.speedReduction = 0.8;      // 20% slower
     } else if (recentAccuracy < 0.5 && progress < expectedProgress * 0.85) {
-      adjustments.speedReduction = 0.9; // 10% slower
+      adjustments.speedReduction = 0.9;      // 10% slower
     } else {
       adjustments.speedReduction = 1;
     }
     
-    // 4. Hitbox Expansion - in critical moments
-    if (timeRemaining < 0.2 && progress < 0.9) {
-      adjustments.hitboxExpansion = 1.15; // 15% larger
+    // 4. Hitbox Expansion - more generous
+    if (progress < 0.4 && timeRemaining < 0.4) {
+      adjustments.hitboxExpansion = 1.25;    // 25% larger in crisis
+    } else if (timeRemaining < 0.2 && progress < 0.9) {
+      adjustments.hitboxExpansion = 1.15;    // 15% larger
     } else if (recentAccuracy < 0.3) {
-      adjustments.hitboxExpansion = 1.1; // 10% larger
+      adjustments.hitboxExpansion = 1.1;     // 10% larger
     } else {
       adjustments.hitboxExpansion = 1;
     }
     
-    // 5. Bicycle Suppression - when significantly behind
-    adjustments.bicycleSuppression = progress < expectedProgress * 0.7 && timeRemaining < 0.5;
+    // 5. Aim Magnetism boost
+    if (progress < 0.4 && timeRemaining < 0.4) {
+      adjustments.aimAssist = Math.min(0.5, adjustments.aimAssist + 0.3); // Extra help
+    }
   };
   
   const activateSuperSkill = (cssCanvasWidth, cssCanvasHeight) => {
@@ -10913,7 +10933,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       vehicleClustering: false,
       speedReduction: 1,
       hitboxExpansion: 1,
-      bicycleSuppression: false
+      bicycleSuppression: 0,
+      spawnMultiplier: 1
     };
   }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
@@ -10973,7 +10994,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       const totalShots = shotsFiredRef.current;
       const accuracy = totalShots > 0 ? (totalShots - shotsMissedRef.current) / totalShots : 1;
       
-      const spawnInterval = getSmartSpawnInterval(level, currentVehicleCount, targetProgress, accuracy);
+      const baseSpawnInterval = getSmartSpawnInterval(level, currentVehicleCount, targetProgress, accuracy);
+      // Apply AI Director spawn multiplier (faster spawning when struggling)
+      const spawnInterval = Math.max(200, baseSpawnInterval / difficultyAdjustmentsRef.current.spawnMultiplier);
       
       spawnTimer = setTimeout(() => {
         spawnVehicle();
@@ -11014,9 +11037,9 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             carSpawnProbability = 0.4; // More bicycles when out of cars
         }
 
-        // AI Bicycle Suppression
-        if (difficultyAdjustmentsRef.current.bicycleSuppression) {
-            carSpawnProbability = Math.min(0.98, carSpawnProbability + 0.2);
+        // AI Bicycle Suppression (0-1 strength)
+        if (difficultyAdjustmentsRef.current.bicycleSuppression > 0) {
+            carSpawnProbability = Math.min(0.98, carSpawnProbability + (0.3 * difficultyAdjustmentsRef.current.bicycleSuppression));
         }
         
         if (Math.random() > carSpawnProbability) {
@@ -11086,7 +11109,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         }
 
         // Apply AI speed reduction when player is struggling
-        const baseSpeed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
+        const levelSpeedBonus = Math.min(level * 0.06, 2.0); // Cap at 2.0 for reasonable difficulty
+        const baseSpeed = (1.5 + Math.random() * (0.8 + levelSpeedBonus)) * vehicleSpeedMultiplier;
         const speed = baseSpeed * difficultyAdjustmentsRef.current.speedReduction;
         
         const direction = Math.random() < 0.5 ? 1 : -1;
@@ -11799,7 +11823,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                    p.x + p.width <= 0 || p.x >= cssCanvasWidth)) {
           // Check for near miss before counting as complete miss
           let nearMiss = false;
-          const NEAR_MISS_DISTANCE = 10; // pixels
+          const NEAR_MISS_DISTANCE = 20; // pixels - more generous detection
           
           if (superSkillEnabled && !superSkillActiveRef.current) {
             vehiclesRef.current.forEach(v => {
@@ -11814,8 +11838,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 
                 if (distance < NEAR_MISS_DISTANCE) {
                   nearMiss = true;
-                  // Grant 0.5 super skill charge for near miss
-                  superSkillHitsRef.current += 0.5;
+                  // Grant 0.75 super skill charge for near miss (was 0.5)
+                  superSkillHitsRef.current += 0.75;
                   const requiredHits = getSuperSkillHitsRequired(level);
                   setSuperSkillProgress(prev => ({
                     hits: Math.min(superSkillHitsRef.current, requiredHits),
@@ -16586,7 +16610,9 @@ const App = () => {
     let newLives = playerStateBeforeThisLevelEnd.playerLives;
 
     if (levelGoalAchieved) {
-        const reward = 3 * endedLevel;
+        const baseReward = 3 * endedLevel;
+        const bonusMultiplier = endedLevel > 30 ? 1.5 : (endedLevel > 20 ? 1.25 : 1.0);
+        const reward = Math.floor(baseReward * bonusMultiplier);
         updatedPlayerData.coins = (playerStateBeforeThisLevelEnd.coins || 0) + reward;
         if (!playerStateBeforeThisLevelEnd.unlockedLevels.includes(endedLevel + 1) && (endedLevel + 1) <= TOTAL_LEVELS) {
             updatedPlayerData.unlockedLevels = [...new Set([...playerStateBeforeThisLevelEnd.unlockedLevels, endedLevel + 1])].sort((a,b) => a-b);
@@ -16626,7 +16652,10 @@ const App = () => {
     }
 
     if (levelGoalAchieved) {
-        const reward = 3 * endedLevel; const nextLevel = endedLevel + 1; const canPlayNext = nextLevel <= TOTAL_LEVELS;
+        const baseReward = 3 * endedLevel;
+        const bonusMultiplier = endedLevel > 30 ? 1.5 : (endedLevel > 20 ? 1.25 : 1.0);
+        const reward = Math.floor(baseReward * bonusMultiplier);
+        const nextLevel = endedLevel + 1; const canPlayNext = nextLevel <= TOTAL_LEVELS;
         let successActions = [];
         if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "green", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
         successActions.push({ label: t('game.backToMenu'), icon: <Home/>, onClick: () => { closeModal(); setCurrentScreen('menu');}});

@@ -1,9 +1,26 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.14';
+export const APP_VERSION = '1.7.15';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.15',
+    date: '2025-07-28',
+    changes: [
+      '- Major game balance overhaul focused on fun and accessibility',
+      '- Vehicle Spawning: Faster base spawning (1000-12*level) and increased multiplier (2.8→3.8x)',
+      '- Reduced bicycle ratio cap from 30% to 20% for more cars to destroy',
+      '- Vehicle speeds capped at reasonable levels (max 4.3 vs 11.8 previously)',
+      '- Destroyer costs reduced by ~35% for better accessibility (total: 14,450 vs 22,500)',
+      '- Added coin bonus multipliers: 1.25x for levels 21-30, 1.5x for levels 31+',
+      '- Enhanced AI Director: 50% more vehicles and 80% fewer bicycles when struggling',
+      '- Super skills charge faster: 8/6/4 hits required (was 10/8/6)',
+      '- Near-miss detection increased to 20px with 0.75 charge bonus (was 10px/0.5)',
+      '- Improved progressive minimum spawn intervals for better pacing',
+      '- Result: Constant action, achievable progression, and all destroyers accessible!'
+    ]
+  },
   {
     version: '1.7.14',
     date: '2025-07-08',
