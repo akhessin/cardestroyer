@@ -18218,15 +18218,15 @@ const App = () => {
                               {/* Card Content */}
                               <div className="p-4">
                                 {/* Header */}
-                                <div className="flex items-center gap-3 mb-3">
-                                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                                <div className="flex items-center gap-4 mb-4">
+                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                     isOwned 
                                       ? (isSelected 
                                         ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' 
                                         : 'bg-gradient-to-br from-gray-600 to-gray-700')
                                       : 'bg-gradient-to-br from-gray-700 to-gray-800'
                                   }`}>
-                                    {React.cloneElement(destroyer.icon, {className: "w-7 h-7"})}
+                                    {React.cloneElement(destroyer.icon, {className: "w-6 h-6"})}
                                   </div>
                                   <div className="flex-1">
                                     <h3 className="font-bold text-white">{destroyer.name}</h3>
@@ -18234,40 +18234,10 @@ const App = () => {
                                 </div>
 
                                 {/* Description */}
-                                <div className="mb-3 p-3 bg-gray-800/30 rounded-lg">
+                                <div className="mb-4 p-3 bg-gray-800/30 rounded-lg">
                                   <p className="text-xs text-gray-300 leading-relaxed">
                                     {t(`destroyers.${destroyer.id}.description`)}
                                   </p>
-                                </div>
-
-                                {/* Stats */}
-                                <div className="grid grid-cols-2 gap-3 mb-3">
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
-                                    <div className="text-xs text-gray-400 mb-1">{t('shop.fireRate')}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.fireRate >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }`}>
-                                      {destroyer.fireRate}x
-                                    </div>
-                                    <div className="text-xs text-gray-500">
-                                      {destroyer.fireRate >= 3 ? t('shop.fireRateMegaFast') : 
-                                       destroyer.fireRate >= 1.5 ? t('shop.fireRateFast') :
-                                       destroyer.fireRate >= 0.8 ? t('shop.fireRateNormal') : t('shop.fireRateSlow')}
-                                    </div>
-                                  </div>
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
-                                    <div className="text-xs text-gray-400 mb-1">{t('shop.damage')}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.damage >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }`}>
-                                      {destroyer.damage}x
-                                    </div>
-                                    <div className="text-xs text-gray-500">
-                                      {destroyer.damage >= 2 ? t('shop.damageBrutal') :
-                                       destroyer.damage >= 1.5 ? t('shop.damageStrong') :
-                                       destroyer.damage >= 0.9 ? t('shop.damageNormal') : t('shop.damageWeak')}
-                                    </div>
-                                  </div>
                                 </div>
                                 
                                 {/* Action Buttons */}
@@ -18277,9 +18247,12 @@ const App = () => {
                                       onClick={() => handleSelectDestroyer(destroyer.id)}
                                       variant="primary"
                                       size="sm"
-                                      className="w-full"
+                                      className="w-full mb-4"
                                     >
-                                      <Play className="w-4 h-4 mr-1" /> {t('shop.select')}
+                                      <span className="inline-flex items-center gap-2">
+                                        <Play className="w-4 h-4" />
+                                        {t('shop.select')}
+                                      </span>
                                     </Button3D>
                                   )
                                 ) : (
@@ -18288,18 +18261,18 @@ const App = () => {
                                     disabled={!canAfford}
                                     variant={canAfford ? 'success' : 'secondary'}
                                     size="sm"
-                                    className="w-full"
+                                    className="w-full mb-4"
                                   >
                                     {canAfford ? (
-                                      <span className="inline-flex items-center gap-1">
+                                      <span className="inline-flex items-center gap-2">
                                         <ShoppingCart className="w-4 h-4" />
                                         {t('shop.buyAction')}
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1">
+                                      <span className="inline-flex items-center gap-2">
                                         <Lock className="w-4 h-4" />
-                                        {destroyer.cost}
-                                        <Coins className="w-3 h-3" />
+                                        <span>{destroyer.cost}</span>
+                                        <Coins className="w-4 h-4" />
                                       </span>
                                     )}
                                   </Button3D>
@@ -18307,40 +18280,38 @@ const App = () => {
                                 
                                 {/* Super Skill */}
                                 {skillData && isOwned && (
-                                  <div className="mt-3">
-                                    <div className={`p-3 rounded-lg border transition-all ${
-                                      hasSkill 
-                                        ? 'bg-purple-600/20 border-purple-400' 
-                                        : 'bg-gray-700/30 border-gray-600'
-                                    }`}>
-                                      <div className="mb-2">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <div className="flex items-center gap-1">
-                                            <Sparkles className="w-3 h-3 text-purple-400" />
-                                            <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
-                                          </div>
-                                          {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
+                                  <div className={`p-3 rounded-lg border transition-all ${
+                                    hasSkill 
+                                      ? 'bg-purple-600/20 border-purple-400' 
+                                      : 'bg-gray-700/30 border-gray-600'
+                                  }`}>
+                                    <div className="mb-2">
+                                      <div className="flex items-center justify-between mb-1">
+                                        <div className="flex items-center gap-2">
+                                          <Sparkles className="w-4 h-4 text-purple-400" />
+                                          <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
                                         </div>
-                                        <p className="text-xs text-gray-400 leading-relaxed">
-                                          {t(skillData.description)}
-                                        </p>
+                                        {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
                                       </div>
-                                      {!hasSkill && (
-                                        <Button3D
-                                          onClick={() => handleBuySuperSkill(destroyer.id)}
-                                          disabled={playerData.coins < skillData.cost}
-                                          variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
-                                          size="xs"
-                                          className="w-full mt-2"
-                                        >
-                                          <span className="inline-flex items-center gap-1">
-                                            <Sparkles className="w-3 h-3" />
-                                            {skillData.cost}
-                                            <Coins className="w-3 h-3" />
-                                          </span>
-                                        </Button3D>
-                                      )}
+                                      <p className="text-xs text-gray-400 leading-relaxed">
+                                        {t(skillData.description)}
+                                      </p>
                                     </div>
+                                    {!hasSkill && (
+                                      <Button3D
+                                        onClick={() => handleBuySuperSkill(destroyer.id)}
+                                        disabled={playerData.coins < skillData.cost}
+                                        variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
+                                        size="sm"
+                                        className="w-full"
+                                      >
+                                        <span className="inline-flex items-center gap-2">
+                                          <Sparkles className="w-4 h-4" />
+                                          <span>{skillData.cost}</span>
+                                          <Coins className="w-4 h-4" />
+                                        </span>
+                                      </Button3D>
+                                    )}
                                   </div>
                                 )}
                               </div>

@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.16';
+export const APP_VERSION = '1.7.17';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.17',
+    date: '2025-07-28',
+    changes: [
+      '- Fixed shop UI layout consistency issues',
+      '- Removed broken stats display (fireRate/damage no longer exist)',
+      '- Standardized all spacing to use mb-4 and gap-4',
+      '- Fixed icon sizes to be consistent (10x10 container, 6x6 icon)',
+      '- Standardized all buttons to size "sm" for consistency',
+      '- Improved visual hierarchy and alignment in destroyer cards'
+    ]
+  },
   {
     version: '1.7.16',
     date: '2025-07-28',
