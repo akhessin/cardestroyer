@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.19';
+export const APP_VERSION = '1.7.20';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.20',
+    date: '2025-07-28',
+    changes: [
+      '- Removed difficulty dot indicators from level selection cards',
+      '- Back button layout already optimized for long titles',
+      '- Headers use flex-shrink-0 to prevent button shrinking',
+      '- Titles use min-w-0 truncate for proper text overflow'
+    ]
+  },
   {
     version: '1.7.19',
     date: '2025-07-28',

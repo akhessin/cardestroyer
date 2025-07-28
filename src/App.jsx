@@ -15603,13 +15603,6 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                                   <span className="text-2xl font-bold">×{target}</span>
                                 </div>
                               </div>
-
-                              {/* Additional Theme-Specific Elements */}
-                              <div className="flex justify-center gap-2">
-                                {[...Array(Math.min(3, Math.floor(levelNumber / 10) + 1))].map((_, i) => (
-                                  <div key={i} className="w-2 h-2 rounded-full bg-white/60"></div>
-                                ))}
-                              </div>
                             </>
                           ) : (
                             <div className="flex flex-col items-center justify-center space-y-2">
@@ -18137,22 +18130,24 @@ const App = () => {
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen('menu')} 
                     variant="gray" 
                     size="sm"
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 flex-shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     {t('common.back')}
                   </Button3D>
                   
-                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg min-w-0 truncate px-2">
                     {t('shop.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -18391,22 +18386,24 @@ const App = () => {
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen('menu')} 
                     variant="gray" 
                     size="sm"
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 flex-shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     {t('common.back')}
                   </Button3D>
                   
-                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg min-w-0 truncate px-2">
                     {t('leaderboard.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -18710,22 +18707,24 @@ const App = () => {
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen('menu')} 
                     variant="gray" 
                     size="sm"
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 flex-shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     {t('common.back')}
                   </Button3D>
                   
-                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg min-w-0 truncate px-2">
                     {t('help.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
