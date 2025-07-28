@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.23';
+export const APP_VERSION = '1.7.24';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.24',
+    date: '2025-07-28',
+    changes: [
+      '- Fixed all-time leaderboard Firebase collection path error',
+      '- Corrected invalid 6-segment path to valid 5-segment collection path',
+      '- All-time leaderboard now loads and displays properly'
+    ]
+  },
   {
     version: '1.7.23',
     date: '2025-07-28',

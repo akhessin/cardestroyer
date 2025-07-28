@@ -101,7 +101,7 @@ const initialPlayerData = {
 };
 
 const getLeaderboardCollectionPath = (weekId) => `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
-const getAllTimeLeaderboardPath = () => `artifacts/${appId}/public/data/leaderboard_alltime/entries`;
+const getAllTimeLeaderboardPath = () => `artifacts/${appId}/public/data/leaderboard_alltime`;
 const getPlayerTrophyDocPath = (userId) => `artifacts/${appId}/public/data/player_trophies/${userId}`;
 const getWeeklyChampionDocPath = (weekId) => `artifacts/${appId}/public/data/weekly_champions/${weekId}`;
 const getSystemStateDocPath = () => `artifacts/${appId}/public/data/system_state/weekly_awards`;
