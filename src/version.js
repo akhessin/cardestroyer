@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.22';
+export const APP_VERSION = '1.7.23';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.23',
+    date: '2025-07-28',
+    changes: [
+      '- Added dual leaderboard system with Weekly and All-Time views',
+      '- New lifetime score tracking for competitive all-time rankings',
+      '- Improved leaderboard UI with toggle buttons for easy switching',
+      '- Lifetime scores are now affected by the 50% fee when lives are lost'
+    ]
+  },
   {
     version: '1.7.22',
     date: '2025-07-28',

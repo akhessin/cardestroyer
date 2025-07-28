@@ -116,17 +116,20 @@
     "collection": "收藏"
   },
   "leaderboard": {
-    "title": "周排行榜",
+    "title": "排行榜",
     "weekPeriod": "{period}",
     "loading": "加载排行榜...",
     "loadMore": "加载更多",
     "points": "分",
-    "noEntries": "本周还没有记录",
+    "noEntries": "还没有记录",
     "beTheFirst": "成为排行榜第一名！",
     "champions": "冠军",
     "allPlayers": "所有玩家",
     "champion": "冠军",
-    "weeklyChampion": "本周冠军"
+    "weeklyChampion": "本周冠军",
+    "weekly": "每周",
+    "allTime": "历史最高",
+    "lifetimeScore": "总分竞赛"
   },
   "instructions": {
     "title": "游戏指南",

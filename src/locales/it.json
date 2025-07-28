@@ -116,17 +116,20 @@
     "collection": "Collezione"
   },
   "leaderboard": {
-    "title": "Classifica settimanale",
+    "title": "Classifica",
     "weekPeriod": "{period}",
     "loading": "Caricamento classifica...",
     "loadMore": "Carica altro",
     "points": "pt",
-    "noEntries": "Nessuna voce questa settimana",
+    "noEntries": "Nessuna voce ancora",
     "beTheFirst": "Sii il primo in classifica!",
     "champions": "Campioni",
     "allPlayers": "Tutti i Giocatori",
     "champion": "Campione",
-    "weeklyChampion": "Campione Settimanale"
+    "weeklyChampion": "Campione Settimanale",
+    "weekly": "Settimanale",
+    "allTime": "Di tutti i tempi",
+    "lifetimeScore": "Competizione punteggio totale"
   },
   "instructions": {
     "title": "Come giocare",

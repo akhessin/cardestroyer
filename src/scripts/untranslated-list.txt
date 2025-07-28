@@ -95,6 +95,9 @@ ${variants[variant]}
         
         // Intelligent avoidance behavior
         if (isPlayerNearby && vehicle.type !==
+&& (
+                  <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                    <p className="text-lg text-gray-300">{t(
 && Math.abs(v.y - hitVehicleY) < roadTolerance) {
                       vehiclesRef.current[idx] = {
                         ...v,
@@ -172,6 +175,12 @@ ${variants[variant]}
           <GlassCard variant="light" className="p-4 border-2 border-accent-start/50 animate-shake">
             <h4 className="text-accent-start font-fredoka font-bold mb-2">
               {t(
+&& hasMoreAllTimeLeaderboard)) && (
+                          <div className="mt-6 text-center">
+                            <Button3D 
+                              onClick={selectedLeaderboardView ===
+&& hasMoreLeaderboard) || 
+                          (selectedLeaderboardView ===
 && playerData.playerName === null) {
         // Don
 )
@@ -211,9 +220,6 @@ ${variants[variant]}
               },
               {
                 title: t(
-)
-                  ]},
-                  { subtitle: t(
 )
           ]
         }
@@ -763,9 +769,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                   { items: [
                     t(
 ),
-                content: [
-                  { subtitle: t(
-),
               `${t(
 ),
             icon:
@@ -956,8 +959,6 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 handleInitiateNameChange();
             }},
             { label: t(
-), items: [
-                    t(
 ), onClick: closeModal}], 3000);
                          return;
                     }
@@ -1911,6 +1912,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(
 );
+  const [nameChangeInput, setNameChangeInput] = useState(
+);
   const [nameSuggestions, setNameSuggestions] = useState([]);
   const [isCheckingName, setIsCheckingName] = useState(false);
   
@@ -2068,7 +2071,7 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
                                   
                                   <div className="pt-3 border-t border-gray-600">
                                     <p className="font-bungee text-2xl text-yellow-400">
-                                      {entry.totalScore.toLocaleString()}
+                                      {(entry[scoreField] || entry.totalScore || 0).toLocaleString()}
                                     </p>
                                     <p className="text-xs text-gray-400">{t(
 )}
@@ -2086,6 +2089,9 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
                     )}
                   </div>
                 )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -2196,6 +2202,8 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
             >
               {t(
 )}
+                    variant={selectedLeaderboardView ===
+)}
                   </Button3D>
                   
                   <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg min-w-0 truncate px-2">
@@ -2288,11 +2296,12 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
               </div>
             </div>
             
-            {/* Week Period Info - fixed height */}
+            {/* Toggle View - fixed height */}
             <div className="flex-shrink-0 px-4 md:px-6 pb-4">
               <div className="max-w-7xl mx-auto">
-                <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
-                  <p className="text-lg text-gray-300">{t(
+                <div className="flex justify-center gap-4 mb-4">
+                  <Button3D
+                    onClick={() => setSelectedLeaderboardView(
 )}
                 </Button3D>
                 
@@ -2501,7 +2510,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                         
                         {/* Players List */}
                         <div className="space-y-3">
-                          {onlineLeaderboard.slice(3).map((entry, index) => {
+                          {displayLeaderboard.slice(3).map((entry, index) => {
                             const actualIndex = index + 3;
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             
@@ -2516,7 +2525,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                         
                         {/* Top 3 Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          {onlineLeaderboard.slice(0, 3).map((entry, index) => {
+                          {displayLeaderboard.slice(0, 3).map((entry, index) => {
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             const medals = [
 )}</h2>
@@ -2534,7 +2543,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                     )}
                     
                     {/* All Players Section */}
-                    {onlineLeaderboard.length > 3 && (
+                    {displayLeaderboard.length > 3 && (
                       <div className="glass-morphism rounded-2xl p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-400 border-opacity-30">
@@ -2604,22 +2613,22 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                     <p className="text-lg text-gray-300">{t(
 )}</p>
                   </div>
+                      ) : displayLeaderboard.length === 0 && !isLoading ? (
+                  <div className="glass-morphism rounded-2xl p-12 text-center">
+                    <Trophy className="w-20 h-20 mx-auto text-gray-400 mb-6" />
+                    <p className="text-2xl font-fredoka text-white mb-2">{t(
+)}</p>
+                  </div>
                 ) : (
                   <div className="space-y-8">
                     {/* Champions Section - Top 3 */}
-                    {onlineLeaderboard.length > 0 && (
+                    {displayLeaderboard.length > 0 && (
                       <div className="glass-morphism rounded-2xl p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-yellow-400 border-opacity-30">
                           <div className="flex items-center gap-3">
                             <span className="text-3xl">👑</span>
                             <h2 className="text-2xl font-fredoka font-bold text-white">{t(
-)}</p>
-                  </div>
-                ) : onlineLeaderboard.length === 0 && !isLoadingLeaderboard ? (
-                  <div className="glass-morphism rounded-2xl p-12 text-center">
-                    <Trophy className="w-20 h-20 mx-auto text-gray-400 mb-6" />
-                    <p className="text-2xl font-fredoka text-white mb-2">{t(
 )}</p>
                 )}
                 
@@ -2669,9 +2678,9 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                                   {/* Score */}
                                   <div className="text-right">
                                     <p className="font-bungee text-xl text-yellow-400">
-                                      {entry.totalScore.toLocaleString()}
+                                      {(entry[scoreField] || entry.totalScore || 0).toLocaleString()}
                                     </p>
-                                    <p className="text-xs text-gray-400">{entry.date}</p>
+                                    <p className="text-xs text-gray-400">{entry.date || entry.lastUpdated}</p>
                                   </div>
                                 </div>
                               </div>
@@ -2680,17 +2689,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                         </div>
                         
                         {/* Load More Button */}
-                        {hasMoreLeaderboard && (
-                          <div className="mt-6 text-center">
-                            <Button3D 
-                              onClick={fetchMoreLeaderboardEntries} 
-                              loading={isLoadingLeaderboard && onlineLeaderboard.length > 0} 
-                              variant="secondary"
-                              size="sm"
-                              className="flex items-center gap-2 mx-auto"
-                            >
-                              <ChevronsDown className="w-4 h-4" />
-                              {t(
+                        {((selectedLeaderboardView ===
 )}</span>
                                 </div>
                                 <div className="flex items-center justify-center space-x-2 mt-1">
@@ -3626,7 +3625,13 @@ export const PremiumScreenWrapper = ({
   const previousLeaderboardRef = useRef([]);
   const [lastLeaderboardDoc, setLastLeaderboardDoc] = useState(null);
   const [hasMoreLeaderboard, setHasMoreLeaderboard] = useState(true);
-  const [nameChangeInput, setNameChangeInput] = useState(
+  
+  // All-time leaderboard states
+  const [allTimeLeaderboard, setAllTimeLeaderboard] = useState([]);
+  const [isLoadingAllTimeLeaderboard, setIsLoadingAllTimeLeaderboard] = useState(false);
+  const [lastAllTimeLeaderboardDoc, setLastAllTimeLeaderboardDoc] = useState(null);
+  const [hasMoreAllTimeLeaderboard, setHasMoreAllTimeLeaderboard] = useState(true);
+  const [selectedLeaderboardView, setSelectedLeaderboardView] = useState(
 , standX, standY - 10);
             ctx.fillText(
 , standX, standY - 3);
@@ -3785,20 +3790,9 @@ export const PremiumScreenWrapper = ({
                                 >
                                     {t(
 , { period: readableWeek })}</p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
-              <div className="max-w-7xl mx-auto">
-                {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
-                  <div className="flex flex-col items-center justify-center my-20">
-                    <div className="relative">
-                      <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
-                      <div className="absolute inset-0 h-16 w-16 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-                    </div>
-                    <p className="mt-4 text-xl font-fredoka text-white animate-pulse">{t(
+                  </div>
+                )}
+                {selectedLeaderboardView ===
 , { score: currentSessionScore })})
                       </ResponsiveText>
                     )}
@@ -4257,6 +4251,17 @@ export const VirtualizedList = ({
                   
                   // Snake pattern
                   ctx.strokeStyle =
+;
+                  
+                  return (
+                    <>
+                      {isLoading && displayLeaderboard.length === 0 ? ( 
+                  <div className="flex flex-col items-center justify-center my-20">
+                    <div className="relative">
+                      <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
+                      <div className="absolute inset-0 h-16 w-16 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
+                    </div>
+                    <p className="mt-4 text-xl font-fredoka text-white animate-pulse">{t(
 ;
                       ctx.beginPath();
                       ctx.arc(pos.x + 5, pos.y - 25, 4, 0, Math.PI * 2);
@@ -6031,7 +6036,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 >
                                       <span className=
 >
-                                      {entry.totalScore.toLocaleString()}
+                                      {(entry[scoreField] || entry.totalScore || 0).toLocaleString()}
                                     </p>
                                     <p className=
 >
@@ -6138,8 +6143,8 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                       <div className=
 >
                             <Button3D 
-                              onClick={fetchMoreLeaderboardEntries} 
-                              loading={isLoadingLeaderboard && onlineLeaderboard.length > 0} 
+                              onClick={selectedLeaderboardView === 'weekly' ? fetchMoreLeaderboardEntries : fetchMoreAllTimeLeaderboardEntries} 
+                              loading={isLoading && displayLeaderboard.length > 0} 
                               variant=
 >
                             <span className=
@@ -6176,7 +6181,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                     
                     <div className=
 >
-                          {onlineLeaderboard.slice(0, 3).map((entry, index) => {
+                          {displayLeaderboard.slice(0, 3).map((entry, index) => {
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             const medals = ['🥇', '🥈', '🥉'];
                             const gradients = [
@@ -6195,7 +6200,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                                 {/* Medal */}
                                 <div className=
 >
-                          {onlineLeaderboard.slice(3).map((entry, index) => {
+                          {displayLeaderboard.slice(3).map((entry, index) => {
                             const actualIndex = index + 3;
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             
@@ -6384,6 +6389,8 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 >
                     <ArrowLeft className=
 >
+                    <CalendarClock className=
+>
                     <LanguageSelector onManualChange={setIsManualLanguageChange} />
                   </div>
                 </div>
@@ -6408,7 +6415,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
               </div>
             </div>
             
-            {/* Week Period Info - fixed height */}
+            {/* Toggle View - fixed height */}
             <div className=
 >
                     <ResponsiveText 
@@ -6421,12 +6428,14 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                     <input
                         type=
 >
+                    <p className=
+>
                     {/* Category Header */}
                     <div className={`flex items-center gap-3 mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
                       <span className=
 >
                     {/* Champions Section - Top 3 */}
-                    {onlineLeaderboard.length > 0 && (
+                    {displayLeaderboard.length > 0 && (
                       <div className=
 >
                     {/* Explosion effect background */}
@@ -6446,6 +6455,11 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                   </h1>
                   
                   <div className=
+>
+                  <Button3D
+                    onClick={() => setSelectedLeaderboardView('weekly')}
+                    variant={selectedLeaderboardView === 'weekly' ? 'yellow' : 'gray'}
+                    size=
 >
                   <Button3D 
                     onClick={() => setCurrentScreen('menu')} 
@@ -6482,8 +6496,6 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 >
                   <h1 
                     className=
->
-                  <p className=
 >
                   {/* Player Identity */}
                   <div className=
@@ -6553,12 +6565,20 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                   return (
                     <div key={category.id} className=
 >
+                {/* Display correct leaderboard based on selected view */}
+                {(() => {
+                  const displayLeaderboard = selectedLeaderboardView === 'weekly' ? onlineLeaderboard : allTimeLeaderboard;
+                  const isLoading = selectedLeaderboardView === 'weekly' ? isLoadingLeaderboard : isLoadingAllTimeLeaderboard;
+                  const scoreField = selectedLeaderboardView === 'weekly' ? 'totalScore' : 'lifetimeScore';
+                  
+                  return (
+                    <>
+                      {isLoading && displayLeaderboard.length === 0 ? ( 
+                  <div className=
+>
                 {/* Help Categories */}
                 {HELP_CATEGORIES.map((category) => (
                   <div key={category.id} className=
->
-                {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
-                  <div className=
 >
                <div className=
 >
@@ -6675,7 +6695,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 
                                 {/* Description */}
                                 <div className=
->{entry.date}</p>
+>{entry.date || entry.lastUpdated}</p>
                                   </div>
                                 </div>
                               </div>
@@ -6684,7 +6704,8 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                         </div>
                         
                         {/* Load More Button */}
-                        {hasMoreLeaderboard && (
+                        {((selectedLeaderboardView === 'weekly' && hasMoreLeaderboard) || 
+                          (selectedLeaderboardView === 'allTime' && hasMoreAllTimeLeaderboard)) && (
                           <div className=
 >{error}</p>
                 )}
@@ -6756,9 +6777,17 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                         
                         {/* Top 3 Grid */}
                         <div className=
+>{t('leaderboard.lifetimeScore') || 'Lifetime Score Competition'}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Scrollable Content */}
+            <div className=
 >{t('leaderboard.loading')}</p>
                   </div>
-                ) : onlineLeaderboard.length === 0 && !isLoadingLeaderboard ? (
+                      ) : displayLeaderboard.length === 0 && !isLoading ? (
                   <div className=
 >{t('leaderboard.noEntries')}</p>
                     <p className=
@@ -6773,15 +6802,13 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                     )}
                     
                     {/* All Players Section */}
-                    {onlineLeaderboard.length > 3 && (
+                    {displayLeaderboard.length > 3 && (
                       <div className=
 >{t('leaderboard.weekPeriod', { period: readableWeek })}</p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Scrollable Content */}
-            <div className=
+                  </div>
+                )}
+                {selectedLeaderboardView === 'allTime' && (
+                  <div className=
 >{t('shop.collection')}</p>
                       <p className=
 >{t('shop.yourBalance')}</p>
@@ -6887,6 +6914,18 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
               `radial-gradient(circle, ${color} 0%, transparent 70%)` : 
               color,
             boxShadow: type ===
+? fetchMoreLeaderboardEntries : fetchMoreAllTimeLeaderboardEntries} 
+                              loading={isLoading && displayLeaderboard.length > 0} 
+                              variant="secondary"
+                              size="sm"
+                              className="flex items-center gap-2 mx-auto"
+                            >
+                              <ChevronsDown className="w-4 h-4" />
+                              {t(
+? isLoadingLeaderboard : isLoadingAllTimeLeaderboard;
+                  const scoreField = selectedLeaderboardView ===
+? onlineLeaderboard : allTimeLeaderboard;
+                  const isLoading = selectedLeaderboardView ===
 ]
           }
         ];
@@ -6909,10 +6948,6 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
     },
     {
       id:
-]
-        },
-        {
-          subtitle: t ? t(
 ]
   },
   {
@@ -7268,6 +7303,7 @@ s preferred language
 };
 
 const getLeaderboardCollectionPath = (weekId) => `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
+const getAllTimeLeaderboardPath = () => `artifacts/${appId}/public/data/leaderboard_alltime/entries`;
 const getPlayerTrophyDocPath = (userId) => `artifacts/${appId}/public/data/player_trophies/${userId}`;
 const getWeeklyChampionDocPath = (weekId) => `artifacts/${appId}/public/data/weekly_champions/${weekId}`;
 const getSystemStateDocPath = () => `artifacts/${appId}/public/data/system_state/weekly_awards`;
@@ -7621,6 +7657,26 @@ w-full text-left px-3 py-2 hover:bg-gray-700 transition-colors flex items-center
                               <div className="bg-black/30 backdrop-blur-sm rounded-xl p-3 border border-white/20">
                                 <div className="flex items-center justify-center space-x-2">
                                   <span className="text-sm font-medium opacity-90">{t(
+}
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <CalendarClock className="w-4 h-4" />
+                    {t(
+}
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <Trophy className="w-4 h-4" />
+                    {t(
+}
+                  </Button3D>
+                  <Button3D
+                    onClick={() => setSelectedLeaderboardView(
+}
+                  </Button3D>
+                </div>
+                {selectedLeaderboardView ===
 }
               </button>
             </div>
@@ -8970,6 +9026,18 @@ export const AdvancedParticles = ({
   const createTimeoutPromise = useCallback((timeoutMs) => {
     return new Promise((_, reject) => {
       setTimeout(() => reject(new Error(
+}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
+              <div className="max-w-7xl mx-auto">
+                {/* Display correct leaderboard based on selected view */}
+                {(() => {
+                  const displayLeaderboard = selectedLeaderboardView ===
 }</p>
                   {playerData.ownedSuperSkills?.includes(playerData.selectedDestroyer) && (
                     <div className="flex items-center gap-1 bg-purple-600/20 border border-purple-400/50 rounded-full px-2 py-0.5">

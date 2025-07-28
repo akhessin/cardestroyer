@@ -85,6 +85,7 @@ const initialPlayerData = {
     playerLives: 5,
     lastKnownTrophies: 0,
     totalScore: 0, // All-time total score (used for fee calculation, not primary display)
+    lifetimeScore: 0, // Lifetime competitive score for all-time leaderboard
     lastDailyReset: null,
     lastSessionScoreForFee: 0,
     currentWeekId: null,
@@ -100,6 +101,7 @@ const initialPlayerData = {
 };
 
 const getLeaderboardCollectionPath = (weekId) => `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
+const getAllTimeLeaderboardPath = () => `artifacts/${appId}/public/data/leaderboard_alltime/entries`;
 const getPlayerTrophyDocPath = (userId) => `artifacts/${appId}/public/data/player_trophies/${userId}`;
 const getWeeklyChampionDocPath = (weekId) => `artifacts/${appId}/public/data/weekly_champions/${weekId}`;
 const getSystemStateDocPath = () => `artifacts/${appId}/public/data/system_state/weekly_awards`;
@@ -15816,6 +15818,13 @@ const App = () => {
   const previousLeaderboardRef = useRef([]);
   const [lastLeaderboardDoc, setLastLeaderboardDoc] = useState(null);
   const [hasMoreLeaderboard, setHasMoreLeaderboard] = useState(true);
+  
+  // All-time leaderboard states
+  const [allTimeLeaderboard, setAllTimeLeaderboard] = useState([]);
+  const [isLoadingAllTimeLeaderboard, setIsLoadingAllTimeLeaderboard] = useState(false);
+  const [lastAllTimeLeaderboardDoc, setLastAllTimeLeaderboardDoc] = useState(null);
+  const [hasMoreAllTimeLeaderboard, setHasMoreAllTimeLeaderboard] = useState(true);
+  const [selectedLeaderboardView, setSelectedLeaderboardView] = useState('weekly');
   const [nameChangeInput, setNameChangeInput] = useState('');
   const [isVersionOutdated, setIsVersionOutdated] = useState(false);
   const [hasCheckedVersion, setHasCheckedVersion] = useState(false);
@@ -16435,6 +16444,41 @@ const App = () => {
     }
   }, [showModal, closeModal]);
 
+  const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, lifetimeScore, currentUserId) => {
+    console.log("submitScoreToAllTimeLeaderboard called with:", { playerName, lifetimeScore, currentUserId });
+    
+    if (!currentUserId || !playerName || typeof lifetimeScore !== 'number' || lifetimeScore < 0) {
+      console.log("Skipping all-time leaderboard submission: Invalid data", { currentUserId, playerName, lifetimeScore });
+      return;
+    }
+    
+    const collectionPath = getAllTimeLeaderboardPath();
+    console.log(`All-time collection path: ${collectionPath}`);
+    const allTimeEntryRef = doc(db, collectionPath, currentUserId);
+    console.log(`Attempting to submit lifetime score: ${lifetimeScore} for player ${playerName} (ID: ${currentUserId})`);
+    
+    try {
+      await runTransaction(db, async (transaction) => {
+        const entrySnap = await transaction.get(allTimeEntryRef);
+        if (!entrySnap.exists() || entrySnap.data().lifetimeScore < lifetimeScore) {
+          console.log(`Setting/Updating lifetime score for ${currentUserId} to ${lifetimeScore}`);
+          transaction.set(allTimeEntryRef, { 
+            name: playerName, 
+            lifetimeScore: lifetimeScore, 
+            lastUpdated: serverTimestamp(), 
+            userId: currentUserId 
+          });
+        } else {
+          console.log(`Lifetime score for ${currentUserId} (${entrySnap.data().lifetimeScore}) is already higher or equal, not updating to ${lifetimeScore}`);
+        }
+      });
+      console.log("All-time score submission transaction completed successfully");
+    } catch (error) {
+      console.error("Error submitting all-time score:", error);
+      console.error("All-time score submission details:", { playerName, lifetimeScore, currentUserId });
+    }
+  }, []);
+
   const fetchMoreLeaderboardEntries = useCallback(async () => {
     const effectiveUserId = userId || playerData?.guestUUID;
     if (!effectiveUserId || !lastLeaderboardDoc || !hasMoreLeaderboard || isLoadingLeaderboard) return;
@@ -16460,6 +16504,34 @@ const App = () => {
     } catch (error) { console.error("Error fetching more leaderboard entries:", error); showModal(t('system.error'), t('system.leaderboardLoadError'), [{label: t('buttons.ok'), onClick: closeModal}], 3000);
     } finally { setIsLoadingLeaderboard(false); }
   }, [userId, playerData?.guestUUID, lastLeaderboardDoc, hasMoreLeaderboard, isLoadingLeaderboard, showModal, closeModal]);
+
+  const fetchMoreAllTimeLeaderboardEntries = useCallback(async () => {
+    const effectiveUserId = userId || playerData?.guestUUID;
+    if (!effectiveUserId || !lastAllTimeLeaderboardDoc || !hasMoreAllTimeLeaderboard || isLoadingAllTimeLeaderboard) return;
+    setIsLoadingAllTimeLeaderboard(true);
+    const q = query(collection(db, getAllTimeLeaderboardPath()), orderBy("lifetimeScore", "desc"), startAfter(lastAllTimeLeaderboardDoc), limit(LEADERBOARD_PAGE_SIZE));
+    try {
+        const documentSnapshots = await getDocs(q);
+        const newEntries = [];
+        documentSnapshots.docs.forEach(docSnap => {
+            const data = docSnap.data();
+            newEntries.push({ 
+              id: docSnap.id, 
+              ...data, 
+              lastUpdated: data.lastUpdated instanceof Timestamp ? data.lastUpdated.toDate().toLocaleDateString('de-DE') : new Date().toLocaleDateString('de-DE')
+            });
+        });
+        if (newEntries.length > 0) {
+            setAllTimeLeaderboard(prev => [...prev, ...newEntries]);
+            setLastAllTimeLeaderboardDoc(documentSnapshots.docs[documentSnapshots.docs.length - 1]);
+        }
+        setHasMoreAllTimeLeaderboard(newEntries.length === LEADERBOARD_PAGE_SIZE);
+    } catch (error) { 
+      console.error("Error fetching more all-time leaderboard entries:", error); 
+    } finally { 
+      setIsLoadingAllTimeLeaderboard(false); 
+    }
+  }, [userId, playerData?.guestUUID, lastAllTimeLeaderboardDoc, hasMoreAllTimeLeaderboard, isLoadingAllTimeLeaderboard]);
 
   useEffect(() => {
     // For guest accounts, use guestUUID as userId for leaderboard
@@ -16540,6 +16612,43 @@ const App = () => {
     // No cleanup needed for getDocs since it's not a listener
   }, [currentScreen, userId, playerData?.guestUUID, showModal, closeModal]);
 
+  // Fetch all-time leaderboard
+  useEffect(() => {
+    const effectiveUserId = userId || playerData?.guestUUID;
+    if (currentScreen !== 'leaderboard' || selectedLeaderboardView !== 'allTime') { 
+      return; 
+    }
+    setIsLoadingAllTimeLeaderboard(true);
+    const collectionPath = getAllTimeLeaderboardPath();
+    const q = query(collection(db, collectionPath), orderBy("lifetimeScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
+    
+    getDocs(q).then(async (querySnapshot) => {
+      if (querySnapshot.empty) {
+        setAllTimeLeaderboard([]);
+        setIsLoadingAllTimeLeaderboard(false);
+        return;
+      }
+      const newBoard = [];
+      querySnapshot.docs.forEach((docSnap) => {
+        const data = docSnap.data(); 
+        const entryUserId = docSnap.id;
+        newBoard.push({ 
+          id: entryUserId, 
+          ...data, 
+          lastUpdated: data.lastUpdated instanceof Timestamp ? data.lastUpdated.toDate().toLocaleDateString('de-DE') : new Date().toLocaleDateString('de-DE')
+        });
+      });
+      
+      setLastAllTimeLeaderboardDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+      setHasMoreAllTimeLeaderboard(querySnapshot.docs.length === LEADERBOARD_PAGE_SIZE);
+      setAllTimeLeaderboard(newBoard);
+      setIsLoadingAllTimeLeaderboard(false);
+    }).catch((error) => { 
+      console.error("Error fetching all-time leaderboard:", error); 
+      setIsLoadingAllTimeLeaderboard(false); 
+    });
+  }, [currentScreen, selectedLeaderboardView, userId, playerData?.guestUUID]);
+
   const checkAndAwardWeeklyChampion = useCallback(async () => { if (!userId) return;  const currentWeekId = getWeekId(); const systemStateRef = doc(db, getSystemStateDocPath()); let lastProcessedWeek = ''; try { const systemStateSnap = await getDoc(systemStateRef); if (systemStateSnap.exists()) lastProcessedWeek = systemStateSnap.data().lastProcessedChampionWeek || ''; } catch (e) { console.error("Error fetching system state:", e); return; } const prevWeekId = getPreviousWeekId(currentWeekId); if (!prevWeekId || prevWeekId === currentWeekId || prevWeekId > currentWeekId) return;  if (prevWeekId <= lastProcessedWeek) return;  try { await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return;  const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return;  } }); const qLeaderboard = query(collection(db, getLeaderboardCollectionPath(prevWeekId)), orderBy("totalScore", "desc"), limit(1)); const prevWeekScoresSnapshot = await getDocs(qLeaderboard); if (!prevWeekScoresSnapshot.empty) { const winnerData = prevWeekScoresSnapshot.docs[0].data();  const winnerId = prevWeekScoresSnapshot.docs[0].id;  await runTransaction(db, async (transaction) => { const freshSystemStateSnap = await transaction.get(systemStateRef); const currentLastProcessed = freshSystemStateSnap.data()?.lastProcessedChampionWeek || ''; if (prevWeekId <= currentLastProcessed) return; const championDocRef = doc(db, getWeeklyChampionDocPath(prevWeekId)); const championSnap = await transaction.get(championDocRef); if (championSnap.exists()) { transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); return; } const playerTrophyRef = doc(db, getPlayerTrophyDocPath(winnerId)); const currentTrophySnap = await transaction.get(playerTrophyRef); let newTrophyCount = (currentTrophySnap.data()?.trophies || 0) + 1; transaction.set(championDocRef, { userId: winnerId, name: winnerData.name, totalScore: winnerData.totalScore, awardedAt: serverTimestamp() }); transaction.set(playerTrophyRef, { userId: winnerId, name: winnerData.name, trophies: newTrophyCount, lastAwardedWeekId: prevWeekId }, { merge: true }); transaction.set(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); if (winnerId === userId) { setPlayerData(prev => ({...prev, lastKnownTrophies: newTrophyCount})); setPlayerTrophiesMap(prevMap => ({...prevMap, [winnerId]: newTrophyCount })); } }); } else { await setDoc(systemStateRef, { lastProcessedChampionWeek: prevWeekId, processedAt: serverTimestamp() }, { merge: true }); } } catch (error) { console.error("Error in champion award process:", error); } }, [userId, setPlayerData]);
   useEffect(() => { if (userId) checkAndAwardWeeklyChampion(); }, [userId, checkAndAwardWeeklyChampion]);
 
@@ -16581,12 +16690,21 @@ const App = () => {
       const fee = Math.floor(currentPlayerData.lastSessionScoreForFee * 0.50);
       const oldTotalScoreForModal = currentPlayerData.totalScore; // All-time score for fee calculation
       const newTotalScoreAfterFee = Math.max(0, currentPlayerData.totalScore - fee);
+      const newLifetimeScoreAfterFee = Math.max(0, currentPlayerData.lifetimeScore - fee);
       currentPlayerData.playerLives = 5;
       currentPlayerData.totalScore = newTotalScoreAfterFee; // All-time score is affected
+      currentPlayerData.lifetimeScore = newLifetimeScoreAfterFee; // Lifetime score is also affected
       currentPlayerData.lastDailyReset = today;
       currentPlayerData.lastSessionScoreForFee = 0;
       setCurrentSessionScore(0);
       setPlayerData(currentPlayerData);
+      
+      // Submit updated lifetime score to all-time leaderboard if needed
+      const effectiveUserId = userId || currentPlayerData.guestUUID;
+      if (effectiveUserId && currentPlayerData.playerName && currentPlayerData.lifetimeScore >= 0) {
+        submitScoreToAllTimeLeaderboard(currentPlayerData.playerName, currentPlayerData.lifetimeScore, effectiveUserId);
+      }
+      
       showModal(t('system.newGame'), t('system.newGameMessage', { fee, oldScore: oldTotalScoreForModal, newScore: newTotalScoreAfterFee }), [{label: t('buttons.ok'), onClick: closeModal}], 6000);
     } else {
       setPlayerData(currentPlayerData);
@@ -16611,6 +16729,7 @@ const App = () => {
     let playerStateBeforeThisLevelEnd = { ...playerData };
 
     const newTotalScore = (playerStateBeforeThisLevelEnd.totalScore || 0) + levelScore; // Update all-time score
+    const newLifetimeScore = (playerStateBeforeThisLevelEnd.lifetimeScore || 0) + levelScore; // Update lifetime competitive score
     const newCurrentSessionScore = currentSessionScore + levelScore;
 
     const actualCurrentWeekId = getWeekId();
@@ -16625,6 +16744,7 @@ const App = () => {
     let updatedPlayerData = {
         ...playerStateBeforeThisLevelEnd,
         totalScore: newTotalScore, // Store updated all-time score
+        lifetimeScore: newLifetimeScore, // Store updated lifetime competitive score
         currentWeekId: actualCurrentWeekId,
         currentWeekScore: updatedCurrentWeekScore,
     };
@@ -16669,8 +16789,15 @@ const App = () => {
         currentWeekId: updatedPlayerData.currentWeekId,
         willSubmit: effectiveUserId && updatedPlayerData.playerName && updatedPlayerData.currentWeekScore >= 0
     });
-    if (effectiveUserId && updatedPlayerData.playerName && updatedPlayerData.currentWeekScore >= 0) {
-        await submitScoreToOnlineLeaderboard(updatedPlayerData.playerName, updatedPlayerData.currentWeekScore, effectiveUserId);
+    if (effectiveUserId && updatedPlayerData.playerName) {
+        // Submit to weekly leaderboard
+        if (updatedPlayerData.currentWeekScore >= 0) {
+            await submitScoreToOnlineLeaderboard(updatedPlayerData.playerName, updatedPlayerData.currentWeekScore, effectiveUserId);
+        }
+        // Submit to all-time leaderboard
+        if (updatedPlayerData.lifetimeScore >= 0) {
+            await submitScoreToAllTimeLeaderboard(updatedPlayerData.playerName, updatedPlayerData.lifetimeScore, effectiveUserId);
+        }
     }
 
     if (levelGoalAchieved) {
@@ -18408,19 +18535,54 @@ const App = () => {
               </div>
             </div>
             
-            {/* Week Period Info - fixed height */}
+            {/* Toggle View - fixed height */}
             <div className="flex-shrink-0 px-4 md:px-6 pb-4">
               <div className="max-w-7xl mx-auto">
-                <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
-                  <p className="text-lg text-gray-300">{t('leaderboard.weekPeriod', { period: readableWeek })}</p>
+                <div className="flex justify-center gap-4 mb-4">
+                  <Button3D
+                    onClick={() => setSelectedLeaderboardView('weekly')}
+                    variant={selectedLeaderboardView === 'weekly' ? 'yellow' : 'gray'}
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <CalendarClock className="w-4 h-4" />
+                    {t('leaderboard.weekly') || 'Weekly'}
+                  </Button3D>
+                  <Button3D
+                    onClick={() => setSelectedLeaderboardView('allTime')}
+                    variant={selectedLeaderboardView === 'allTime' ? 'purple' : 'gray'}
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <Trophy className="w-4 h-4" />
+                    {t('leaderboard.allTime') || 'All-Time'}
+                  </Button3D>
                 </div>
+                {selectedLeaderboardView === 'weekly' && (
+                  <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                    <p className="text-lg text-gray-300">{t('leaderboard.weekPeriod', { period: readableWeek })}</p>
+                  </div>
+                )}
+                {selectedLeaderboardView === 'allTime' && (
+                  <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                    <p className="text-lg text-gray-300">{t('leaderboard.lifetimeScore') || 'Lifetime Score Competition'}</p>
+                  </div>
+                )}
               </div>
             </div>
             
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
               <div className="max-w-7xl mx-auto">
-                {isLoadingLeaderboard && onlineLeaderboard.length === 0 ? ( 
+                {/* Display correct leaderboard based on selected view */}
+                {(() => {
+                  const displayLeaderboard = selectedLeaderboardView === 'weekly' ? onlineLeaderboard : allTimeLeaderboard;
+                  const isLoading = selectedLeaderboardView === 'weekly' ? isLoadingLeaderboard : isLoadingAllTimeLeaderboard;
+                  const scoreField = selectedLeaderboardView === 'weekly' ? 'totalScore' : 'lifetimeScore';
+                  
+                  return (
+                    <>
+                      {isLoading && displayLeaderboard.length === 0 ? ( 
                   <div className="flex flex-col items-center justify-center my-20">
                     <div className="relative">
                       <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
@@ -18428,7 +18590,7 @@ const App = () => {
                     </div>
                     <p className="mt-4 text-xl font-fredoka text-white animate-pulse">{t('leaderboard.loading')}</p>
                   </div>
-                ) : onlineLeaderboard.length === 0 && !isLoadingLeaderboard ? (
+                      ) : displayLeaderboard.length === 0 && !isLoading ? (
                   <div className="glass-morphism rounded-2xl p-12 text-center">
                     <Trophy className="w-20 h-20 mx-auto text-gray-400 mb-6" />
                     <p className="text-2xl font-fredoka text-white mb-2">{t('leaderboard.noEntries')}</p>
@@ -18437,7 +18599,7 @@ const App = () => {
                 ) : (
                   <div className="space-y-8">
                     {/* Champions Section - Top 3 */}
-                    {onlineLeaderboard.length > 0 && (
+                    {displayLeaderboard.length > 0 && (
                       <div className="glass-morphism rounded-2xl p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-yellow-400 border-opacity-30">
@@ -18449,7 +18611,7 @@ const App = () => {
                         
                         {/* Top 3 Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          {onlineLeaderboard.slice(0, 3).map((entry, index) => {
+                          {displayLeaderboard.slice(0, 3).map((entry, index) => {
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             const medals = ['🥇', '🥈', '🥉'];
                             const gradients = [
@@ -18492,7 +18654,7 @@ const App = () => {
                                   
                                   <div className="pt-3 border-t border-gray-600">
                                     <p className="font-bungee text-2xl text-yellow-400">
-                                      {entry.totalScore.toLocaleString()}
+                                      {(entry[scoreField] || entry.totalScore || 0).toLocaleString()}
                                     </p>
                                     <p className="text-xs text-gray-400">{t('leaderboard.points')}</p>
                                   </div>
@@ -18505,7 +18667,7 @@ const App = () => {
                     )}
                     
                     {/* All Players Section */}
-                    {onlineLeaderboard.length > 3 && (
+                    {displayLeaderboard.length > 3 && (
                       <div className="glass-morphism rounded-2xl p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-400 border-opacity-30">
@@ -18517,7 +18679,7 @@ const App = () => {
                         
                         {/* Players List */}
                         <div className="space-y-3">
-                          {onlineLeaderboard.slice(3).map((entry, index) => {
+                          {displayLeaderboard.slice(3).map((entry, index) => {
                             const actualIndex = index + 3;
                             const trophies = playerTrophiesMap[entry.id] || 0;
                             
@@ -18554,9 +18716,9 @@ const App = () => {
                                   {/* Score */}
                                   <div className="text-right">
                                     <p className="font-bungee text-xl text-yellow-400">
-                                      {entry.totalScore.toLocaleString()}
+                                      {(entry[scoreField] || entry.totalScore || 0).toLocaleString()}
                                     </p>
-                                    <p className="text-xs text-gray-400">{entry.date}</p>
+                                    <p className="text-xs text-gray-400">{entry.date || entry.lastUpdated}</p>
                                   </div>
                                 </div>
                               </div>
@@ -18565,11 +18727,12 @@ const App = () => {
                         </div>
                         
                         {/* Load More Button */}
-                        {hasMoreLeaderboard && (
+                        {((selectedLeaderboardView === 'weekly' && hasMoreLeaderboard) || 
+                          (selectedLeaderboardView === 'allTime' && hasMoreAllTimeLeaderboard)) && (
                           <div className="mt-6 text-center">
                             <Button3D 
-                              onClick={fetchMoreLeaderboardEntries} 
-                              loading={isLoadingLeaderboard && onlineLeaderboard.length > 0} 
+                              onClick={selectedLeaderboardView === 'weekly' ? fetchMoreLeaderboardEntries : fetchMoreAllTimeLeaderboardEntries} 
+                              loading={isLoading && displayLeaderboard.length > 0} 
                               variant="secondary"
                               size="sm"
                               className="flex items-center gap-2 mx-auto"
@@ -18583,6 +18746,9 @@ const App = () => {
                     )}
                   </div>
                 )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

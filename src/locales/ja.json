@@ -116,17 +116,20 @@
     "collection": "コレクション"
   },
   "leaderboard": {
-    "title": "週間ランキング",
+    "title": "ランキング",
     "weekPeriod": "{period}",
     "loading": "ランキング読み込み中...",
     "loadMore": "もっと見る",
     "points": "pts",
-    "noEntries": "今週はまだエントリーがありません",
+    "noEntries": "まだエントリーがありません",
     "beTheFirst": "リーダーボードの最初になろう！",
     "champions": "チャンピオン",
     "allPlayers": "全プレイヤー",
     "champion": "チャンピオン",
-    "weeklyChampion": "週間チャンピオン"
+    "weeklyChampion": "週間チャンピオン",
+    "weekly": "週間",
+    "allTime": "歴代",
+    "lifetimeScore": "生涯スコア競争"
   },
   "instructions": {
     "title": "遊び方",

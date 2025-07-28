@@ -116,17 +116,20 @@
     "collection": "Συλλογή"
   },
   "leaderboard": {
-    "title": "Εβδομαδιαία κατάταξη",
+    "title": "Κατάταξη",
     "weekPeriod": "{period}",
     "loading": "Φόρτωση κατάταξης...",
     "loadMore": "Φόρτωση περισσότερων",
     "points": "πντ",
-    "noEntries": "Καμία εγγραφή αυτή την εβδομάδα",
+    "noEntries": "Καμία εγγραφή ακόμα",
     "beTheFirst": "Γίνε ο πρώτος στον πίνακα!",
     "champions": "Πρωταθλητές",
     "allPlayers": "Όλοι οι Παίκτες",
     "champion": "Πρωταθλητής",
-    "weeklyChampion": "Εβδομαδιαίος Πρωταθλητής"
+    "weeklyChampion": "Εβδομαδιαίος Πρωταθλητής",
+    "weekly": "Εβδομαδιαία",
+    "allTime": "Όλων των εποχών",
+    "lifetimeScore": "Διαγωνισμός συνολικής βαθμολογίας"
   },
   "instructions": {
     "title": "Πώς να παίξετε",

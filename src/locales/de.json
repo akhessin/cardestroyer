@@ -116,17 +116,20 @@
     "collection": "Sammlung"
   },
   "leaderboard": {
-    "title": "Wochenbestenliste",
+    "title": "Bestenliste",
     "weekPeriod": "{period}",
     "loading": "Lade Bestenliste...",
     "loadMore": "Mehr laden",
     "points": "Pkt.",
-    "noEntries": "Noch keine Einträge diese Woche",
+    "noEntries": "Noch keine Einträge",
     "beTheFirst": "Sei der Erste auf der Bestenliste!",
     "champions": "Champions",
     "allPlayers": "Alle Spieler",
     "champion": "Champion",
-    "weeklyChampion": "Wochen-Champion"
+    "weeklyChampion": "Wochen-Champion",
+    "weekly": "Wöchentlich",
+    "allTime": "Aller Zeiten",
+    "lifetimeScore": "Gesamtpunktzahl-Wettbewerb"
   },
   "instructions": {
     "title": "Wie man spielt",

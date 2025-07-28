@@ -116,17 +116,20 @@
     "collection": "Collection"
   },
   "leaderboard": {
-    "title": "Weekly Leaderboard",
+    "title": "Leaderboard",
     "weekPeriod": "{period}",
     "loading": "Loading leaderboard...",
     "loadMore": "Load More",
     "points": "pts",
-    "noEntries": "No entries this week yet",
+    "noEntries": "No entries yet",
     "beTheFirst": "Be the first on the leaderboard!",
     "champions": "Champions",
     "allPlayers": "All Players",
     "champion": "Champion",
-    "weeklyChampion": "Weekly Champion"
+    "weeklyChampion": "Weekly Champion",
+    "weekly": "Weekly",
+    "allTime": "All-Time",
+    "lifetimeScore": "Lifetime Score Competition"
   },
   "instructions": {
     "title": "How to Play",

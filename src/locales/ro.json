@@ -116,17 +116,20 @@
     "collection": "Colecție"
   },
   "leaderboard": {
-    "title": "Clasament săptămânal",
+    "title": "Clasament",
     "weekPeriod": "{period}",
     "loading": "Se încarcă clasamentul...",
     "loadMore": "Încarcă mai mult",
     "points": "pct",
-    "noEntries": "Nicio intrare săptămâna aceasta",
+    "noEntries": "Nicio intrare încă",
     "beTheFirst": "Fii primul în clasament!",
     "champions": "Campioni",
     "allPlayers": "Toți Jucătorii",
     "champion": "Campion",
-    "weeklyChampion": "Campion Săptămânal"
+    "weeklyChampion": "Campion Săptămânal",
+    "weekly": "Săptămânal",
+    "allTime": "Din toate timpurile",
+    "lifetimeScore": "Competiție scor total"
   },
   "instructions": {
     "title": "Cum să joci",
