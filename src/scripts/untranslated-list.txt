@@ -194,7 +194,7 @@ ${variants[variant]}
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen(
 )
@@ -2198,12 +2198,14 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
 )}
                   </Button3D>
                   
-                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg">
+                  <h1 className="text-3xl md:text-4xl font-bungee text-white text-center drop-shadow-lg min-w-0 truncate px-2">
                     {t(
 )}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2222,7 +2224,9 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
 )}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2277,7 +2281,9 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
 )}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  <div className="flex-shrink-0">
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2443,7 +2449,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
 )} 
                     variant="gray" 
                     size="sm"
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 flex-shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     {t(
@@ -2691,13 +2697,6 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
                                   <span className="text-3xl">🚗</span>
                                   <span className="text-2xl font-bold">×{target}</span>
                                 </div>
-                              </div>
-
-                              {/* Additional Theme-Specific Elements */}
-                              <div className="flex justify-center gap-2">
-                                {[...Array(Math.min(3, Math.floor(levelNumber / 10) + 1))].map((_, i) => (
-                                  <div key={i} className="w-2 h-2 rounded-full bg-white/60"></div>
-                                ))}
                               </div>
                             </>
                           ) : (
@@ -6385,6 +6384,33 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 >
                     <ArrowLeft className=
 >
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Current Balance Bar - fixed height */}
+            <div className=
+>
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Scrollable Content */}
+            <div className=
+>
+                    <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Week Period Info - fixed height */}
+            <div className=
+>
                     <ResponsiveText 
                       size=
 >
@@ -6409,35 +6435,17 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                     {t('help.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
-                </div>
-              </div>
-            </div>
-            
-            {/* Scrollable Content */}
-            <div className=
+                  <div className=
 >
                     {t('leaderboard.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
-                </div>
-              </div>
-            </div>
-            
-            {/* Week Period Info - fixed height */}
-            <div className=
+                  <div className=
 >
                     {t('shop.title')}
                   </h1>
                   
-                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
-                </div>
-              </div>
-            </div>
-            
-            {/* Current Balance Bar - fixed height */}
-            <div className=
+                  <div className=
 >
                   <Button3D 
                     onClick={() => setCurrentScreen('menu')} 
@@ -6888,7 +6896,7 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen(
 ]
@@ -7330,7 +7338,7 @@ style={{
                 filter: 'drop-shadow(0 0 10px rgba(255, 71, 87, 0.4))'
               }}>{title}</h2>
           <div className=
-style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} > <GameCanvas {...gameProps} /> </div> );
+style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }} > <GameCanvas {...gameProps} /> </div> );
       }
       case 'shop': {
         // Wait for translations to load before showing shop to prevent raw translation keys
@@ -7919,7 +7927,7 @@ export const FloatingButton = ({
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-4 gap-2">
                   <Button3D 
                     onClick={() => setCurrentScreen(
 }
@@ -9340,8 +9348,8 @@ export const PremiumButton = ({
     </div>
   ));
   
-  return ( <div className="flex flex-col w-full h-full relative">
-    <div className="w-full px-2 sm:px-4">
+  return ( <div className="flex flex-col w-full h-full relative bg-gray-900">
+    <div className="w-full px-2 sm:px-4 pt-safe">
     <GameHeader 
       gameRefs={{
         scoreRef,

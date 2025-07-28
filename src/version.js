@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.21';
+export const APP_VERSION = '1.7.22';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.22',
+    date: '2025-07-28',
+    changes: [
+      '- Fixed inaccurate game instructions across all 10 languages',
+      '- Corrected super skill activation: 8/6/4 hits by level (was incorrectly stated as 10)',
+      '- Fixed bicycle penalty from -5 to -10 points in all translations',
+      '- Added emergency vehicle penalty information (-15 points)',
+      '- All game mechanics now accurately documented in help system'
+    ]
+  },
   {
     version: '1.7.21',
     date: '2025-07-28',
