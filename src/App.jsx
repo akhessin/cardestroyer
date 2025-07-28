@@ -15529,25 +15529,36 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       </div>
 
       {/* Themed Level Groups */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
-        <div className="max-w-6xl mx-auto space-y-8">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+        <div className="w-full space-y-10">
           {LEVEL_THEMES.map((theme) => {
             const themeLevels = theme.levels.filter(level => level <= TOTAL_LEVELS);
             const themeUnlocked = themeLevels.some(level => playerData.unlockedLevels.includes(level));
             
             return (
               <div key={theme.name} className={`transition-all duration-500 ${themeUnlocked ? 'opacity-100' : 'opacity-60'}`}>
-                {/* Theme Header */}
-                <div className="mb-4 flex items-center gap-3">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${theme.gradient} backdrop-blur-sm border ${theme.borderClass} flex items-center justify-center text-2xl`}>
-                    {theme.icon}
+                {/* Theme Header - Enhanced */}
+                <div className="mb-6 relative">
+                  <div className={`absolute inset-0 h-16 bg-gradient-to-r ${theme.bgClass} opacity-20 rounded-2xl blur-xl`}></div>
+                  <div className="relative flex items-center gap-4 p-4 rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10">
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.bgClass} shadow-xl flex items-center justify-center text-3xl transform rotate-3 hover:rotate-0 transition-transform`}>
+                      {theme.icon}
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-bold text-white mb-1">{t(`themes.${theme.name}`)}</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-white/70">Levels {theme.levels[0]}-{theme.levels[theme.levels.length - 1]}</span>
+                        {themeLevels.every(level => playerData.unlockedLevels.includes(level) && level < Math.max(...playerData.unlockedLevels)) && (
+                          <span className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full border border-green-400/30">Zone Complete!</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-2xl font-bold text-white">{t(`themes.${theme.name}`)}</h3>
                 </div>
 
-                {/* Theme Levels Grid - Centered */}
-                <div className="flex justify-center">
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+                {/* Theme Levels Grid - Full Width */}
+                <div className="w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                   {themeLevels.map((levelNumber) => {
                     const target = getLevelTarget(levelNumber);
                     const isUnlocked = playerData.unlockedLevels.includes(levelNumber);
@@ -15559,50 +15570,69 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                         onClick={() => isUnlocked && playerData.playerLives > 0 && onLevelSelect(levelNumber)}
                         disabled={!isUnlocked || playerData.playerLives <= 0}
                         className={`
-                          group relative rounded-xl p-3 transition-all duration-200 min-h-[110px] flex flex-col overflow-hidden backdrop-blur-sm
+                          group relative rounded-2xl p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:translateY(-2)
                           ${isUnlocked && playerData.playerLives > 0
-                            ? `hover:scale-105 cursor-pointer shadow-lg hover:shadow-xl bg-gradient-to-br ${theme.bgClass} text-white border ${theme.borderClass}` 
-                            : 'cursor-not-allowed opacity-60 bg-gradient-to-br from-gray-600/80 to-gray-700/80 text-gray-300 border border-gray-500/30'
+                            ? `hover:scale-[1.02] cursor-pointer shadow-xl hover:shadow-2xl bg-gradient-to-br ${theme.bgClass} text-white border-2 ${theme.borderClass}` 
+                            : 'cursor-not-allowed opacity-50 bg-gradient-to-br from-gray-700/60 to-gray-800/60 text-gray-400 border-2 border-gray-600/30'
                           }
                         `}
                       >
-                        {/* Level Number */}
-                        <div className="text-center mb-2 relative z-10">
-                          <div className="text-xl font-bold drop-shadow-lg">
+                        {/* Decorative Background Pattern */}
+                        <div className="absolute inset-0 opacity-10">
+                          <div className="absolute top-0 right-0 w-32 h-32 text-6xl transform rotate-12">{theme.icon}</div>
+                          <div className="absolute bottom-0 left-0 w-24 h-24 text-5xl transform -rotate-12 opacity-50">{theme.icon}</div>
+                        </div>
+
+                        {/* Level Number - Large and Prominent */}
+                        <div className="text-center mb-4 relative z-10">
+                          <div className="text-5xl font-bold drop-shadow-2xl bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
                             {levelNumber}
                           </div>
+                          <div className="text-sm font-semibold mt-1 opacity-90">{t('levelSelect.playLevel', { level: levelNumber }).replace(`${levelNumber}`, '').trim()}</div>
                         </div>
                         
-                        {/* Level Info - New Format */}
-                        <div className="flex-1 flex flex-col justify-center space-y-2 relative z-10">
+                        {/* Level Info - Enhanced Visual */}
+                        <div className="flex-1 flex flex-col justify-center space-y-3 relative z-10">
                           {isUnlocked ? (
-                            <div className="text-center">
-                              <div className="flex items-center justify-center space-x-1 bg-black/20 rounded-md px-2 py-1">
-                                <span className="text-xs font-semibold">{t('levelSelect.target')}:</span>
-                                <span className="text-sm">🚗</span>
-                                <span className="text-sm font-bold">{target}</span>
+                            <>
+                              <div className="bg-black/30 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                                <div className="flex items-center justify-center space-x-2">
+                                  <span className="text-sm font-medium opacity-90">{t('levelSelect.destroyTargets')}</span>
+                                </div>
+                                <div className="flex items-center justify-center space-x-2 mt-1">
+                                  <span className="text-3xl">🚗</span>
+                                  <span className="text-2xl font-bold">×{target}</span>
+                                </div>
                               </div>
-                            </div>
+
+                              {/* Additional Theme-Specific Elements */}
+                              <div className="flex justify-center gap-2">
+                                {[...Array(Math.min(3, Math.floor(levelNumber / 10) + 1))].map((_, i) => (
+                                  <div key={i} className="w-2 h-2 rounded-full bg-white/60"></div>
+                                ))}
+                              </div>
+                            </>
                           ) : (
-                            <div className="flex justify-center">
-                              <svg className="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                              </svg>
+                            <div className="flex flex-col items-center justify-center space-y-2">
+                              <Lock className="w-12 h-12 text-gray-400/60" />
+                              <span className="text-sm font-medium opacity-70">{t('levelSelect.locked')}</span>
                             </div>
                           )}
                         </div>
                         
-                        {/* Completed Checkmark */}
+                        {/* Completed Status */}
                         {isCompleted && (
-                          <div className="absolute top-2 right-2 text-green-400 text-lg z-20">✓</div>
+                          <div className="absolute top-3 right-3 bg-green-500/90 rounded-full p-2 shadow-lg z-20">
+                            <CheckCircle className="w-5 h-5 text-white" />
+                          </div>
                         )}
                         
                         {/* Giant Play Icon Overlay on Hover */}
-                        {isUnlocked && playerData.playerLives > 0 && !isCompleted && (
-                          <div className="absolute inset-0 bg-black/50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                            <svg className="w-12 h-12 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
-                            </svg>
+                        {isUnlocked && playerData.playerLives > 0 && (
+                          <div className="absolute inset-0 bg-black/60 rounded-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <div className="bg-white/20 rounded-full p-6 backdrop-blur-md border-2 border-white/30 transform scale-0 group-hover:scale-100 transition-transform duration-300">
+                              <Play className="w-12 h-12 text-white fill-white" />
+                            </div>
                           </div>
                         )}
                       </button>

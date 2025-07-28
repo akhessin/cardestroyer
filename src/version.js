@@ -1,9 +1,23 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.17';
+export const APP_VERSION = '1.7.18';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.18',
+    date: '2025-07-28',
+    changes: [
+      '- Dramatic level selection redesign for full-width desktop experience',
+      '- Changed grid from 8 columns to 4-5 columns for better desktop layout',
+      '- Increased card height from 110px to 200px for more visual impact',
+      '- Added theme-specific background patterns and decorative elements',
+      '- Enhanced level cards with larger numbers, better visual hierarchy',
+      '- Improved theme headers with gradient backgrounds and zone completion badges',
+      '- Added lock icons and play button overlays for better interactivity',
+      '- Full-width layout now uses entire 1512px screen width instead of squeezed left'
+    ]
+  },
   {
     version: '1.7.17',
     date: '2025-07-28',
