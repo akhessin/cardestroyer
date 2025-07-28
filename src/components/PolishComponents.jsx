@@ -205,20 +205,27 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
   // Simple, direct help sections - no expandable complexity
   const helpSections = [
     {
-      id: 'controls',
-      title: '🎮 ' + (t ? t('instructions.title') : 'How to Play'),
+      id: 'mobile-controls',
+      title: '📱 ' + (t ? t('instructions.controlsMobile') : 'Mobile Controls'),
       color: 'text-blue-400',
       content: [
         {
-          subtitle: t ? t('instructions.controlsMobile') : 'Mobile Controls',
+          subtitle: t ? t('instructions.title') : 'How to Play',
           items: [
             t ? t('instructions.tapLeft') : '👈 Tap left side to move left',
             t ? t('instructions.tapRight') : '👉 Tap right side to move right',
             t ? t('instructions.tapCenter') : '🎯 Tap center to shoot'
           ]
-        },
+        }
+      ]
+    },
+    {
+      id: 'desktop-controls',
+      title: '🖥️ ' + (t ? t('instructions.controlsDesktop') : 'Desktop Controls'),
+      color: 'text-blue-400',
+      content: [
         {
-          subtitle: t ? t('instructions.controlsDesktop') : 'Desktop Controls',
+          subtitle: t ? t('instructions.title') : 'How to Play',
           items: [
             t ? t('instructions.arrowKeyLeft') : '⬅️ Left Arrow: Move left',
             t ? t('instructions.arrowKeyRight') : '➡️ Right Arrow: Move right',
