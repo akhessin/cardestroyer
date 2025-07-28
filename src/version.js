@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.20';
+export const APP_VERSION = '1.7.21';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.21',
+    date: '2025-07-28',
+    changes: [
+      '- Fixed iOS Safari white background issue at bottom of screen',
+      '- Added dark background color to body and game containers',
+      '- Implemented proper safe area handling for iOS devices',
+      '- Added pt-safe class to push game header below status bar',
+      '- Ensured consistent dark theme throughout the app'
+    ]
+  },
   {
     version: '1.7.20',
     date: '2025-07-28',

@@ -52,6 +52,8 @@ body {
   -webkit-overflow-scrolling: touch;
   /* Prevent pull-to-refresh */
   overscroll-behavior-y: none;
+  /* Dark background to prevent white showing through */
+  background-color: #1f2937;
 }
 
 #root {
@@ -73,6 +75,20 @@ canvas {
   -webkit-touch-callout: none; /* Disable callouts (e.g., image save menu) on iOS */
   outline: none; /* Remove default focus outline */
   -webkit-tap-highlight-color: transparent; /* Remove tap highlight color on iOS/Android */
+}
+
+/* Safe area padding utilities for iOS */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* Custom utility classes */

@@ -15298,8 +15298,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     </div>
   ));
   
-  return ( <div className="flex flex-col w-full h-full relative">
-    <div className="w-full px-2 sm:px-4">
+  return ( <div className="flex flex-col w-full h-full relative bg-gray-900">
+    <div className="w-full px-2 sm:px-4 pt-safe">
     <GameHeader 
       gameRefs={{
         scoreRef,
@@ -18071,7 +18071,7 @@ const App = () => {
         // Translations already checked above - show game immediately
         if (currentLevel === null || currentLevel < 1) { setCurrentScreen('menu'); return <div className="text-red-500 p-10">{t('errors.levelNotSelected')}</div>; }
         let gameProps = { key: gameInstanceKey, gameInstanceKey: gameInstanceKey, level: currentLevel, selectedDestroyerId: playerData.selectedDestroyer, onGameEnd: handleGameEnd, updateCoins: updateCoins, initialTarget: getLevelTarget(currentLevel), initialTime: GAME_DURATION, playerLives: playerData.playerLives, onAbortRequest: handleAbortGameRequest, destroyersData: DESTROYERS_DATA, playerData: playerData };
-        return ( <div className="w-full bg-gray-900 flex flex-col overflow-hidden" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }} > <GameCanvas {...gameProps} /> </div> );
+        return ( <div className="w-full bg-gray-900 flex flex-col overflow-hidden" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }} > <GameCanvas {...gameProps} /> </div> );
       }
       case 'shop': {
         // Wait for translations to load before showing shop to prevent raw translation keys
