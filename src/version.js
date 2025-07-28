@@ -1,9 +1,24 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.15';
+export const APP_VERSION = '1.7.16';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.16',
+    date: '2025-07-28',
+    changes: [
+      '- Holistic destroyer system redesign for clarity and consistency',
+      '- Reordered destroyers by natural learning progression (4 tiers)',
+      '- Simplified pricing: Tier 1 (0-500), Tier 2 (800-1500), Tier 3 (2000-3000), Tier 4 (3500-5000)',
+      '- Standardized all super skill costs to 300 coins for consistency',
+      '- Fixed Mega destroyer to fire 3 wide projectiles as described',
+      '- Balanced Plasma to fire 2 homing projectiles (was 3)',
+      '- Removed confusing damage stats (all vehicles die in 1 hit anyway)',
+      '- Super skill duration standardized to 5 seconds for active effects',
+      '- Result: Clear progression path from beginner to master destroyer!'
+    ]
+  },
   {
     version: '1.7.15',
     date: '2025-07-28',
