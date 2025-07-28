@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.24';
+export const APP_VERSION = '1.7.25';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.25',
+    date: '2025-07-28',
+    changes: [
+      '- Added migration logic to initialize lifetimeScore for existing players',
+      '- Existing players now appear on all-time leaderboard with their correct lifetime scores',
+      '- lifetimeScore is automatically set to totalScore for players upgrading from v1.7.22 or earlier'
+    ]
+  },
   {
     version: '1.7.24',
     date: '2025-07-28',

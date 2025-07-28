@@ -16072,6 +16072,14 @@ const App = () => {
       wasRepaired = true;
     }
     
+    // Initialize lifetimeScore for existing players (migration from v1.7.22 and earlier)
+    if (typeof repaired.lifetimeScore !== 'number') {
+      // If player has totalScore, use that as initial lifetimeScore
+      // This ensures existing players don't lose their lifetime progress
+      repaired.lifetimeScore = repaired.totalScore || 0;
+      wasRepaired = true;
+    }
+    
     // Ensure required fields exist
     if (!repaired.selectedDestroyer || !repaired.ownedDestroyers.includes(repaired.selectedDestroyer)) {
       repaired.selectedDestroyer = repaired.ownedDestroyers[0] || 'standard';
