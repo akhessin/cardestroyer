@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "Ieși din joc?",
     "quitGameMessage": "Vrei să te întorci la meniul principal? Progresul tău în acest nivel va fi pierdut și nicio viață nu va fi dedusă.",
+    "quitGameMessageNoLife": "Doriți să vă întoarceți la meniul principal? Sunteți în perioada de grație de 5 secunde, deci nu se va deduce nicio viață.",
+    "quitGameMessageWithLife": "Doriți să vă întoarceți la meniul principal? Veți pierde 1 viață.",
     "yesQuit": "Da, ieși",
     "noContine": "Nu, continuă să joci"
   },

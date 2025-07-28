@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "Quit Game?",
     "quitGameMessage": "Do you want to return to the main menu? Your progress in this level will be lost and no life will be deducted.",
+    "quitGameMessageNoLife": "Do you want to return to the main menu? You're within the 5-second grace period, so no life will be deducted.",
+    "quitGameMessageWithLife": "Do you want to return to the main menu? You will lose 1 life.",
     "yesQuit": "Yes, quit",
     "noContine": "No, continue playing"
   },

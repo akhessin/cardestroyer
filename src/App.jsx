@@ -15105,7 +15105,17 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     else if (!gameEndedRef.current) { animationFrameIdRef.current = requestAnimationFrame(loop); }
     return () => { gameRunning = false; isMountedRef.current = false; if (animationFrameIdRef.current) cancelAnimationFrame(animationFrameIdRef.current); internalLoopRef.current = null; };
   }, [level, selectedDestroyerId, onGameEnd, initialTarget, initialTime, activateSuperSkill, createVehicleHitEffect, destroyerData.projectileColor, destroyerData.projectileSize, destroyerData.weaponType, destroyersData, fireRate, superSkillEnabled]);
-  const handleQuitGameRequest = () => { gamePausedRef.current = true; onAbortRequest(() => { gamePausedRef.current = false; if (!gameEndedRef.current && animationFrameIdRef.current === null && internalLoopRef.current) { lastTimestampRef.current = performance.now(); animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); }}); };
+  const handleQuitGameRequest = () => { 
+    gamePausedRef.current = true; 
+    const elapsedTimeMs = 30000 - gameTimeMsRef.current;
+    onAbortRequest(() => { 
+      gamePausedRef.current = false; 
+      if (!gameEndedRef.current && animationFrameIdRef.current === null && internalLoopRef.current) { 
+        lastTimestampRef.current = performance.now(); 
+        animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); 
+      }
+    }, elapsedTimeMs); 
+  };
 
   // New Real-time Game Header Component
   const GameHeader = ({ 
@@ -16684,7 +16694,73 @@ const App = () => {
     }
   }, [currentLevel, playerData, userId, currentSessionScore, handleLevelSelect, showModal, closeModal, submitScoreToOnlineLeaderboard, setPlayerData, modal.isOpen, t]);
 
-  const handleAbortGameRequest = useCallback((unpauseCallback) => { showModal( t('modal.quitGame'),  t('modal.quitGameMessage'),  [ { label: t('modal.yesQuit'), color: "red", icon: <LogOut />, onClick: () => { closeModal(); setCurrentScreen('menu'); } }, { label: t('modal.noContine'), icon: <Play />, onClick: () => { closeModal(); if(unpauseCallback) unpauseCallback(); } } ], 0, () => { if(unpauseCallback) unpauseCallback(); }  ); }, [showModal, closeModal, setCurrentScreen, t]);
+  const handleAbortGameRequest = useCallback((unpauseCallback, elapsedTimeMs = 0) => { 
+    const willLoseLife = elapsedTimeMs > 5000;
+    
+    showModal(
+      t('modal.quitGame'),  
+      t(willLoseLife ? 'modal.quitGameMessageWithLife' : 'modal.quitGameMessageNoLife'),  
+      [ 
+        { 
+          label: t('modal.yesQuit'), 
+          color: "red", 
+          icon: <LogOut />, 
+          onClick: async () => { 
+            if (willLoseLife && playerData.playerLives > 0) {
+              // Deduct life
+              const newLives = Math.max(0, playerData.playerLives - 1);
+              const updatedData = {
+                ...playerData,
+                playerLives: newLives,
+                livesLastConsumedAt: Date.now()
+              };
+              
+              // Set next reset time if needed
+              if (newLives < 5 && !updatedData.nextLivesResetTime) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(0, 0, 0, 0);
+                updatedData.nextLivesResetTime = tomorrow.getTime();
+              }
+              
+              setPlayerData(updatedData);
+              
+              // Update Firebase if authenticated
+              if (userId) {
+                try {
+                  const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
+                  await runTransaction(db, async (transaction) => {
+                    const docSnap = await transaction.get(progressDocRef);
+                    if (docSnap.exists()) {
+                      transaction.update(progressDocRef, {
+                        playerLives: newLives,
+                        livesLastConsumedAt: updatedData.livesLastConsumedAt,
+                        nextLivesResetTime: updatedData.nextLivesResetTime
+                      });
+                    }
+                  });
+                } catch (error) {
+                  console.error("Error updating lives after quit:", error);
+                }
+              }
+            }
+            closeModal(); 
+            setCurrentScreen('menu'); 
+          } 
+        }, 
+        { 
+          label: t('modal.noContine'), 
+          icon: <Play />, 
+          onClick: () => { 
+            closeModal(); 
+            if(unpauseCallback) unpauseCallback(); 
+          } 
+        } 
+      ], 
+      0, 
+      () => { if(unpauseCallback) unpauseCallback(); }
+    ); 
+  }, [showModal, closeModal, setCurrentScreen, t, playerData, setPlayerData, userId]);
   
   const [showConfetti, setShowConfetti] = useState(false);
   

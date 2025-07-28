@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "ゲームを終了しますか？",
     "quitGameMessage": "メインメニューに戻りますか？このレベルの進行状況は失われ、ライフは減りません。",
+    "quitGameMessageNoLife": "メインメニューに戻りますか？5秒間の猶予期間内なので、ライフは減りません。",
+    "quitGameMessageWithLife": "メインメニューに戻りますか？ライフを1つ失います。",
     "yesQuit": "はい、終了",
     "noContine": "いいえ、続ける"
   },

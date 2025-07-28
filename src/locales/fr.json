@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "Quitter le jeu ?",
     "quitGameMessage": "Voulez-vous retourner au menu principal ? Votre progression dans ce niveau sera perdue et aucune vie ne sera déduite.",
+    "quitGameMessageNoLife": "Voulez-vous retourner au menu principal ? Vous êtes dans la période de grâce de 5 secondes, donc aucune vie ne sera déduite.",
+    "quitGameMessageWithLife": "Voulez-vous retourner au menu principal ? Vous perdrez 1 vie.",
     "yesQuit": "Oui, quitter",
     "noContine": "Non, continuer à jouer"
   },

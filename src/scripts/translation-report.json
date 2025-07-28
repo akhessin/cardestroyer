@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-07-07T22:48:51.901Z",
-  "totalKeys": 389,
+  "timestamp": "2025-07-28T19:49:11.651Z",
+  "totalKeys": 391,
   "languages": [
     "de",
     "en",
@@ -283,6 +283,8 @@
     "modal.noContine",
     "modal.quitGame",
     "modal.quitGameMessage",
+    "modal.quitGameMessageNoLife",
+    "modal.quitGameMessageWithLife",
     "modal.yesQuit",
     "shop.abilities",
     "shop.activatesAfter",

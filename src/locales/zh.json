@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "退出游戏？",
     "quitGameMessage": "您想返回主菜单吗？您在此关卡的进度将丢失，且不会扣除生命。",
+    "quitGameMessageNoLife": "您想返回主菜单吗？您在5秒宽限期内，所以不会扣除生命。",
+    "quitGameMessageWithLife": "您想返回主菜单吗？您将失去1条生命。",
     "yesQuit": "是的，退出",
     "noContine": "不，继续游戏"
   },

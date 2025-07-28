@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "Uscire dal gioco?",
     "quitGameMessage": "Vuoi tornare al menu principale? Il tuo progresso in questo livello andrà perso e non verrà detratta alcuna vita.",
+    "quitGameMessageNoLife": "Vuoi tornare al menu principale? Sei nel periodo di grazia di 5 secondi, quindi non verrà detratta alcuna vita.",
+    "quitGameMessageWithLife": "Vuoi tornare al menu principale? Perderai 1 vita.",
     "yesQuit": "Sì, esci",
     "noContine": "No, continua a giocare"
   },

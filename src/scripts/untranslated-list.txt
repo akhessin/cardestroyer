@@ -295,7 +295,7 @@ ${variants[variant]}
                   if (chainTargets.length > 0) {
                     const chain = chainTargets[0];
                     createVehicleHitEffect(chain.vehicle.x + chain.vehicle.width / 2, chain.vehicle.y + chain.vehicle.height / 2, chain.vehicle.type);
-                    scoreRef.current += Math.floor(p.damage * 0.7);
+                    scoreRef.current += p.damage;
                     carsDestroyedRef.current += 1;
                     // Create visual chain effect
                     projectilesRef.current.push({
@@ -3610,6 +3610,8 @@ const SUPER_SKILLS = {
   standard: { 
     name:
 , fireRate: 0.5, damage: 2, hasSpecial: true },
+  
+  // Tier 3: Special Properties (1500-3500 coins)
   { id:
 , fireRate: 0.6, damage: 1.8, hasSpecial: true },
   { id:
@@ -3618,6 +3620,8 @@ const SUPER_SKILLS = {
 , fireRate: 0.7, damage: 1.5, hasSpecial: true },
   { id:
 , fireRate: 0.7, damage: 2, hasSpecial: true },
+  
+  // Tier 4: Ultimate Destruction (5000-7000 coins)
   { id:
 , fireRate: 0.8, damage: 0.8, hasSpecial: true },
   { id:
@@ -3632,6 +3636,8 @@ const SUPER_SKILLS = {
 , fireRate: 1, damage: 1, hasSpecial: true },
   { id:
 , fireRate: 3, damage: 0.7, hasSpecial: true },
+  
+  // Tier 2: Enhanced Basics (800-1200 coins)
   { id:
 , handleKeyUp); }; }, []);
   
@@ -8594,6 +8600,7 @@ export const AuroraBackground = ({
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
 const DESTROYERS_DATA_BASE = [
+  // Tier 1: Basic Mechanics (0-600 coins)
   { id:
 })}
                                   </div>

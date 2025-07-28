@@ -171,6 +171,8 @@
   "modal": {
     "quitGame": "Spiel verlassen?",
     "quitGameMessage": "Möchtest du zum Hauptmenü zurückkehren? Dein Fortschritt in diesem Level geht verloren und es wird kein Leben abgezogen.",
+    "quitGameMessageNoLife": "Möchtest du zum Hauptmenü zurückkehren? Du befindest dich innerhalb der 5-Sekunden-Schonfrist, daher wird kein Leben abgezogen.",
+    "quitGameMessageWithLife": "Möchtest du zum Hauptmenü zurückkehren? Du verlierst 1 Leben.",
     "yesQuit": "Ja, verlassen",
     "noContine": "Nein, weiterspielen"
   },
