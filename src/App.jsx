@@ -18599,14 +18599,19 @@ const App = () => {
             borderColor: 'border-green-400',
             sections: [
               {
-                title: t('help.controlsTitle'),
+                title: t('help.mobileControls'),
                 content: [
-                  { subtitle: t('help.mobileControls'), items: [
+                  { items: [
                     t('help.touchToMove'),
                     t('help.tapToShoot'),
                     t('help.doubleFingerControl')
-                  ]},
-                  { subtitle: t('help.desktopControls'), items: [
+                  ]}
+                ]
+              },
+              {
+                title: t('help.desktopControls'),
+                content: [
+                  { items: [
                     t('help.arrowKeys'),
                     t('help.wasdKeys'),
                     t('help.mouseControl')
