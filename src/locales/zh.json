@@ -56,6 +56,7 @@
     "destroyTargets": "摧毁",
     "cars": "汽车",
     "levelsComplete": "已完成",
+    "zoneComplete": "区域完成！",
     "zones": {
       "city": "城市街道",
       "highway": "高速公路",

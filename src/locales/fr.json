@@ -56,6 +56,7 @@
     "destroyTargets": "Détruire",
     "cars": "voitures",
     "levelsComplete": "terminé",
+    "zoneComplete": "Zone Terminée!",
     "zones": {
       "city": "Rues de la Ville",
       "highway": "Routes d'Autoroute",

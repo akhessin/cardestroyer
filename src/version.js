@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.18';
+export const APP_VERSION = '1.7.19';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.19',
+    date: '2025-07-28',
+    changes: [
+      '- Fixed missing translations in level selection screen',
+      '- Removed broken "levelSelect.playLevel" text display',
+      '- Added "Zone Complete!" translations for all 10 languages',
+      '- Greek: "Ζώνη Ολοκληρώθηκε!", Romanian: "Zonă Completată!"',
+      '- Chinese: "区域完成！", Japanese: "ゾーンクリア!"',
+      '- Fixed translation key references throughout level cards'
+    ]
+  },
   {
     version: '1.7.18',
     date: '2025-07-28',

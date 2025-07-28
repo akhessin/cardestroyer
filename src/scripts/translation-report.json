@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-07-28T19:49:11.651Z",
-  "totalKeys": 391,
+  "timestamp": "2025-07-28T22:06:40.437Z",
+  "totalKeys": 392,
   "languages": [
     "de",
     "en",
@@ -265,6 +265,7 @@
     "levelSelect.target",
     "levelSelect.title",
     "levelSelect.yourProgress",
+    "levelSelect.zoneComplete",
     "levelSelect.zones.city",
     "levelSelect.zones.highway",
     "levelSelect.zones.mountain",

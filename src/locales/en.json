@@ -56,6 +56,7 @@
     "destroyTargets": "Destroy",
     "cars": "cars",
     "levelsComplete": "complete",
+    "zoneComplete": "Zone Complete!",
     "zones": {
       "city": "City Streets",
       "highway": "Highway Roads",

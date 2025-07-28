@@ -47,8 +47,8 @@ ${variants[variant]}
                 
                 if (distance < NEAR_MISS_DISTANCE) {
                   nearMiss = true;
-                  // Grant 0.5 super skill charge for near miss
-                  superSkillHitsRef.current += 0.5;
+                  // Grant 0.75 super skill charge for near miss (was 0.5)
+                  superSkillHitsRef.current += 0.75;
                   const requiredHits = getSuperSkillHitsRequired(level);
                   setSuperSkillProgress(prev => ({
                     hits: Math.min(superSkillHitsRef.current, requiredHits),
@@ -261,14 +261,6 @@ ${variants[variant]}
 ) 
                                   : (canAfford 
                                     ?
-) :
-                                       destroyer.damage >= 0.9 ? t(
-) :
-                                       destroyer.damage >= 1.5 ? t(
-) :
-                                       destroyer.fireRate >= 0.8 ? t(
-) : 
-                                       destroyer.fireRate >= 1.5 ? t(
 ) carsSpawnedThisLevelRef.current++;
         }
         
@@ -2046,10 +2038,10 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
 )}
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1">
+                                      <span className="inline-flex items-center gap-2">
                                         <Lock className="w-4 h-4" />
-                                        {destroyer.cost}
-                                        <Coins className="w-3 h-3" />
+                                        <span>{destroyer.cost}</span>
+                                        <Coins className="w-4 h-4" />
                                       </span>
                                     )}
                                   </Button3D>
@@ -2057,10 +2049,18 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
                                 
                                 {/* Super Skill */}
                                 {skillData && isOwned && (
-                                  <div className="mt-3">
-                                    <div className={`p-3 rounded-lg border transition-all ${
-                                      hasSkill 
-                                        ?
+                                  <div className={`p-3 rounded-lg border transition-all ${
+                                    hasSkill 
+                                      ?
+)}
+                                      </span>
+                                    </Button3D>
+                                  )
+                                ) : (
+                                  <Button3D
+                                    onClick={() => handleBuyDestroyer(destroyer.id)}
+                                    disabled={!canAfford}
+                                    variant={canAfford ?
 )}
                                       </span>
                                     </div>
@@ -2071,34 +2071,6 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
                                       {entry.totalScore.toLocaleString()}
                                     </p>
                                     <p className="text-xs text-gray-400">{t(
-)}
-                                    </Button3D>
-                                  )
-                                ) : (
-                                  <Button3D
-                                    onClick={() => handleBuyDestroyer(destroyer.id)}
-                                    disabled={!canAfford}
-                                    variant={canAfford ?
-)}
-                                    </div>
-                                  </div>
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
-                                    <div className="text-xs text-gray-400 mb-1">{t(
-)}
-                                    </div>
-                                  </div>
-                                </div>
-                                
-                                {/* Action Buttons */}
-                                {isOwned ? (
-                                  !isSelected && (
-                                    <Button3D
-                                      onClick={() => handleSelectDestroyer(destroyer.id)}
-                                      variant="primary"
-                                      size="sm"
-                                      className="w-full"
-                                    >
-                                      <Play className="w-4 h-4 mr-1" /> {t(
 )}
                                 </div>
                               )}
@@ -2340,8 +2312,8 @@ const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes(
       </div>
 
       {/* Themed Level Groups */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
-        <div className="max-w-6xl mx-auto space-y-8">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+        <div className="w-full space-y-10">
           {LEVEL_THEMES.map((theme) => {
             const themeLevels = theme.levels.filter(level => level <= TOTAL_LEVELS);
             const themeUnlocked = themeLevels.some(level => playerData.unlockedLevels.includes(level));
@@ -2501,57 +2473,6 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
       case
 )})`,
         backgroundSize:
-)}:</span>
-                                <span className="text-sm">🚗</span>
-                                <span className="text-sm font-bold">{target}</span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="flex justify-center">
-                              <svg className="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                              </svg>
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Completed Checkmark */}
-                        {isCompleted && (
-                          <div className="absolute top-2 right-2 text-green-400 text-lg z-20">✓</div>
-                        )}
-                        
-                        {/* Giant Play Icon Overlay on Hover */}
-                        {isUnlocked && playerData.playerLives > 0 && !isCompleted && (
-                          <div className="absolute inset-0 bg-black/50 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                            <svg className="w-12 h-12 text-white drop-shadow-lg" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
-                            </svg>
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Helper function to get translated destroyer data
-const getDestroyersData = (t) => {
-  // Map icon names to actual components
-  const iconMap = {
-)}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.damage >= 1 ?
-)}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.fireRate >= 1 ?
 )}</div>
             </div>
           </div>
@@ -2764,6 +2685,88 @@ const getDestroyersData = (t) => {
                             >
                               <ChevronsDown className="w-4 h-4" />
                               {t(
+)}</span>
+                                </div>
+                                <div className="flex items-center justify-center space-x-2 mt-1">
+                                  <span className="text-3xl">🚗</span>
+                                  <span className="text-2xl font-bold">×{target}</span>
+                                </div>
+                              </div>
+
+                              {/* Additional Theme-Specific Elements */}
+                              <div className="flex justify-center gap-2">
+                                {[...Array(Math.min(3, Math.floor(levelNumber / 10) + 1))].map((_, i) => (
+                                  <div key={i} className="w-2 h-2 rounded-full bg-white/60"></div>
+                                ))}
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center space-y-2">
+                              <Lock className="w-12 h-12 text-gray-400/60" />
+                              <span className="text-sm font-medium opacity-70">{t(
+)}</span>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Completed Status */}
+                        {isCompleted && (
+                          <div className="absolute top-3 right-3 bg-green-500/90 rounded-full p-2 shadow-lg z-20">
+                            <CheckCircle className="w-5 h-5 text-white" />
+                          </div>
+                        )}
+                        
+                        {/* Giant Play Icon Overlay on Hover */}
+                        {isUnlocked && playerData.playerLives > 0 && (
+                          <div className="absolute inset-0 bg-black/60 rounded-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <div className="bg-white/20 rounded-full p-6 backdrop-blur-md border-2 border-white/30 transform scale-0 group-hover:scale-100 transition-transform duration-300">
+                              <Play className="w-12 h-12 text-white fill-white" />
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Helper function to get translated destroyer data
+const getDestroyersData = (t) => {
+  // Map icon names to actual components
+  const iconMap = {
+)}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Theme Levels Grid - Full Width */}
+                <div className="w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                  {themeLevels.map((levelNumber) => {
+                    const target = getLevelTarget(levelNumber);
+                    const isUnlocked = playerData.unlockedLevels.includes(levelNumber);
+                    const isCompleted = isUnlocked && levelNumber < Math.max(...playerData.unlockedLevels);
+                    
+                    return (
+                      <button
+                        key={levelNumber}
+                        onClick={() => isUnlocked && playerData.playerLives > 0 && onLevelSelect(levelNumber)}
+                        disabled={!isUnlocked || playerData.playerLives <= 0}
+                        className={`
+                          group relative rounded-2xl p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:translateY(-2)
+                          ${isUnlocked && playerData.playerLives > 0
+                            ? `hover:scale-[1.02] cursor-pointer shadow-xl hover:shadow-2xl bg-gradient-to-br ${theme.bgClass} text-white border-2 ${theme.borderClass}` 
+                            :
 )}</span>
                         </div>,
                         [],
@@ -3134,64 +3137,9 @@ export const ProgressiveImage = ({
 ,
     circular:
 ,
-    cost: 1150, 
+    cost: 300, 
     hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 125, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 1250, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 150, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 2000, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 250, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 2500, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 50, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 600, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 700, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 75, 
-    hitsRequired: 10,
-    duration: 10000,
-    type:
-,
-    cost: 900, 
-    hitsRequired: 10,
-    duration: 10000,
+    duration: 5000,
     type:
 ,
     danger:
@@ -3537,108 +3485,6 @@ export const PremiumScreenWrapper = ({
   const loadGuestDataLocally = useCallback(() => {
     try {
       const savedGuest = localStorage.getItem(
-, fireRate: 0.3, damage: 5, hasSpecial: true },
-];
-const getLevelTarget = (level) => { 
-  if (level <= 10) return level + 6; // Keep same: 7-16 cars
-  if (level <= 20) return 16 + Math.floor((level - 10) / 2); // Keep same: 16-21 cars
-  if (level <= 30) return 19 + Math.floor((level - 20) / 4); // Reduced: 19-21 cars (was 21-24)
-  if (level <= 35) return 22 + Math.floor((level - 30)); // Reduced: 23-27 cars (was 27-35)
-  if (level <= 40) return 27 + Math.floor((level - 35) * 0.6); // Reduced: 28-30 cars (was 29-33)
-  if (level <= 45) return 30 + Math.floor((level - 40) * 0.8); // Reduced: 31-34 cars (was 36-40)
-  if (level <= 50) return 34 + Math.floor((level - 45) * 0.8); // Reduced: 35-38 cars (was 41-45)
-  return 38; // Cap at 38 for any higher levels
-};
-const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
-
-// New vehicle spawning system for better performance and gameplay
-const getMaxVehiclesOnScreen = (level) => {
-  if (level <= 10) return 8 + Math.floor(level / 2);   // 8-13
-  if (level <= 20) return 12 + Math.floor(level / 10); // 13-14
-  if (level <= 30) return 14 + Math.floor(level / 15); // 15-16
-  if (level <= 40) return 16 + Math.floor(level / 20); // 16-18
-  if (level <= 50) return 20; // Increased from 18 to 20 for complex themes
-  return 20;
-};
-
-// Total vehicles to spawn based on target with difficulty multiplier
-const getTotalVehiclesToSpawn = (level) => {
-  const target = getLevelTarget(level);
-  // Progressive multiplier: higher bonus for harder levels
-  const baseMultiplier = 2.5 - (level / 60);
-  const levelBonus = 1.15 + (level / 200); // 1.15x to 1.40x
-  const difficultyMultiplier = baseMultiplier * levelBonus;
-  
-  // Reduce bicycle ratio for higher levels
-  const bicycleRatio = Math.min(0.30, 0.20 + (level / 300)); // Cap at 30% (was 35%)
-  
-  const totalVehicles = Math.floor(target * difficultyMultiplier);
-  const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
-  
-  return { totalVehicles, totalCars, bicycles: totalVehicles - totalCars };
-};
-
-// Smart spawn interval that adapts to current game state
-const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
-  // Even faster base spawning for higher levels
-  const baseInterval = 1200 - level * 16; // Was: 1300 - level * 18 (now 1184ms to 400ms)
-  // Increase density penalty to prevent overcrowding
-  const densityPenalty = currentVehicleCount * 40; // Increased from 35
-  const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
-  
-  // Accuracy adjustment: spawn faster if player is accurate (reward skill)
-  const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
-  
-  // Lower minimum intervals for faster spawning
-  const minInterval = level <= 30 ? 500 : (level <= 40 ? 400 : 300);
-  
-  return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
-};
-
-const TOTAL_LEVELS = 50; const GAME_DURATION = 30;
-const LEADERBOARD_PAGE_SIZE = 10;
-
-// Get super skill hits required based on level
-const getSuperSkillHitsRequired = (level) => {
-  if (level <= 20) return 10;
-  if (level <= 40) return 8;
-  return 6; // levels 41-50
-};
-
-// Super Skills definitions
-const SUPER_SKILLS = {
-  standard: { 
-    name:
-, fireRate: 0.5, damage: 2, hasSpecial: true },
-  
-  // Tier 3: Special Properties (1500-3500 coins)
-  { id:
-, fireRate: 0.6, damage: 1.8, hasSpecial: true },
-  { id:
-, fireRate: 0.6, damage: 3, hasSpecial: true },
-  { id:
-, fireRate: 0.7, damage: 1.5, hasSpecial: true },
-  { id:
-, fireRate: 0.7, damage: 2, hasSpecial: true },
-  
-  // Tier 4: Ultimate Destruction (5000-7000 coins)
-  { id:
-, fireRate: 0.8, damage: 0.8, hasSpecial: true },
-  { id:
-, fireRate: 0.8, damage: 1.2, hasSpecial: true },
-  { id:
-, fireRate: 0.8, damage: 2, hasSpecial: true },
-  { id:
-, fireRate: 0.9, damage: 1, hasSpecial: true },
-  { id:
-, fireRate: 1, damage: 1, hasSpecial: false },
-  { id:
-, fireRate: 1, damage: 1, hasSpecial: true },
-  { id:
-, fireRate: 3, damage: 0.7, hasSpecial: true },
-  
-  // Tier 2: Enhanced Basics (800-1200 coins)
-  { id:
 , handleKeyUp); }; }, []);
   
   // Component unmount cleanup
@@ -3687,7 +3533,9 @@ const SUPER_SKILLS = {
       const totalShots = shotsFiredRef.current;
       const accuracy = totalShots > 0 ? (totalShots - shotsMissedRef.current) / totalShots : 1;
       
-      const spawnInterval = getSmartSpawnInterval(level, currentVehicleCount, targetProgress, accuracy);
+      const baseSpawnInterval = getSmartSpawnInterval(level, currentVehicleCount, targetProgress, accuracy);
+      // Apply AI Director spawn multiplier (faster spawning when struggling)
+      const spawnInterval = Math.max(200, baseSpawnInterval / difficultyAdjustmentsRef.current.spawnMultiplier);
       
       spawnTimer = setTimeout(() => {
         spawnVehicle();
@@ -3896,7 +3744,8 @@ const SUPER_SKILLS = {
       vehicleClustering: false,
       speedReduction: 1,
       hitboxExpansion: 1,
-      bicycleSuppression: false
+      bicycleSuppression: 0,
+      spawnMultiplier: 1
     };
   }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener(
@@ -4144,7 +3993,7 @@ export const AchievementToast = ({
       case
 : 
                                level === 3 ?
-: 'cursor-not-allowed opacity-60 bg-gradient-to-br from-gray-600/80 to-gray-700/80 text-gray-300 border border-gray-500/30'
+: 'cursor-not-allowed opacity-50 bg-gradient-to-br from-gray-700/60 to-gray-800/60 text-gray-400 border-2 border-gray-600/30'
                           }
 : Bomb
   };
@@ -5909,9 +5758,9 @@ export const VirtualizedList = ({
             carSpawnProbability = 0.4; // More bicycles when out of cars
         }
 
-        // AI Bicycle Suppression
-        if (difficultyAdjustmentsRef.current.bicycleSuppression) {
-            carSpawnProbability = Math.min(0.98, carSpawnProbability + 0.2);
+        // AI Bicycle Suppression (0-1 strength)
+        if (difficultyAdjustmentsRef.current.bicycleSuppression > 0) {
+            carSpawnProbability = Math.min(0.98, carSpawnProbability + (0.3 * difficultyAdjustmentsRef.current.bicycleSuppression));
         }
         
         if (Math.random() > carSpawnProbability) {
@@ -6101,7 +5950,8 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
         }
 
         // Apply AI speed reduction when player is struggling
-        const baseSpeed = (1.8 + Math.random() * (1 + level * 0.18)) * vehicleSpeedMultiplier;
+        const levelSpeedBonus = Math.min(level * 0.06, 2.0); // Cap at 2.0 for reasonable difficulty
+        const baseSpeed = (1.5 + Math.random() * (0.8 + levelSpeedBonus)) * vehicleSpeedMultiplier;
         const speed = baseSpeed * difficultyAdjustmentsRef.current.speedReduction;
         
         const direction = Math.random() < 0.5 ? 1 : -1;
@@ -6132,29 +5982,19 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                   onClick={handleRequestResetOptions} 
                   className=
 >
-                                            <Sparkles className=
->
                                           <Award size={12} className=
 >
-                                          <div className=
->
-                                          <span className=
->
-                                          {t(skillData.description)}
-                                        </p>
-                                      </div>
-                                      {!hasSkill && (
-                                        <Button3D
-                                          onClick={() => handleBuySuperSkill(destroyer.id)}
-                                          disabled={playerData.coins < skillData.cost}
-                                          variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
-                                          size=
+                                          <Sparkles className=
 >
                                         <Lock className=
+>
+                                        <Play className=
 >
                                         <ShoppingCart className=
 >
                                         <div className=
+>
+                                        <span className=
 >
                                         {actualIndex + 1}
                                       </span>
@@ -6169,6 +6009,16 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                                       {trophies > 0 && (
                                         <div className=
 >
+                                        {t(skillData.description)}
+                                      </p>
+                                    </div>
+                                    {!hasSkill && (
+                                      <Button3D
+                                        onClick={() => handleBuySuperSkill(destroyer.id)}
+                                        disabled={playerData.coins < skillData.cost}
+                                        variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
+                                        size=
+>
                                         {trophies > 1 ? `${trophies}x ${t('leaderboard.champion')}` : t('leaderboard.weeklyChampion')}
                                       </span>
                                     </div>
@@ -6178,43 +6028,13 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
 >
                                       <Award className=
 >
-                                      <Play className=
+                                      <div className=
 >
                                       <span className=
->
-                                      {destroyer.damage >= 2 ? t('shop.damageBrutal') :
-                                       destroyer.damage >= 1.5 ? t('shop.damageStrong') :
-                                       destroyer.damage >= 0.9 ? t('shop.damageNormal') : t('shop.damageWeak')}
-                                    </div>
-                                  </div>
-                                </div>
-                                
-                                {/* Action Buttons */}
-                                {isOwned ? (
-                                  !isSelected && (
-                                    <Button3D
-                                      onClick={() => handleSelectDestroyer(destroyer.id)}
-                                      variant=
->
-                                      {destroyer.fireRate >= 3 ? t('shop.fireRateMegaFast') : 
-                                       destroyer.fireRate >= 1.5 ? t('shop.fireRateFast') :
-                                       destroyer.fireRate >= 0.8 ? t('shop.fireRateNormal') : t('shop.fireRateSlow')}
-                                    </div>
-                                  </div>
-                                  <div className=
 >
                                       {entry.totalScore.toLocaleString()}
                                     </p>
                                     <p className=
->
-                                    <div className=
->
-                                    <div className={`p-3 rounded-lg border transition-all ${
-                                      hasSkill 
-                                        ? 'bg-purple-600/20 border-purple-400' 
-                                        : 'bg-gray-700/30 border-gray-600'
-                                    }`}>
-                                      <div className=
 >
                                     <h3 className=
 >
@@ -6257,15 +6077,19 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                                     {t(`destroyers.${destroyer.id}.description`)}
                                   </p>
                                 </div>
-
-                                {/* Stats */}
-                                <div className=
+                                
+                                {/* Action Buttons */}
+                                {isOwned ? (
+                                  !isSelected && (
+                                    <Button3D
+                                      onClick={() => handleSelectDestroyer(destroyer.id)}
+                                      variant=
 >
                                   <Star className=
 >
                                   <div className=
 >
-                                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                     isOwned 
                                       ? (isSelected 
                                         ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' 
@@ -6952,20 +6776,6 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
             <div className=
 >{t('shop.collection')}</p>
                       <p className=
->{t('shop.damage')}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.damage >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }`}>
-                                      {destroyer.damage}x
-                                    </div>
-                                    <div className=
->{t('shop.fireRate')}</div>
-                                    <div className={`font-bold text-lg ${
-                                      destroyer.fireRate >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }`}>
-                                      {destroyer.fireRate}x
-                                    </div>
-                                    <div className=
 >{t('shop.yourBalance')}</p>
                         <p className=
 >{t('system.guest.nameTaken')}</p>
@@ -7041,8 +6851,8 @@ export const HelpSystem = ({ isOpen, onClose, t, embedded = false }) => {
                 
                 <div className=
 >{t(skillData.name)}</span>
-                                          </div>
-                                          {hasSkill && <CheckCircle className=
+                                        </div>
+                                        {hasSkill && <CheckCircle className=
 >•</span>
                                     <span>{item}</span>
                                   </li>
@@ -7293,12 +7103,6 @@ flex-1 px-4 py-2 rounded-lg
               ? 'bg-gradient-primary text-white shadow-lg' 
               : 'text-gray-400 hover:text-white hover:bg-gray-700'
             }
-font-bold text-lg ${
-                                      destroyer.damage >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }
-font-bold text-lg ${
-                                      destroyer.fireRate >= 1 ? 'text-green-400' : 'text-red-400'
-                                    }
 glass-dark rounded-2xl max-w-lg w-full
           transform transition-all duration-300 ease-out
           ${isVisible ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}
@@ -7318,7 +7122,7 @@ glass-morphism-dark relative rounded-xl p-6 transition-all duration-300 hover:sc
 glass-morphism-dark rounded-lg p-4 transition-all duration-200 hover:scale-[1.02] ${
                                   entry.id === effectiveUserId ? 'ring-2 ring-purple-400 shadow-purple-400/30 shadow-lg' : ''
                                 }
-group relative rounded-xl p-3 transition-all duration-200 min-h-[110px] flex flex-col overflow-hidden backdrop-blur-sm
+group relative rounded-2xl p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:translateY(-2)
                           ${isUnlocked && playerData.playerLives > 0
                             ?
 icon={<ArrowLeft />}>
@@ -7362,10 +7166,10 @@ onClick={() => window.location.reload()}>
         // Translations already checked above - show game immediately
         if (currentLevel === null || currentLevel < 1) { setCurrentScreen('menu'); return <div className=
 p-3 rounded-lg border transition-all ${
-                                      hasSkill 
-                                        ? 'bg-purple-600/20 border-purple-400' 
-                                        : 'bg-gray-700/30 border-gray-600'
-                                    }
+                                    hasSkill 
+                                      ? 'bg-purple-600/20 border-purple-400' 
+                                      : 'bg-gray-700/30 border-gray-600'
+                                  }
 re not doing real-time updates
         newBoard.push({ 
           id: entryUserId, 
@@ -7681,7 +7485,7 @@ t hit (or is piercing) and is still on screen
                    p.x + p.width <= 0 || p.x >= cssCanvasWidth)) {
           // Check for near miss before counting as complete miss
           let nearMiss = false;
-          const NEAR_MISS_DISTANCE = 10; // pixels
+          const NEAR_MISS_DISTANCE = 20; // pixels - more generous detection
           
           if (superSkillEnabled && !superSkillActiveRef.current) {
             vehiclesRef.current.forEach(v => {
@@ -7712,7 +7516,7 @@ value={localInput}
                         autoFocus
                     />
                     <div className=
-w-12 h-12 rounded-xl flex items-center justify-center ${
+w-10 h-10 rounded-xl flex items-center justify-center ${
                                     isOwned 
                                       ? (isSelected 
                                         ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' 
@@ -7741,17 +7545,16 @@ w-full text-left px-3 py-2 hover:bg-gray-700 transition-colors flex items-center
     }
     if (typeof repaired.currentWeekScore !==
 }
-                                          size="xs"
-                                          className="w-full mt-2"
-                                        >
-                                          <span className="inline-flex items-center gap-1">
-                                            <Sparkles className="w-3 h-3" />
-                                            {skillData.cost}
-                                            <Coins className="w-3 h-3" />
-                                          </span>
-                                        </Button3D>
-                                      )}
-                                    </div>
+                                        size="sm"
+                                        className="w-full"
+                                      >
+                                        <span className="inline-flex items-center gap-2">
+                                          <Sparkles className="w-4 h-4" />
+                                          <span>{skillData.cost}</span>
+                                          <Coins className="w-4 h-4" />
+                                        </span>
+                                      </Button3D>
+                                    )}
                                   </div>
                                 )}
                               </div>
@@ -7770,10 +7573,10 @@ w-full text-left px-3 py-2 hover:bg-gray-700 transition-colors flex items-center
       case
 }
                                     size="sm"
-                                    className="w-full"
+                                    className="w-full mb-4"
                                   >
                                     {canAfford ? (
-                                      <span className="inline-flex items-center gap-1">
+                                      <span className="inline-flex items-center gap-2">
                                         <ShoppingCart className="w-4 h-4" />
                                         {t(
 }
@@ -7790,19 +7593,26 @@ w-full text-left px-3 py-2 hover:bg-gray-700 transition-colors flex items-center
 }
                         `}
                       >
-                        {/* Level Number */}
-                        <div className="text-center mb-2 relative z-10">
-                          <div className="text-xl font-bold drop-shadow-lg">
+                        {/* Decorative Background Pattern */}
+                        <div className="absolute inset-0 opacity-10">
+                          <div className="absolute top-0 right-0 w-32 h-32 text-6xl transform rotate-12">{theme.icon}</div>
+                          <div className="absolute bottom-0 left-0 w-24 h-24 text-5xl transform -rotate-12 opacity-50">{theme.icon}</div>
+                        </div>
+
+                        {/* Level Number - Large and Prominent */}
+                        <div className="text-center mb-4 relative z-10">
+                          <div className="text-5xl font-bold drop-shadow-2xl bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
                             {levelNumber}
                           </div>
                         </div>
                         
-                        {/* Level Info - New Format */}
-                        <div className="flex-1 flex flex-col justify-center space-y-2 relative z-10">
+                        {/* Level Info - Enhanced Visual */}
+                        <div className="flex-1 flex flex-col justify-center space-y-3 relative z-10">
                           {isUnlocked ? (
-                            <div className="text-center">
-                              <div className="flex items-center justify-center space-x-1 bg-black/20 rounded-md px-2 py-1">
-                                <span className="text-xs font-semibold">{t(
+                            <>
+                              <div className="bg-black/30 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                                <div className="flex items-center justify-center space-x-2">
+                                  <span className="text-sm font-medium opacity-90">{t(
 }
               </button>
             </div>
@@ -8600,7 +8410,7 @@ export const AuroraBackground = ({
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
 const DESTROYERS_DATA_BASE = [
-  // Tier 1: Basic Mechanics (0-600 coins)
+  // Tier 1: Learning Curve (0-500 coins)
   { id:
 })}
                                   </div>
@@ -8614,6 +8424,18 @@ const DESTROYERS_DATA_BASE = [
                         onChange={handleInputChange}
                         className={`mt-2 p-2 pr-12 w-full rounded bg-gray-800 text-white border ${
                             error ?
+},
+  
+  // Tier 2: Tactical Tools (800-1500 coins)
+  { id:
+},
+  
+  // Tier 3: Special Effects (2000-3000 coins)
+  { id:
+},
+  
+  // Tier 4: Ultimate Power (3500-5000 coins)
+  { id:
 },
           { 
             id:
@@ -8667,6 +8489,81 @@ const DESTROYERS_DATA_BASE = [
     name:
 },
   spread: { 
+    name:
+},
+  { id:
+},
+];
+const getLevelTarget = (level) => { 
+  if (level <= 10) return level + 6; // Keep same: 7-16 cars
+  if (level <= 20) return 16 + Math.floor((level - 10) / 2); // Keep same: 16-21 cars
+  if (level <= 30) return 19 + Math.floor((level - 20) / 4); // Reduced: 19-21 cars (was 21-24)
+  if (level <= 35) return 22 + Math.floor((level - 30)); // Reduced: 23-27 cars (was 27-35)
+  if (level <= 40) return 27 + Math.floor((level - 35) * 0.6); // Reduced: 28-30 cars (was 29-33)
+  if (level <= 45) return 30 + Math.floor((level - 40) * 0.8); // Reduced: 31-34 cars (was 36-40)
+  if (level <= 50) return 34 + Math.floor((level - 45) * 0.8); // Reduced: 35-38 cars (was 41-45)
+  return 38; // Cap at 38 for any higher levels
+};
+const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
+
+// New vehicle spawning system for better performance and gameplay
+const getMaxVehiclesOnScreen = (level) => {
+  if (level <= 10) return 8 + Math.floor(level / 2);   // 8-13
+  if (level <= 20) return 12 + Math.floor(level / 10); // 13-14
+  if (level <= 30) return 14 + Math.floor(level / 15); // 15-16
+  if (level <= 40) return 16 + Math.floor(level / 20); // 16-18
+  if (level <= 50) return 20; // Increased from 18 to 20 for complex themes
+  return 20;
+};
+
+// Total vehicles to spawn based on target with difficulty multiplier
+const getTotalVehiclesToSpawn = (level) => {
+  const target = getLevelTarget(level);
+  // Increasing multiplier for higher levels to ensure enough vehicles
+  const baseMultiplier = 2.8 + (level / 50); // 2.8x → 3.8x (was decreasing 2.5 → 1.67)
+  
+  // Reduced bicycle ratio for more cars to destroy
+  const bicycleRatio = Math.min(0.20, 0.15 + (level / 500)); // Cap at 20% (was 30%)
+  
+  const totalVehicles = Math.floor(target * baseMultiplier);
+  const totalCars = Math.floor(totalVehicles * (1 - bicycleRatio));
+  
+  return { totalVehicles, totalCars, bicycles: totalVehicles - totalCars };
+};
+
+// Smart spawn interval that adapts to current game state
+const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
+  // Much faster base spawning for better game flow
+  const baseInterval = 1000 - level * 12; // Faster scaling: 988ms → 400ms (was 1200-16*level)
+  // Reduced density penalty to prevent spawn starvation
+  const densityPenalty = currentVehicleCount * 20; // Reduced from 40
+  const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
+  
+  // Accuracy adjustment: spawn faster if player is accurate (reward skill)
+  const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
+  
+  // Progressive minimum intervals for each difficulty tier
+  const minInterval = level <= 10 ? 600 : 
+                     (level <= 20 ? 500 : 
+                     (level <= 30 ? 400 : 
+                     (level <= 40 ? 350 : 300)));
+  
+  return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
+};
+
+const TOTAL_LEVELS = 50; const GAME_DURATION = 30;
+const LEADERBOARD_PAGE_SIZE = 10;
+
+// Get super skill hits required based on level
+const getSuperSkillHitsRequired = (level) => {
+  if (level <= 15) return 8;   // was 10
+  if (level <= 30) return 6;   // was 8
+  return 4;                     // was 6 - more frequent epic moments!
+};
+
+// Super Skills definitions
+const SUPER_SKILLS = {
+  standard: { 
     name:
 };
 
@@ -9240,35 +9137,25 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
               className={`w-full text-left px-3 py-2 hover:bg-gray-700 transition-colors flex items-center gap-2 ${
                 code === currentLanguage ?
 }`}>
-                                      <div className="mb-2">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <div className="flex items-center gap-1">
-                                            <Sparkles className="w-3 h-3 text-purple-400" />
-                                            <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
-                                          </div>
-                                          {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
+                                    <div className="mb-2">
+                                      <div className="flex items-center justify-between mb-1">
+                                        <div className="flex items-center gap-2">
+                                          <Sparkles className="w-4 h-4 text-purple-400" />
+                                          <span className="text-xs font-bold text-purple-300">{t(skillData.name)}</span>
                                         </div>
-                                        <p className="text-xs text-gray-400 leading-relaxed">
-                                          {t(skillData.description)}
-                                        </p>
+                                        {hasSkill && <CheckCircle className="w-4 h-4 text-purple-400" />}
                                       </div>
-                                      {!hasSkill && (
-                                        <Button3D
-                                          onClick={() => handleBuySuperSkill(destroyer.id)}
-                                          disabled={playerData.coins < skillData.cost}
-                                          variant={playerData.coins >= skillData.cost ?
-}`}>
-                                      {destroyer.damage}x
+                                      <p className="text-xs text-gray-400 leading-relaxed">
+                                        {t(skillData.description)}
+                                      </p>
                                     </div>
-                                    <div className="text-xs text-gray-500">
-                                      {destroyer.damage >= 2 ? t(
+                                    {!hasSkill && (
+                                      <Button3D
+                                        onClick={() => handleBuySuperSkill(destroyer.id)}
+                                        disabled={playerData.coins < skillData.cost}
+                                        variant={playerData.coins >= skillData.cost ?
 }`}>
-                                      {destroyer.fireRate}x
-                                    </div>
-                                    <div className="text-xs text-gray-500">
-                                      {destroyer.fireRate >= 3 ? t(
-}`}>
-                                    {React.cloneElement(destroyer.icon, {className: "w-7 h-7"})}
+                                    {React.cloneElement(destroyer.icon, {className: "w-6 h-6"})}
                                   </div>
                                   <div className="flex-1">
                                     <h3 className="font-bold text-white">{destroyer.name}</h3>
@@ -9276,16 +9163,24 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
                                 </div>
 
                                 {/* Description */}
-                                <div className="mb-3 p-3 bg-gray-800/30 rounded-lg">
+                                <div className="mb-4 p-3 bg-gray-800/30 rounded-lg">
                                   <p className="text-xs text-gray-300 leading-relaxed">
                                     {t(`destroyers.${destroyer.id}.description`)}
                                   </p>
                                 </div>
-
-                                {/* Stats */}
-                                <div className="grid grid-cols-2 gap-3 mb-3">
-                                  <div className="text-center bg-gray-800/50 rounded-lg p-3">
-                                    <div className="text-xs text-gray-400 mb-1">{t(
+                                
+                                {/* Action Buttons */}
+                                {isOwned ? (
+                                  !isSelected && (
+                                    <Button3D
+                                      onClick={() => handleSelectDestroyer(destroyer.id)}
+                                      variant="primary"
+                                      size="sm"
+                                      className="w-full mb-4"
+                                    >
+                                      <span className="inline-flex items-center gap-2">
+                                        <Play className="w-4 h-4" />
+                                        {t(
 }`}>
                                   <Coins className="w-3 h-3 mr-1" />
                                   {destroyer.cost}
@@ -9295,38 +9190,25 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
                               {/* Card Content */}
                               <div className="p-4">
                                 {/* Header */}
-                                <div className="flex items-center gap-3 mb-3">
-                                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                                <div className="flex items-center gap-4 mb-4">
+                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                     isOwned 
                                       ? (isSelected 
                                         ?
 }`}>
-                {/* Theme Header */}
-                <div className="mb-4 flex items-center gap-3">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${theme.gradient} backdrop-blur-sm border ${theme.borderClass} flex items-center justify-center text-2xl`}>
-                    {theme.icon}
-                  </div>
-                  <h3 className="text-2xl font-bold text-white">{t(`themes.${theme.name}`)}</h3>
-                </div>
-
-                {/* Theme Levels Grid - Centered */}
-                <div className="flex justify-center">
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-                  {themeLevels.map((levelNumber) => {
-                    const target = getLevelTarget(levelNumber);
-                    const isUnlocked = playerData.unlockedLevels.includes(levelNumber);
-                    const isCompleted = isUnlocked && levelNumber < Math.max(...playerData.unlockedLevels);
-                    
-                    return (
-                      <button
-                        key={levelNumber}
-                        onClick={() => isUnlocked && playerData.playerLives > 0 && onLevelSelect(levelNumber)}
-                        disabled={!isUnlocked || playerData.playerLives <= 0}
-                        className={`
-                          group relative rounded-xl p-3 transition-all duration-200 min-h-[110px] flex flex-col overflow-hidden backdrop-blur-sm
-                          ${isUnlocked && playerData.playerLives > 0
-                            ? `hover:scale-105 cursor-pointer shadow-lg hover:shadow-xl bg-gradient-to-br ${theme.bgClass} text-white border ${theme.borderClass}` 
-                            :
+                {/* Theme Header - Enhanced */}
+                <div className="mb-6 relative">
+                  <div className={`absolute inset-0 h-16 bg-gradient-to-r ${theme.bgClass} opacity-20 rounded-2xl blur-xl`}></div>
+                  <div className="relative flex items-center gap-4 p-4 rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10">
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.bgClass} shadow-xl flex items-center justify-center text-3xl transform rotate-3 hover:rotate-0 transition-transform`}>
+                      {theme.icon}
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-bold text-white mb-1">{t(`themes.${theme.name}`)}</h3>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-white/70">Levels {theme.levels[0]}-{theme.levels[theme.levels.length - 1]}</span>
+                        {themeLevels.every(level => playerData.unlockedLevels.includes(level) && level < Math.max(...playerData.unlockedLevels)) && (
+                          <span className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full border border-green-400/30">{t(
 }`}>
             {icon}
           </span>

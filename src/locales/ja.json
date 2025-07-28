@@ -56,6 +56,7 @@
     "destroyTargets": "破壊",
     "cars": "車",
     "levelsComplete": "完了",
+    "zoneComplete": "ゾーンクリア！",
     "zones": {
       "city": "シティストリート",
       "highway": "ハイウェイロード",

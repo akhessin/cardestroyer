@@ -56,6 +56,7 @@
     "destroyTargets": "Distruge",
     "cars": "mașini",
     "levelsComplete": "complete",
+    "zoneComplete": "Zonă Completată!",
     "zones": {
       "city": "Străzile Orașului",
       "highway": "Drumuri de Autostradă",

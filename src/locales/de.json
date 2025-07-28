@@ -56,6 +56,7 @@
     "destroyTargets": "Zerstöre",
     "cars": "Autos",
     "levelsComplete": "abgeschlossen",
+    "zoneComplete": "Zone abgeschlossen!",
     "zones": {
       "city": "Stadt Straßen",
       "highway": "Autobahn Strecken",

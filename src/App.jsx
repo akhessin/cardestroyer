@@ -15549,7 +15549,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-white/70">Levels {theme.levels[0]}-{theme.levels[theme.levels.length - 1]}</span>
                         {themeLevels.every(level => playerData.unlockedLevels.includes(level) && level < Math.max(...playerData.unlockedLevels)) && (
-                          <span className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full border border-green-400/30">Zone Complete!</span>
+                          <span className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full border border-green-400/30">{t('levelSelect.zoneComplete')}</span>
                         )}
                       </div>
                     </div>
@@ -15588,7 +15588,6 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                           <div className="text-5xl font-bold drop-shadow-2xl bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
                             {levelNumber}
                           </div>
-                          <div className="text-sm font-semibold mt-1 opacity-90">{t('levelSelect.playLevel', { level: levelNumber }).replace(`${levelNumber}`, '').trim()}</div>
                         </div>
                         
                         {/* Level Info - Enhanced Visual */}
