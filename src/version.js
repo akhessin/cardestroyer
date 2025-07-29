@@ -1,9 +1,23 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.29';
+export const APP_VERSION = '1.7.30';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.30',
+    date: '2025-07-29',
+    changes: [
+      '- Optimized all level themes for consistent 60fps performance',
+      '- Enhanced gradient caching for Enchanted Forest levels (45-50)',
+      '- Improved Cosmic Nebula theme performance (41-45)',
+      '- Optimized Apocalyptic Wasteland rendering (26-30)',
+      '- Added quality-based particle scaling for all themes',
+      '- Integrated enchanted particles with performance system',
+      '- Fixed frame stuttering on M1 MacBook Pro',
+      '- Reduced GPU load across all level backgrounds'
+    ]
+  },
   {
     version: '1.7.29',
     date: '2025-07-29',

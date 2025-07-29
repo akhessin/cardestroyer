@@ -1171,7 +1171,7 @@ const drawBackgroundParticles = (ctx, particles, cssWidth, cssHeight) => {
   });
   ctx.globalAlpha = 1;
 };
-const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, particlesRef, roadsRef, playerRef, backgroundTypeRef) => { 
+const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, particlesRef, roadsRef, playerRef, backgroundTypeRef, gradientCache, renderQualityManager, frameBudgetController) => { 
   ctx.clearRect(0, 0, cssWidth, cssHeight); 
   let bgType = 'urbanNight'; 
   if (level >= 1 && level <= 5) bgType = 'urbanNight'; 
@@ -7143,6 +7143,10 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       const height = cssHeight;
       const levelInZone = level - 25; // 1-5 for levels 26-30
       
+      // Check render quality
+      const quality = renderQualityManager ? renderQualityManager.quality : 'high';
+      const shouldRenderComplex = !renderQualityManager || renderQualityManager.shouldRenderEffect('complex');
+      
       // Helper function for color interpolation
       const lerpColor = (color1, color2, t) => {
         const r1 = parseInt(color1.slice(1, 3), 16);
@@ -7171,10 +7175,16 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       const currentSkyColors = skyColors[levelInZone];
       
       // Base gradient sky
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-      skyGrad.addColorStop(0, currentSkyColors.top);
-      skyGrad.addColorStop(0.5, currentSkyColors.mid);
-      skyGrad.addColorStop(1, currentSkyColors.bottom);
+      const skyGrad = gradientCache ? gradientCache.getLinearGradient(
+        ctx, `apocalyptic_sky_${levelInZone}`, 0, 0, 0, height,
+        [[0, currentSkyColors.top], [0.5, currentSkyColors.mid], [1, currentSkyColors.bottom]]
+      ) : ctx.createLinearGradient(0, 0, 0, height);
+      
+      if (!gradientCache) {
+        skyGrad.addColorStop(0, currentSkyColors.top);
+        skyGrad.addColorStop(0.5, currentSkyColors.mid);
+        skyGrad.addColorStop(1, currentSkyColors.bottom);
+      }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height); 
       
@@ -9716,21 +9726,29 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // Gravity distortion effect overlay
-      ctx.save();
-      ctx.globalAlpha = 0.1;
-      for (let d = 0; d < 3; d++) {
-        const distortX = (d * 400 + timestamp / 100) % width;
-        const distortY = height / 2;
-        
-        const distortGrad = ctx.createRadialGradient(distortX, distortY, 0, distortX, distortY, 100);
-        distortGrad.addColorStop(0, 'transparent');
-        distortGrad.addColorStop(0.5, '#FF00FF');
-        distortGrad.addColorStop(1, 'transparent');
-        
-        ctx.fillStyle = distortGrad;
-        ctx.fillRect(distortX - 100, distortY - 100, 200, 200);
+      if (shouldRenderComplex && quality !== 'low') {
+        ctx.save();
+        ctx.globalAlpha = 0.1;
+        for (let d = 0; d < 3; d++) {
+          const distortX = (d * 400 + timestamp / 100) % width;
+          const distortY = height / 2;
+          
+          const distortGrad = gradientCache ? gradientCache.getRadialGradient(
+            ctx, `cosmic_distort_${d}`, distortX, distortY, 0, distortX, distortY, 100,
+            [[0, 'transparent'], [0.5, '#FF00FF'], [1, 'transparent']]
+          ) : ctx.createRadialGradient(distortX, distortY, 0, distortX, distortY, 100);
+          
+          if (!gradientCache) {
+            distortGrad.addColorStop(0, 'transparent');
+            distortGrad.addColorStop(0.5, '#FF00FF');
+            distortGrad.addColorStop(1, 'transparent');
+          }
+          
+          ctx.fillStyle = distortGrad;
+          ctx.fillRect(distortX - 100, distortY - 100, 200, 200);
+        }
+        ctx.restore();
       }
-      ctx.restore();
       
       break;
     }
@@ -9739,19 +9757,30 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       const width = cssWidth;
       const height = cssHeight;
       
+      // Check render quality for enchanted forest
+      const quality = renderQualityManager ? renderQualityManager.quality : 'high';
+      const shouldRenderComplex = !renderQualityManager || renderQualityManager.shouldRenderEffect('complex');
+      
       // Base gradient - mystical forest atmosphere with depth
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-      baseGrad.addColorStop(0, '#0a001a'); // Darkest purple night
-      baseGrad.addColorStop(0.2, '#1a0033'); // Deep purple
-      baseGrad.addColorStop(0.4, '#2d1b69'); // Mystical purple
-      baseGrad.addColorStop(0.7, '#0f3d0f'); // Dark forest green
-      baseGrad.addColorStop(1, '#001a00'); // Deep forest floor
+      const baseGrad = gradientCache ? gradientCache.getLinearGradient(
+        ctx, 'enchanted_base', 0, 0, 0, height,
+        [[0, '#0a001a'], [0.2, '#1a0033'], [0.4, '#2d1b69'], [0.7, '#0f3d0f'], [1, '#001a00']]
+      ) : ctx.createLinearGradient(0, 0, 0, height);
+      
+      if (!gradientCache) {
+        baseGrad.addColorStop(0, '#0a001a'); // Darkest purple night
+        baseGrad.addColorStop(0.2, '#1a0033'); // Deep purple
+        baseGrad.addColorStop(0.4, '#2d1b69'); // Mystical purple
+        baseGrad.addColorStop(0.7, '#0f3d0f'); // Dark forest green
+        baseGrad.addColorStop(1, '#001a00'); // Deep forest floor
+      }
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
       
       // Add subtle starfield before other elements
       const starOpacity = 0.6;
-      for (let i = 0; i < 50; i++) {
+      const starCount = quality === 'low' ? 15 : quality === 'medium' ? 30 : 50;
+      for (let i = 0; i < starCount; i++) {
         const starX = (i * 97) % width;
         const starY = (i * 43) % (skyHeight * 0.8);
         const twinkle = Math.sin(timestamp / 500 + i * 2) * 0.5 + 0.5;
@@ -9769,27 +9798,48 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         
         ctx.save();
         // Outer moon aura
-        const outerGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 80);
-        outerGlow.addColorStop(0, 'rgba(147, 112, 219, 0.3)');
-        outerGlow.addColorStop(0.5, 'rgba(138, 43, 226, 0.2)');
-        outerGlow.addColorStop(1, 'transparent');
-        ctx.fillStyle = outerGlow;
-        ctx.fillRect(moonX - 80, moonY - 80, 160, 160);
+        if (shouldRenderComplex) {
+          const outerGlow = gradientCache ? gradientCache.getRadialGradient(
+            ctx, 'enchanted_moon_outer', moonX, moonY, 0, moonX, moonY, 80,
+            [[0, 'rgba(147, 112, 219, 0.3)'], [0.5, 'rgba(138, 43, 226, 0.2)'], [1, 'transparent']]
+          ) : ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 80);
+          
+          if (!gradientCache) {
+            outerGlow.addColorStop(0, 'rgba(147, 112, 219, 0.3)');
+            outerGlow.addColorStop(0.5, 'rgba(138, 43, 226, 0.2)');
+            outerGlow.addColorStop(1, 'transparent');
+          }
+          ctx.fillStyle = outerGlow;
+          ctx.fillRect(moonX - 80, moonY - 80, 160, 160);
+        }
         
         // Moon glow with magical colors
-        const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
-        moonGlow.addColorStop(0, 'rgba(230, 230, 250, 0.8)'); // Lavender
-        moonGlow.addColorStop(0.3, 'rgba(147, 112, 219, 0.6)'); // Medium purple
-        moonGlow.addColorStop(0.6, 'rgba(138, 43, 226, 0.4)'); // Blue violet
-        moonGlow.addColorStop(1, 'transparent');
+        const moonGlow = gradientCache ? gradientCache.getRadialGradient(
+          ctx, 'enchanted_moon_glow', moonX, moonY, 0, moonX, moonY, 60,
+          [[0, 'rgba(230, 230, 250, 0.8)'], [0.3, 'rgba(147, 112, 219, 0.6)'], 
+           [0.6, 'rgba(138, 43, 226, 0.4)'], [1, 'transparent']]
+        ) : ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 60);
+        
+        if (!gradientCache) {
+          moonGlow.addColorStop(0, 'rgba(230, 230, 250, 0.8)'); // Lavender
+          moonGlow.addColorStop(0.3, 'rgba(147, 112, 219, 0.6)'); // Medium purple
+          moonGlow.addColorStop(0.6, 'rgba(138, 43, 226, 0.4)'); // Blue violet
+          moonGlow.addColorStop(1, 'transparent');
+        }
         ctx.fillStyle = moonGlow;
         ctx.fillRect(moonX - 60, moonY - 60, 120, 120);
         
         // Moon itself with gradient
-        const moonGrad = ctx.createRadialGradient(moonX - 10, moonY - 10, 0, moonX, moonY, 35);
-        moonGrad.addColorStop(0, '#FFFFFF');
-        moonGrad.addColorStop(0.7, '#E6E6FA');
-        moonGrad.addColorStop(1, '#DDA0DD');
+        const moonGrad = gradientCache ? gradientCache.getRadialGradient(
+          ctx, 'enchanted_moon', moonX - 10, moonY - 10, 0, moonX, moonY, 35,
+          [[0, '#FFFFFF'], [0.7, '#E6E6FA'], [1, '#DDA0DD']]
+        ) : ctx.createRadialGradient(moonX - 10, moonY - 10, 0, moonX, moonY, 35);
+        
+        if (!gradientCache) {
+          moonGrad.addColorStop(0, '#FFFFFF');
+          moonGrad.addColorStop(0.7, '#E6E6FA');
+          moonGrad.addColorStop(1, '#DDA0DD');
+        }
         ctx.fillStyle = moonGrad;
         ctx.beginPath();
         ctx.arc(moonX, moonY, 30, 0, Math.PI * 2);
@@ -9809,7 +9859,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
         ctx.restore();
         
         // Floating magical crystals
-        for (let c = 0; c < 5; c++) {
+        const crystalCount = quality === 'low' ? 2 : quality === 'medium' ? 3 : 5;
+        for (let c = 0; c < crystalCount; c++) {
           const crystalX = (c * 150 + timestamp / 100) % (width + 100) - 50;
           const crystalY = skyHeight * 0.3 + Math.sin(timestamp / 2000 + c * 2) * 40;
           const rotation = timestamp / 1000 + c;
@@ -9819,11 +9870,18 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           ctx.rotate(rotation);
           
           // Crystal body with prismatic effect
-          const crystalGrad = ctx.createLinearGradient(-10, -20, 10, 20);
-          crystalGrad.addColorStop(0, 'rgba(255, 182, 193, 0.8)');
-          crystalGrad.addColorStop(0.3, 'rgba(221, 160, 221, 0.8)');
-          crystalGrad.addColorStop(0.6, 'rgba(176, 224, 230, 0.8)');
-          crystalGrad.addColorStop(1, 'rgba(255, 218, 185, 0.8)');
+          const crystalGrad = gradientCache ? gradientCache.getLinearGradient(
+            ctx, `enchanted_crystal_${c % 2}`, -10, -20, 10, 20,
+            [[0, 'rgba(255, 182, 193, 0.8)'], [0.3, 'rgba(221, 160, 221, 0.8)'],
+             [0.6, 'rgba(176, 224, 230, 0.8)'], [1, 'rgba(255, 218, 185, 0.8)']]
+          ) : ctx.createLinearGradient(-10, -20, 10, 20);
+          
+          if (!gradientCache) {
+            crystalGrad.addColorStop(0, 'rgba(255, 182, 193, 0.8)');
+            crystalGrad.addColorStop(0.3, 'rgba(221, 160, 221, 0.8)');
+            crystalGrad.addColorStop(0.6, 'rgba(176, 224, 230, 0.8)');
+            crystalGrad.addColorStop(1, 'rgba(255, 218, 185, 0.8)');
+          }
           
           ctx.fillStyle = crystalGrad;
           ctx.beginPath();
@@ -10011,10 +10069,16 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               
               ctx.save();
               // Tree trunk with texture
-              const trunkGrad = ctx.createLinearGradient(treeX - treeWidth/2, treeY, treeX + treeWidth/2, treeY);
-              trunkGrad.addColorStop(0, '#4B3621');
-              trunkGrad.addColorStop(0.5, '#654321');
-              trunkGrad.addColorStop(1, '#3E2723');
+              const trunkGrad = gradientCache ? gradientCache.getLinearGradient(
+                ctx, 'enchanted_trunk', treeX - treeWidth/2, treeY, treeX + treeWidth/2, treeY,
+                [[0, '#4B3621'], [0.5, '#654321'], [1, '#3E2723']]
+              ) : ctx.createLinearGradient(treeX - treeWidth/2, treeY, treeX + treeWidth/2, treeY);
+              
+              if (!gradientCache) {
+                trunkGrad.addColorStop(0, '#4B3621');
+                trunkGrad.addColorStop(0.5, '#654321');
+                trunkGrad.addColorStop(1, '#3E2723');
+              }
               ctx.fillStyle = trunkGrad;
               ctx.fillRect(treeX - treeWidth/2, treeY, treeWidth, treeHeight);
               
@@ -10617,7 +10681,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       // Floating particles throughout the scene
       if (!particlesRef.current.enchantedParticles) {
         particlesRef.current.enchantedParticles = [];
-        for (let i = 0; i < 50; i++) {
+        const particleCount = quality === 'low' ? 10 : quality === 'medium' ? 25 : 50;
+        for (let i = 0; i < particleCount; i++) {
           particlesRef.current.enchantedParticles.push({
             x: Math.random() * width,
             y: Math.random() * height,
@@ -10631,29 +10696,31 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       }
       
       // Update and draw floating particles
-      ctx.save();
-      particlesRef.current.enchantedParticles.forEach((p, i) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
-        
-        if (p.life <= 0 || p.y < 0) {
-          p.x = Math.random() * width;
-          p.y = height + 10;
-          p.life = Math.random() * 100 + 100;
-        }
-        
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        
-        const opacity = Math.min(1, p.life / 20);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = opacity * 0.7;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
+      if (!frameBudgetController || !frameBudgetController.shouldSkipEffect('low')) {
+        ctx.save();
+        particlesRef.current.enchantedParticles.forEach((p, i) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+          
+          if (p.life <= 0 || p.y < 0) {
+            p.x = Math.random() * width;
+            p.y = height + 10;
+            p.life = Math.random() * 100 + 100;
+          }
+          
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          
+          const opacity = Math.min(1, p.life / 20);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = opacity * 0.7;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
       
       break;
     }
@@ -12322,7 +12389,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       // Screen shake disabled
       ctx.save();
       
-      drawDynamicBackground(ctx, cssCanvasWidth, cssCanvasHeight, level, timestamp, backgroundParticlesRef, roadsRef, playerRef, currentBackgroundTypeRef);
+      drawDynamicBackground(ctx, cssCanvasWidth, cssCanvasHeight, level, timestamp, backgroundParticlesRef, roadsRef, playerRef, currentBackgroundTypeRef, gradientCacheRef.current, renderQualityManagerRef.current, frameBudgetControllerRef.current);
       // Draw roads
       roadsRef.current.forEach((road, roadIndex) => { 
         // Road surface with gradient (cached for performance)

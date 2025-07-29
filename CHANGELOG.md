@@ -5,6 +5,18 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.30] - 2025-07-29
+
+### Patch
+- Optimized all level themes for consistent 60fps performance
+- Enhanced gradient caching for Enchanted Forest levels (45-50)
+- Improved Cosmic Nebula theme performance (41-45)
+- Optimized Apocalyptic Wasteland rendering (26-30)
+- Added quality-based particle scaling for all themes
+- Integrated enchanted particles with performance system
+- Fixed frame stuttering on M1 MacBook Pro
+- Reduced GPU load across all level backgrounds
+
 ## [1.4.0] - 2025-07-07
 
 ### Minor
