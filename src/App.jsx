@@ -14,7 +14,7 @@ import IntroAnimation from './components/IntroAnimation';
 // Firebase imports
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs, runTransaction, Timestamp, serverTimestamp, onSnapshot, startAfter, updateDoc, deleteDoc, enableNetwork, disableNetwork } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs, runTransaction, Timestamp, serverTimestamp, onSnapshot, startAfter, updateDoc, deleteDoc, enableNetwork, disableNetwork, writeBatch } from 'firebase/firestore';
 
 // Firebase Configuration
 const firebaseConfig = typeof window.__firebase_config !== 'undefined' ? JSON.parse(window.__firebase_config) : {
@@ -494,15 +494,29 @@ const AllTimeLeaderboardAggregator = {
         }
       }
       
-      // Submit in batches
+      // Submit in batches using Firestore batch writes
       const entries = Array.from(playerMap.entries());
-      for (let i = 0; i < entries.length; i += 20) {
-        const batch = entries.slice(i, i + 20);
-        await Promise.all(batch.map(([userId, data]) => 
-          submitScoreToAllTimeLeaderboard(data.name, data.bestScore, userId)
-        ));
-        if (i + 20 < entries.length) {
-          await new Promise(resolve => setTimeout(resolve, 50));
+      const collectionPath = getAllTimeLeaderboardPath();
+      
+      for (let i = 0; i < entries.length; i += 500) {
+        const batch = writeBatch(db);
+        const batchEntries = entries.slice(i, Math.min(i + 500, entries.length));
+        
+        for (const [userId, data] of batchEntries) {
+          const docRef = doc(db, collectionPath, userId);
+          batch.set(docRef, {
+            name: data.name,
+            totalScore: data.bestScore,
+            lastUpdated: serverTimestamp(),
+            userId: userId
+          }, { merge: true });
+        }
+        
+        await batch.commit();
+        
+        // Small delay between batches to avoid rate limits
+        if (i + 500 < entries.length) {
+          await new Promise(resolve => setTimeout(resolve, 100));
         }
       }
       

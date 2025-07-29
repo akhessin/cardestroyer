@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.27';
+export const APP_VERSION = '1.7.28';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.28',
+    date: '2025-07-29',
+    changes: [
+      '- Fixed AllTimeLeaderboardAggregator scope error',
+      '- Replaced component-level function call with direct Firestore batch operations',
+      '- Improved performance with batch writes (up to 500 documents per batch)',
+      '- Aggregator now fully self-contained and works independently',
+      '- All historical players will now be properly added to all-time leaderboard'
+    ]
+  },
   {
     version: '1.7.27',
     date: '2025-07-29',
