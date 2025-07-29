@@ -84,8 +84,7 @@ const initialPlayerData = {
     playerName: null,
     playerLives: 5,
     lastKnownTrophies: 0,
-    totalScore: 0, // All-time total score (used for fee calculation, not primary display)
-    lifetimeScore: 0, // Lifetime competitive score for all-time leaderboard
+    totalScore: 0, // All-time total score (used for fee calculation and all-time leaderboard)
     lastDailyReset: null,
     lastSessionScoreForFee: 0,
     currentWeekId: null,
@@ -16072,14 +16071,6 @@ const App = () => {
       wasRepaired = true;
     }
     
-    // Initialize lifetimeScore for existing players (migration from v1.7.22 and earlier)
-    if (typeof repaired.lifetimeScore !== 'number') {
-      // If player has totalScore, use that as initial lifetimeScore
-      // This ensures existing players don't lose their lifetime progress
-      repaired.lifetimeScore = repaired.totalScore || 0;
-      wasRepaired = true;
-    }
-    
     // Ensure required fields exist
     if (!repaired.selectedDestroyer || !repaired.ownedDestroyers.includes(repaired.selectedDestroyer)) {
       repaired.selectedDestroyer = repaired.ownedDestroyers[0] || 'standard';
@@ -16190,6 +16181,14 @@ const App = () => {
         const isExistingUser = !!(preservedData?.customUserId || loadedPlayerData.customUserId);
         const validatedData = validateAndRepairPlayerData(loadedPlayerData, isExistingUser);
         setPlayerData(validatedData);
+        
+        // Proactively submit to all-time leaderboard for existing players
+        if (validatedData.playerName && validatedData.totalScore > 0) {
+          const effectiveUserId = uid || validatedData.guestUUID;
+          if (effectiveUserId) {
+            submitScoreToAllTimeLeaderboard(validatedData.playerName, validatedData.totalScore, effectiveUserId);
+          }
+        }
         
         // Apply the preferred language if it exists and is different from current
         // But only if the user hasn't manually changed the language
@@ -16452,38 +16451,38 @@ const App = () => {
     }
   }, [showModal, closeModal]);
 
-  const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, lifetimeScore, currentUserId) => {
-    console.log("submitScoreToAllTimeLeaderboard called with:", { playerName, lifetimeScore, currentUserId });
+  const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, totalScore, currentUserId) => {
+    console.log("submitScoreToAllTimeLeaderboard called with:", { playerName, totalScore, currentUserId });
     
-    if (!currentUserId || !playerName || typeof lifetimeScore !== 'number' || lifetimeScore < 0) {
-      console.log("Skipping all-time leaderboard submission: Invalid data", { currentUserId, playerName, lifetimeScore });
+    if (!currentUserId || !playerName || typeof totalScore !== 'number' || totalScore < 0) {
+      console.log("Skipping all-time leaderboard submission: Invalid data", { currentUserId, playerName, totalScore });
       return;
     }
     
     const collectionPath = getAllTimeLeaderboardPath();
     console.log(`All-time collection path: ${collectionPath}`);
     const allTimeEntryRef = doc(db, collectionPath, currentUserId);
-    console.log(`Attempting to submit lifetime score: ${lifetimeScore} for player ${playerName} (ID: ${currentUserId})`);
+    console.log(`Attempting to submit total score: ${totalScore} for player ${playerName} (ID: ${currentUserId})`);
     
     try {
       await runTransaction(db, async (transaction) => {
         const entrySnap = await transaction.get(allTimeEntryRef);
-        if (!entrySnap.exists() || entrySnap.data().lifetimeScore < lifetimeScore) {
-          console.log(`Setting/Updating lifetime score for ${currentUserId} to ${lifetimeScore}`);
+        if (!entrySnap.exists() || entrySnap.data().totalScore < totalScore) {
+          console.log(`Setting/Updating total score for ${currentUserId} to ${totalScore}`);
           transaction.set(allTimeEntryRef, { 
             name: playerName, 
-            lifetimeScore: lifetimeScore, 
+            totalScore: totalScore, 
             lastUpdated: serverTimestamp(), 
             userId: currentUserId 
           });
         } else {
-          console.log(`Lifetime score for ${currentUserId} (${entrySnap.data().lifetimeScore}) is already higher or equal, not updating to ${lifetimeScore}`);
+          console.log(`Total score for ${currentUserId} (${entrySnap.data().totalScore}) is already higher or equal, not updating to ${totalScore}`);
         }
       });
       console.log("All-time score submission transaction completed successfully");
     } catch (error) {
       console.error("Error submitting all-time score:", error);
-      console.error("All-time score submission details:", { playerName, lifetimeScore, currentUserId });
+      console.error("All-time score submission details:", { playerName, totalScore, currentUserId });
     }
   }, []);
 
@@ -16517,7 +16516,7 @@ const App = () => {
     const effectiveUserId = userId || playerData?.guestUUID;
     if (!effectiveUserId || !lastAllTimeLeaderboardDoc || !hasMoreAllTimeLeaderboard || isLoadingAllTimeLeaderboard) return;
     setIsLoadingAllTimeLeaderboard(true);
-    const q = query(collection(db, getAllTimeLeaderboardPath()), orderBy("lifetimeScore", "desc"), startAfter(lastAllTimeLeaderboardDoc), limit(LEADERBOARD_PAGE_SIZE));
+    const q = query(collection(db, getAllTimeLeaderboardPath()), orderBy("totalScore", "desc"), startAfter(lastAllTimeLeaderboardDoc), limit(LEADERBOARD_PAGE_SIZE));
     try {
         const documentSnapshots = await getDocs(q);
         const newEntries = [];
@@ -16628,7 +16627,7 @@ const App = () => {
     }
     setIsLoadingAllTimeLeaderboard(true);
     const collectionPath = getAllTimeLeaderboardPath();
-    const q = query(collection(db, collectionPath), orderBy("lifetimeScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
+    const q = query(collection(db, collectionPath), orderBy("totalScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
     
     getDocs(q).then(async (querySnapshot) => {
       if (querySnapshot.empty) {
@@ -16698,19 +16697,17 @@ const App = () => {
       const fee = Math.floor(currentPlayerData.lastSessionScoreForFee * 0.50);
       const oldTotalScoreForModal = currentPlayerData.totalScore; // All-time score for fee calculation
       const newTotalScoreAfterFee = Math.max(0, currentPlayerData.totalScore - fee);
-      const newLifetimeScoreAfterFee = Math.max(0, currentPlayerData.lifetimeScore - fee);
       currentPlayerData.playerLives = 5;
       currentPlayerData.totalScore = newTotalScoreAfterFee; // All-time score is affected
-      currentPlayerData.lifetimeScore = newLifetimeScoreAfterFee; // Lifetime score is also affected
       currentPlayerData.lastDailyReset = today;
       currentPlayerData.lastSessionScoreForFee = 0;
       setCurrentSessionScore(0);
       setPlayerData(currentPlayerData);
       
-      // Submit updated lifetime score to all-time leaderboard if needed
+      // Submit updated total score to all-time leaderboard if needed
       const effectiveUserId = userId || currentPlayerData.guestUUID;
-      if (effectiveUserId && currentPlayerData.playerName && currentPlayerData.lifetimeScore >= 0) {
-        submitScoreToAllTimeLeaderboard(currentPlayerData.playerName, currentPlayerData.lifetimeScore, effectiveUserId);
+      if (effectiveUserId && currentPlayerData.playerName && currentPlayerData.totalScore >= 0) {
+        submitScoreToAllTimeLeaderboard(currentPlayerData.playerName, currentPlayerData.totalScore, effectiveUserId);
       }
       
       showModal(t('system.newGame'), t('system.newGameMessage', { fee, oldScore: oldTotalScoreForModal, newScore: newTotalScoreAfterFee }), [{label: t('buttons.ok'), onClick: closeModal}], 6000);
@@ -16737,7 +16734,6 @@ const App = () => {
     let playerStateBeforeThisLevelEnd = { ...playerData };
 
     const newTotalScore = (playerStateBeforeThisLevelEnd.totalScore || 0) + levelScore; // Update all-time score
-    const newLifetimeScore = (playerStateBeforeThisLevelEnd.lifetimeScore || 0) + levelScore; // Update lifetime competitive score
     const newCurrentSessionScore = currentSessionScore + levelScore;
 
     const actualCurrentWeekId = getWeekId();
@@ -16752,7 +16748,6 @@ const App = () => {
     let updatedPlayerData = {
         ...playerStateBeforeThisLevelEnd,
         totalScore: newTotalScore, // Store updated all-time score
-        lifetimeScore: newLifetimeScore, // Store updated lifetime competitive score
         currentWeekId: actualCurrentWeekId,
         currentWeekScore: updatedCurrentWeekScore,
     };
@@ -16803,8 +16798,8 @@ const App = () => {
             await submitScoreToOnlineLeaderboard(updatedPlayerData.playerName, updatedPlayerData.currentWeekScore, effectiveUserId);
         }
         // Submit to all-time leaderboard
-        if (updatedPlayerData.lifetimeScore >= 0) {
-            await submitScoreToAllTimeLeaderboard(updatedPlayerData.playerName, updatedPlayerData.lifetimeScore, effectiveUserId);
+        if (updatedPlayerData.totalScore >= 0) {
+            await submitScoreToAllTimeLeaderboard(updatedPlayerData.playerName, updatedPlayerData.totalScore, effectiveUserId);
         }
     }
 
@@ -18586,7 +18581,7 @@ const App = () => {
                 {(() => {
                   const displayLeaderboard = selectedLeaderboardView === 'weekly' ? onlineLeaderboard : allTimeLeaderboard;
                   const isLoading = selectedLeaderboardView === 'weekly' ? isLoadingLeaderboard : isLoadingAllTimeLeaderboard;
-                  const scoreField = selectedLeaderboardView === 'weekly' ? 'totalScore' : 'lifetimeScore';
+                  const scoreField = 'totalScore'; // Use totalScore for both weekly and all-time
                   
                   return (
                     <>
