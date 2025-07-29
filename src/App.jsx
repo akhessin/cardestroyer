@@ -448,6 +448,78 @@ const getSuperSkillHitsRequired = (level) => {
   return 4;                     // was 6 - more frequent epic moments!
 };
 
+// Automatic all-time leaderboard aggregator
+const AllTimeLeaderboardAggregator = {
+  isProcessing: false,
+  
+  async aggregateHistoricalData() {
+    if (this.isProcessing) return;
+    
+    try {
+      // Check if recently processed
+      const statusDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'));
+      const lastRun = statusDoc.exists() ? statusDoc.data().lastRunAt?.toMillis() || 0 : 0;
+      const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
+      
+      if (lastRun > sixHoursAgo) return;
+      
+      this.isProcessing = true;
+      
+      const playerMap = new Map();
+      const currentWeekId = getWeekId();
+      let weekId = currentWeekId;
+      
+      // Process last 52 weeks
+      for (let i = 0; i < 52; i++) {
+        try {
+          const snapshot = await getDocs(collection(db, getLeaderboardCollectionPath(weekId)));
+          
+          snapshot.docs.forEach(doc => {
+            const data = doc.data();
+            const userId = doc.id;
+            const score = data.totalScore || 0;
+            const name = data.name;
+            
+            if (score > 0 && name) {
+              const existing = playerMap.get(userId);
+              if (!existing || score > existing.bestScore) {
+                playerMap.set(userId, { name, bestScore: score });
+              }
+            }
+          });
+          
+          weekId = getPreviousWeekId(weekId);
+        } catch (error) {
+          console.error(`Failed week ${weekId}:`, error);
+        }
+      }
+      
+      // Submit in batches
+      const entries = Array.from(playerMap.entries());
+      for (let i = 0; i < entries.length; i += 20) {
+        const batch = entries.slice(i, i + 20);
+        await Promise.all(batch.map(([userId, data]) => 
+          submitScoreToAllTimeLeaderboard(data.name, data.bestScore, userId)
+        ));
+        if (i + 20 < entries.length) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      }
+      
+      // Mark completion
+      await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'), {
+        lastRunAt: serverTimestamp(),
+        playersProcessed: playerMap.size
+      });
+      
+    } catch (error) {
+      console.error('Aggregation error:', error);
+    } finally {
+      this.isProcessing = false;
+    }
+  }
+};
+
 // Super Skills definitions
 const SUPER_SKILLS = {
   standard: { 
@@ -16619,7 +16691,7 @@ const App = () => {
     // No cleanup needed for getDocs since it's not a listener
   }, [currentScreen, userId, playerData?.guestUUID, showModal, closeModal]);
 
-  // Fetch all-time leaderboard
+  // Fetch all-time leaderboard with automatic historical data aggregation
   useEffect(() => {
     const effectiveUserId = userId || playerData?.guestUUID;
     if (currentScreen !== 'leaderboard' || selectedLeaderboardView !== 'allTime') { 
@@ -16628,6 +16700,11 @@ const App = () => {
     setIsLoadingAllTimeLeaderboard(true);
     const collectionPath = getAllTimeLeaderboardPath();
     const q = query(collection(db, collectionPath), orderBy("totalScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
+    
+    // Trigger aggregation in the background (doesn't block leaderboard display)
+    AllTimeLeaderboardAggregator.aggregateHistoricalData().catch(error => {
+      console.error('Background aggregation error:', error);
+    });
     
     getDocs(q).then(async (querySnapshot) => {
       if (querySnapshot.empty) {

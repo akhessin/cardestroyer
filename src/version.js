@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.26';
+export const APP_VERSION = '1.7.27';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.7.27',
+    date: '2025-07-29',
+    changes: [
+      '- Implemented automatic historical data aggregation for all-time leaderboard',
+      '- AllTimeLeaderboardAggregator processes last 52 weeks of weekly leaderboards',
+      '- Automatically finds and adds all players who ever scored points',
+      '- Runs in background without blocking leaderboard display',
+      '- No manual intervention needed - fully automatic population'
+    ]
+  },
   {
     version: '1.7.26',
     date: '2025-07-28',
