@@ -534,6 +534,182 @@ const AllTimeLeaderboardAggregator = {
   }
 };
 
+// Performance Optimization Classes
+class GradientCache {
+  constructor(maxSize = 100) {
+    this.cache = new Map();
+    this.maxSize = maxSize;
+  }
+  
+  getLinearGradient(ctx, key, x0, y0, x1, y1, stops) {
+    const cacheKey = `linear_${key}_${Math.round(x0)}_${Math.round(y0)}_${Math.round(x1)}_${Math.round(y1)}`;
+    
+    if (!this.cache.has(cacheKey)) {
+      if (this.cache.size >= this.maxSize) {
+        // Remove oldest entry (first key)
+        const firstKey = this.cache.keys().next().value;
+        this.cache.delete(firstKey);
+      }
+      
+      const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+      stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+      this.cache.set(cacheKey, gradient);
+    }
+    
+    return this.cache.get(cacheKey);
+  }
+  
+  getRadialGradient(ctx, key, x0, y0, r0, x1, y1, r1, stops) {
+    const cacheKey = `radial_${key}_${Math.round(x0)}_${Math.round(y0)}_${Math.round(r0)}_${Math.round(x1)}_${Math.round(y1)}_${Math.round(r1)}`;
+    
+    if (!this.cache.has(cacheKey)) {
+      if (this.cache.size >= this.maxSize) {
+        const firstKey = this.cache.keys().next().value;
+        this.cache.delete(firstKey);
+      }
+      
+      const gradient = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+      stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+      this.cache.set(cacheKey, gradient);
+    }
+    
+    return this.cache.get(cacheKey);
+  }
+  
+  clear() {
+    this.cache.clear();
+  }
+}
+
+class RenderQualityManager {
+  constructor(performanceMonitor) {
+    this.monitor = performanceMonitor;
+    this.quality = 'high';
+    this.qualityLockTime = 0;
+    this.lockDuration = 3000; // Lock quality for 3 seconds after change
+    this.framesSampled = 0;
+    this.totalFrameTime = 0;
+  }
+  
+  updateQuality() {
+    const now = Date.now();
+    
+    // Don't change quality if locked
+    if (now < this.qualityLockTime) {
+      return this.quality;
+    }
+    
+    const metrics = this.monitor.getMetrics();
+    const fps = metrics.fps;
+    
+    // Auto-adjust quality based on FPS
+    let newQuality = this.quality;
+    
+    if (fps < 25 && this.quality !== 'low') {
+      newQuality = 'low';
+    } else if (fps < 45 && this.quality === 'high') {
+      newQuality = 'medium';
+    } else if (fps > 58 && this.quality === 'medium') {
+      newQuality = 'high';
+    } else if (fps > 55 && this.quality === 'low') {
+      newQuality = 'medium';
+    }
+    
+    if (newQuality !== this.quality) {
+      this.quality = newQuality;
+      this.qualityLockTime = now + this.lockDuration;
+      console.log(`Performance: Quality changed to ${newQuality} (FPS: ${fps})`);
+    }
+    
+    return this.quality;
+  }
+  
+  getSettings() {
+    const settings = {
+      high: {
+        particleMultiplier: 1.0,
+        shadows: true,
+        gradients: true,
+        effects: true,
+        maxParticles: 500,
+        backgroundParticles: 1.0
+      },
+      medium: {
+        particleMultiplier: 0.5,
+        shadows: false,
+        gradients: true,
+        effects: true,
+        maxParticles: 250,
+        backgroundParticles: 0.5
+      },
+      low: {
+        particleMultiplier: 0.25,
+        shadows: false,
+        gradients: false,
+        effects: false,
+        maxParticles: 100,
+        backgroundParticles: 0.25
+      }
+    };
+    
+    return settings[this.quality];
+  }
+  
+  shouldRenderEffect(effectType) {
+    const settings = this.getSettings();
+    
+    switch (effectType) {
+      case 'shadow':
+        return settings.shadows;
+      case 'gradient':
+        return settings.gradients;
+      case 'particle':
+        return settings.effects;
+      case 'complex':
+        return this.quality !== 'low';
+      default:
+        return true;
+    }
+  }
+}
+
+class FrameBudgetController {
+  constructor(targetFPS = 60) {
+    this.targetFrameTime = 1000 / targetFPS;
+    this.frameStart = 0;
+    this.safetyMargin = 2; // 2ms safety margin
+  }
+  
+  startFrame() {
+    this.frameStart = performance.now();
+  }
+  
+  getElapsedTime() {
+    return performance.now() - this.frameStart;
+  }
+  
+  hasTimeRemaining() {
+    return this.getElapsedTime() < (this.targetFrameTime - this.safetyMargin);
+  }
+  
+  shouldSkipEffect(priority = 'low') {
+    const elapsed = this.getElapsedTime();
+    const budgetUsed = elapsed / this.targetFrameTime;
+    
+    switch (priority) {
+      case 'critical':
+        return false; // Never skip critical effects
+      case 'high':
+        return budgetUsed > 0.8; // Skip if 80% budget used
+      case 'medium':
+        return budgetUsed > 0.6; // Skip if 60% budget used
+      case 'low':
+      default:
+        return budgetUsed > 0.4; // Skip if 40% budget used
+    }
+  }
+}
+
 // Super Skills definitions
 const SUPER_SKILLS = {
   standard: { 
@@ -10511,6 +10687,12 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const lastShotTimeRef = useRef(0); const animationFrameIdRef = useRef(null); const vehicleIdCounterRef = useRef(0);
   const colorCacheRef = useRef(new Map()); // Cache parsed colors
   const screenShakeRef = useRef({ intensity: 0, duration: 0 });
+  
+  // Performance optimization refs
+  const gradientCacheRef = useRef(null);
+  const renderQualityManagerRef = useRef(null);
+  const frameBudgetControllerRef = useRef(null);
+  
   const destroyerData = destroyersData.find(d => d.id === selectedDestroyerId);
   const fireRates = {
     // Tier 1: Basic weapons (fast, simple mechanics)
@@ -10976,7 +11158,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   };
   const createKonfetti = (cssWidth, cssHeight) => { for (let i = 0; i < 150; i++) { const life = 120 + Math.random() * 120; particlesRef.current.push({  x: Math.random() * cssWidth, y: Math.random() * -cssHeight * 0.5, size: Math.random() * 10 + 5, speedX: (Math.random() - 0.5) * 5, speedY: Math.random() * 4 + 3, color: `hsl(${Math.random() * 360}, 100%, 65%)`, life: life, initialLife: life, rotation: Math.random() * 360, rotationSpeed: (Math.random() - 0.5) * 6, isKonfetti: true, opacity: 1, }); } };
 
-  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; backgroundParticlesRef.current = [];  let particleCount = 0; let particleType = ''; const cssWidth = canvas.clientWidth; const cssHeight = canvas.clientHeight; if(cssWidth === 0 || cssHeight === 0) return; if (level >= 1 && level <= 5) { particleCount = 15; particleType = 'distantLight'; } else if (level >= 6 && level <= 10) { particleCount = 20; particleType = 'dust'; } else if (level >= 11 && level <= 15) { particleCount = 40; particleType = 'snow'; } else if (level >= 16 && level <= 20) { particleCount = 35; particleType = 'rain'; } else if (level >= 21 && level <= 25) { particleCount = 25; particleType = 'steam'; } else if (level >= 26 && level <= 30) { particleCount = 25; particleType = 'dust'; } else if (level >= 31 && level <= 35) { particleCount = 30; particleType = 'ash'; } else if (level >= 36 && level <= 40) { particleCount = 20; particleType = 'seafoam'; } else if (level >= 41 && level <= 45) { particleCount = 35; particleType = 'stardust'; } else if (level >= 46 && level <= 50) { particleCount = 30; particleType = 'sparkles'; }  for (let i = 0; i < particleCount; i++) { let p = { x: Math.random() * cssWidth, y: Math.random() * cssHeight, size: 0, vx: 0, vy: 0, color: '', opacity: 0, life: 0, initialLife: 0, type: particleType }; const initialLifeBase = 150;  if (particleType === 'distantLight') { const roadY = cssHeight * (0.6 + Math.random() * 0.15); const life = Math.random()*200 + initialLifeBase + 100; p = {...p, x: Math.random() * cssWidth, y: roadY, size: Math.random() * 1.5 + 0.5, vx: (Math.random() -0.5) * 0.05, vy: 0, color: ['#FFFFE0', '#FFDAB9', '#FFFACD'][Math.floor(Math.random()*3)], opacity: Math.random()*0.2 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'snow') { const life = Math.random()*150 + initialLifeBase; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: Math.random() * 0.2 + 0.05, color: 'rgba(255,255,255,0.7)', opacity: Math.random()*0.4 + 0.3, life: life, initialLife: life}; }  else if (particleType === 'rain') { const life = Math.random()*80 + initialLifeBase/2; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 0.8 + 0.3, vx: -0.1 - Math.random()*0.1, vy: Math.random() * 1.0 + 0.8, color: 'rgba(173,200,230,0.4)', opacity: Math.random()*0.3+0.4, life: life, initialLife: life}; }  else if (particleType === 'dust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 2.5 + 0.5, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.03, color: 'rgba(188, 170, 164, 0.2)', opacity: Math.random()*0.15 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'steam') { const life = Math.random()*100 + initialLifeBase/1.5; p = {...p, x: Math.random() * cssWidth, y: cssHeight + Math.random()*15, size: Math.random() * 12 + 8, vx: (Math.random() - 0.5) * 0.05, vy: -(Math.random() * 0.1 + 0.03), color: 'rgba(200,200,200,0.1)', opacity: Math.random()*0.05 + 0.02, life: life, initialLife: life}; } else if (particleType === 'ash') { const life = Math.random()*150 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: -(Math.random() * 0.15 + 0.05), color: 'rgba(80, 80, 80, 0.6)', opacity: Math.random()*0.3 + 0.3, life: life, initialLife: life}; } else if (particleType === 'seafoam') { const life = Math.random()*120 + initialLifeBase; p = {...p, x: Math.random() * cssWidth, y: cssHeight * (0.7 + Math.random() * 0.2), size: Math.random() * 3 + 2, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.1, color: 'rgba(255, 255, 255, 0.8)', opacity: Math.random()*0.4 + 0.4, life: life, initialLife: life}; } else if (particleType === 'stardust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.05, color: ['#FFFFFF', '#87CEEB', '#FFD700', '#FF69B4'][Math.floor(Math.random()*4)], opacity: Math.random()*0.5 + 0.3, life: life, initialLife: life}; } else if (particleType === 'sparkles') { const life = Math.random()*100 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.15, color: ['#FFFFFF', '#FFD700', '#87CEEB', '#9370DB'][Math.floor(Math.random()*4)], opacity: Math.random()*0.6 + 0.4, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
+  useEffect(() => { const canvas = canvasRef.current; if (!canvas) return; backgroundParticlesRef.current = [];  let particleCount = 0; let particleType = ''; const cssWidth = canvas.clientWidth; const cssHeight = canvas.clientHeight; if(cssWidth === 0 || cssHeight === 0) return; 
+    
+    // Base particle counts by level
+    if (level >= 1 && level <= 5) { particleCount = 15; particleType = 'distantLight'; } else if (level >= 6 && level <= 10) { particleCount = 20; particleType = 'dust'; } else if (level >= 11 && level <= 15) { particleCount = 40; particleType = 'snow'; } else if (level >= 16 && level <= 20) { particleCount = 35; particleType = 'rain'; } else if (level >= 21 && level <= 25) { particleCount = 25; particleType = 'steam'; } else if (level >= 26 && level <= 30) { particleCount = 25; particleType = 'dust'; } else if (level >= 31 && level <= 35) { particleCount = 30; particleType = 'ash'; } else if (level >= 36 && level <= 40) { particleCount = 20; particleType = 'seafoam'; } else if (level >= 41 && level <= 45) { particleCount = 35; particleType = 'stardust'; } else if (level >= 46 && level <= 50) { particleCount = 30; particleType = 'sparkles'; }  
+    
+    // Apply quality-based scaling
+    if (renderQualityManagerRef.current) {
+      const settings = renderQualityManagerRef.current.getSettings();
+      particleCount = Math.floor(particleCount * settings.backgroundParticles);
+    }
+    
+    for (let i = 0; i < particleCount; i++) { let p = { x: Math.random() * cssWidth, y: Math.random() * cssHeight, size: 0, vx: 0, vy: 0, color: '', opacity: 0, life: 0, initialLife: 0, type: particleType }; const initialLifeBase = 150;  if (particleType === 'distantLight') { const roadY = cssHeight * (0.6 + Math.random() * 0.15); const life = Math.random()*200 + initialLifeBase + 100; p = {...p, x: Math.random() * cssWidth, y: roadY, size: Math.random() * 1.5 + 0.5, vx: (Math.random() -0.5) * 0.05, vy: 0, color: ['#FFFFE0', '#FFDAB9', '#FFFACD'][Math.floor(Math.random()*3)], opacity: Math.random()*0.2 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'snow') { const life = Math.random()*150 + initialLifeBase; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: Math.random() * 0.2 + 0.05, color: 'rgba(255,255,255,0.7)', opacity: Math.random()*0.4 + 0.3, life: life, initialLife: life}; }  else if (particleType === 'rain') { const life = Math.random()*80 + initialLifeBase/2; p = {...p, y: Math.random() * cssHeight, size: Math.random() * 0.8 + 0.3, vx: -0.1 - Math.random()*0.1, vy: Math.random() * 1.0 + 0.8, color: 'rgba(173,200,230,0.4)', opacity: Math.random()*0.3+0.4, life: life, initialLife: life}; }  else if (particleType === 'dust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 2.5 + 0.5, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.03, color: 'rgba(188, 170, 164, 0.2)', opacity: Math.random()*0.15 + 0.1, life: life, initialLife: life}; }  else if (particleType === 'steam') { const life = Math.random()*100 + initialLifeBase/1.5; p = {...p, x: Math.random() * cssWidth, y: cssHeight + Math.random()*15, size: Math.random() * 12 + 8, vx: (Math.random() - 0.5) * 0.05, vy: -(Math.random() * 0.1 + 0.03), color: 'rgba(200,200,200,0.1)', opacity: Math.random()*0.05 + 0.02, life: life, initialLife: life}; } else if (particleType === 'ash') { const life = Math.random()*150 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: -(Math.random() * 0.15 + 0.05), color: 'rgba(80, 80, 80, 0.6)', opacity: Math.random()*0.3 + 0.3, life: life, initialLife: life}; } else if (particleType === 'seafoam') { const life = Math.random()*120 + initialLifeBase; p = {...p, x: Math.random() * cssWidth, y: cssHeight * (0.7 + Math.random() * 0.2), size: Math.random() * 3 + 2, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.1, color: 'rgba(255, 255, 255, 0.8)', opacity: Math.random()*0.4 + 0.4, life: life, initialLife: life}; } else if (particleType === 'stardust') { const life = Math.random()*200 + initialLifeBase; p = {...p, size: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.05, color: ['#FFFFFF', '#87CEEB', '#FFD700', '#FF69B4'][Math.floor(Math.random()*4)], opacity: Math.random()*0.5 + 0.3, life: life, initialLife: life}; } else if (particleType === 'sparkles') { const life = Math.random()*100 + initialLifeBase; p = {...p, size: Math.random() * 2 + 1, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.15, color: ['#FFFFFF', '#FFD700', '#87CEEB', '#9370DB'][Math.floor(Math.random()*4)], opacity: Math.random()*0.6 + 0.4, life: life, initialLife: life}; } backgroundParticlesRef.current.push(p); } }, [level]);
 
   const setupCanvasAndPlayer = useCallback((isNewGameInstance = false) => {
     const canvas = canvasRef.current; if (!canvas) return;
@@ -11023,6 +11216,17 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       bicycleSuppression: 0,
       spawnMultiplier: 1
     };
+    
+    // Initialize performance optimization managers
+    if (!gradientCacheRef.current) {
+      gradientCacheRef.current = new GradientCache(150); // Larger cache for game
+    }
+    if (!renderQualityManagerRef.current) {
+      renderQualityManagerRef.current = new RenderQualityManager(performanceMonitor);
+    }
+    if (!frameBudgetControllerRef.current) {
+      frameBudgetControllerRef.current = new FrameBudgetController(60);
+    }
   }, [level, initialTarget, initialTime, selectedDestroyerId, gameInstanceKey, playerLives, setupCanvasAndPlayer]);
   useEffect(() => { const handleResize = () => { requestAnimationFrame(() => { setupCanvasAndPlayer(); }); }; window.addEventListener('resize', handleResize); window.addEventListener('orientationchange', handleResize); return () => { window.removeEventListener('resize', handleResize); window.removeEventListener('orientationchange', handleResize);}; }, [setupCanvasAndPlayer]);
   useEffect(() => { const handleKeyDown = (e) => { keysPressedRef.current[e.key] = true; }; const handleKeyUp = (e) => { keysPressedRef.current[e.key] = false; }; window.addEventListener('keydown', handleKeyDown); window.addEventListener('keyup', handleKeyUp); return () => { window.removeEventListener('keydown', handleKeyDown); window.removeEventListener('keyup', handleKeyUp); }; }, []);
@@ -11268,6 +11472,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     const loop = (timestamp) => {
       internalLoopRef.current = loop;
       if (!gameRunning) return;
+      
+      // Start frame budget tracking
+      if (frameBudgetControllerRef.current) {
+        frameBudgetControllerRef.current.startFrame();
+      }
+      
+      // Update render quality based on performance
+      let renderQuality = 'high';
+      if (renderQualityManagerRef.current) {
+        renderQuality = renderQualityManagerRef.current.updateQuality();
+      }
+      
       const cssCanvasWidth = canvas.clientWidth; const cssCanvasHeight = canvas.clientHeight;
       if (cssCanvasWidth === 0 || cssCanvasHeight === 0) { if (gameRunning) animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); return; }
       const deltaTimeMs = timestamp - lastTimestampRef.current; lastTimestampRef.current = timestamp;
@@ -12109,11 +12325,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       drawDynamicBackground(ctx, cssCanvasWidth, cssCanvasHeight, level, timestamp, backgroundParticlesRef, roadsRef, playerRef, currentBackgroundTypeRef);
       // Draw roads
       roadsRef.current.forEach((road, roadIndex) => { 
-        // Road surface with gradient
-        const roadGrad = ctx.createLinearGradient(0, road.y, 0, road.y + road.height);
-        roadGrad.addColorStop(0, '#2A2A2A');
-        roadGrad.addColorStop(0.5, '#3A3A3A');
-        roadGrad.addColorStop(1, '#2A2A2A');
+        // Road surface with gradient (cached for performance)
+        let roadGrad;
+        if (renderQualityManagerRef.current?.shouldRenderEffect('gradient') && gradientCacheRef.current) {
+          roadGrad = gradientCacheRef.current.getLinearGradient(
+            ctx,
+            `road_${roadIndex}`,
+            0, road.y, 0, road.y + road.height,
+            [[0, '#2A2A2A'], [0.5, '#3A3A3A'], [1, '#2A2A2A']]
+          );
+        } else {
+          // Low quality: solid color
+          roadGrad = '#3A3A3A';
+        }
         ctx.fillStyle = roadGrad; 
         ctx.fillRect(0, road.y, cssCanvasWidth, road.height);
         
@@ -12689,12 +12913,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             const suspensionOffset = Math.sin(timestamp / 200 + vehicle.id) * 1.5;
             ctx.translate(-vehicleCenterX, -vehicleCenterY + suspensionOffset);
             
-            // Main body with curved edges
-            const bodyGrad = ctx.createLinearGradient(x, y - height * 0.1, x, y + height);
-            bodyGrad.addColorStop(0, bodyColor);
-            bodyGrad.addColorStop(0.3, bodyColor);
-            bodyGrad.addColorStop(0.7, vehicle.roofColor || bodyColor);
-            bodyGrad.addColorStop(1, vehicle.roofColor || bodyColor);
+            // Main body with curved edges (cached for performance)
+            let bodyGrad;
+            if (renderQualityManagerRef.current?.shouldRenderEffect('gradient') && gradientCacheRef.current) {
+              bodyGrad = gradientCacheRef.current.getLinearGradient(
+                ctx,
+                `vehicle_${vehicle.type}_${bodyColor}_${vehicle.roofColor || bodyColor}`,
+                x, y - height * 0.1, x, y + height,
+                [[0, bodyColor], [0.3, bodyColor], [0.7, vehicle.roofColor || bodyColor], [1, vehicle.roofColor || bodyColor]]
+              );
+            } else {
+              // Low quality: solid color
+              bodyGrad = bodyColor;
+            }
             ctx.fillStyle = bodyGrad;
             
             // More realistic car body shape with proper wheel wells
@@ -12732,13 +12963,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             ctx.fillRect(x + width * 0.25, y + height * 0.5, width * 0.08, height * 0.05);
             ctx.fillRect(x + width * 0.65, y + height * 0.5, width * 0.08, height * 0.05);
             
-            // Highlights and reflections
-            const highlightGrad = ctx.createLinearGradient(x, y, x, y + height * 0.4);
-            highlightGrad.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
-            highlightGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.3)');
-            highlightGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = highlightGrad;
-            ctx.fillRect(x + width * 0.1, y + 2, width * 0.8, height * 0.3);
+            // Highlights and reflections (skip on low quality)
+            if (renderQualityManagerRef.current?.shouldRenderEffect('complex')) {
+              const highlightGrad = gradientCacheRef.current ? 
+                gradientCacheRef.current.getLinearGradient(
+                  ctx,
+                  'vehicle_highlight',
+                  x, y, x, y + height * 0.4,
+                  [[0, 'rgba(255, 255, 255, 0.5)'], [0.5, 'rgba(255, 255, 255, 0.3)'], [1, 'rgba(255, 255, 255, 0)']]
+                ) : ctx.createLinearGradient(x, y, x, y + height * 0.4);
+              
+              ctx.fillStyle = highlightGrad;
+              ctx.fillRect(x + width * 0.1, y + 2, width * 0.8, height * 0.3);
+            }
             
             // Front and rear lights
             // Headlights (on the front - right side when moving right)
@@ -14483,13 +14720,17 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             bulletGrad.addColorStop(0.5, proj.color);
             bulletGrad.addColorStop(1, proj.color);
             
-            ctx.shadowColor = proj.color;
-            ctx.shadowBlur = 15;
+            if (renderQualityManagerRef.current?.shouldRenderEffect('shadow')) {
+              ctx.shadowColor = proj.color;
+              ctx.shadowBlur = 15;
+            }
             ctx.fillStyle = bulletGrad;
             ctx.fillRect(proj.x, proj.y, proj.width, proj.height);
             
             // Bright core
-            ctx.shadowBlur = 0;
+            if (renderQualityManagerRef.current?.shouldRenderEffect('shadow')) {
+              ctx.shadowBlur = 0;
+            }
             ctx.fillStyle = 'rgba(255,255,255,0.8)';
             ctx.fillRect(proj.x + proj.width/3, proj.y + 2, proj.width/3, proj.height/4);
             break;
@@ -15186,8 +15427,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       
       particlesByType.forEach((particles, key) => {
         ctx.save();
+        
+        // Skip some particles on low quality
+        const qualitySettings = renderQualityManagerRef.current?.getSettings() || { particleMultiplier: 1 };
+        const renderEveryNth = qualitySettings.particleMultiplier < 0.5 ? 2 : 1;
+        
         if (key === 'konfetti') {
-          particles.forEach(p_particle => {
+          particles.forEach((p_particle, index) => {
+            if (index % renderEveryNth !== 0) return; // Skip some particles on low quality
+            
             ctx.save();
             ctx.globalAlpha=p_particle.opacity;
             ctx.fillStyle=p_particle.color;
@@ -15198,12 +15446,20 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           });
         } else {
           ctx.fillStyle = key;
-          particles.forEach(p_particle => {
+          particles.forEach((p_particle, index) => {
+            if (index % renderEveryNth !== 0) return; // Skip some particles on low quality
+            
             ctx.save();
             ctx.globalAlpha=p_particle.opacity;
-            ctx.beginPath();
-            ctx.arc(p_particle.x,p_particle.y,p_particle.size,0,Math.PI*2);
-            ctx.fill();
+            
+            // Use rectangles on low quality for better performance
+            if (renderQuality === 'low') {
+              ctx.fillRect(p_particle.x - p_particle.size, p_particle.y - p_particle.size, p_particle.size * 2, p_particle.size * 2);
+            } else {
+              ctx.beginPath();
+              ctx.arc(p_particle.x,p_particle.y,p_particle.size,0,Math.PI*2);
+              ctx.fill();
+            }
             ctx.restore();
           });
         }
