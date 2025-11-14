@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "cardestroyer-a61d1",
     "public": "dist",
     "ignore": [
       "firebase.json",
