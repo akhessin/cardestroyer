@@ -5,9 +5,9 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.7.14] - 2025-11-15
+## [1.8.0] - 2025-11-15
 
-### Security & Infrastructure
+### Major Release - Security & Infrastructure
 - **BREAKING**: Updated Firebase SDK from 11.9.1 to 12.6.0 (major version)
 - Updated React and React-DOM to 19.2.0 (latest stable)
 - Updated lucide-react to 0.553.0
