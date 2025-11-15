@@ -1,10 +1,11 @@
 name: Deploy to Firebase
 
 on:
-  # Trigger on push to main branch
+  # Trigger on push to main branch or feature branches
   push:
     branches:
       - main
+      - 'claude/**'
 
   # Allow manual trigger from GitHub Actions tab
   workflow_dispatch:
