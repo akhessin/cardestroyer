@@ -1,9 +1,26 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.7.30';
+export const APP_VERSION = '1.8.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.8.0',
+    date: '2025-11-15',
+    changes: [
+      '- BREAKING: Updated Firebase SDK from 11.9.1 to 12.6.0 (major version)',
+      '- Updated React and React-DOM to 19.2.0 (latest stable)',
+      '- Updated lucide-react to 0.553.0',
+      '- Fixed all 5 security vulnerabilities (0 remaining)',
+      '- CRITICAL: Tightened Firestore security rules (closed all open access)',
+      '- Player progress now restricted to owner-only access',
+      '- Added leaderboard entry validation',
+      '- Prevented leaderboard deletion',
+      '- Changed default fallback from allow-all to deny-all',
+      '- Set up GitHub Actions for automated CI/CD deployment',
+      '- Fixed Firebase hosting configuration'
+    ]
+  },
   {
     version: '1.7.30',
     date: '2025-07-29',

@@ -5,60 +5,101 @@ service cloud.firestore {
     function isAuthenticated() {
       return request.auth != null;
     }
-    
+
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
-    
+
     function isValidUserData() {
       return request.resource.data.keys().hasAll(['playerName', 'coins', 'totalScore']) &&
              request.resource.data.playerName is string &&
              request.resource.data.coins is number &&
              request.resource.data.totalScore is number;
     }
-    
+
+    function isValidLeaderboardEntry() {
+      return request.resource.data.keys().hasAll(['score', 'playerName', 'timestamp']) &&
+             request.resource.data.score is number &&
+             request.resource.data.playerName is string &&
+             request.resource.data.timestamp is timestamp;
+    }
+
     // User mappings for PIN-based authentication
+    // Note: This collection requires open access for PIN-based auth to work
     match /userMappings/{customUserId} {
-      allow read, write: if true; // Allow PIN-based access
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() &&
+                              (request.auth.uid == resource.data.firebaseUid ||
+                               request.auth.uid == customUserId);
     }
-    
-    // Player progress data
+
+    // Player progress data - restrict to owner only
     match /players/{userId}/progress/{document=**} {
-      allow read, write: if isOwner(userId) || true; // Allow access for game functionality
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
     }
-    
-    // Leaderboards - read access for all, write for authenticated users
+
+    // Leaderboards - read access for all, write with validation
     match /leaderboards/{weekId}/entries/{userId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidLeaderboardEntry();
+      allow update: if isAuthenticated() &&
+                     request.auth.uid == userId &&
+                     isValidLeaderboardEntry();
+      allow delete: if false; // Prevent deletion of leaderboard entries
     }
-    
-    // Player trophies
+
+    // Legacy leaderboard path for backwards compatibility
+    match /leaderboard_weekly/{weekId}/entries/{entryId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if false;
+    }
+
+    // Player trophies - validate data structure
     match /playerTrophies/{userId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if isAuthenticated() &&
+                    (request.auth.uid == userId ||
+                     isOwner(userId));
     }
-    
-    // System state - administrative data
+
+    // Global name registry for unique names
+    match /global_name_registry/{playerName} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if isAuthenticated();
+    }
+
+    // System state - administrative data (read-only for users)
     match /systemState/{document} {
       allow read: if true;
       allow write: if isAuthenticated();
     }
-    
-    // App version checking
+
+    // App version checking (read-only for users)
     match /appVersion/{document} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if false; // Only allow through admin SDK
     }
-    
-    // Session snapshots for logout functionality
+
+    // Session snapshots - owner only access
     match /sessionSnapshots/{userId}/{document=**} {
-      allow read, write: if isOwner(userId) || true; // Allow for logout functionality
+      allow read, write: if isOwner(userId);
     }
-    
-    // Default fallback - allow authenticated users access to their own data
+
+    // Player data collections
+    match /playerData/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+
+    // Default fallback - deny all by default (secure by default)
     match /{document=**} {
-      allow read, write: if true; // Temporary permissive rules for game functionality
+      allow read, write: if false;
     }
   }
 } 

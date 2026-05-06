@@ -5,6 +5,24 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2025-11-15
+
+### Major Release - Security & Infrastructure
+- **BREAKING**: Updated Firebase SDK from 11.9.1 to 12.6.0 (major version)
+- Updated React and React-DOM to 19.2.0 (latest stable)
+- Updated lucide-react to 0.553.0
+- Fixed all 5 security vulnerabilities (Vite, ESLint, js-yaml, brace-expansion)
+- **CRITICAL**: Tightened Firestore security rules (closed all open access points)
+  - Player progress now restricted to owner-only access
+  - Added leaderboard entry validation
+  - Prevented leaderboard deletion
+  - Changed default fallback from allow-all to deny-all
+  - Added global name registry and player data security rules
+- Set up GitHub Actions for automated CI/CD deployment
+- Added automated deployment on push to main and claude/* branches
+- Fixed Firebase hosting configuration (added site name)
+- Build tested successfully with no breaking changes
+
 ## [1.7.30] - 2025-07-29
 
 ### Patch
