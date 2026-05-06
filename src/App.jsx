@@ -18289,7 +18289,7 @@ const App = () => {
                         transformStyle: 'preserve-3d'
                       }}
                     >
-                      <span className="inline-block hover:scale-110 transition-transform duration-300">CAR</span>
+                      <span className="inline-block hover:brightness-110 transition-[filter] duration-300">CAR</span>
                     </span>
                     
                     {/* DESTROYER with fire effect and animation */}
@@ -18310,7 +18310,7 @@ const App = () => {
                         letterSpacing: '0.02em'
                       }}
                     >
-                      <span className="inline-block hover:scale-110 transition-transform duration-300">DESTROYER</span>
+                      <span className="inline-block hover:brightness-110 transition-[filter] duration-300">DESTROYER</span>
                     </span>
                     
                     {/* Enhanced speed lines and sparks effect */}
