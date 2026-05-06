@@ -20,7 +20,7 @@ const TranslationContext = createContext();
 const translationCache = {};
 
 export const TranslationProvider = ({ children }) => {
-  const [currentLanguage, setCurrentLanguage] = useState('de');
+  const [currentLanguage, setCurrentLanguage] = useState('en'); // Changed default to 'en'
   const [translations, setTranslations] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -36,9 +36,9 @@ export const TranslationProvider = ({ children }) => {
       return response.default;
     } catch (error) {
       console.error(`Failed to load translations for ${langCode}:`, error);
-      // Fallback to German if loading fails
-      if (langCode !== 'de') {
-        return loadTranslations('de');
+      // Fallback to English if loading fails
+      if (langCode !== 'en') {
+        return loadTranslations('en');
       }
       return {};
     }
@@ -50,8 +50,8 @@ export const TranslationProvider = ({ children }) => {
       // Check localStorage first
       const savedLanguage = localStorage.getItem('gameLanguage');
       
-      // Default to German if no saved language
-      const langToLoad = savedLanguage || 'de';
+      // Default to English if no saved language
+      const langToLoad = savedLanguage || 'en';
 
       // Load translations
       const trans = await loadTranslations(langToLoad);
