@@ -9489,7 +9489,14 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
       // Ensure variables are in local scope to prevent bundling issues
       const width = cssWidth;
       const height = cssHeight;
-      
+      // Render-quality gates — required because the "Gravity distortion
+      // effect overlay" block below uses them. Without these consts,
+      // every frame throws ReferenceError ("shouldRenderComplex is not
+      // defined") and the game loop dies on level entry (#bug 41+).
+      // Mirrors the enchantedForest case (~line 9767).
+      const quality = renderQualityManager ? renderQualityManager.quality : 'high';
+      const shouldRenderComplex = !renderQualityManager || renderQualityManager.shouldRenderEffect('complex');
+
       // Base gradient - deep space
       const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
       baseGrad.addColorStop(0, '#000033');
@@ -18289,7 +18296,7 @@ const App = () => {
                         transformStyle: 'preserve-3d'
                       }}
                     >
-                      <span className="inline-block hover:brightness-110 transition-[filter] duration-300">CAR</span>
+                      CAR
                     </span>
                     
                     {/* DESTROYER with fire effect and animation */}
@@ -18310,7 +18317,7 @@ const App = () => {
                         letterSpacing: '0.02em'
                       }}
                     >
-                      <span className="inline-block hover:brightness-110 transition-[filter] duration-300">DESTROYER</span>
+                      DESTROYER
                     </span>
                     
                     {/* Enhanced speed lines and sparks effect */}

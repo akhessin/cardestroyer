@@ -5,6 +5,12 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-05-24
+
+### Patch — Critical Bug Fixes
+- **Fix levels 41–45 (Cosmic Nebula) freezing on entry.** The `cosmicNebula` background renderer referenced `shouldRenderComplex` and `quality` without declaring them in scope, throwing `ReferenceError` every frame and killing the game loop. No player car, no vehicle spawns, score stuck at 0. Added the missing const declarations to match the `apocalypticWasteland` and `enchantedForest` cases. See `src/App.jsx:9494`.
+- **Fix Safari title-hover bug.** Hovering "CAR" or "DESTROYER" on the main menu made the word disappear due to a WebKit text-clip + 3D-perspective repaint glitch triggered by a nested `<span>` with `hover:*` transitions. Removed the inner spans entirely (the title is decorative). See `src/App.jsx:18292` and `:18313`.
+
 ## [1.8.0] - 2025-11-15
 
 ### Major Release - Security & Infrastructure
