@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vite-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "vite-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview"],
+      "port": 4173
+    },
+    {
+      "name": "firebase-hosting",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "firebase:hosting"],
+      "port": 5001
+    },
+    {
+      "name": "firebase-emulators",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "firebase:emulators"],
+      "port": 4000
+    },
+    {
+      "name": "test-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["test-server.js"],
+      "port": 8888
+    }
+  ]
+}

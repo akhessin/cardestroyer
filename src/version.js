@@ -1,9 +1,17 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.8.1',
+    date: '2026-05-24',
+    changes: [
+      '- Fix: levels 41–45 (Cosmic Nebula theme) no longer freeze on entry — the cosmicNebula background renderer was throwing ReferenceError every frame, killing the game loop. Added missing render-quality variable declarations.',
+      '- Fix: main-menu title (CAR / DESTROYER) no longer disappears on hover in Safari. Removed nested span wrappers that triggered a WebKit text-clip + 3D-perspective repaint bug.'
+    ]
+  },
   {
     version: '1.8.0',
     date: '2025-11-15',
