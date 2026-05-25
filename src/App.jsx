@@ -330,128 +330,79 @@ const updateNameActivity = async (name, userId) => {
 };
 
 // Check if name is available (considers last 4 weeks, only occupied if score > 0)
+// Hardcoded 6s watchdog: on slow connections this check used to fetch up to
+// 800 leaderboard docs (200 × 4 weeks × case-insensitive sweep), blocking the
+// onboarding "Start Playing" button for minutes. Now: exact-match only in the
+// 2 most-recent weeks plus the registry, all in parallel, capped at 6s.
 const checkNameAvailability = async (name) => {
-  try {
-    console.log(`Checking availability for name: "${name}"`);
-    
-    // First check global name registry for recent activity
+  const _doCheck = async () => {
+    console.log(`[name-check] start "${name}"`);
+
+    // 1) Global registry: definitive recent-activity record.
+    let registryHit = false;
     try {
       const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), name.toLowerCase());
       const registrySnap = await getDoc(registryRef);
-      
       if (registrySnap.exists()) {
         const registryData = registrySnap.data();
         const lastActive = registryData.lastActiveAt?.toDate() || new Date(0);
         const fourWeeksAgo = new Date(Date.now() - (4 * 7 * 24 * 60 * 60 * 1000));
-        
         if (lastActive > fourWeeksAgo) {
-          console.log(`Name "${name}" is TAKEN in global registry (last active: ${lastActive.toISOString()})`);
-          return false; // Name is taken and recently active
-        } else {
-          console.log(`Name "${name}" found in registry but inactive since ${lastActive.toISOString()}`);
+          console.log(`[name-check] registry HIT "${name}" — taken`);
+          return false;
         }
       }
     } catch (error) {
-      console.error('Error checking global name registry:', error);
-      // Continue with leaderboard check if registry fails
+      console.warn('[name-check] registry read failed (continuing):', error?.message);
     }
-    
+
+    // 2) Exact-match sweep across the 2 most-recent weeks, in parallel. Drops
+    //    the previous 3-extra-weeks + 800-doc case-insensitive scan that was
+    //    making onboarding feel broken on slow networks.
     const currentWeekId = getWeekId();
-    const weekIds = [currentWeekId];
-    
-    // Get the last 3 weeks in addition to current week
-    let prevWeekId = currentWeekId;
-    for (let i = 0; i < 3; i++) {
-      prevWeekId = getPreviousWeekId(prevWeekId);
-      weekIds.push(prevWeekId);
-    }
-    
-    console.log(`Checking weeks: ${weekIds.join(', ')}`);
-    
-    // Check all 4 weeks in parallel for efficiency
+    const weekIds = [currentWeekId, getPreviousWeekId(currentWeekId)];
+
     const checkPromises = weekIds.map(async (weekId) => {
       try {
         const leaderboardRef = collection(db, getLeaderboardCollectionPath(weekId));
-        // Use simple name query only (no composite index needed)
-        const q = query(
-          leaderboardRef, 
-          where("name", "==", name),
-          limit(50) // Get all entries with this name to check scores
-        );
+        const q = query(leaderboardRef, where("name", "==", name), limit(20));
         const snapshot = await getDocs(q);
-        
-        console.log(`Week ${weekId}: Found ${snapshot.docs.length} entries for name "${name}"`);
-        
-        // Check if any document has score > 0
-        for (const doc of snapshot.docs) {
-          const data = doc.data();
-          const score = data.totalScore || data.score || 0; // Check both field names
-          console.log(`  Entry: totalScore=${data.totalScore}, score=${data.score}, name="${data.name}"`);
+        for (const d of snapshot.docs) {
+          const data = d.data();
+          const score = data.totalScore || data.score || 0;
           if (score > 0) {
-            console.log(`  -> Name "${name}" is TAKEN in week ${weekId} with score ${score}`);
-            return true; // Name is taken with active score
+            console.log(`[name-check] week ${weekId} HIT — taken (score ${score})`);
+            return true;
           }
         }
-        console.log(`  -> Name "${name}" not found with active score in week ${weekId}`);
-        return false; // Name not found or no active scores
+        return false;
       } catch (error) {
-        console.error(`Error checking week ${weekId}:`, error);
-        // If a specific week check fails, we'll continue with others
+        console.warn(`[name-check] week ${weekId} read failed (treating as available):`, error?.message);
         return false;
       }
     });
-    
+
     const results = await Promise.all(checkPromises);
-    
-    // Name is taken if it's found in ANY of the last 4 weeks with score > 0
     const nameTaken = results.some(taken => taken);
-    
-    console.log(`Exact match check results: ${results}, nameTaken: ${nameTaken}`);
-    
-    // Also check case-insensitive to prevent similar names
-    if (!nameTaken) {
-      console.log(`Performing case-insensitive check for "${name}"`);
-      // Do a second check for case-insensitive matches
-      const caseInsensitivePromises = weekIds.map(async (weekId) => {
-        try {
-          const leaderboardRef = collection(db, getLeaderboardCollectionPath(weekId));
-          // Get recent entries to check for case-insensitive matches
-          const q = query(leaderboardRef, orderBy("score", "desc"), limit(200));
-          const snapshot = await getDocs(q);
-          
-          const foundCaseInsensitive = snapshot.docs.some(doc => {
-            const data = doc.data();
-            const score = data.totalScore || data.score || 0; // Check both field names
-            const isCaseMatch = score > 0 && data.name?.toLowerCase() === name.toLowerCase();
-            if (isCaseMatch) {
-              console.log(`  Case-insensitive match in ${weekId}: "${data.name}" (score: ${score})`);
-            }
-            return isCaseMatch;
-          });
-          
-          return foundCaseInsensitive;
-        } catch (error) {
-          console.error(`Case-insensitive check error for week ${weekId}:`, error);
-          return false;
-        }
-      });
-      
-      const caseResults = await Promise.all(caseInsensitivePromises);
-      const caseInsensitiveTaken = caseResults.some(taken => taken);
-      
-      console.log(`Case-insensitive check results: ${caseResults}, taken: ${caseInsensitiveTaken}`);
-      
-      const finalResult = !caseInsensitiveTaken;
-      console.log(`Final availability result for "${name}": ${finalResult ? 'AVAILABLE' : 'TAKEN'}`);
-      return finalResult;
-    }
-    
-    const finalResult = !nameTaken;
-    console.log(`Final availability result for "${name}": ${finalResult ? 'AVAILABLE' : 'TAKEN'}`);
-    return finalResult;
+    console.log(`[name-check] done "${name}" — ${nameTaken ? 'TAKEN' : 'AVAILABLE'}`);
+    return !nameTaken;
+  };
+
+  // 6-second hard ceiling. If Firestore is sluggish we let the user through
+  // and let registerNameGlobally do its best — much better UX than a minutes-
+  // long spinner.
+  const timeoutMs = 6000;
+  try {
+    return await Promise.race([
+      _doCheck(),
+      new Promise((resolve) => setTimeout(() => {
+        console.warn(`[name-check] timed out after ${timeoutMs}ms — assuming AVAILABLE`);
+        resolve(true);
+      }, timeoutMs)),
+    ]);
   } catch (error) {
-    console.error("Error checking name availability:", error);
-    return true; // Assume available if check fails
+    console.error("[name-check] uncaught:", error);
+    return true;
   }
 };
 

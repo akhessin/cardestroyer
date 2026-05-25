@@ -9,8 +9,16 @@ export default defineConfig({
     react(),
     tailwindcss(), // Füge das Tailwind Vite Plugin hinzu
     VitePWA({
+      // v1.9.0-alpha: manifest only, no service worker. We had a report that
+      // first-time onboarding hung on slow networks; the SW was a plausible
+      // confound (fetch interception + clientsClaim race with Firestore
+      // long-polling). Disabling it isolates the variable. The manifest still
+      // gets injected so iOS Add-to-Home-Screen + theme-color still work.
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: false,
+      strategies: 'generateSW',
+      // Keep the SW build artifact present (for future re-enable) but never
+      // auto-register it on the page.
       includeAssets: [
         'favicon.svg',
         'car.png',
