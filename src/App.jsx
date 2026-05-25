@@ -390,19 +390,24 @@ const checkNameAvailability = async (name) => {
 
   // 6-second hard ceiling. If Firestore is sluggish we let the user through
   // and let registerNameGlobally do its best — much better UX than a minutes-
-  // long spinner.
+  // long spinner. Uses an AbortController-ish pattern so the warning only
+  // fires when we actually time out (vs. firing 6s after every success).
   const timeoutMs = 6000;
+  let timerHandle;
   try {
-    return await Promise.race([
-      _doCheck(),
-      new Promise((resolve) => setTimeout(() => {
+    const timeoutPromise = new Promise((resolve) => {
+      timerHandle = setTimeout(() => {
         console.warn(`[name-check] timed out after ${timeoutMs}ms — assuming AVAILABLE`);
         resolve(true);
-      }, timeoutMs)),
-    ]);
+      }, timeoutMs);
+    });
+    const result = await Promise.race([_doCheck(), timeoutPromise]);
+    return result;
   } catch (error) {
     console.error("[name-check] uncaught:", error);
     return true;
+  } finally {
+    if (timerHandle) clearTimeout(timerHandle);
   }
 };
 
