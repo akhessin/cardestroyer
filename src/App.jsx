@@ -19163,17 +19163,33 @@ const App = () => {
                               <div className="p-4">
                                 {/* Header */}
                                 <div className="flex items-center gap-4 mb-4">
-                                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                                    isOwned 
-                                      ? (isSelected 
-                                        ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' 
-                                        : 'bg-gradient-to-br from-gray-600 to-gray-700')
-                                      : 'bg-gradient-to-br from-gray-700 to-gray-800'
+                                  <div className={`relative w-16 h-16 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 ${
+                                    isOwned
+                                      ? (isSelected
+                                        ? 'bg-gradient-to-br from-yellow-500/25 to-yellow-600/15 ring-2 ring-yellow-400/60'
+                                        : 'bg-gradient-to-br from-gray-700/50 to-gray-800/50 ring-1 ring-white/10')
+                                      : 'bg-gradient-to-br from-gray-800/60 to-gray-900/60 ring-1 ring-white/5'
                                   }`}>
-                                    {React.cloneElement(destroyer.icon, {className: "w-6 h-6"})}
+                                    {/* H1-bis: actual destroyer sprite as primary visual */}
+                                    <img
+                                      src={`/destroyers/${destroyer.id}.png`}
+                                      alt={destroyer.name}
+                                      className="w-full h-full object-contain p-1"
+                                      style={{
+                                        filter: isOwned ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' : 'grayscale(0.45) brightness(0.75)',
+                                      }}
+                                      onError={(e) => {
+                                        // Fallback: hide broken image, the lucide-icon badge below remains
+                                        e.currentTarget.style.display = 'none';
+                                      }}
+                                    />
+                                    {/* Lucide badge bottom-right (weapon-type cue) */}
+                                    <div className="absolute bottom-0.5 right-0.5 w-5 h-5 rounded-md bg-black/60 backdrop-blur flex items-center justify-center ring-1 ring-white/10">
+                                      {React.cloneElement(destroyer.icon, {className: "w-3 h-3 text-yellow-300"})}
+                                    </div>
                                   </div>
-                                  <div className="flex-1">
-                                    <h3 className="font-bold text-white">{destroyer.name}</h3>
+                                  <div className="flex-1 min-w-0">
+                                    <h3 className="font-bold text-white truncate">{destroyer.name}</h3>
                                   </div>
                                 </div>
 
