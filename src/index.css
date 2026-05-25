@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
-/* Custom theme configuration for Tailwind v4 */
+/* Custom theme configuration for Tailwind v4
+   v1.9.0 LUXURY PALETTE: replaced bright candy gradients (red/teal/yellow) with
+   automotive-luxury tones (Bugatti Atlantic blue / platinum / brushed champagne /
+   midnight). Anything referencing color-primary/secondary/accent across the app
+   now inherits the new premium look. */
 @theme {
-  /* Custom colors */
-  --color-primary-start: #FF4757;
-  --color-primary-end: #FF6B6B;
-  --color-secondary-start: #4ECDC4;
-  --color-secondary-end: #44A3AA;
-  --color-accent-start: #FFD93D;
-  --color-accent-end: #FFC107;
-  --color-dark-start: #2C2E3E;
-  --color-dark-end: #1A1C2E;
+  /* Bugatti Atlantic blue — replaces fire-red as the primary brand color */
+  --color-primary-start: #1c4f8a;
+  --color-primary-end: #082a55;
+  /* Brushed platinum / cool blue-gray — replaces teal */
+  --color-secondary-start: #3a5f78;
+  --color-secondary-end: #173249;
+  /* Brushed champagne gold — replaces bright yellow */
+  --color-accent-start: #c9a96a;
+  --color-accent-end: #8a6a2a;
+  --color-dark-start: #1a1d2e;
+  --color-dark-end: #0a0d1a;
 
   /* Custom fonts */
   --font-bungee: 'Bungee', cursive;
@@ -217,16 +223,17 @@ canvas {
   background: linear-gradient(to bottom, #1a1c2e, #2c2e3e);
 }
 
+/* v1.9.0 luxury palette — see @theme block at top for the new tokens */
 .bg-gradient-primary {
-  background: linear-gradient(135deg, #ff4757, #ff6b6b);
+  background: linear-gradient(135deg, #1c4f8a, #082a55);
 }
 
 .bg-gradient-secondary {
-  background: linear-gradient(135deg, #4ecdc4, #44a3aa);
+  background: linear-gradient(135deg, #3a5f78, #173249);
 }
 
 .bg-gradient-accent {
-  background: linear-gradient(135deg, #ffd93d, #ffc107);
+  background: linear-gradient(135deg, #c9a96a, #8a6a2a);
 }
 
 /* Custom scrollbar — v1.9.0: completely hidden on screens that should never
