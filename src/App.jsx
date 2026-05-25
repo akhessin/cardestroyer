@@ -15905,27 +15905,42 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   </div> );
 };
 
-const MarkCarGraphic = React.memo(() => { 
-  return ( 
+const MarkCarGraphic = React.memo(() => {
+  return (
     <div className="relative my-2 md:my-3 w-full max-w-sm md:max-w-md mx-auto px-2 animate-float">
       {/* Animated glow effect */}
       <div className="absolute inset-0 bg-gradient-primary rounded-3xl blur-3xl opacity-20 animate-pulse"></div>
-      
+
       {/* Speed lines behind car */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 h-1 bg-gradient-to-r from-transparent to-white opacity-30 animate-pulse" style={{animationDelay: '0ms'}}></div>
         <div className="absolute left-0 top-1/3 -translate-y-1/2 w-1/4 h-1 bg-gradient-to-r from-transparent to-white opacity-20 animate-pulse" style={{animationDelay: '200ms'}}></div>
         <div className="absolute left-0 top-2/3 -translate-y-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent to-white opacity-25 animate-pulse" style={{animationDelay: '400ms'}}></div>
       </div>
-      
-      {/* Car image with enhanced shadow */}
-      <img 
-        src="/car.png" 
-        alt="Blue and black sports car with MARK written on the side" 
-        className="relative z-10 w-full h-auto object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-300" 
-      /> 
-    </div> 
-  ); 
+
+      {/* v1.9.0 polish: softer multi-layer grounding shadow under the car
+          (Gemini critique: "harsh flat drop-shadow"). The ::after element
+          renders a soft ellipsoidal ground shadow. */}
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 -translate-x-1/2 bottom-2 w-3/4 h-6 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.20) 40%, rgba(0,0,0,0) 70%)',
+          filter: 'blur(4px)',
+        }}
+      />
+
+      {/* Car image with softer drop-shadow (no transform-on-hover to avoid jank) */}
+      <img
+        src="/car.png"
+        alt="Blue and black sports car with MARK written on the side"
+        className="relative z-10 w-full h-auto object-contain transition-[filter] duration-300"
+        style={{
+          filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.45)) drop-shadow(0 16px 30px rgba(0,0,0,0.35)) drop-shadow(0 0 32px rgba(255,71,87,0.18))',
+        }}
+      />
+    </div>
+  );
 });
 
 // Enhanced Kid-Friendly Level Select Component
@@ -16404,6 +16419,18 @@ const App = () => {
       window.__cdGotoScreen = (s) => setCurrentScreen(s);
       window.__cdGetScreen = () => __cdScreenRef.current;
       window.__cdGetLevel = () => __cdLevelRef.current;
+      // Full-viewport DOM-aware screenshot for the audit pipeline. Uses
+      // modern-screenshot (supports oklch / Tailwind v4 colors, unlike html2canvas).
+      // Debug-only. Returns a base64 PNG string of the full body including HUD.
+      window.__cdSnap = async () => {
+        const mod = await import('modern-screenshot');
+        const dataUrl = await mod.domToPng(document.body, {
+          backgroundColor: '#0F0F0F',
+          quality: 0.92,
+          scale: 1,
+        });
+        return dataUrl;
+      };
       // Force unlock + give resources for audit
       setPlayerData(prev => ({
         ...prev,
@@ -18717,15 +18744,26 @@ const App = () => {
                       <ResponsiveText size="sm" family="rubik" className="text-gray-300">
                         {t('game.lives').split(':')[0]}:
                       </ResponsiveText>
-                      <div className="flex gap-0.5">
+                      <div className="flex gap-1">
+                        {/* v1.9.0 polish: replaced pulse-glow (which painted square red
+                            halos around each heart, causing Gemini's "blocky red squares"
+                            critique) with a clean filter-based drop-shadow halo that
+                            stays circular and doesn't compete with adjacent hearts. */}
                         {Array(playerData.playerLives > 0 ? playerData.playerLives : 0).fill(0).map((_, i) => (
-                          <Heart 
-                            key={i} 
-                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500 fill-red-500 animate-pulse-glow" 
-                            style={{animationDelay: `${i * 100}ms`}} 
+                          <Heart
+                            key={i}
+                            className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 fill-red-500"
+                            style={{ filter: 'drop-shadow(0 0 5px rgba(239, 68, 68, 0.45))' }}
                           />
                         ))}
-            </div>
+                        {/* Empty heart slots so the bar's width is stable */}
+                        {Array(Math.max(0, 5 - (playerData.playerLives > 0 ? playerData.playerLives : 0))).fill(0).map((_, i) => (
+                          <Heart
+                            key={`empty-${i}`}
+                            className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600/50"
+                          />
+                        ))}
+                      </div>
                       {playerData.playerLives < 5 && playerData.nextLivesResetTime && (() => {
                         const timeLeft = getTimeUntilReset(playerData.nextLivesResetTime);
                         if (timeLeft) {
@@ -19803,50 +19841,52 @@ const App = () => {
       
       {currentScreen !== 'intro' && !isLoadingAuth && (
         <>
-          {/* Coin Display */}
+          {/* Coin Display — v1.9.0 polish: bumped padding + size on mobile/tablet
+              after Gemini critique ("awkwardly small, lacks padding, too close to edge"). */}
           <DeviceAdaptive
             mobile={
-              <div 
-                className="fixed glass-dark p-2 rounded-lg shadow-xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
-                style={{ 
-                  bottom: `calc(0.5rem + env(safe-area-inset-bottom, 0px))`, 
-                  right: `calc(0.5rem + env(safe-area-inset-right, 0px))`,
-                  minHeight: '44px' // Apple's touch target minimum
+              <div
+                className="fixed glass-dark px-3 py-2 rounded-full shadow-xl flex items-center gap-2 z-40 transition-all duration-300 hover:-translate-y-0.5 ring-1 ring-yellow-400/20"
+                style={{
+                  bottom: `calc(1rem + env(safe-area-inset-bottom, 0px))`,
+                  right: `calc(0.75rem + env(safe-area-inset-right, 0px))`,
+                  minHeight: '44px',
                 }}
               >
-                <Coins className="mr-1 w-4 h-4 text-yellow-400" />
-                <span className="font-rubik text-yellow-400 text-sm font-semibold">
-                  {playerData.coins}
+                <Coins className="w-5 h-5 text-yellow-400" />
+                <span className="font-rubik text-yellow-400 text-sm font-bold tabular-nums">
+                  {playerData.coins.toLocaleString()}
                 </span>
               </div>
             }
             tablet={
-              <div 
-                className="fixed glass-dark p-3 rounded-xl shadow-xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
-                style={{ 
-                  bottom: `calc(0.75rem + env(safe-area-inset-bottom, 0px))`, 
-                  right: `calc(0.75rem + env(safe-area-inset-right, 0px))`,
-                  minHeight: '52px'
+              <div
+                className="fixed glass-dark px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2.5 z-40 transition-all duration-300 hover:-translate-y-0.5 ring-1 ring-yellow-400/20"
+                style={{
+                  bottom: `calc(1.25rem + env(safe-area-inset-bottom, 0px))`,
+                  right: `calc(1rem + env(safe-area-inset-right, 0px))`,
+                  minHeight: '52px',
                 }}
               >
-                <Coins className="mr-2 w-5 h-5 text-yellow-400" />
-                <span className="font-rubik text-yellow-400 text-base font-semibold">
-                  {playerData.coins}
+                <Coins className="w-7 h-7 text-yellow-400 shrink-0" />
+                <span className="font-rubik text-yellow-400 text-base font-bold tabular-nums">
+                  {playerData.coins.toLocaleString()}
                 </span>
               </div>
             }
             desktop={
-              <div 
-                className="fixed glass-dark p-4 rounded-xl shadow-2xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
-                style={{ 
-                  bottom: `calc(1rem + env(safe-area-inset-bottom, 0px))`, 
-                  right: `calc(1rem + env(safe-area-inset-right, 0px))`,
-                  minHeight: '56px'
+              <div
+                className="fixed glass-dark px-6 py-3.5 rounded-full shadow-2xl flex items-center gap-3 z-40 transition-all duration-300 hover:-translate-y-0.5 ring-1 ring-yellow-400/25"
+                style={{
+                  bottom: `calc(1.5rem + env(safe-area-inset-bottom, 0px))`,
+                  right: `calc(1.5rem + env(safe-area-inset-right, 0px))`,
+                  minHeight: '60px',
+                  minWidth: '100px',
                 }}
               >
-                <Coins className="mr-3 w-6 h-6 text-yellow-400" />
-                <span className="font-rubik text-yellow-400 text-lg font-semibold">
-                  {playerData.coins}
+                <Coins className="w-7 h-7 text-yellow-400 shrink-0" />
+                <span className="font-rubik text-yellow-400 text-xl font-bold tabular-nums leading-none">
+                  {playerData.coins.toLocaleString()}
                 </span>
               </div>
             }
