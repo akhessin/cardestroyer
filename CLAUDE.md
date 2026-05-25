@@ -93,13 +93,14 @@ pt.json, el.json, ro.json, zh.json, ja.json
 ## Deployment Checklist
 
 ### Pre-Deployment MUST DO:
-1. ✓ Run `npm run i18n:check` - All languages complete?
-2. ✓ Test intro animation on Safari mobile
-3. ✓ Verify 60fps maintained during gameplay
-4. ✓ Check name change functionality works
-5. ✓ Test super skills activation
-6. ✓ Verify leaderboard updates
-7. ✓ Build locally first: `npm run build`
+1. ✓ **Bump version** — every prod deploy gets a new SemVer in `src/version.js` AND `package.json`, with a `VERSION_HISTORY` entry summarizing the change (USER POLICY: "i need you to bump every deployed update to a new version!" — 2026-05-25). Patch bump for fixes, minor for new features, major for breaking changes.
+2. ✓ Run `npm run i18n:check` - All languages complete?
+3. ✓ Test intro animation on Safari mobile
+4. ✓ Verify 60fps maintained during gameplay
+5. ✓ Check name change functionality works
+6. ✓ Test super skills activation
+7. ✓ Verify leaderboard updates
+8. ✓ Build locally first: `npm run build`
 
 ### Deployment Commands
 ```bash
