@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.0.2';
+export const APP_VERSION = '2.0.3';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.0.3',
+    date: '2026-05-26',
+    changes: [
+      '- SEO: added <link rel="canonical" href="https://cardestroyer.de/"> in index.html so search engines and social-card scrapers treat the German domain as canonical even while car-destroyer.de and cardestroyer-a61d1.web.app still serve the same app.',
+      '- Docs: shipped CUSTOM-DOMAIN-MIGRATION.md — step-by-step guide for promoting cardestroyer.de to the primary Firebase Hosting custom domain (DNS, SSL, default-domain setup, Firebase Auth authorized domains, Google Analytics referrer exclusion).',
+      '- No app-runtime changes; relative paths already worked on any origin. This is preparation for the registrar/Firebase-console migration the user is about to execute.'
+    ]
+  },
   {
     version: '2.0.2',
     date: '2026-05-25',
