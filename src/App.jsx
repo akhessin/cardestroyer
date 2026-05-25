@@ -367,7 +367,34 @@ const getTimeUntilReset = (resetTime) => {
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
   return { hours, minutes };
 };
-const getWeekDatesFromWeekId = (weekId) => { if (!weekId || !weekId.includes('-W')) return weekId; const [yearStr, weekNumStr] = weekId.split('-W'); const year = parseInt(yearStr); const weekNum = parseInt(weekNumStr); const firstDayOfYear = new Date(Date.UTC(year, 0, 1)); const daysToThursdayOfFirstWeek = (11 - (firstDayOfYear.getUTCDay() || 7)) % 7; const firstThursday = new Date(Date.UTC(year, 0, 1 + daysToThursdayOfFirstWeek)); const mondayOfWeek = new Date(firstThursday); mondayOfWeek.setUTCDate(firstThursday.getUTCDate() + (weekNum - 1) * 7 - 3); const sundayOfWeek = new Date(mondayOfWeek); sundayOfWeek.setUTCDate(mondayOfWeek.getUTCDate() + 6); const startDay = mondayOfWeek.getUTCDate(); const startMonth = mondayOfWeek.toLocaleDateString('de-DE', { month: 'short', timeZone: 'UTC' }); const endDay = sundayOfWeek.getUTCDate(); const endMonth = sundayOfWeek.toLocaleDateString('de-DE', { month: 'long', timeZone: 'UTC' }); const sYear = sundayOfWeek.getUTCFullYear(); return `${startDay}. ${startMonth}. – ${endDay}. ${endMonth} ${sYear}`; };
+// v1.9.0 consistency fix: was hard-coded 'de-DE' → showed "25. Mai" in English UI.
+// Accept locale ('en', 'de', etc.) from caller; default to browser language.
+const getWeekDatesFromWeekId = (weekId, locale = (typeof navigator !== 'undefined' ? navigator.language : 'en')) => {
+  if (!weekId || !weekId.includes('-W')) return weekId;
+  const [yearStr, weekNumStr] = weekId.split('-W');
+  const year = parseInt(yearStr);
+  const weekNum = parseInt(weekNumStr);
+  const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
+  const daysToThursdayOfFirstWeek = (11 - (firstDayOfYear.getUTCDay() || 7)) % 7;
+  const firstThursday = new Date(Date.UTC(year, 0, 1 + daysToThursdayOfFirstWeek));
+  const mondayOfWeek = new Date(firstThursday);
+  mondayOfWeek.setUTCDate(firstThursday.getUTCDate() + (weekNum - 1) * 7 - 3);
+  const sundayOfWeek = new Date(mondayOfWeek);
+  sundayOfWeek.setUTCDate(mondayOfWeek.getUTCDate() + 6);
+  // Two-letter codes from i18n → BCP-47: 'en'→'en-US', 'de'→'de-DE', etc.
+  const localeMap = { en: 'en-US', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', pt: 'pt-PT', el: 'el-GR', ro: 'ro-RO', zh: 'zh-CN', ja: 'ja-JP' };
+  const resolved = localeMap[locale] || locale;
+  const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+  const optsLong = { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' };
+  try {
+    const startFmt = mondayOfWeek.toLocaleDateString(resolved, opts);
+    const endFmt = sundayOfWeek.toLocaleDateString(resolved, optsLong);
+    return `${startFmt} – ${endFmt}`;
+  } catch (_) {
+    // Fallback if locale invalid
+    return `${mondayOfWeek.toISOString().slice(0,10)} – ${sundayOfWeek.toISOString().slice(0,10)}`;
+  }
+};
 
 // Note: The DESTROYERS_DATA will be populated with translated names and descriptions dynamically
 const DESTROYERS_DATA_BASE = [
@@ -931,7 +958,7 @@ const calculateAndSetRoads = (canvasEl, currentLevel, playerY, playerHeight, roa
   roadsRefSetter(tempRoads);
 };
 
-const UiButton = React.memo(({ onClick, children, color = 'blue', className = '', disabled = false, isLoading = false }) => { const colorClasses = { blue: 'bg-blue-500 hover:bg-blue-700', green: 'bg-green-500 hover:bg-green-700', red: 'bg-red-500 hover:bg-red-700', purple: 'bg-purple-500 hover:bg-purple-700', gray: 'bg-gray-500 hover:bg-gray-700', yellow: 'bg-yellow-500 hover:bg-yellow-600 text-black', }; return ( <button onClick={onClick} disabled={disabled || isLoading} className={`btn-3d btn-glow text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-150 ease-in-out hover:scale-105 text-xl w-full md:w-64 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center ${colorClasses[color]} ${className}`}> {isLoading && <Loader2 className="animate-spin mr-2 h-5 w-5" />} {children} </button> ); }, (prevProps, nextProps) => {
+const UiButton = React.memo(({ onClick, children, color = 'blue', className = '', disabled = false, isLoading = false }) => { const colorClasses = { blue: 'bg-blue-500 hover:bg-blue-700', green: 'bg-green-500 hover:bg-green-700', red: 'bg-red-500 hover:bg-red-700', purple: 'bg-purple-500 hover:bg-purple-700', gray: 'bg-gray-500 hover:bg-gray-700', yellow: 'bg-yellow-500 hover:bg-yellow-600 text-black', }; return ( <button onClick={onClick} disabled={disabled || isLoading} className={`btn-3d btn-glow text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-150 ease-in-out hover:-translate-y-0.5 text-xl w-full md:w-64 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center ${colorClasses[color]} ${className}`}> {isLoading && <Loader2 className="animate-spin mr-2 h-5 w-5" />} {children} </button> ); }, (prevProps, nextProps) => {
   return prevProps.onClick === nextProps.onClick &&
     prevProps.children === nextProps.children &&
     prevProps.color === nextProps.color &&
@@ -15795,7 +15822,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           onClick={onQuit}
           title={t('game.backToMenu')}
           aria-label={t('game.exitGame')}
-          className="ml-2 p-1.5 sm:p-2 md:p-2.5 bg-red-600/80 hover:bg-red-700 rounded-md md:rounded-lg shadow-lg transition-all duration-150 hover:scale-105 border border-red-500/50 backdrop-blur-sm flex-shrink-0 flex items-center gap-1 md:gap-2"
+          className="ml-2 p-1.5 sm:p-2 md:p-2.5 bg-red-600/80 hover:bg-red-700 rounded-md md:rounded-lg shadow-lg transition-all duration-150 hover:-translate-y-0.5 border border-red-500/50 backdrop-blur-sm flex-shrink-0 flex items-center gap-1 md:gap-2"
         >
           <LogOut className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" aria-hidden="true" />
           <span className="hidden sm:inline text-xs md:text-sm font-medium">{t('game.exitGame')}</span>
@@ -16321,6 +16348,44 @@ const App = () => {
   const [playerData, setPlayerData] = useState(initialPlayerData);
   const [currentLevel, setCurrentLevel] = useState(null);
   const [gameInstanceKey, setGameInstanceKey] = useState(0);
+
+  // ============================================================
+  // v1.9.0 audit helper: expose teleport hooks for screenshot capture.
+  // Enabled only via ?cd_debug=1 or localStorage.cd_debug='1'. Bypasses the
+  // level-unlock check + lets us jump directly to any screen/level for the
+  // automated audit pipeline. NOT user-visible.
+  // ============================================================
+  const __cdScreenRef = useRef('intro');
+  const __cdLevelRef = useRef(null);
+  useEffect(() => { __cdScreenRef.current = currentScreen; }, [currentScreen]);
+  useEffect(() => { __cdLevelRef.current = currentLevel; }, [currentLevel]);
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const flag = params.get('cd_debug') === '1' || (typeof localStorage !== 'undefined' && localStorage.getItem('cd_debug') === '1');
+      if (!flag) return;
+      try { localStorage.setItem('cd_debug', '1'); } catch {}
+      window.__cdJumpTo = (lvl) => {
+        setCurrentLevel(lvl);
+        setGameInstanceKey(k => k + 1);
+        setCurrentScreen('game');
+      };
+      window.__cdGotoScreen = (s) => setCurrentScreen(s);
+      window.__cdGetScreen = () => __cdScreenRef.current;
+      window.__cdGetLevel = () => __cdLevelRef.current;
+      // Force unlock + give resources for audit
+      setPlayerData(prev => ({
+        ...prev,
+        unlockedLevels: Array.from({ length: 50 }, (_, i) => i + 1),
+        ownedDestroyers: ['standard', 'double', 'hyper', 'spread', 'sniper', 'laser', 'frost', 'plasma', 'gravity', 'lightning', 'mega', 'ferrara', 'nuke'],
+        coins: 99999,
+        playerName: prev.playerName || 'AuditBot',
+        playerLives: 5,
+      }));
+      console.log('[cd_debug] helpers ready: window.__cdJumpTo(N), __cdGotoScreen(s), __cdGetScreen(), __cdGetLevel()');
+    } catch (e) { console.warn('[cd_debug] init failed', e); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [currentSessionScore, setCurrentSessionScore] = useState(0); // Tracks score within current set of lives for fee calculation
   const [modal, setModal] = useState({ isOpen: false, title: '', content: null, actions: [], onClose: null });
   const nameInputRef = useRef(null);
@@ -18193,7 +18258,7 @@ const App = () => {
                                 <button
                                     key={index}
                                     onClick={() => handleSuggestionClick(suggestion)}
-                                    className="w-full text-left p-2 bg-gray-600/50 hover:bg-gray-600 rounded transition-colors text-white text-sm hover:scale-105 transform transition-all"
+                                    className="w-full text-left p-2 bg-gray-600/50 hover:bg-gray-600 rounded transition-all duration-150 text-white text-sm hover:-translate-y-0.5"
                                 >
                                     {t('system.guest.useSuggestion', { suggested: suggestion })}
                                 </button>
@@ -18892,35 +18957,40 @@ const App = () => {
         }
         
         // Destroyer categories for thematic grouping
+        // v1.9.0 consistency: emoji icons → lucide for unified visual language
         const DESTROYER_CATEGORIES = [
-          { 
-            id: 'starter', 
-            name: t('shop.categories.starter'), 
-            icon: '🚀', 
+          {
+            id: 'starter',
+            name: t('shop.categories.starter'),
+            icon: <Rocket />,
+            iconColor: 'text-green-300',
             gradient: 'from-green-600 to-green-900',
             borderColor: 'border-green-400',
             destroyers: ['standard', 'hyper', 'double']
           },
-          { 
-            id: 'advanced', 
-            name: t('shop.categories.advanced'), 
-            icon: '⚡', 
+          {
+            id: 'advanced',
+            name: t('shop.categories.advanced'),
+            icon: <Zap />,
+            iconColor: 'text-blue-300',
             gradient: 'from-blue-600 to-blue-900',
             borderColor: 'border-blue-400',
             destroyers: ['mega', 'laser', 'spread', 'plasma']
           },
-          { 
-            id: 'elite', 
-            name: t('shop.categories.elite'), 
-            icon: '💎', 
+          {
+            id: 'elite',
+            name: t('shop.categories.elite'),
+            icon: <Sparkles />,
+            iconColor: 'text-purple-300',
             gradient: 'from-purple-600 to-purple-900',
             borderColor: 'border-purple-400',
             destroyers: ['sniper', 'frost', 'gravity', 'lightning']
           },
-          { 
-            id: 'legendary', 
-            name: t('shop.categories.legendary'), 
-            icon: '🏆', 
+          {
+            id: 'legendary',
+            name: t('shop.categories.legendary'),
+            icon: <Crown />,
+            iconColor: 'text-red-300',
             gradient: 'from-red-600 to-red-900',
             borderColor: 'border-red-400',
             destroyers: ['nuke', 'ferrara']
@@ -18993,7 +19063,9 @@ const App = () => {
                       {/* Category Header */}
                       <div className={`flex items-center justify-between mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
                         <div className="flex items-center gap-3">
-                          <span className="text-3xl">{category.icon}</span>
+                          <div className={`w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 flex items-center justify-center ${category.iconColor}`}>
+                            {React.cloneElement(category.icon, { className: "w-6 h-6" })}
+                          </div>
                           <h2 className="text-2xl font-fredoka font-bold text-white">{category.name}</h2>
                           <div className={`px-3 py-1 rounded-full bg-gradient-to-r ${category.gradient} bg-opacity-30`}>
                             <span className="text-sm font-bold text-white">
@@ -19026,10 +19098,10 @@ const App = () => {
                                 }`}
                               style={{ boxShadow: '0 14px 36px -16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)' }}
                             >
-                              {/* Status Badges */}
+                              {/* Status Badges — CheckCircle reserved for "done/selected"; Star kept only for 3-star ratings */}
                               {isSelected && (
                                 <div className="absolute top-2 right-2 bg-yellow-400 text-black px-2 py-1 rounded-full text-xs font-bold animate-pulse flex items-center">
-                                  <Star className="w-3 h-3 mr-1" /> {t('shop.selected')}
+                                  <CheckCircle className="w-3 h-3 mr-1" /> {t('shop.selected')}
                                 </div>
                               )}
                               
@@ -19184,29 +19256,34 @@ const App = () => {
       }
       case 'leaderboard': {
         const currentWeekIdForDisplay = getWeekId(); 
-        const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay);
+        const readableWeek = getWeekDatesFromWeekId(currentWeekIdForDisplay, currentLanguage);
         const effectiveUserId = userId || playerData?.guestUUID; // Use guestUUID for guest accounts
         
         // Categorize leaderboard sections for thematic organization
+        // v1.9.0 consistency: emoji icons → lucide. Crown / Sparkles / Trophy
+        // give a unified look matching the rest of the app's icon system.
         const LEADERBOARD_SECTIONS = [
-          { 
-            id: 'champions', 
-            name: t('leaderboard.champions'), 
-            icon: '👑', 
+          {
+            id: 'champions',
+            name: t('leaderboard.champions'),
+            icon: <Crown />,
+            iconColor: 'text-yellow-300',
             gradient: 'from-yellow-600 to-yellow-900',
             borderColor: 'border-yellow-400'
           },
-          { 
-            id: 'rising', 
-            name: t('leaderboard.risingStars'), 
-            icon: '⭐', 
+          {
+            id: 'rising',
+            name: t('leaderboard.risingStars'),
+            icon: <Sparkles />,
+            iconColor: 'text-blue-300',
             gradient: 'from-blue-600 to-blue-900',
             borderColor: 'border-blue-400'
           },
-          { 
-            id: 'all', 
-            name: t('leaderboard.allPlayers'), 
-            icon: '🏁', 
+          {
+            id: 'all',
+            name: t('leaderboard.allPlayers'),
+            icon: <Trophy />,
+            iconColor: 'text-purple-300',
             gradient: 'from-purple-600 to-purple-900',
             borderColor: 'border-purple-400'
           }
@@ -19305,10 +19382,12 @@ const App = () => {
                     {/* Champions Section - Top 3 */}
                     {displayLeaderboard.length > 0 && (
                       <div className="glass-morphism rounded-[28px] p-6 shadow-xl">
-                        {/* Section Header */}
+                        {/* Section Header — Crown icon (lucide) replaces 👑 emoji for visual consistency */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-yellow-400 border-opacity-30">
                           <div className="flex items-center gap-3">
-                            <span className="text-3xl">👑</span>
+                            <div className="w-10 h-10 rounded-xl bg-yellow-400/10 ring-1 ring-yellow-400/30 flex items-center justify-center">
+                              <Crown className="w-6 h-6 text-yellow-300" />
+                            </div>
                             <h2 className="text-2xl font-fredoka font-bold text-white">{t('leaderboard.champions')}</h2>
                           </div>
                         </div>
@@ -19327,7 +19406,7 @@ const App = () => {
                             return (
                               <div 
                                 key={entry.id}
-                                className={`glass-morphism-dark relative rounded-xl p-6 transition-all duration-300 hover:scale-105 ${
+                                className={`glass-morphism-dark relative rounded-[20px] p-6 transition-all duration-300 hover:-translate-y-1 ${
                                   entry.id === effectiveUserId ? 'ring-2 ring-yellow-400 shadow-yellow-400/30 shadow-lg' : ''
                                 } ${index === 0 ? 'md:scale-110 z-10' : ''}`}
                               >
@@ -19459,12 +19538,15 @@ const App = () => {
         );
       }
       case 'howToPlay': {
-        // Help sections organized by category
+        // Help sections organized by category. v1.9.0 consistency pass:
+        // emojis replaced with lucide icons to match the rest of the app's
+        // visual language and avoid OS-specific emoji rendering drift.
         const HELP_CATEGORIES = [
           {
             id: 'controls',
             title: t('help.sections.howToPlay'),
-            icon: '🎮',
+            icon: <Gamepad2 />,
+            iconColor: 'text-green-300',
             gradient: 'from-green-600 to-green-900',
             borderColor: 'border-green-400',
             sections: [
@@ -19493,7 +19575,8 @@ const App = () => {
           {
             id: 'gameplay',
             title: t('help.sections.gameRules'),
-            icon: '🎯',
+            icon: <Target />,
+            iconColor: 'text-blue-300',
             gradient: 'from-blue-600 to-blue-900',
             borderColor: 'border-blue-400',
             sections: [
@@ -19521,7 +19604,8 @@ const App = () => {
           {
             id: 'destroyers',
             title: t('help.sections.destroyersWeapons'),
-            icon: '🚀',
+            icon: <Rocket />,
+            iconColor: 'text-purple-300',
             gradient: 'from-purple-600 to-purple-900',
             borderColor: 'border-purple-400',
             sections: [
@@ -19550,7 +19634,8 @@ const App = () => {
           {
             id: 'progression',
             title: t('help.sections.progressShop'),
-            icon: '💰',
+            icon: <Coins />,
+            iconColor: 'text-yellow-300',
             gradient: 'from-yellow-600 to-yellow-900',
             borderColor: 'border-yellow-400',
             sections: [
@@ -19612,7 +19697,9 @@ const App = () => {
                   <div key={category.id} className="glass-morphism rounded-[28px] p-6 shadow-xl">
                     {/* Category Header */}
                     <div className={`flex items-center gap-3 mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
-                      <span className="text-3xl">{category.icon}</span>
+                      <div className={`w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 flex items-center justify-center ${category.iconColor}`}>
+                        {React.cloneElement(category.icon, { className: "w-6 h-6" })}
+                      </div>
                       <h2 className="text-2xl font-fredoka font-bold text-white">{category.title}</h2>
                     </div>
                     
@@ -19689,7 +19776,7 @@ const App = () => {
           <DeviceAdaptive
             mobile={
               <div 
-                className="fixed glass-dark p-2 rounded-lg shadow-xl flex items-center z-40 transition-all duration-300 hover:scale-105"
+                className="fixed glass-dark p-2 rounded-lg shadow-xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
                 style={{ 
                   bottom: `calc(0.5rem + env(safe-area-inset-bottom, 0px))`, 
                   right: `calc(0.5rem + env(safe-area-inset-right, 0px))`,
@@ -19704,7 +19791,7 @@ const App = () => {
             }
             tablet={
               <div 
-                className="fixed glass-dark p-3 rounded-xl shadow-xl flex items-center z-40 transition-all duration-300 hover:scale-105"
+                className="fixed glass-dark p-3 rounded-xl shadow-xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
                 style={{ 
                   bottom: `calc(0.75rem + env(safe-area-inset-bottom, 0px))`, 
                   right: `calc(0.75rem + env(safe-area-inset-right, 0px))`,
@@ -19719,7 +19806,7 @@ const App = () => {
             }
             desktop={
               <div 
-                className="fixed glass-dark p-4 rounded-xl shadow-2xl flex items-center z-40 transition-all duration-300 hover:scale-105"
+                className="fixed glass-dark p-4 rounded-xl shadow-2xl flex items-center z-40 transition-all duration-300 hover:-translate-y-0.5"
                 style={{ 
                   bottom: `calc(1rem + env(safe-area-inset-bottom, 0px))`, 
                   right: `calc(1rem + env(safe-area-inset-right, 0px))`,
