@@ -123,11 +123,22 @@ if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navig
 // #11 + MARK markings, matching the V2 destroyer art language for the shop
 // card hero banner. The gameplay canvas player draw uses the original
 // TOP-DOWN Bugatti sprite at /destroyers/standard-topdown.png.
-const __destroyerSprites = { standard: { img: new Image(), ready: false } };
+// v2.0 issue #3 fix: preload TOP-DOWN sprite for every destroyer so the
+// canvas player draw can pick the right one by selected destroyer ID.
+// Files at /destroyers/{id}-topdown.png (12 weapon-typed variants generated
+// from the standard-topdown.png reference via Gemini image edit). If any of
+// these fails to load, the player-draw code falls back to standard-topdown.
+const __DESTROYER_IDS = ['standard','double','hyper','spread','sniper','laser','frost','plasma','gravity','lightning','mega','ferrara','nuke'];
+const __destroyerSprites = {};
+__DESTROYER_IDS.forEach(id => { __destroyerSprites[id] = { img: typeof Image !== 'undefined' ? new Image() : null, ready: false }; });
 if (typeof window !== 'undefined') {
-  __destroyerSprites.standard.img.onload = () => { __destroyerSprites.standard.ready = true; };
-  __destroyerSprites.standard.img.onerror = () => { __destroyerSprites.standard.ready = false; };
-  __destroyerSprites.standard.img.src = '/destroyers/standard-topdown.png';
+  __DESTROYER_IDS.forEach(id => {
+    const slot = __destroyerSprites[id];
+    if (!slot || !slot.img) return;
+    slot.img.onload = () => { slot.ready = true; };
+    slot.img.onerror = () => { slot.ready = false; };
+    slot.img.src = `/destroyers/${id}-topdown.png`;
+  });
 }
 
 const initialPlayerData = {
@@ -10819,7 +10830,24 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
   const renderQualityManagerRef = useRef(null);
   const frameBudgetControllerRef = useRef(null);
   
-  const destroyerData = destroyersData.find(d => d.id === selectedDestroyerId);
+  // v2.0 fix: if destroyersData is empty (translations still loading) OR the
+  // selected destroyer can't be found, fall back to the BASE table (which has
+  // the correct weaponType) instead of crashing on destroyerData.weaponType
+  // below. Loudly warn so we catch any regression that puts the player into
+  // the game without proper destroyer data.
+  let destroyerData = destroyersData.find(d => d.id === selectedDestroyerId);
+  if (!destroyerData) {
+    destroyerData = DESTROYERS_DATA_BASE.find(d => d.id === selectedDestroyerId)
+                 || DESTROYERS_DATA_BASE.find(d => d.id === 'standard');
+    if (typeof console !== 'undefined') {
+      console.warn('[GameCanvas] destroyersData lookup failed for', selectedDestroyerId, '— falling back to', destroyerData?.id, '(weaponType:', destroyerData?.weaponType, '). destroyersData.length =', destroyersData?.length);
+    }
+  }
+  // One-time confirmation log at game start so user-side bug repros are
+  // unambiguous: "what destroyer did the game actually instantiate?"
+  if (typeof console !== 'undefined') {
+    console.log('[GameCanvas mount] selectedDestroyerId =', selectedDestroyerId, '· resolved weaponType =', destroyerData.weaponType, '· source =', destroyersData.find(d => d.id === selectedDestroyerId) ? 'props' : 'fallback');
+  }
   const fireRates = {
     // Tier 1: Basic weapons (fast, simple mechanics)
     'standard': 400,   // Baseline single shot
@@ -12742,19 +12770,22 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       
-      // v1.9.0: every destroyer now has a premium sprite. Same Bugatti chassis
+      // v1.9.0: every destroyer has a premium sprite. Same Bugatti chassis
       // (brand unity with the menu hero photo), but each has a weapon-tier-specific
       // weapon system painted on the hood: from twin cannons (standard) up to a
       // central nuclear missile pod with yellow-black warning stripes (nuke). The
       // procedural fallback below remains as a safety net if the image hasn't loaded.
       let __spriteDrawn = false;
-      // v1.9.0 R1: V2 shop sprites are SIDE-PROFILE illustrations (great for the
-      // shop hero banner) but the canvas player is drawn TOP-DOWN. To avoid
-      // distorted-looking cars in-game, we always render the player as the
-      // top-down Bugatti (standard.png) regardless of selected destroyer.
-      // The selected destroyer's gameplay differences (weapon type, fire rate,
-      // super skill) still apply — only the chassis sprite is unified.
-      const __destSprite = __destroyerSprites['standard'];
+      // v2.0 issue #3 fix: gameplay sprite now varies per selected destroyer
+      // (was previously hardcoded to standard-topdown because V2 shop sprites
+      // are side-profile and would look distorted top-down). 12 per-destroyer
+      // top-down PNGs at /destroyers/{id}-topdown.png were generated from the
+      // standard top-down reference with weapon-type-specific overlays. If the
+      // selected destroyer's sprite isn't ready yet, fall back to standard.
+      const __preferred = __destroyerSprites[selectedDestroyerId];
+      const __destSprite = (__preferred && __preferred.ready)
+        ? __preferred
+        : __destroyerSprites['standard'];
       if (__destSprite && __destSprite.ready && __destSprite.img) {
         const sprW = p_player.width;
         // Top-down Bugatti aspect: 151:256 (portrait).
@@ -15772,6 +15803,24 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       >
         {/* Adaptive Layout - Centered content with exit button on right */}
         <div className="flex items-center gap-2 sm:gap-3 md:gap-4 flex-1 justify-center">
+          {/* v2.0 Issue #2: visible active-destroyer chip — so if shooting
+              ever looks wrong, the player can instantly see which destroyer
+              the canvas is actually running. Sprite (not text) for legibility. */}
+          <div className="hidden xs:flex items-center bg-gray-900/50 px-1.5 py-0.5 md:px-2 md:py-1 rounded-md md:rounded-lg border border-amber-400/30 backdrop-blur-sm" title={selectedDestroyerId}>
+            <img
+              src={`/destroyers/${selectedDestroyerId || 'standard'}-topdown.png`}
+              alt={selectedDestroyerId}
+              onError={(e) => {
+                if (!e.currentTarget.dataset.fallback) {
+                  e.currentTarget.dataset.fallback = '1';
+                  e.currentTarget.src = '/destroyers/standard-topdown.png';
+                }
+              }}
+              className="w-6 h-6 md:w-7 md:h-7 object-contain"
+              style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))' }}
+            />
+          </div>
+
           {/* Target */}
           <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
             <Target className="w-4 h-4 md:w-5 md:h-5 text-yellow-400 mr-1 md:mr-2" />
@@ -16470,6 +16519,31 @@ const App = () => {
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isInitializing, setIsInitializing] = useState(true); // Prevents all re-renders during startup
   const [onlineLeaderboard, setOnlineLeaderboard] = useState([]);
+
+  // v2.0 issue #4: boot watchdog. isInitializing only flips false after every
+  // boot async (checkAppVersion + loadPlayerDataFromFirestore + trophy fetch)
+  // resolves. On Safari's first cold load to a new origin (e.g., a preview
+  // channel with no IndexedDB cache), any single slow Firestore getDoc can
+  // hang the whole boot for the full 60-120s default retry window. User
+  // reported "2-minute loading spinner before name entry appears".
+  //
+  // Fix: hard 8-second ceiling. After 8s force isInitializing/isLoadingAuth
+  // off so the app renders with whatever defaults it has — the real-time
+  // onSnapshot listener will fill in cloud data when it arrives later.
+  useEffect(() => {
+    const watchdog = setTimeout(() => {
+      setIsInitializing(prev => {
+        if (prev) {
+          console.warn('[boot-watchdog] forcing isInitializing=false after 8s — boot async did not complete in time, proceeding with defaults');
+          return false;
+        }
+        return prev;
+      });
+      setIsLoadingAuth(prev => prev ? false : prev);
+      setIsLoadingData(prev => prev ? false : prev);
+    }, 8000);
+    return () => clearTimeout(watchdog);
+  }, []);
   
   // Debug leaderboard state changes
   useEffect(() => {
