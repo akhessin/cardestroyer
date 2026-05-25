@@ -6,7 +6,7 @@ export const APP_VERSION = '2.0.3';
 export const VERSION_HISTORY = [
   {
     version: '2.0.3',
-    date: '2026-05-25',
+    date: '2026-05-26',
     changes: [
       '- SEO: added <link rel="canonical" href="https://cardestroyer.de/"> in index.html so search engines and social-card scrapers treat the German domain as canonical even while car-destroyer.de and cardestroyer-a61d1.web.app still serve the same app.',
       '- Docs: shipped CUSTOM-DOMAIN-MIGRATION.md — step-by-step guide for promoting cardestroyer.de to the primary Firebase Hosting custom domain (DNS, SSL, default-domain setup, Firebase Auth authorized domains, Google Analytics referrer exclusion).',
