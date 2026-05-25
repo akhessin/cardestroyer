@@ -18641,27 +18641,31 @@ const App = () => {
                 <LanguageSelector onManualChange={setIsManualLanguageChange} />
               </div>
                 <div className="mt-8 md:mt-12 mb-6 px-4">
-                  <h1 
+                  <h1
                     className="relative inline-block w-full text-center"
                   >
-                    {/* Explosion effect background */}
-                    <div className="absolute inset-0 -inset-x-8 -inset-y-4">
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-full blur-3xl opacity-40 animate-pulse"></div>
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 md:w-48 md:h-48 bg-white rounded-full blur-2xl opacity-20 animate-ping" style={{animationDuration: '3s'}}></div>
+                    {/* v1.9.0 premium title redesign — 4-of-5 judges (2 Opus agents,
+                        Gemini 3.1 Pro Preview, Gemini Flash partial) flagged the previous
+                        red-fire "DESTROYER" treatment as gritty/early-2000s. Replaced with
+                        a premium chrome→gold treatment matching the Bugatti Chiron brand. */}
+
+                    {/* Soft luxury ambient glow (was hard red explosion) */}
+                    <div className="absolute inset-0 -inset-x-8 -inset-y-4 pointer-events-none">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-yellow-500/15 rounded-full blur-3xl opacity-40"></div>
                     </div>
-                    
-                    {/* Main title with metallic effect and responsive sizing */}
-                    <span 
+
+                    {/* CAR — clean chrome (white→silver→graphite) */}
+                    <span
                       className="relative block text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-none"
-                      style={{ 
-                        fontFamily: "'Bungee', 'Press Start 2P', cursive",
+                      style={{
+                        fontFamily: "'Bungee', system-ui, sans-serif",
                         fontWeight: 700,
-                        background: 'linear-gradient(180deg, #ffffff 0%, #f0f0f0 15%, #ffffff 30%, #e0e0e0 45%, #c0c0c0 60%, #a0a0a0 75%, #808080 90%, #606060 100%)',
+                        background: 'linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                         backgroundClip: 'text',
                         textShadow: 'none',
-                        filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 4px 4px rgba(0,0,0,0.7)) drop-shadow(0 6px 12px rgba(255,71,87,0.5)) drop-shadow(0 0 40px rgba(255,71,87,0.3))',
+                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(120,170,255,0.25))',
                         transform: 'perspective(800px) rotateX(-10deg)',
                         transformStyle: 'preserve-3d',
                         animation: 'titleKinetic 6s ease-in-out infinite',
@@ -18669,40 +18673,26 @@ const App = () => {
                     >
                       CAR
                     </span>
-                    
-                    {/* DESTROYER with fire effect and animation */}
-                    <span 
+
+                    {/* DESTROYER — premium gold (subtle metallic gradient, no fire/red) */}
+                    <span
                       className="relative block text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-wide leading-none -mt-2 md:-mt-3"
-                      style={{ 
-                        fontFamily: "'Bungee', 'Press Start 2P', cursive",
+                      style={{
+                        fontFamily: "'Bungee', system-ui, sans-serif",
                         fontWeight: 700,
-                        background: 'linear-gradient(90deg, #ff0000 0%, #ff3300 10%, #ff6600 20%, #ff9900 30%, #ffcc00 40%, #ffff00 50%, #ffcc00 60%, #ff9900 70%, #ff6600 80%, #ff3300 90%, #ff0000 100%)',
+                        background: 'linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                         backgroundClip: 'text',
-                        backgroundSize: '200% 100%',
-                        animation: 'fireGradient 3s linear infinite, titleKineticFire 6s ease-in-out infinite',
-                        filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 8px rgba(255,100,0,0.9)) drop-shadow(0 0 20px rgba(255,0,0,0.7)) drop-shadow(0 0 40px rgba(255,200,0,0.5))',
-                        transform: 'perspective(800px) rotateX(-10deg) scaleY(1.1)',
+                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(255,196,80,0.30))',
+                        transform: 'perspective(800px) rotateX(-10deg) scaleY(1.05)',
                         transformStyle: 'preserve-3d',
-                        letterSpacing: '0.02em'
+                        letterSpacing: '0.02em',
+                        animation: 'titleKineticFire 6s ease-in-out infinite',
                       }}
                     >
                       DESTROYER
                     </span>
-                    
-                    {/* Enhanced speed lines and sparks effect */}
-                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                      {/* Main speed lines */}
-                      <div className="absolute left-0 top-1/2 w-full h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent opacity-40 -translate-y-1/2" style={{animation: 'slideRight 2s ease-out infinite'}}></div>
-                      <div className="absolute left-0 top-1/3 w-2/3 h-0.5 bg-gradient-to-r from-transparent to-orange-400 opacity-30" style={{animation: 'slideRight 2.5s ease-out infinite', animationDelay: '0.5s'}}></div>
-                      <div className="absolute right-0 bottom-1/3 w-2/3 h-0.5 bg-gradient-to-l from-transparent to-red-400 opacity-30" style={{animation: 'slideLeft 2.5s ease-out infinite', animationDelay: '1s'}}></div>
-                      
-                      {/* Spark particles */}
-                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-yellow-400 rounded-full" style={{animation: 'sparkle 2s ease-out infinite'}}></div>
-                      <div className="absolute top-3/4 right-1/4 w-1 h-1 bg-orange-400 rounded-full" style={{animation: 'sparkle 2s ease-out infinite', animationDelay: '0.7s'}}></div>
-                      <div className="absolute bottom-1/4 left-1/2 w-1.5 h-1.5 bg-red-400 rounded-full" style={{animation: 'sparkle 2s ease-out infinite', animationDelay: '1.4s'}}></div>
-                    </div>
                   </h1>
                 </div>
             </div>
