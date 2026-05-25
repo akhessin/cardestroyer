@@ -116,10 +116,10 @@ if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navig
 // chassis + their unique weapon configuration (quad cannons, gatling barrels,
 // spread emitter, sniper rifle, laser tubes, ice cannon, plasma orbs,
 // gravity well dish, tesla coils, mega cannons, flame nozzles, missile pod).
-const __destroyerSpriteIds = [
-  'standard', 'double', 'hyper', 'spread', 'sniper', 'laser',
-  'frost', 'plasma', 'gravity', 'lightning', 'mega', 'ferrara', 'nuke'
-];
+// v1.9.0 R1: only preload the top-down standard sprite for canvas player draw.
+// The 12 V2 side-profile sprites are shop-display assets — they load via
+// <img> tags on the shop card hero banners, not via canvas drawImage.
+const __destroyerSpriteIds = ['standard'];
 const __destroyerSprites = {}; // { id: { img: Image, ready: boolean } }
 if (typeof window !== 'undefined') {
   for (const id of __destroyerSpriteIds) {
@@ -12711,13 +12711,18 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       // central nuclear missile pod with yellow-black warning stripes (nuke). The
       // procedural fallback below remains as a safety net if the image hasn't loaded.
       let __spriteDrawn = false;
-      const __destSprite = destroyerType?.id ? __destroyerSprites[destroyerType.id] : null;
+      // v1.9.0 R1: V2 shop sprites are SIDE-PROFILE illustrations (great for the
+      // shop hero banner) but the canvas player is drawn TOP-DOWN. To avoid
+      // distorted-looking cars in-game, we always render the player as the
+      // top-down Bugatti (standard.png) regardless of selected destroyer.
+      // The selected destroyer's gameplay differences (weapon type, fire rate,
+      // super skill) still apply — only the chassis sprite is unified.
+      const __destSprite = __destroyerSprites['standard'];
       if (__destSprite && __destSprite.ready && __destSprite.img) {
         const sprW = p_player.width;
-        // Sprite aspect ratio: 151:256 ≈ 0.59 (taller than wide). Compute height from width.
+        // Top-down Bugatti aspect: 151:256 (portrait).
         const sprH = p_player.width * (256 / 151);
         const sprX = p_player.x;
-        // Anchor sprite bottom to hitbox bottom so the car extends naturally above
         const sprY = p_player.y + p_player.height - sprH;
         try {
           ctx.drawImage(__destSprite.img, sprX, sprY, sprW, sprH);
@@ -15596,6 +15601,40 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         ctx.restore();
       });
       ctx.restore(); // Restore context after screen shake
+
+      // R6 / C1+C6 (v1.9.0): cross-theme kinetic overlay — animated speed streaks
+      // at the screen edges + soft vignette. Cheap (few rects) and screen-space,
+      // so it works for ALL 50 levels without touching the per-theme renderers.
+      try {
+        const _now = performance.now();
+        // Vignette: dark radial gradient ring, very subtle
+        const _vg = ctx.createRadialGradient(
+          cssCanvasWidth / 2, cssCanvasHeight / 2, Math.min(cssCanvasWidth, cssCanvasHeight) * 0.42,
+          cssCanvasWidth / 2, cssCanvasHeight / 2, Math.max(cssCanvasWidth, cssCanvasHeight) * 0.78
+        );
+        _vg.addColorStop(0, 'rgba(0,0,0,0)');
+        _vg.addColorStop(1, 'rgba(0,0,0,0.32)');
+        ctx.fillStyle = _vg;
+        ctx.fillRect(0, 0, cssCanvasWidth, cssCanvasHeight);
+
+        // Edge speed lines: 6 left + 6 right, scrolling. Density bumps with level.
+        const _streakBaseSpeed = 0.18 + Math.min(0.22, (level || 1) * 0.005);
+        const _streakColor = 'rgba(255,255,255,0.16)';
+        ctx.fillStyle = _streakColor;
+        const _bandW = Math.max(60, cssCanvasWidth * 0.07);
+        for (let i = 0; i < 6; i++) {
+          const _seed = i * 137.1;
+          const _y = ((_now * _streakBaseSpeed + _seed * 33) % (cssCanvasHeight + 80)) - 80;
+          const _len = 28 + ((i * 19) % 24);
+          // Left side band
+          ctx.globalAlpha = 0.10 + ((i * 0.07) % 0.10);
+          ctx.fillRect(((i * 7) % _bandW), _y, 2, _len);
+          // Right side band
+          ctx.fillRect(cssCanvasWidth - _bandW + ((i * 11) % _bandW), _y + 23, 2, _len);
+        }
+        ctx.globalAlpha = 1;
+      } catch (_) { /* never let an overlay break the game loop */ }
+
       if (gameRunning && !gameEndedRef.current && internalLoopRef.current) { animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); }
     };
     if (!gameEndedRef.current && internalLoopRef.current) { animationFrameIdRef.current = requestAnimationFrame(internalLoopRef.current); }
@@ -19003,42 +19042,53 @@ const App = () => {
                                 </div>
                               )}
                               
-                              {/* Card Content */}
-                              <div className="p-4">
-                                {/* Header */}
-                                <div className="flex items-center gap-4 mb-4">
-                                  <div className={`relative w-16 h-16 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 ${
+                              {/* Card Content — hero banner is edge-to-edge, body has padding */}
+                              <div>
+                                {/* Hero sprite — full-width banner above name+stats so the V2
+                                    designs actually pop in the shop instead of a tiny corner icon. */}
+                                <div
+                                  className={`relative w-full h-32 sm:h-36 md:h-40 overflow-hidden flex items-center justify-center ${
                                     isOwned
                                       ? (isSelected
-                                        ? 'bg-gradient-to-br from-yellow-500/25 to-yellow-600/15 ring-2 ring-yellow-400/60'
-                                        : 'bg-gradient-to-br from-gray-700/50 to-gray-800/50 ring-1 ring-white/10')
-                                      : 'bg-gradient-to-br from-gray-800/60 to-gray-900/60 ring-1 ring-white/5'
-                                  }`}>
-                                    {/* H1-bis: actual destroyer sprite as primary visual */}
-                                    <img
-                                      src={`/destroyers/${destroyer.id}.png`}
-                                      alt={destroyer.name}
-                                      className="w-full h-full object-contain p-1"
-                                      style={{
-                                        filter: isOwned ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' : 'grayscale(0.45) brightness(0.75)',
-                                      }}
-                                      onError={(e) => {
-                                        // Fallback: hide broken image, the lucide-icon badge below remains
-                                        e.currentTarget.style.display = 'none';
-                                      }}
-                                    />
-                                    {/* Lucide badge bottom-right (weapon-type cue) */}
-                                    <div className="absolute bottom-0.5 right-0.5 w-5 h-5 rounded-md bg-black/60 backdrop-blur flex items-center justify-center ring-1 ring-white/10">
-                                      {React.cloneElement(destroyer.icon, {className: "w-3 h-3 text-yellow-300"})}
-                                    </div>
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <h3 className="font-bold text-white truncate">{destroyer.name}</h3>
+                                        ? 'bg-gradient-to-br from-yellow-500/20 via-orange-500/10 to-yellow-600/15'
+                                        : 'bg-gradient-to-br from-gray-700/40 to-gray-900/50')
+                                      : 'bg-gradient-to-br from-gray-800/55 to-gray-900/65'
+                                  }`}
+                                >
+                                  {/* radial spotlight behind the car for premium presentation */}
+                                  <div
+                                    className="absolute inset-0 pointer-events-none"
+                                    style={{
+                                      background:
+                                        isOwned
+                                          ? 'radial-gradient(ellipse at center, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0) 60%)'
+                                          : 'radial-gradient(ellipse at center, rgba(255,255,255,0.04) 0%, rgba(0,0,0,0) 60%)',
+                                    }}
+                                  />
+                                  <img
+                                    src={`/destroyers/${destroyer.id}.png`}
+                                    alt={destroyer.name}
+                                    loading="lazy"
+                                    className="relative z-10 max-h-full max-w-full object-contain px-3"
+                                    style={{
+                                      filter: isOwned
+                                        ? 'drop-shadow(0 6px 14px rgba(0,0,0,0.6))'
+                                        : 'grayscale(0.45) brightness(0.75) drop-shadow(0 6px 14px rgba(0,0,0,0.5))',
+                                    }}
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                  />
+                                  {/* Tier indicator: small icon top-left */}
+                                  <div className="absolute top-2 left-2 w-7 h-7 rounded-lg bg-black/55 backdrop-blur flex items-center justify-center ring-1 ring-white/10">
+                                    {React.cloneElement(destroyer.icon, {className: "w-4 h-4 text-yellow-300"})}
                                   </div>
                                 </div>
 
-                                {/* Description */}
-                                <div className="mb-4 p-3 bg-gray-800/30 rounded-lg">
+                                {/* Header */}
+                                <div className="px-4 pt-3 pb-3">
+                                  <h3 className="font-bold text-white truncate text-base mb-3">{destroyer.name}</h3>
+
+                                  {/* Description */}
+                                  <div className="mb-4 p-3 bg-gray-800/30 rounded-[14px]">
                                   <p className="text-xs text-gray-300 leading-relaxed">
                                     {t(`destroyers.${destroyer.id}.description`)}
                                   </p>
@@ -19118,6 +19168,7 @@ const App = () => {
                                     )}
                                   </div>
                                 )}
+                                </div>{/* end body padding wrapper (px-4) */}
                               </div>
                             </div>
                           );
