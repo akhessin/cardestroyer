@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.0.1';
+export const APP_VERSION = '2.0.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.0.2',
+    date: '2026-05-25',
+    changes: [
+      '- COMPLETELY REDESIGNED gameplay destroyer sprites — replaced 12 near-identical Bugatti variants with 12 fundamentally different vehicle archetypes, each instantly readable by silhouette alone: double=red Dodge Challenger muscle car; hyper=magenta LMP racing prototype; spread=orange dune buggy with roll cage; sniper=olive military Humvee/APC; laser=white sci-fi hovercraft; frost=powder-blue tracked snowcat; plasma=dark purple cyberpunk car with plasma orb; gravity=black Lamborghini stealth with gravity disc; lightning=gold tesla coupe; mega=dark-green army APC with triple cannons; ferrara=red Ferrari F40 with flame trails; nuke=olive missile launcher truck with massive missile pod.',
+      '- Fixed transparent-background bug: v2.0.1 sprites had white opaque backgrounds baked in by the PIL palette quantize step. Now using rembg (isnet-general-use U2Net segmentation) for proper alpha extraction, then preserving RGBA through PNG compression. Corner-alpha = 0 on all 12 sprites; no more white halos in gameplay.',
+      '- Total sprite payload: ~1.8 MB for 12 sprites (acceptable trade-off — alpha now correct, vehicles much more dramatic).'
+    ]
+  },
   {
     version: '2.0.1',
     date: '2026-05-25',
