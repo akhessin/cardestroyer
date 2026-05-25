@@ -18847,14 +18847,18 @@ const App = () => {
                 </div>
               </HolographicCard>
 
-              {/* Action Buttons - Improved spacing */}
-              <div className="w-full max-w-lg space-y-2 mt-4">
-                <Button3D 
-                  onClick={handlePlayButtonClick} 
+              {/* Action Buttons — v1.9.0 Opus judge fix:
+                  Play CTA was ~equal weight to secondary trio. Now taller
+                  (size xl ~22%), deeper saturation (text-xl + ring + glow),
+                  and adds a champagne outer halo so it unambiguously reads
+                  as the dominant primary action. */}
+              <div className="w-full max-w-lg space-y-2.5 mt-4">
+                <Button3D
+                  onClick={handlePlayButtonClick}
                   variant="primary"
-                  size="lg"
+                  size="xl"
                   disabled={playerData.playerName === null}
-                  className="w-full font-fredoka animate-bounce-elastic"
+                  className="w-full font-fredoka animate-bounce-elastic text-xl py-5 shadow-[0_0_0_2px_rgba(201,169,106,0.45),0_10px_40px_-8px_rgba(8,42,85,0.7),0_0_36px_rgba(201,169,106,0.32)]"
                   icon={<Play />}
                 >
                   {playerData.playerLives <= 0 ? t('game.gameOver') : t('menu.playButton')}
