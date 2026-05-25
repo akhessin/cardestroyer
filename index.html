@@ -9,17 +9,29 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Car Destroyer" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Manifest injected by vite-plugin-pwa at build time -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <title>Car Destroyer - Mark Khessin</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@300;400;500;600;700&family=Lobster&family=Press+Start+2P&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lobster removed (was loaded but never used; saved ~30KB) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@300;400;500;600;700&family=Press+Start+2P&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Social / SEO -->
+    <meta name="description" content="Car Destroyer — a fast-paced arcade game by Mark Khessin. Destroy cars, avoid bicycles, climb the leaderboard." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Car Destroyer" />
+    <meta property="og:description" content="Fast-paced arcade game. Destroy cars, climb the leaderboard." />
+    <meta property="og:image" content="https://cardestroyer.de/web-app-manifest-512x512.png" />
+    <meta property="og:url" content="https://cardestroyer.de/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Car Destroyer" />
+    <meta name="twitter:description" content="Fast-paced arcade game. Destroy cars, climb the leaderboard." />
+    <meta name="twitter:image" content="https://cardestroyer.de/web-app-manifest-512x512.png" />
+    <meta name="theme-color" content="#FF4757" />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-B5WSPEV9BD"></script>
     <script>

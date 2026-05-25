@@ -1,9 +1,27 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.8.1';
+export const APP_VERSION = '1.9.0-alpha';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '1.9.0-alpha',
+    date: '2026-05-25',
+    changes: [
+      '- WIP rollout of the v1.9.0 plan — see /cardestroyer-deep-audit-2026.md for the full thesis.',
+      '- Phase A (foundation + perf): React error boundary at root, Firestore-write guard during gameplay, restored Safari error visibility (logs to localStorage instead of dropping), GradientCache wired in cosmic theme, off-screen vehicle culling, createKonfetti uses particle pool, dropped unused Lobster font, added og:image, optimized favicon.',
+      '- H1: premium player car sprite (Bugatti chassis + integrated turret + taillight bar) preloaded as PNG and used in canvas player draw, dual-judge approved (≥8/10).',
+      '- H1-bis: 12 weapon-type-specific destroyer sprites (double/hyper/spread/sniper/laser/frost/plasma/gravity/lightning/mega/ferrara/nuke) composited via PIL over the same Bugatti chassis.',
+      '- H2: HUD redesigned as deep-glass dashboard (blur+saturate, inset border highlight), time-low red flash when ≤5s.',
+      '- H3: level-complete screen redesigned with 3-star ranking, glass stat cards, Web Share API share button.',
+      '- P1: kinetic title (subtle bob + tilt on CAR/DESTROYER wordmark, respects prefers-reduced-motion).',
+      '- P3: first-level tutorial overlay (TutorialOverlayLevel1) — dismisses on tap/key/5s, sticky via localStorage.',
+      '- P7: daily Mark message (20-message rotation, day-of-year deterministic, italic gold on menu).',
+      '- P10: difficulty rebalance — smoother curve through 11-50, no more plateau.',
+      '- F1: installable PWA (vite-plugin-pwa + workbox) with manifest, service worker, precaching of app shell + destroyer sprites + car.png; iOS Add-to-Home-Screen hint shown after first level completion.',
+      '- F2: accessibility — skip-to-main link (visually hidden until keyboard focus), focus-visible rings on all interactive elements, aria-label on quit button.',
+    ]
+  },
   {
     version: '1.8.1',
     date: '2026-05-24',

@@ -695,6 +695,72 @@ canvas {
   }
 }
 
+/* v1.9.0 kinetic title — gentle bob + slight tilt for the menu wordmark.
+   Subtle so it never feels seasick; only used on the menu, not gameplay. */
+@keyframes titleKinetic {
+  0%   { transform: perspective(800px) rotateX(-10deg) translateY(0px); }
+  50%  { transform: perspective(800px) rotateX(-9deg)  translateY(-3px); }
+  100% { transform: perspective(800px) rotateX(-10deg) translateY(0px); }
+}
+@keyframes titleKineticFire {
+  0%   { transform: perspective(800px) rotateX(-10deg) scaleY(1.1)  translateY(0px); }
+  50%  { transform: perspective(800px) rotateX(-9deg)  scaleY(1.11) translateY(-3px); }
+  100% { transform: perspective(800px) rotateX(-10deg) scaleY(1.1)  translateY(0px); }
+}
+
+/* Respect prefers-reduced-motion across the app */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* F2 accessibility — visually-hidden skip link that appears on keyboard focus. */
+.cd-skip-link {
+  position: fixed;
+  top: -120px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: #FFC857;
+  color: #111;
+  font-family: Bungee, system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  opacity: 0;
+  transition: top 0.18s ease, opacity 0.18s ease;
+  text-decoration: none;
+}
+.cd-skip-link:focus,
+.cd-skip-link:focus-visible {
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  opacity: 1;
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* F2 — visible focus rings on every interactive element (keyboard-only).
+   Tailwind's `focus-visible:` utilities cover most cases, but this catches
+   plain <button>, <a>, <input>, <select>, [tabindex] without forcing changes
+   to every JSX node. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #FFC857;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.18);
+}
+
 /* Speed line animations */
 @keyframes slideRight {
   0% {

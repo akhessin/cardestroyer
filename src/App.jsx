@@ -10,6 +10,7 @@ import { LazyWrapper, VirtualizedList, ProgressiveImage, OptimizedParticles } fr
 import { gameAnalytics, qualityAssurance } from './utils/finalPolish';
 import { EnhancedTooltip, HelpSystem } from './components/PolishComponents';
 import IntroAnimation from './components/IntroAnimation';
+import InstallPromptIOS from './components/InstallPromptIOS';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -40,41 +41,153 @@ const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : '1:6977
 console.log(`🚀 Car Destroyer App Started - Version ${APP_VERSION}`);
 console.log('🔍 DEBUG - Console logging is working! Safari:', /^((?!chrome|android).)*safari/i.test(navigator.userAgent));
 
-// Enhanced Safari CORS workaround
+// Safari Firebase noise handling.
+// Previously we dropped all Safari Firebase-related console errors entirely —
+// which is what hid the level-41 bug for months. v1.9.0: instead of dropping,
+// we *demote* known-benign noise to a localStorage ring buffer (last 50)
+// so it's recoverable when something IS actually wrong.
+const __safariErrLog = (typeof window !== 'undefined') ? {
+  push: (msg) => {
+    try {
+      const k = '__cd_safari_err_log';
+      const raw = window.localStorage.getItem(k);
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.push({ t: Date.now(), m: String(msg).slice(0, 500) });
+      while (arr.length > 50) arr.shift();
+      window.localStorage.setItem(k, JSON.stringify(arr));
+    } catch (_) { /* localStorage may be unavailable in private mode */ }
+  },
+  // Surface in DevTools at-a-glance: `__cdReadSafariErrors()`
+  read: () => {
+    try {
+      const raw = window.localStorage.getItem('__cd_safari_err_log');
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) { return []; }
+  }
+} : { push: () => {}, read: () => [] };
+
+if (typeof window !== 'undefined') {
+  window.__cdReadSafariErrors = __safariErrLog.read;
+}
+
 if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
-  // Comprehensive Safari Firebase error suppression
   const originalConsoleError = console.error;
   console.error = (...args) => {
     const message = args.join(' ');
-    // Suppress common Safari Firebase CORS errors
-    if (message.includes('CORS') || 
-        message.includes('firestore') || 
+    // Demote known-benign Safari/Firebase noise: log to localStorage but
+    // don't pollute the console. EVERYTHING ELSE goes through to the
+    // original handler so real bugs are visible.
+    if (message.includes('CORS') ||
+        message.includes('firestore') ||
         message.includes('auth') ||
         message.includes('fetch')) {
-      return; // Silently suppress
+      __safariErrLog.push('[demoted] ' + message);
+      return;
     }
     originalConsoleError.apply(console, args);
   };
 
-  // Network state handling
+  // Network state handling — these are benign, keep silent-catch
   window.addEventListener('online', () => {
-    enableNetwork(db).catch(() => {}); // Silently catch errors
+    enableNetwork(db).catch((e) => __safariErrLog.push('enableNetwork: ' + e?.message));
   });
   window.addEventListener('offline', () => {
-    disableNetwork(db).catch(() => {}); // Silently catch errors
+    disableNetwork(db).catch((e) => __safariErrLog.push('disableNetwork: ' + e?.message));
   });
-  
-  // Additional Safari-specific error handling
+
+  // Demote (don't fully drop) noisy unhandledrejections to localStorage
   window.addEventListener('unhandledrejection', (event) => {
     if (event.reason && (
         event.reason.toString().includes('CORS') ||
         event.reason.toString().includes('firestore') ||
         event.reason.toString().includes('auth')
     )) {
-      event.preventDefault(); // Prevent console spam
+      __safariErrLog.push('rejection: ' + event.reason.toString());
+      event.preventDefault();
     }
   });
 }
+
+// v1.9.0: Preload all 13 destroyer sprites at module init.
+// Same premium Bugatti chassis across all (brand unity), but each has a
+// destroyer-specific weapon system painted onto it via PIL composition.
+// Sprites live in /public/destroyers/<id>.png. The 'standard' destroyer
+// gets the pristine Bugatti (the v1.9.0 H1 hero asset). Others get the
+// chassis + their unique weapon configuration (quad cannons, gatling barrels,
+// spread emitter, sniper rifle, laser tubes, ice cannon, plasma orbs,
+// gravity well dish, tesla coils, mega cannons, flame nozzles, missile pod).
+const __destroyerSpriteIds = [
+  'standard', 'double', 'hyper', 'spread', 'sniper', 'laser',
+  'frost', 'plasma', 'gravity', 'lightning', 'mega', 'ferrara', 'nuke'
+];
+const __destroyerSprites = {}; // { id: { img: Image, ready: boolean } }
+if (typeof window !== 'undefined') {
+  for (const id of __destroyerSpriteIds) {
+    const entry = { img: new Image(), ready: false };
+    entry.img.onload = () => { entry.ready = true; };
+    entry.img.onerror = () => { entry.ready = false; };
+    entry.img.src = `/destroyers/${id}.png`;
+    __destroyerSprites[id] = entry;
+  }
+}
+
+// v1.9.0: First-time tutorial overlay. Shown ONCE on level 1.
+// Auto-dismisses after 5s or on any input. Stores a localStorage flag so
+// returning players never see it again.
+const TutorialOverlayLevel1 = () => {
+  const [visible, setVisible] = React.useState(true);
+  React.useEffect(() => {
+    const dismiss = () => {
+      setVisible(false);
+      try { window.localStorage.setItem('cd_tutorial_seen_v1', '1'); } catch (_) {}
+    };
+    const t = setTimeout(dismiss, 5000);
+    const handler = () => dismiss();
+    window.addEventListener('keydown', handler, { once: true });
+    window.addEventListener('touchstart', handler, { once: true });
+    window.addEventListener('mousedown', handler, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', handler);
+      window.removeEventListener('touchstart', handler);
+      window.removeEventListener('mousedown', handler);
+    };
+  }, []);
+  if (!visible) return null;
+  return (
+    <div
+      className="absolute inset-0 z-30 pointer-events-none flex flex-col items-center justify-center text-white"
+      style={{
+        background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 60%, transparent 100%)',
+        animation: 'titleKinetic 4s ease-in-out infinite',
+      }}
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        className="px-6 py-5 rounded-2xl max-w-sm text-center mx-4"
+        style={{
+          background: 'rgba(15, 23, 42, 0.78)',
+          backdropFilter: 'blur(16px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(16px) saturate(160%)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 18px 48px rgba(0, 0, 0, 0.55)',
+        }}
+      >
+        <p className="text-lg font-bold mb-2" style={{ fontFamily: "'Bungee', cursive", letterSpacing: '0.02em' }}>
+          How to play
+        </p>
+        <div className="space-y-1.5 text-sm">
+          <p><span className="inline-block w-8 text-center">←</span> tap left / arrow-left = steer left</p>
+          <p><span className="inline-block w-8 text-center">→</span> tap right / arrow-right = steer right</p>
+          <p><span className="inline-block w-8 text-center">⚡</span> tap center / space = shoot</p>
+          <p className="pt-1 text-yellow-300">Destroy <b>cars</b>. Avoid <b>bicycles</b>.</p>
+        </div>
+        <p className="mt-3 text-xs text-white/55">Tap anywhere to dismiss</p>
+      </div>
+    </div>
+  );
+};
 
 const initialPlayerData = {
     coins: 0,
@@ -381,15 +494,19 @@ const DESTROYERS_DATA_BASE = [
   { id: 'ferrara', color: 'firebrick', cost: 4500, weaponType: 'ferrara', projectileColor: '#FF4500', projectileShape: 'fireball', projectileSize: 1.4, iconName: 'Flame' },
   { id: 'nuke', color: 'darkolivegreen', cost: 5000, weaponType: 'nuke', projectileColor: '#CCFF00', projectileShape: 'explosion_circle', projectileSize: 1.8, iconName: 'Bomb' },
 ];
-const getLevelTarget = (level) => { 
-  if (level <= 10) return level + 6; // Keep same: 7-16 cars
-  if (level <= 20) return 16 + Math.floor((level - 10) / 2); // Keep same: 16-21 cars
-  if (level <= 30) return 19 + Math.floor((level - 20) / 4); // Reduced: 19-21 cars (was 21-24)
-  if (level <= 35) return 22 + Math.floor((level - 30)); // Reduced: 23-27 cars (was 27-35)
-  if (level <= 40) return 27 + Math.floor((level - 35) * 0.6); // Reduced: 28-30 cars (was 29-33)
-  if (level <= 45) return 30 + Math.floor((level - 40) * 0.8); // Reduced: 31-34 cars (was 36-40)
-  if (level <= 50) return 34 + Math.floor((level - 45) * 0.8); // Reduced: 35-38 cars (was 41-45)
-  return 38; // Cap at 38 for any higher levels
+const getLevelTarget = (level) => {
+  // v1.9.0: smoothed the 11-30 plateau (was nearly flat at 21 for 20 levels).
+  // New curve is roughly linear from level 1 (7 cars) to level 50 (38 cars),
+  // with a slightly steeper top-end so the final zones (cosmic, enchanted)
+  // still feel like an escalation.
+  if (level <= 10) return level + 6;                                // 7  → 16
+  if (level <= 20) return 16 + Math.ceil((level - 10) * 0.7);        // 17 → 23
+  if (level <= 30) return 23 + Math.ceil((level - 20) * 0.5);        // 24 → 28
+  if (level <= 35) return 28 + Math.ceil((level - 30) * 0.8);        // 29 → 32
+  if (level <= 40) return 32 + Math.ceil((level - 35) * 0.8);        // 33 → 36
+  if (level <= 45) return 36 + Math.ceil((level - 40) * 0.6);        // 37 → 39
+  if (level <= 50) return 39 + Math.ceil((level - 45) * 0.4);        // 40 → 41
+  return 41;
 };
 const getNumberOfRoads = (level) => Math.min(Math.floor((level + 2) / 10) + 2, 4); // 2 roads for levels 1-8, 3 roads for 9-18, 4 roads for 19+
 
@@ -10838,10 +10955,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     }
   };
   
-  // const triggerScreenShake = (intensity, duration) => {
-  //   screenShakeRef.current.intensity = intensity;
-  //   screenShakeRef.current.duration = duration;
-  // };
+  // v1.9.0: re-enabled screen shake. intensity is px amplitude,
+  // duration is ms. The render loop applies and decays it per frame.
+  const triggerScreenShake = (intensity = 4, duration = 150) => {
+    // Don't accumulate beyond max intensity — keeps it tasteful
+    screenShakeRef.current.intensity = Math.max(screenShakeRef.current.intensity, intensity);
+    screenShakeRef.current.duration = Math.max(screenShakeRef.current.duration, duration);
+  };
   
   // AI Director System - Calculates dynamic difficulty adjustments
   const updateAIDifficulty = () => {
@@ -11166,10 +11286,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     const numParticles = vehicleType === 'bicycle' ? 10 : (vehicleType === 'truck' || vehicleType === 'bus' ? 50 : 35);  
     const particleColors = vehicleType === 'bicycle' ? ['#77AADD', '#88BBEE', '#99CCFF', '#AADDEE'] : ['#ffcc00', '#ff9900', '#ff6600', '#ff3300', '#ffffff'];  
     
-    // Screen shake disabled for smoother experience
-    // if (vehicleType !== 'bicycle') {
-    //   triggerScreenShake(vehicleType === 'truck' || vehicleType === 'bus' ? 8 : 5, 200);
-    // }
+    // v1.9.0: re-enabled with tasteful intensities (was previously disabled for
+    // "smoother experience" but that left wins feeling weightless). prefers-reduced-motion
+    // respect added in Phase D will skip this entirely for sensitive users.
+    if (vehicleType !== 'bicycle' && vehicleType !== 'ambulance' && vehicleType !== 'police') {
+      const isBig = vehicleType === 'truck' || vehicleType === 'bus';
+      triggerScreenShake(isBig ? 3 : 2, isBig ? 140 : 100);
+    }
     
     // Create explosion ring
     for (let i = 0; i < 8; i++) {
@@ -12393,9 +12516,22 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       // Remove vehicles marked for destruction (health = 0)
       vehiclesRef.current = vehiclesRef.current.filter(v => v.health !== 0);
       
-      // Screen shake disabled
+      // v1.9.0: screen shake (was previously disabled). Decay each frame.
       ctx.save();
-      
+      if (screenShakeRef.current.duration > 0) {
+        const k = screenShakeRef.current.intensity;
+        const sx = (Math.random() * 2 - 1) * k;
+        const sy = (Math.random() * 2 - 1) * k;
+        ctx.translate(sx, sy);
+        screenShakeRef.current.duration = Math.max(0, screenShakeRef.current.duration - 16); // assume 60fps; ms
+        if (screenShakeRef.current.duration <= 0) {
+          screenShakeRef.current.intensity = 0;
+        } else {
+          // gentle decay so shake tapers naturally
+          screenShakeRef.current.intensity = k * 0.92;
+        }
+      }
+
       drawDynamicBackground(ctx, cssCanvasWidth, cssCanvasHeight, level, timestamp, backgroundParticlesRef, roadsRef, playerRef, currentBackgroundTypeRef, gradientCacheRef.current, renderQualityManagerRef.current, frameBudgetControllerRef.current);
       // Draw roads
       roadsRef.current.forEach((road, roadIndex) => { 
@@ -12671,10 +12807,29 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       
-      // Different shapes based on destroyer type
-      switch(destroyerType?.id) {
+      // v1.9.0: every destroyer now has a premium sprite. Same Bugatti chassis
+      // (brand unity with the menu hero photo), but each has a weapon-tier-specific
+      // weapon system painted on the hood: from twin cannons (standard) up to a
+      // central nuclear missile pod with yellow-black warning stripes (nuke). The
+      // procedural fallback below remains as a safety net if the image hasn't loaded.
+      let __spriteDrawn = false;
+      const __destSprite = destroyerType?.id ? __destroyerSprites[destroyerType.id] : null;
+      if (__destSprite && __destSprite.ready && __destSprite.img) {
+        const sprW = p_player.width;
+        // Sprite aspect ratio: 151:256 ≈ 0.59 (taller than wide). Compute height from width.
+        const sprH = p_player.width * (256 / 151);
+        const sprX = p_player.x;
+        // Anchor sprite bottom to hitbox bottom so the car extends naturally above
+        const sprY = p_player.y + p_player.height - sprH;
+        try {
+          ctx.drawImage(__destSprite.img, sprX, sprY, sprW, sprH);
+          __spriteDrawn = true;
+        } catch (_) { /* fall through to procedural */ }
+      }
+      // Different shapes based on destroyer type — skipped if sprite drew
+      if (!__spriteDrawn) switch(destroyerType?.id) {
         case 'standard':
-          // Classic triangle turret
+          // Classic triangle turret (fallback if sprite hasn't loaded yet)
           ctx.moveTo(p_player.x + p_player.width/2, p_player.y);
           ctx.lineTo(p_player.x + p_player.width * 0.15, p_player.y + p_player.height * 0.7);
           ctx.lineTo(p_player.x + p_player.width * 0.85, p_player.y + p_player.height * 0.7);
@@ -12706,27 +12861,30 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           ctx.lineTo(p_player.x + p_player.width * 0.8, p_player.y + p_player.height * 0.7);
           ctx.lineTo(p_player.x + p_player.width * 0.9, p_player.y + p_player.height * 0.5);
       }
-      ctx.closePath();
-      ctx.fill();
-      
-      // Add metallic highlight
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-      ctx.beginPath();
-      ctx.moveTo(p_player.x + p_player.width/2, p_player.y + 2);
-      ctx.lineTo(p_player.x + p_player.width * 0.4, p_player.y + p_player.height * 0.3);
-      ctx.lineTo(p_player.x + p_player.width * 0.6, p_player.y + p_player.height * 0.3);
-      ctx.closePath();
-      ctx.fill();
-      
-      // Weapon glow effect
-      ctx.shadowColor = destroyerType?.projectileColor || '#7DF9FF';
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = destroyerType?.projectileColor || '#7DF9FF';
-      ctx.beginPath();
-      ctx.arc(p_player.x + p_player.width/2, p_player.y + p_player.height * 0.3, p_player.width * 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      
-      // Muzzle flash when shooting
+      // v1.9.0: skip procedural body + decorations if Bugatti sprite drew above
+      if (!__spriteDrawn) {
+        ctx.closePath();
+        ctx.fill();
+
+        // Add metallic highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.beginPath();
+        ctx.moveTo(p_player.x + p_player.width/2, p_player.y + 2);
+        ctx.lineTo(p_player.x + p_player.width * 0.4, p_player.y + p_player.height * 0.3);
+        ctx.lineTo(p_player.x + p_player.width * 0.6, p_player.y + p_player.height * 0.3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Weapon glow effect
+        ctx.shadowColor = destroyerType?.projectileColor || '#7DF9FF';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = destroyerType?.projectileColor || '#7DF9FF';
+        ctx.beginPath();
+        ctx.arc(p_player.x + p_player.width/2, p_player.y + p_player.height * 0.3, p_player.width * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Muzzle flash when shooting — keep for both sprite and procedural variants
       if (keysPressedRef.current[' ']) {
         ctx.shadowBlur = 20;
         ctx.fillStyle = 'rgba(255, 255, 100, 0.8)';
@@ -12734,7 +12892,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         ctx.arc(p_player.x + p_player.width/2, p_player.y - 5, 8, 0, Math.PI * 2);
         ctx.fill();
       }
-      
+
       ctx.restore();
       vehiclesRef.current.forEach(vehicle => {
         ctx.save();
@@ -15617,7 +15775,16 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     }, [gameRefs, playerLives]);
     
     return (
-      <div className="flex items-center justify-between w-full px-2 py-1 sm:p-2 md:p-3 bg-gradient-to-b from-gray-900/95 to-gray-800/90 backdrop-blur-sm text-white rounded-t-lg text-xs sm:text-sm md:text-base shadow-2xl z-10 border-t border-gray-700">
+      <div
+        className="flex items-center justify-between w-full px-2 py-1.5 sm:p-2 md:p-3 text-white rounded-t-lg text-xs sm:text-sm md:text-base z-10 border-t border-white/10"
+        style={{
+          // v1.9.0 dashboard: deep glass with subtle warm-cool gradient like a real telemetry bar
+          background: 'linear-gradient(180deg, rgba(8, 11, 20, 0.92) 0%, rgba(14, 18, 32, 0.86) 100%)',
+          backdropFilter: 'blur(14px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset',
+        }}
+      >
         {/* Adaptive Layout - Centered content with exit button on right */}
         <div className="flex items-center gap-2 sm:gap-3 md:gap-4 flex-1 justify-center">
           {/* Target */}
@@ -15629,12 +15796,16 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             </div>
           </div>
           
-          {/* Time */}
-          <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
-            <CalendarClock className="w-4 h-4 md:w-5 md:h-5 text-blue-400 mr-1 md:mr-2" />
+          {/* Time — v1.9.0: flashes red when ≤ 5s remaining for visual urgency */}
+          <div className={`flex items-center px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border backdrop-blur-sm transition-colors duration-200 ${
+            displayValues.time <= 5
+              ? 'bg-red-900/60 border-red-500/60 animate-pulse'
+              : 'bg-gray-900/50 border-gray-700/50'
+          }`}>
+            <CalendarClock className={`w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2 ${displayValues.time <= 5 ? 'text-red-300' : 'text-blue-400'}`} />
             <div className="flex flex-col md:block">
-              <span className="hidden md:inline text-xs text-gray-400 uppercase tracking-wider mr-1">{t('game.time').split(':')[0]}:</span>
-              <span className="font-bold tabular-nums text-blue-400">{displayValues.time}s</span>
+              <span className={`hidden md:inline text-xs uppercase tracking-wider mr-1 ${displayValues.time <= 5 ? 'text-red-200' : 'text-gray-400'}`}>{t('game.time').split(':')[0]}:</span>
+              <span className={`font-bold tabular-nums ${displayValues.time <= 5 ? 'text-red-300' : 'text-blue-400'}`}>{displayValues.time}s</span>
             </div>
           </div>
           
@@ -15683,12 +15854,13 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         </div>
         
         {/* Quit Button */}
-        <button 
-          onClick={onQuit} 
-          title={t('game.backToMenu')} 
+        <button
+          onClick={onQuit}
+          title={t('game.backToMenu')}
+          aria-label={t('game.exitGame')}
           className="ml-2 p-1.5 sm:p-2 md:p-2.5 bg-red-600/80 hover:bg-red-700 rounded-md md:rounded-lg shadow-lg transition-all duration-150 hover:scale-105 border border-red-500/50 backdrop-blur-sm flex-shrink-0 flex items-center gap-1 md:gap-2"
-        > 
-          <LogOut className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" />
+        >
+          <LogOut className="w-4 h-4 sm:w-5 sm:h-5 md:w-5 md:h-5" aria-hidden="true" />
           <span className="hidden sm:inline text-xs md:text-sm font-medium">{t('game.exitGame')}</span>
         </button>
       </div>
@@ -16785,7 +16957,55 @@ const App = () => {
     return () => unsubscribe();
   }, [userId, isLoadingAuth, currentScreen, isSyncing, lastRemoteUpdate]);
   
-  useEffect(() => { const savePlayerDataToFirestore = async () => { if (userId && playerData && !isLoadingData && !isLoadingAuth) { setIsSyncing(true); const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId)); try { await setDoc(progressDocRef, { ...playerData, lastUpdated: serverTimestamp() }, { merge: true }); setLastRemoteUpdate(Date.now()); } catch (error) { console.error("Error saving player data to Firestore:", error); } finally { setIsSyncing(false); } } }; if (userId && !isLoadingData && !isLoadingAuth) { savePlayerDataToFirestore(); } }, [playerData, userId, isLoadingData, isLoadingAuth]);
+  // v1.9.0: guard Firestore writes during gameplay AND debounce rapid playerData changes.
+  // Previously this fired on every coin/score update mid-level → network blip = stutter.
+  // Now: defer to 600ms after the last change; AND skip entirely while the game canvas
+  // is running (currentScreen === 'game'). Saves catch up when the player exits.
+  useEffect(() => {
+    if (!userId || isLoadingData || isLoadingAuth) return;
+    if (currentScreen === 'game') return; // never write mid-gameplay
+    const timer = setTimeout(async () => {
+      setIsSyncing(true);
+      const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
+      try {
+        await setDoc(progressDocRef, { ...playerData, lastUpdated: serverTimestamp() }, { merge: true });
+        setLastRemoteUpdate(Date.now());
+      } catch (error) {
+        console.error("Error saving player data to Firestore:", error);
+      } finally {
+        setIsSyncing(false);
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [playerData, userId, isLoadingData, isLoadingAuth, currentScreen]);
+
+  // v1.9.0: emergency flush on tab close / hide while in-game. The debounced
+  // save above skips mid-gameplay, so without this we lose any coin/score
+  // earned in a level if the player closes the tab before exiting to menu.
+  // Uses fetch keepalive via setDoc which Firebase queues internally.
+  const latestPlayerDataRef = useRef(playerData);
+  useEffect(() => { latestPlayerDataRef.current = playerData; }, [playerData]);
+  useEffect(() => {
+    if (!userId || isLoadingData || isLoadingAuth) return;
+    const flush = () => {
+      try {
+        const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
+        // Fire-and-forget. We don't await; Firebase queues the write.
+        setDoc(progressDocRef, { ...latestPlayerDataRef.current, lastUpdated: serverTimestamp() }, { merge: true })
+          .catch((e) => console.error('emergency flush failed:', e?.message));
+      } catch (_) { /* localStorage / runtime errors — ignore */ }
+    };
+    const onBeforeUnload = () => flush();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [userId, isLoadingData, isLoadingAuth]);
   
   // Sync language preference when language changes
   useEffect(() => {
@@ -17232,52 +17452,142 @@ const App = () => {
         let successActions = [];
         if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "green", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
         successActions.push({ label: t('game.backToMenu'), icon: <Home/>, onClick: () => { closeModal(); setCurrentScreen('menu');}});
-        
-        // Create a visually appealing stats display
+
+        // v1.9.0: Star ranking
+        //   1 star: passed (always if you're here)
+        //   2 stars: passed with ≥3 cars remaining time (i.e. fast clear) OR < 2 bikes hit
+        //   3 stars: passed AND 0 bikes hit AND levelScore > target * 12 (efficient kill)
+        const noBikesHit = (bikesHit || 0) === 0;
+        const efficientScore = levelScore >= targetForLevel * 12;
+        const fewBikesHit = (bikesHit || 0) <= 1;
+        const stars =
+          (noBikesHit && efficientScore) ? 3 :
+          (fewBikesHit || efficientScore) ? 2 :
+          1;
+
+        // v1.9.0: share-my-score via Web Share API + clipboard fallback
+        const shareScore = async () => {
+          const text = t('share.scoreText', {
+            level: endedLevel,
+            score: levelScore,
+            week: updatedPlayerData.currentWeekScore
+          }) || `I scored ${levelScore} on level ${endedLevel} in Car Destroyer! Weekly: ${updatedPlayerData.currentWeekScore}. Beat me at https://cardestroyer.de`;
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: 'Car Destroyer', text, url: 'https://cardestroyer.de' });
+              return;
+            }
+          } catch (_) { /* user cancelled */ }
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(t('share.copiedToast') || 'Score copied to clipboard', 'success');
+          } catch (_) { /* clipboard blocked */ }
+        };
+        successActions.push({ label: t('share.button') || 'Share', icon: <Sparkles/>, color: 'purple', onClick: shareScore });
+
+        // v1.9.0 premium celebration stats card
         const statsContent = (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gray-800 p-4 rounded-lg text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <Target className="w-8 h-8 text-green-400 mr-2" />
-                  <span className="text-2xl font-bold text-green-400">{carsDestroyedThisLevel}</span>
+          <div className="space-y-5">
+            {/* 3-star ranking row */}
+            <div className="flex items-center justify-center gap-3 sm:gap-4 py-2">
+              {[0, 1, 2].map(i => {
+                const earned = i < stars;
+                return (
+                  <div
+                    key={i}
+                    className={`relative transition-transform duration-300 ${earned ? 'scale-110' : 'scale-90 opacity-30'}`}
+                    style={{
+                      filter: earned
+                        ? 'drop-shadow(0 0 12px rgba(251, 191, 36, 0.8)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))'
+                        : 'grayscale(100%)',
+                    }}
+                  >
+                    <Star
+                      className={`w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 ${earned ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'}`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Stats grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="p-3 sm:p-4 rounded-xl text-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(15, 23, 42, 0.6))',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(34, 197, 94, 0.35)',
+                }}
+              >
+                <div className="flex items-center justify-center mb-1">
+                  <Target className="w-6 h-6 sm:w-7 sm:h-7 text-green-400 mr-2" />
+                  <span className="text-xl sm:text-2xl font-bold text-green-400 tabular-nums">{carsDestroyedThisLevel}</span>
                 </div>
-                <p className="text-sm text-gray-300">{t('stats.carsDestroyed')}</p>
+                <p className="text-xs sm:text-sm text-gray-300">{t('stats.carsDestroyed')}</p>
               </div>
-              
-              <div className="bg-gray-800 p-4 rounded-lg text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <AlertTriangle className="w-8 h-8 text-red-400 mr-2" />
-                  <span className="text-2xl font-bold text-red-400">{bikesHit || 0}</span>
+
+              <div
+                className="p-3 sm:p-4 rounded-xl text-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(15, 23, 42, 0.6))',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                }}
+              >
+                <div className="flex items-center justify-center mb-1">
+                  <AlertTriangle className="w-6 h-6 sm:w-7 sm:h-7 text-red-400 mr-2" />
+                  <span className="text-xl sm:text-2xl font-bold text-red-400 tabular-nums">{bikesHit || 0}</span>
                 </div>
-                <p className="text-sm text-gray-300">{t('stats.bikesHit')}</p>
+                <p className="text-xs sm:text-sm text-gray-300">{t('stats.bikesHit')}</p>
               </div>
-              
-              <div className="bg-gray-800 p-4 rounded-lg text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <Star className="w-8 h-8 text-yellow-400 mr-2" />
-                  <span className="text-2xl font-bold text-yellow-400">{levelScore}</span>
+
+              <div
+                className="p-3 sm:p-4 rounded-xl text-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.6))',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(251, 191, 36, 0.4)',
+                }}
+              >
+                <div className="flex items-center justify-center mb-1">
+                  <Star className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-400 fill-yellow-400 mr-2" />
+                  <span className="text-xl sm:text-2xl font-bold text-yellow-400 tabular-nums">{levelScore}</span>
                 </div>
-                <p className="text-sm text-gray-300">{t('stats.pointsEarned')}</p>
+                <p className="text-xs sm:text-sm text-gray-300">{t('stats.pointsEarned')}</p>
               </div>
-              
-              <div className="bg-gray-800 p-4 rounded-lg text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <Coins className="w-8 h-8 text-yellow-500 mr-2" />
-                  <span className="text-2xl font-bold text-yellow-500">+{reward}</span>
+
+              <div
+                className="p-3 sm:p-4 rounded-xl text-center"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.6))',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(245, 158, 11, 0.4)',
+                }}
+              >
+                <div className="flex items-center justify-center mb-1">
+                  <Coins className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-500 mr-2" />
+                  <span className="text-xl sm:text-2xl font-bold text-yellow-500 tabular-nums">+{reward}</span>
                 </div>
-                <p className="text-sm text-gray-300">{t('stats.coinsEarned')}</p>
+                <p className="text-xs sm:text-sm text-gray-300">{t('stats.coinsEarned')}</p>
               </div>
             </div>
-            
-            <div className="border-t border-gray-600 pt-4">
-              <p className="text-center text-gray-300">
-                {t('stats.weeklyScore')}: <span className="text-xl font-bold text-blue-400">{updatedPlayerData.currentWeekScore}</span>
+
+            {/* Weekly tally */}
+            <div className="border-t border-white/10 pt-3 text-center">
+              <p className="text-gray-300 text-sm">
+                {t('stats.weeklyScore')}:{' '}
+                <span className="text-xl font-bold text-blue-400 tabular-nums">{updatedPlayerData.currentWeekScore}</span>
               </p>
             </div>
           </div>
         );
         
+        // v1.9.0: fire the confetti component on level win. Already wired in render
+        // tree (line ~19481), but was never being triggered for wins — only on shop
+        // purchases. Win moment finally has the celebration it deserves.
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 3000);
         showModal(t('game.levelComplete', { level: endedLevel }), statsContent, successActions, 0, null);
     } else {
         if (newLives <= 0) {
@@ -18293,7 +18603,8 @@ const App = () => {
                         textShadow: 'none',
                         filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 4px 4px rgba(0,0,0,0.7)) drop-shadow(0 6px 12px rgba(255,71,87,0.5)) drop-shadow(0 0 40px rgba(255,71,87,0.3))',
                         transform: 'perspective(800px) rotateX(-10deg)',
-                        transformStyle: 'preserve-3d'
+                        transformStyle: 'preserve-3d',
+                        animation: 'titleKinetic 6s ease-in-out infinite',
                       }}
                     >
                       CAR
@@ -18310,7 +18621,7 @@ const App = () => {
                         WebkitTextFillColor: 'transparent',
                         backgroundClip: 'text',
                         backgroundSize: '200% 100%',
-                        animation: 'fireGradient 3s linear infinite',
+                        animation: 'fireGradient 3s linear infinite, titleKineticFire 6s ease-in-out infinite',
                         filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 8px rgba(255,100,0,0.9)) drop-shadow(0 0 20px rgba(255,0,0,0.7)) drop-shadow(0 0 40px rgba(255,200,0,0.5))',
                         transform: 'perspective(800px) rotateX(-10deg) scaleY(1.1)',
                         transformStyle: 'preserve-3d',
@@ -18448,7 +18759,55 @@ const App = () => {
                 </div>
               </HolographicCard>
 
-            
+              {/* v1.9.0: Daily Mark message — rotates deterministically by day-of-year.
+                  Personality touch. Hidden if message is empty. */}
+              {(() => {
+                const messages = [
+                  "Today's mood: send it.",
+                  "11 is just a number. Until you say it isn't.",
+                  "Speed is a feeling. Score is a fact.",
+                  "Pristine paint. Reckless intent.",
+                  "Real cars don't beep at red lights.",
+                  "The Chiron doesn't ask for permission.",
+                  "If the wheels aren't smoking, you're cruising.",
+                  "Bicycles: 0. Bumpers: also 0. Skill check.",
+                  "Mark says: smash, share, repeat.",
+                  "Quad-turbo. Single mission.",
+                  "Today's tip: aim where they're going, not where they are.",
+                  "Some weeks you climb the leaderboard. Some weeks the leaderboard climbs you.",
+                  "Acceleration is cheap. Deceleration is overrated.",
+                  "Bugatti at noon, Bugatti at midnight.",
+                  "Mark's only ETA: ASAP.",
+                  "Bored? Buy a faster destroyer.",
+                  "If at first you don't destroy, retry.",
+                  "Premium fuel. Premium attitude.",
+                  "Drift like nobody's watching. They are.",
+                  "It's not a hypercar — it's a hypothesis.",
+                ];
+                const now = new Date();
+                const start = new Date(now.getFullYear(), 0, 0);
+                const diff = now - start;
+                const day = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const msg = messages[day % messages.length];
+                return (
+                  <div
+                    className="w-full max-w-lg mt-3 px-4 py-2 rounded-xl text-center text-sm md:text-base font-medium select-none"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      backdropFilter: 'blur(8px)',
+                      WebkitBackdropFilter: 'blur(8px)',
+                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      color: 'rgba(255, 217, 61, 0.92)',
+                      fontStyle: 'italic',
+                      letterSpacing: '0.01em',
+                    }}
+                    aria-label="Daily message from Mark"
+                  >
+                    "{msg}"
+                  </div>
+                );
+              })()}
+
               {/* Action Buttons - Improved spacing */}
               <div className="w-full max-w-lg space-y-2 mt-4">
                 <Button3D 
@@ -18622,7 +18981,17 @@ const App = () => {
         // Translations already checked above - show game immediately
         if (currentLevel === null || currentLevel < 1) { setCurrentScreen('menu'); return <div className="text-red-500 p-10">{t('errors.levelNotSelected')}</div>; }
         let gameProps = { key: gameInstanceKey, gameInstanceKey: gameInstanceKey, level: currentLevel, selectedDestroyerId: playerData.selectedDestroyer, onGameEnd: handleGameEnd, updateCoins: updateCoins, initialTarget: getLevelTarget(currentLevel), initialTime: GAME_DURATION, playerLives: playerData.playerLives, onAbortRequest: handleAbortGameRequest, destroyersData: DESTROYERS_DATA, playerData: playerData };
-        return ( <div className="w-full bg-gray-900 flex flex-col overflow-hidden" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }} > <GameCanvas {...gameProps} /> </div> );
+        // v1.9.0: tutorial overlay shown ONCE on level 1 (gates by localStorage flag).
+        // Dismisses on tap, keydown, or after 5s auto-fade. Doesn't block gameplay
+        // input — touchstart-thru-overlay; this is just a visual hint layer.
+        const showTutorial = currentLevel === 1 && (typeof window !== 'undefined') &&
+          window.localStorage && !window.localStorage.getItem('cd_tutorial_seen_v1');
+        return (
+          <div className="w-full bg-gray-900 flex flex-col overflow-hidden relative" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }}>
+            <GameCanvas {...gameProps} />
+            {showTutorial && <TutorialOverlayLevel1 />}
+          </div>
+        );
       }
       case 'shop': {
         // Wait for translations to load before showing shop to prevent raw translation keys
@@ -19459,12 +19828,28 @@ const App = () => {
       )}
       
       {/* Help System Modal */}
-      <HelpSystem 
+      <HelpSystem
         isOpen={showHelpSystem}
         onClose={() => setShowHelpSystem(false)}
         t={t}
       />
-      
+
+      {/* iOS Add-to-Home-Screen hint — shown once after first level is completed (Safari only) */}
+      <InstallPromptIOS show={currentScreen === 'menu' && (playerData.unlockedLevels?.length || 0) >= 2} />
+
+      {/* Skip-to-main link for keyboard / screen-reader users (visually hidden until focused) */}
+      <a
+        href="#main-content"
+        className="cd-skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          const el = document.getElementById('main-content');
+          if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }}
+      >
+        Skip to main content
+      </a>
+
       {/* Main Content with ID for skip link */}
       <main id="main-content" tabIndex="-1" className="min-h-screen">
         {renderScreen()}
