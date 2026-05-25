@@ -11,6 +11,8 @@ import { gameAnalytics, qualityAssurance } from './utils/finalPolish';
 import { EnhancedTooltip, HelpSystem } from './components/PolishComponents';
 import IntroAnimation from './components/IntroAnimation';
 import InstallPromptIOS from './components/InstallPromptIOS';
+import LevelCompleteCelebration from './components/LevelCompleteCelebration';
+import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -16399,6 +16401,9 @@ const App = () => {
   const [playerData, setPlayerData] = useState(initialPlayerData);
   const [currentLevel, setCurrentLevel] = useState(null);
   const [gameInstanceKey, setGameInstanceKey] = useState(0);
+  // v1.9.0 E3: zone intro state. When set to a zone ID (e.g. 'cityLights'),
+  // ZoneIntro renders as an overlay above the GameCanvas. Cleared on complete.
+  const [activeZoneIntro, setActiveZoneIntro] = useState(null);
 
   // ============================================================
   // v1.9.0 audit helper: expose teleport hooks for screenshot capture.
@@ -16417,6 +16422,11 @@ const App = () => {
       if (!flag) return;
       try { localStorage.setItem('cd_debug', '1'); } catch {}
       window.__cdJumpTo = (lvl) => {
+        // v1.9.0 E4: route through zone-intro logic so cinematic plays
+        const zoneId = zoneIdForLevel(lvl);
+        if (zoneId && !hasSeenZone(zoneId)) {
+          setActiveZoneIntro(zoneId);
+        }
         setCurrentLevel(lvl);
         setGameInstanceKey(k => k + 1);
         setCurrentScreen('game');
@@ -17429,7 +17439,27 @@ const App = () => {
     setCurrentScreen('levelSelect');
   };
 
-  const handleLevelSelect = useCallback((level, forceUnlock = false) => {  if (playerData.playerLives <= 0) { showModal(t('game.noLivesLeft'), t('system.noLivesMessage'), [{label: t('game.backToMenu'), onClick: () => { closeModal(); setCurrentScreen('menu'); }}], 0, null); return; } if (forceUnlock || playerData.unlockedLevels.includes(level)) { setCurrentLevel(level); setGameInstanceKey(k => k + 1);  setCurrentScreen('game'); } else { showModal(t('levelSelect.locked'), t('levelSelect.lockedMessage', { level }), [{label: t('buttons.ok'), onClick: closeModal}], 3000, null); } }, [playerData.unlockedLevels, playerData.playerLives, showModal, closeModal, setCurrentScreen, setCurrentLevel, setGameInstanceKey]);
+  const handleLevelSelect = useCallback((level, forceUnlock = false) => {
+    if (playerData.playerLives <= 0) {
+      showModal(t('game.noLivesLeft'), t('system.noLivesMessage'), [{label: t('game.backToMenu'), onClick: () => { closeModal(); setCurrentScreen('menu'); }}], 0, null);
+      return;
+    }
+    if (forceUnlock || playerData.unlockedLevels.includes(level)) {
+      // v1.9.0 E4: if entering a zone-entry level for the first time, queue
+      // the zone intro cinematic. The intro is rendered as an OVERLAY above
+      // the GameCanvas (which mounts behind it for smooth handoff) — per
+      // Gemini Pro Preview's architecture review.
+      const zoneId = zoneIdForLevel(level);
+      if (zoneId && !hasSeenZone(zoneId)) {
+        setActiveZoneIntro(zoneId);
+      }
+      setCurrentLevel(level);
+      setGameInstanceKey(k => k + 1);
+      setCurrentScreen('game');
+    } else {
+      showModal(t('levelSelect.locked'), t('levelSelect.lockedMessage', { level }), [{label: t('buttons.ok'), onClick: closeModal}], 3000, null);
+    }
+  }, [playerData.unlockedLevels, playerData.playerLives, showModal, closeModal, setCurrentScreen, setCurrentLevel, setGameInstanceKey]);
 
   const handleGameEnd = useCallback(async (levelScore, carsDestroyedThisLevel, targetForLevel, bikesHit = 0) => {
     // Prevent multiple game end calls
@@ -17515,13 +17545,13 @@ const App = () => {
         const reward = Math.floor(baseReward * bonusMultiplier);
         const nextLevel = endedLevel + 1; const canPlayNext = nextLevel <= TOTAL_LEVELS;
         let successActions = [];
-        if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "green", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
-        successActions.push({ label: t('game.backToMenu'), icon: <Home/>, onClick: () => { closeModal(); setCurrentScreen('menu');}});
+        if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "primary", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
+        successActions.push({ label: t('game.backToMenu'), icon: <Home/>, color: 'gray', onClick: () => { closeModal(); setCurrentScreen('menu');}});
 
         // v1.9.0: Star ranking
         //   1 star: passed (always if you're here)
-        //   2 stars: passed with ≥3 cars remaining time (i.e. fast clear) OR < 2 bikes hit
-        //   3 stars: passed AND 0 bikes hit AND levelScore > target * 12 (efficient kill)
+        //   2 stars: passed AND (no bikes hit OR efficient score)
+        //   3 stars: passed AND zero bikes hit AND efficient kill rate
         const noBikesHit = (bikesHit || 0) === 0;
         const efficientScore = levelScore >= targetForLevel * 12;
         const fewBikesHit = (bikesHit || 0) <= 1;
@@ -17530,129 +17560,30 @@ const App = () => {
           (fewBikesHit || efficientScore) ? 2 :
           1;
 
-        // v1.9.0: share-my-score via Web Share API + clipboard fallback
-        const shareScore = async () => {
-          const text = t('share.scoreText', {
-            level: endedLevel,
-            score: levelScore,
-            week: updatedPlayerData.currentWeekScore
-          }) || `I scored ${levelScore} on level ${endedLevel} in Car Destroyer! Weekly: ${updatedPlayerData.currentWeekScore}. Beat me at https://cardestroyer.de`;
-          try {
-            if (navigator.share) {
-              await navigator.share({ title: 'Car Destroyer', text, url: 'https://cardestroyer.de' });
-              return;
-            }
-          } catch (_) { /* user cancelled */ }
-          try {
-            await navigator.clipboard.writeText(text);
-            showToast(t('share.copiedToast') || 'Score copied to clipboard', 'success');
-          } catch (_) { /* clipboard blocked */ }
-        };
-        successActions.push({ label: t('share.button') || 'Share', icon: <Sparkles/>, color: 'purple', onClick: shareScore });
-
-        // v1.9.0 premium celebration stats card
+        // v1.9.0 E2 — premium Level Complete modal (Share button removed per
+        // user feedback; entire stats card rewritten for celebratory feel).
+        //
+        // Structure:
+        //   1. Trophy / crown header with theme glow + animated rays
+        //   2. 3-star reveal with cascading bounce animation
+        //   3. Hero stat: BIG Points Earned number with count-up animation
+        //   4. 3 secondary stat tiles (Cars / Bikes / Coins) in luxury palette
+        //   5. Weekly subtotal as understated divider
         const statsContent = (
-          <div className="space-y-5">
-            {/* 3-star ranking row */}
-            <div className="flex items-center justify-center gap-3 sm:gap-4 py-2">
-              {[0, 1, 2].map(i => {
-                const earned = i < stars;
-                return (
-                  <div
-                    key={i}
-                    className={`relative transition-transform duration-300 ${earned ? 'scale-110' : 'scale-90 opacity-30'}`}
-                    style={{
-                      filter: earned
-                        ? 'drop-shadow(0 0 12px rgba(251, 191, 36, 0.8)) drop-shadow(0 4px 8px rgba(0,0,0,0.5))'
-                        : 'grayscale(100%)',
-                    }}
-                  >
-                    <Star
-                      className={`w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 ${earned ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'}`}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Stats grid */}
-            <div className="grid grid-cols-2 gap-3">
-              <div
-                className="p-3 sm:p-4 rounded-xl text-center"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(15, 23, 42, 0.6))',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(34, 197, 94, 0.35)',
-                }}
-              >
-                <div className="flex items-center justify-center mb-1">
-                  <Target className="w-6 h-6 sm:w-7 sm:h-7 text-green-400 mr-2" />
-                  <span className="text-xl sm:text-2xl font-bold text-green-400 tabular-nums">{carsDestroyedThisLevel}</span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-300">{t('stats.carsDestroyed')}</p>
-              </div>
-
-              <div
-                className="p-3 sm:p-4 rounded-xl text-center"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(15, 23, 42, 0.6))',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                }}
-              >
-                <div className="flex items-center justify-center mb-1">
-                  <AlertTriangle className="w-6 h-6 sm:w-7 sm:h-7 text-red-400 mr-2" />
-                  <span className="text-xl sm:text-2xl font-bold text-red-400 tabular-nums">{bikesHit || 0}</span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-300">{t('stats.bikesHit')}</p>
-              </div>
-
-              <div
-                className="p-3 sm:p-4 rounded-xl text-center"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.6))',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(251, 191, 36, 0.4)',
-                }}
-              >
-                <div className="flex items-center justify-center mb-1">
-                  <Star className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-400 fill-yellow-400 mr-2" />
-                  <span className="text-xl sm:text-2xl font-bold text-yellow-400 tabular-nums">{levelScore}</span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-300">{t('stats.pointsEarned')}</p>
-              </div>
-
-              <div
-                className="p-3 sm:p-4 rounded-xl text-center"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.6))',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(245, 158, 11, 0.4)',
-                }}
-              >
-                <div className="flex items-center justify-center mb-1">
-                  <Coins className="w-6 h-6 sm:w-7 sm:h-7 text-yellow-500 mr-2" />
-                  <span className="text-xl sm:text-2xl font-bold text-yellow-500 tabular-nums">+{reward}</span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-300">{t('stats.coinsEarned')}</p>
-              </div>
-            </div>
-
-            {/* Weekly tally */}
-            <div className="border-t border-white/10 pt-3 text-center">
-              <p className="text-gray-300 text-sm">
-                {t('stats.weeklyScore')}:{' '}
-                <span className="text-xl font-bold text-blue-400 tabular-nums">{updatedPlayerData.currentWeekScore}</span>
-              </p>
-            </div>
-          </div>
+          <LevelCompleteCelebration
+            stars={stars}
+            levelScore={levelScore}
+            carsDestroyed={carsDestroyedThisLevel}
+            bikesHit={bikesHit || 0}
+            reward={reward}
+            weeklyScore={updatedPlayerData.currentWeekScore}
+            t={t}
+          />
         );
-        
-        // v1.9.0: fire the confetti component on level win. Already wired in render
-        // tree (line ~19481), but was never being triggered for wins — only on shop
-        // purchases. Win moment finally has the celebration it deserves.
+
+        // Fire confetti for the win — longer duration for the redesigned modal
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 3000);
+        setTimeout(() => setShowConfetti(false), 4200);
         showModal(t('game.levelComplete', { level: endedLevel }), statsContent, successActions, 0, null);
     } else {
         if (newLives <= 0) {
@@ -19026,7 +18957,20 @@ const App = () => {
         let gameProps = { key: gameInstanceKey, gameInstanceKey: gameInstanceKey, level: currentLevel, selectedDestroyerId: playerData.selectedDestroyer, onGameEnd: handleGameEnd, updateCoins: updateCoins, initialTarget: getLevelTarget(currentLevel), initialTime: GAME_DURATION, playerLives: playerData.playerLives, onAbortRequest: handleAbortGameRequest, destroyersData: DESTROYERS_DATA, playerData: playerData };
         return (
           <div className="w-full bg-gray-900 flex flex-col overflow-hidden relative" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }}>
+            {/* GameCanvas mounts BEHIND any zone-intro overlay so it can
+                initialize smoothly while the cinematic plays in front (per
+                Gemini Pro Preview architecture critique). */}
             <GameCanvas {...gameProps} />
+            {activeZoneIntro && (
+              <ZoneIntro
+                zoneId={activeZoneIntro}
+                duration={3200}
+                onComplete={() => {
+                  markZoneSeen(activeZoneIntro);
+                  setActiveZoneIntro(null);
+                }}
+              />
+            )}
           </div>
         );
       }
