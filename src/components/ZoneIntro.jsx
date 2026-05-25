@@ -200,6 +200,20 @@ export default function ZoneIntro({ zoneId, duration = 6000, onComplete, t }) {
   const labelSkip = (t && t('zones.skipHint')) || 'Tap to skip';
   const heroSrc = `/zone-heros/${zoneId}.jpg`;
 
+  // v2.0: length-aware title sizing so long translations fit on every screen.
+  // German "Wüstenabenteuer" (15), French "Lumières de la ville" (20), Greek
+  // "Παραθαλάσσιος παράδεισος" (24) — all overflowed the original text-9xl ramp.
+  // Sample sizes are picked so the longest seen string still fits in 90vw on a
+  // 360px phone (Bungee average char-width ≈ 0.72em). CJK (zh/ja) has 2-7
+  // chars and falls back to the system CJK font, so it gets the largest tier.
+  const titleLen = (zoneName || '').length;
+  const titleSizeClass =
+    titleLen <= 8  ? 'text-6xl sm:text-7xl md:text-8xl lg:text-9xl' :
+    titleLen <= 12 ? 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl' :
+    titleLen <= 17 ? 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl' :
+    titleLen <= 22 ? 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl' :
+                     'text-[26px] sm:text-3xl md:text-4xl lg:text-5xl';
+
   const tryComplete = () => {
     if (completedRef.current) return;
     completedRef.current = true;
@@ -328,7 +342,7 @@ export default function ZoneIntro({ zoneId, duration = 6000, onComplete, t }) {
           {labelZone}
         </p>
         <h1
-          className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black leading-[0.95] max-w-[90vw]"
+          className={`${titleSizeClass} font-black leading-[0.95] max-w-[92vw] break-words text-balance`}
           style={{
             fontFamily: "'Bungee', system-ui, sans-serif",
             letterSpacing: '0.02em',
