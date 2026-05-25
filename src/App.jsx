@@ -16519,6 +16519,31 @@ const App = () => {
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isInitializing, setIsInitializing] = useState(true); // Prevents all re-renders during startup
   const [onlineLeaderboard, setOnlineLeaderboard] = useState([]);
+
+  // v2.0 issue #4: boot watchdog. isInitializing only flips false after every
+  // boot async (checkAppVersion + loadPlayerDataFromFirestore + trophy fetch)
+  // resolves. On Safari's first cold load to a new origin (e.g., a preview
+  // channel with no IndexedDB cache), any single slow Firestore getDoc can
+  // hang the whole boot for the full 60-120s default retry window. User
+  // reported "2-minute loading spinner before name entry appears".
+  //
+  // Fix: hard 8-second ceiling. After 8s force isInitializing/isLoadingAuth
+  // off so the app renders with whatever defaults it has — the real-time
+  // onSnapshot listener will fill in cloud data when it arrives later.
+  useEffect(() => {
+    const watchdog = setTimeout(() => {
+      setIsInitializing(prev => {
+        if (prev) {
+          console.warn('[boot-watchdog] forcing isInitializing=false after 8s — boot async did not complete in time, proceeding with defaults');
+          return false;
+        }
+        return prev;
+      });
+      setIsLoadingAuth(prev => prev ? false : prev);
+      setIsLoadingData(prev => prev ? false : prev);
+    }, 8000);
+    return () => clearTimeout(watchdog);
+  }, []);
   
   // Debug leaderboard state changes
   useEffect(() => {
