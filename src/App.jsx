@@ -17545,7 +17545,12 @@ const App = () => {
         const reward = Math.floor(baseReward * bonusMultiplier);
         const nextLevel = endedLevel + 1; const canPlayNext = nextLevel <= TOTAL_LEVELS;
         let successActions = [];
-        if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "primary", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
+        // v1.9.0 F2: "Play Level N" is the dominant CTA — green go-signal.
+        // "Back to Menu" is the secondary action — muted gray.
+        // (UiButton supports color = blue/green/red/purple/gray/yellow — earlier
+        // I passed "primary" which fell through to no-bg, making Play Level
+        // less prominent than Back to Menu. Fixed now.)
+        if (canPlayNext) { successActions.push({ label: t('game.playLevel', { level: nextLevel }), color: "green", icon: <Play/>, onClick: () => { closeModal(); handleLevelSelect(nextLevel, true); }}); }
         successActions.push({ label: t('game.backToMenu'), icon: <Home/>, color: 'gray', onClick: () => { closeModal(); setCurrentScreen('menu');}});
 
         // v1.9.0: Star ranking
@@ -18693,10 +18698,7 @@ const App = () => {
                         {t('game.lives').split(':')[0]}:
                       </ResponsiveText>
                       <div className="flex gap-1">
-                        {/* v1.9.0 polish: replaced pulse-glow (which painted square red
-                            halos around each heart, causing Gemini's "blocky red squares"
-                            critique) with a clean filter-based drop-shadow halo that
-                            stays circular and doesn't compete with adjacent hearts. */}
+                        {/* Filled hearts (red with soft glow) */}
                         {Array(playerData.playerLives > 0 ? playerData.playerLives : 0).fill(0).map((_, i) => (
                           <Heart
                             key={i}
@@ -18704,11 +18706,14 @@ const App = () => {
                             style={{ filter: 'drop-shadow(0 0 5px rgba(239, 68, 68, 0.45))' }}
                           />
                         ))}
-                        {/* Empty heart slots so the bar's width is stable */}
+                        {/* Empty heart slots — v1.9.0 F1 fix: brightened so they
+                            stay visible against the dark glass card (was
+                            text-gray-600/50 which disappeared on Game Over) */}
                         {Array(Math.max(0, 5 - (playerData.playerLives > 0 ? playerData.playerLives : 0))).fill(0).map((_, i) => (
                           <Heart
                             key={`empty-${i}`}
-                            className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600/50"
+                            className="w-4 h-4 sm:w-5 sm:h-5 text-white/25"
+                            strokeWidth={2}
                           />
                         ))}
                       </div>
@@ -18965,6 +18970,7 @@ const App = () => {
               <ZoneIntro
                 zoneId={activeZoneIntro}
                 duration={3200}
+                t={t}
                 onComplete={() => {
                   markZoneSeen(activeZoneIntro);
                   setActiveZoneIntro(null);

@@ -21,78 +21,19 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
  * Skip handlers: tap / click / space / esc / any key after lockout
  */
 
-// ZONE CONFIGS — 10 entries
+// ZONE VISUAL CONFIGS — name/tagline live in i18n locales (zones.*). Only
+// the visual properties (gradient, accent color, particle type) live here.
 const ZONE_CONFIGS = {
-  cityLights: {
-    name: 'City Lights',
-    tagline: 'Where the night never sleeps',
-    gradient: 'linear-gradient(180deg, #ff7e5f 0%, #765285 35%, #1a0033 100%)',
-    accent: '#ffd86b',
-    particle: 'cityNeon',
-  },
-  sandstorms: {
-    name: 'Desert Adventures',
-    tagline: 'Embrace the storm',
-    gradient: 'linear-gradient(180deg, #ffb347 0%, #ff8c42 40%, #4a2a1a 100%)',
-    accent: '#fff4c2',
-    particle: 'sand',
-  },
-  iceWorld: {
-    name: 'Ice World',
-    tagline: 'Brave the blizzard',
-    gradient: 'linear-gradient(180deg, #d4ecff 0%, #6ab1e0 45%, #1a3a5e 100%)',
-    accent: '#ffffff',
-    particle: 'snow',
-  },
-  neonCity: {
-    name: 'Neon City',
-    tagline: 'Welcome to 2099',
-    gradient: 'linear-gradient(180deg, #ff4dff 0%, #6a2bff 45%, #14002a 100%)',
-    accent: '#fbff00',
-    particle: 'cyberRain',
-  },
-  industrialDistrict: {
-    name: 'Industrial District',
-    tagline: 'Where steel meets speed',
-    gradient: 'linear-gradient(180deg, #c97a3a 0%, #5a3e2a 45%, #1a1410 100%)',
-    accent: '#ff9333',
-    particle: 'spark',
-  },
-  wasteland: {
-    name: 'Wasteland',
-    tagline: 'Drive. Survive.',
-    gradient: 'linear-gradient(180deg, #c44a2a 0%, #5e1e0c 50%, #1c0a04 100%)',
-    accent: '#ff7a45',
-    particle: 'dust',
-  },
-  volcanicZone: {
-    name: 'Volcanic Zone',
-    tagline: 'Fire below, fury ahead',
-    gradient: 'linear-gradient(180deg, #ff5500 0%, #8a1500 50%, #200500 100%)',
-    accent: '#ffeb3b',
-    particle: 'ember',
-  },
-  coastalParadise: {
-    name: 'Coastal Paradise',
-    tagline: 'Salt, sun, and speed',
-    gradient: 'linear-gradient(180deg, #7ee3f4 0%, #2a7fb5 50%, #0a2d4a 100%)',
-    accent: '#fff4a3',
-    particle: 'wave',
-  },
-  cosmicNebula: {
-    name: 'Cosmic Nebula',
-    tagline: 'Beyond the horizon',
-    gradient: 'linear-gradient(180deg, #4a1a8a 0%, #1a0a4a 50%, #02001a 100%)',
-    accent: '#c9a0ff',
-    particle: 'warp',
-  },
-  enchantedForest: {
-    name: 'Enchanted Forest',
-    tagline: 'Magic in motion',
-    gradient: 'linear-gradient(180deg, #6a3aa6 0%, #1f5a3e 50%, #0a1a0e 100%)',
-    accent: '#c5f7ff',
-    particle: 'firefly',
-  },
+  cityLights:         { gradient: 'linear-gradient(180deg, #ff7e5f 0%, #765285 35%, #1a0033 100%)', accent: '#ffd86b', particle: 'cityNeon' },
+  sandstorms:         { gradient: 'linear-gradient(180deg, #ffb347 0%, #ff8c42 40%, #4a2a1a 100%)', accent: '#fff4c2', particle: 'sand' },
+  iceWorld:           { gradient: 'linear-gradient(180deg, #d4ecff 0%, #6ab1e0 45%, #1a3a5e 100%)', accent: '#ffffff', particle: 'snow' },
+  neonCity:           { gradient: 'linear-gradient(180deg, #ff4dff 0%, #6a2bff 45%, #14002a 100%)', accent: '#fbff00', particle: 'cyberRain' },
+  industrialDistrict: { gradient: 'linear-gradient(180deg, #c97a3a 0%, #5a3e2a 45%, #1a1410 100%)', accent: '#ff9333', particle: 'spark' },
+  wasteland:          { gradient: 'linear-gradient(180deg, #c44a2a 0%, #5e1e0c 50%, #1c0a04 100%)', accent: '#ff7a45', particle: 'dust' },
+  volcanicZone:       { gradient: 'linear-gradient(180deg, #ff5500 0%, #8a1500 50%, #200500 100%)', accent: '#ffeb3b', particle: 'ember' },
+  coastalParadise:    { gradient: 'linear-gradient(180deg, #7ee3f4 0%, #2a7fb5 50%, #0a2d4a 100%)', accent: '#fff4a3', particle: 'wave' },
+  cosmicNebula:       { gradient: 'linear-gradient(180deg, #4a1a8a 0%, #1a0a4a 50%, #02001a 100%)', accent: '#c9a0ff', particle: 'warp' },
+  enchantedForest:    { gradient: 'linear-gradient(180deg, #6a3aa6 0%, #1f5a3e 50%, #0a1a0e 100%)', accent: '#c5f7ff', particle: 'firefly' },
 };
 
 // Map level number → zoneId (returns null for non-zone-entry levels)
@@ -271,8 +212,15 @@ const initParticles = (type, w, h) => {
   return out;
 };
 
-export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameReadyRef }) {
+export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameReadyRef, t }) {
   const config = ZONE_CONFIGS[zoneId];
+  // i18n-aware copy: falls back to English literals if t isn't available
+  // (e.g. in standalone testing). zones.<zoneId>.name / .tagline keys live
+  // in src/locales/{en,de,es,fr,it,pt,el,ro,zh,ja}.json
+  const zoneName = (t && t(`zones.${zoneId}.name`)) || zoneId;
+  const zoneTagline = (t && t(`zones.${zoneId}.tagline`)) || '';
+  const labelZone = (t && t('zones.zoneLabel')) || 'Zone';
+  const labelSkip = (t && t('zones.skipHint')) || 'Tap to skip';
   const canvasRef = useRef(null);
   const completedRef = useRef(false);
   const mountedAtRef = useRef(0);
@@ -360,7 +308,7 @@ export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameRea
   return (
     <div
       role="dialog"
-      aria-label={`Entering ${config.name}`}
+      aria-label={`Entering ${zoneName}`}
       className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-auto"
       style={{
         background: config.gradient,
@@ -392,7 +340,7 @@ export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameRea
             opacity: 0.92,
           }}
         >
-          Zone
+          {labelZone}
         </p>
         <h1
           className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black leading-none"
@@ -405,7 +353,7 @@ export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameRea
             animation: 'zoneIntroTitle 1100ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both',
           }}
         >
-          {config.name}
+          {zoneName}
         </h1>
         <p
           className="mt-6 sm:mt-8 text-lg sm:text-2xl italic"
@@ -416,7 +364,7 @@ export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameRea
             animation: 'zoneIntroTagline 1100ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both',
           }}
         >
-          {config.tagline}
+          {zoneTagline}
         </p>
       </div>
 
@@ -429,7 +377,7 @@ export default function ZoneIntro({ zoneId, duration = 3200, onComplete, gameRea
           animation: 'zoneIntroSkipHint 600ms ease 1500ms both',
         }}
       >
-        Tap to skip
+        {labelSkip}
       </div>
 
       <style>{`

@@ -507,5 +507,49 @@
     "button": "Distribuie",
     "copiedToast": "Scor copiat în clipboard",
     "scoreText": "Tocmai am făcut {score} puncte la Nivelul {level} în Car Destroyer! Mă poți depăși? Joacă la https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "Zonă",
+    "skipHint": "Atinge pentru a sări",
+    "cityLights": {
+      "name": "Luminile orașului",
+      "tagline": "Unde noaptea nu doarme niciodată"
+    },
+    "sandstorms": {
+      "name": "Aventuri în deșert",
+      "tagline": "Înfruntă furtuna"
+    },
+    "iceWorld": {
+      "name": "Lumea de gheață",
+      "tagline": "Înfruntă viscolul"
+    },
+    "neonCity": {
+      "name": "Orașul neon",
+      "tagline": "Bun venit în 2099"
+    },
+    "industrialDistrict": {
+      "name": "Districtul industrial",
+      "tagline": "Unde oțelul întâlnește viteza"
+    },
+    "wasteland": {
+      "name": "Pustietate",
+      "tagline": "Condu. Supraviețuiește."
+    },
+    "volcanicZone": {
+      "name": "Zona vulcanică",
+      "tagline": "Foc dedesubt, furie înainte"
+    },
+    "coastalParadise": {
+      "name": "Paradis de coastă",
+      "tagline": "Sare, soare și viteză"
+    },
+    "cosmicNebula": {
+      "name": "Nebuloasa cosmică",
+      "tagline": "Dincolo de orizont"
+    },
+    "enchantedForest": {
+      "name": "Pădurea fermecată",
+      "tagline": "Magie în mișcare"
+    }
   }
 }

@@ -507,5 +507,49 @@
     "button": "Condividi",
     "copiedToast": "Punteggio copiato negli appunti",
     "scoreText": "Ho appena fatto {score} punti al Livello {level} di Car Destroyer! Riesci a battermi? Gioca su https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "Zona",
+    "skipHint": "Tocca per saltare",
+    "cityLights": {
+      "name": "Luci della città",
+      "tagline": "Dove la notte non dorme mai"
+    },
+    "sandstorms": {
+      "name": "Avventure nel deserto",
+      "tagline": "Abbraccia la tempesta"
+    },
+    "iceWorld": {
+      "name": "Mondo di ghiaccio",
+      "tagline": "Sfida la bufera"
+    },
+    "neonCity": {
+      "name": "Città al neon",
+      "tagline": "Benvenuto nel 2099"
+    },
+    "industrialDistrict": {
+      "name": "Distretto industriale",
+      "tagline": "L'acciaio incontra la velocità"
+    },
+    "wasteland": {
+      "name": "Terra desolata",
+      "tagline": "Guida. Sopravvivi."
+    },
+    "volcanicZone": {
+      "name": "Zona vulcanica",
+      "tagline": "Fuoco sotto, furia avanti"
+    },
+    "coastalParadise": {
+      "name": "Paradiso costiero",
+      "tagline": "Sale, sole e velocità"
+    },
+    "cosmicNebula": {
+      "name": "Nebulosa cosmica",
+      "tagline": "Oltre l'orizzonte"
+    },
+    "enchantedForest": {
+      "name": "Foresta incantata",
+      "tagline": "Magia in movimento"
+    }
   }
 }

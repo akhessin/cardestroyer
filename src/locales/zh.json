@@ -507,5 +507,49 @@
     "button": "分享",
     "copiedToast": "得分已复制到剪贴板",
     "scoreText": "我刚在 Car Destroyer 第 {level} 关获得 {score} 分！你能超过我吗？快来玩 https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "区域",
+    "skipHint": "点击跳过",
+    "cityLights": {
+      "name": "霓虹之城",
+      "tagline": "永不沉睡的夜"
+    },
+    "sandstorms": {
+      "name": "沙漠冒险",
+      "tagline": "迎接风暴"
+    },
+    "iceWorld": {
+      "name": "冰雪世界",
+      "tagline": "勇闯暴风雪"
+    },
+    "neonCity": {
+      "name": "霓虹都市",
+      "tagline": "欢迎来到2099"
+    },
+    "industrialDistrict": {
+      "name": "工业园区",
+      "tagline": "钢铁与速度的交汇"
+    },
+    "wasteland": {
+      "name": "荒原",
+      "tagline": "驾驶。生存。"
+    },
+    "volcanicZone": {
+      "name": "火山地带",
+      "tagline": "脚下烈火，前方狂怒"
+    },
+    "coastalParadise": {
+      "name": "海岸天堂",
+      "tagline": "盐、阳光与速度"
+    },
+    "cosmicNebula": {
+      "name": "宇宙星云",
+      "tagline": "超越地平线"
+    },
+    "enchantedForest": {
+      "name": "魔法森林",
+      "tagline": "魔法在律动"
+    }
   }
 }

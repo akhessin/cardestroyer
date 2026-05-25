@@ -507,5 +507,49 @@
     "button": "共有",
     "copiedToast": "スコアをクリップボードにコピーしました",
     "scoreText": "Car Destroyer のレベル {level} で {score} ポイントを獲得しました！超えられる？プレイは https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "ゾーン",
+    "skipHint": "タップでスキップ",
+    "cityLights": {
+      "name": "シティライツ",
+      "tagline": "夜は決して眠らない"
+    },
+    "sandstorms": {
+      "name": "砂漠の冒険",
+      "tagline": "嵐に挑め"
+    },
+    "iceWorld": {
+      "name": "氷の世界",
+      "tagline": "吹雪に立ち向かえ"
+    },
+    "neonCity": {
+      "name": "ネオン・シティ",
+      "tagline": "2099年へようこそ"
+    },
+    "industrialDistrict": {
+      "name": "工業地区",
+      "tagline": "鉄とスピードの交差点"
+    },
+    "wasteland": {
+      "name": "荒れ地",
+      "tagline": "走れ。生き残れ。"
+    },
+    "volcanicZone": {
+      "name": "火山地帯",
+      "tagline": "足元は炎、前方は怒り"
+    },
+    "coastalParadise": {
+      "name": "沿岸の楽園",
+      "tagline": "塩、太陽、スピード"
+    },
+    "cosmicNebula": {
+      "name": "宇宙星雲",
+      "tagline": "地平線の彼方へ"
+    },
+    "enchantedForest": {
+      "name": "魔法の森",
+      "tagline": "動き出す魔法"
+    }
   }
 }
