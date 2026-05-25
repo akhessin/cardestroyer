@@ -131,64 +131,6 @@ if (typeof window !== 'undefined') {
   }
 }
 
-// v1.9.0: First-time tutorial overlay. Shown ONCE on level 1.
-// Auto-dismisses after 5s or on any input. Stores a localStorage flag so
-// returning players never see it again.
-const TutorialOverlayLevel1 = () => {
-  const [visible, setVisible] = React.useState(true);
-  React.useEffect(() => {
-    const dismiss = () => {
-      setVisible(false);
-      try { window.localStorage.setItem('cd_tutorial_seen_v1', '1'); } catch (_) {}
-    };
-    const t = setTimeout(dismiss, 5000);
-    const handler = () => dismiss();
-    window.addEventListener('keydown', handler, { once: true });
-    window.addEventListener('touchstart', handler, { once: true });
-    window.addEventListener('mousedown', handler, { once: true });
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', handler);
-      window.removeEventListener('touchstart', handler);
-      window.removeEventListener('mousedown', handler);
-    };
-  }, []);
-  if (!visible) return null;
-  return (
-    <div
-      className="absolute inset-0 z-30 pointer-events-none flex flex-col items-center justify-center text-white"
-      style={{
-        background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 60%, transparent 100%)',
-        animation: 'titleKinetic 4s ease-in-out infinite',
-      }}
-      role="status"
-      aria-live="polite"
-    >
-      <div
-        className="px-6 py-5 rounded-2xl max-w-sm text-center mx-4"
-        style={{
-          background: 'rgba(15, 23, 42, 0.78)',
-          backdropFilter: 'blur(16px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(16px) saturate(160%)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: '0 18px 48px rgba(0, 0, 0, 0.55)',
-        }}
-      >
-        <p className="text-lg font-bold mb-2" style={{ fontFamily: "'Bungee', cursive", letterSpacing: '0.02em' }}>
-          How to play
-        </p>
-        <div className="space-y-1.5 text-sm">
-          <p><span className="inline-block w-8 text-center">←</span> tap left / arrow-left = steer left</p>
-          <p><span className="inline-block w-8 text-center">→</span> tap right / arrow-right = steer right</p>
-          <p><span className="inline-block w-8 text-center">⚡</span> tap center / space = shoot</p>
-          <p className="pt-1 text-yellow-300">Destroy <b>cars</b>. Avoid <b>bicycles</b>.</p>
-        </div>
-        <p className="mt-3 text-xs text-white/55">Tap anywhere to dismiss</p>
-      </div>
-    </div>
-  );
-};
-
 const initialPlayerData = {
     coins: 0,
     unlockedLevels: [1],
@@ -16014,7 +15956,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
 
       {/* Progress at Top */}
       <div className="flex-shrink-0 p-4">
-        <div className="glass-morphism rounded-2xl p-6 shadow-xl max-w-4xl mx-auto">
+        <div className="glass-morphism rounded-[28px] p-6 shadow-xl max-w-4xl mx-auto">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-2xl font-bold text-white mb-1">{t('levelSelect.yourProgress')}</h2>
@@ -16115,7 +16057,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                         onClick={() => isUnlocked && playerData.playerLives > 0 && onLevelSelect(levelNumber)}
                         disabled={!isUnlocked || playerData.playerLives <= 0}
                         className={`
-                          group relative rounded-2xl p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:translateY(-2)
+                          group relative rounded-[26px] p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:-translate-y-1
                           ${isUnlocked && playerData.playerLives > 0
                             ? `hover:scale-[1.02] cursor-pointer shadow-xl hover:shadow-2xl bg-gradient-to-br ${theme.bgClass} text-white border-2 ${theme.borderClass}` 
                             : 'cursor-not-allowed opacity-50 bg-gradient-to-br from-gray-700/60 to-gray-800/60 text-gray-400 border-2 border-gray-600/30'
@@ -18676,7 +18618,7 @@ const App = () => {
                   
                   {/* Player Stats - Compact grid */}
                   <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                    <div className="bg-gray-800/60 rounded-lg p-2 text-center backdrop-blur-sm flex flex-col justify-between min-h-[80px]">
+                    <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
                       <Trophy className="w-4 h-4 mx-auto mb-0.5 text-yellow-400" />
                       <div className="flex-1 flex flex-col justify-center px-1">
                         <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-yellow-300 tracking-tight uppercase block leading-tight break-words">
@@ -18688,7 +18630,7 @@ const App = () => {
                       </div>
                     </div>
                     
-                    <div className="bg-gray-800/60 rounded-lg p-2 text-center backdrop-blur-sm flex flex-col justify-between min-h-[80px]">
+                    <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
                       <Target className="w-4 h-4 mx-auto mb-0.5 text-blue-400" />
                       <div className="flex-1 flex flex-col justify-center px-1">
                         <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-blue-300 tracking-tight uppercase block leading-tight">
@@ -18700,7 +18642,7 @@ const App = () => {
                       </div>
                     </div>
                     
-                    <div className="bg-gray-800/60 rounded-lg p-2 text-center backdrop-blur-sm flex flex-col justify-between min-h-[80px]">
+                    <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
                       <Rocket className="w-4 h-4 mx-auto mb-0.5 text-purple-400" />
                       <div className="flex-1 flex flex-col justify-center px-1">
                         <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-purple-300 tracking-tight uppercase block leading-tight">
@@ -18714,55 +18656,6 @@ const App = () => {
                   </div>
                 </div>
               </HolographicCard>
-
-              {/* v1.9.0: Daily Mark message — rotates deterministically by day-of-year.
-                  Personality touch. Hidden if message is empty. */}
-              {(() => {
-                const messages = [
-                  "Today's mood: send it.",
-                  "11 is just a number. Until you say it isn't.",
-                  "Speed is a feeling. Score is a fact.",
-                  "Pristine paint. Reckless intent.",
-                  "Real cars don't beep at red lights.",
-                  "The Chiron doesn't ask for permission.",
-                  "If the wheels aren't smoking, you're cruising.",
-                  "Bicycles: 0. Bumpers: also 0. Skill check.",
-                  "Mark says: smash, share, repeat.",
-                  "Quad-turbo. Single mission.",
-                  "Today's tip: aim where they're going, not where they are.",
-                  "Some weeks you climb the leaderboard. Some weeks the leaderboard climbs you.",
-                  "Acceleration is cheap. Deceleration is overrated.",
-                  "Bugatti at noon, Bugatti at midnight.",
-                  "Mark's only ETA: ASAP.",
-                  "Bored? Buy a faster destroyer.",
-                  "If at first you don't destroy, retry.",
-                  "Premium fuel. Premium attitude.",
-                  "Drift like nobody's watching. They are.",
-                  "It's not a hypercar — it's a hypothesis.",
-                ];
-                const now = new Date();
-                const start = new Date(now.getFullYear(), 0, 0);
-                const diff = now - start;
-                const day = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const msg = messages[day % messages.length];
-                return (
-                  <div
-                    className="w-full max-w-lg mt-3 px-4 py-2 rounded-xl text-center text-sm md:text-base font-medium select-none"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      backdropFilter: 'blur(8px)',
-                      WebkitBackdropFilter: 'blur(8px)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
-                      color: 'rgba(255, 217, 61, 0.92)',
-                      fontStyle: 'italic',
-                      letterSpacing: '0.01em',
-                    }}
-                    aria-label="Daily message from Mark"
-                  >
-                    "{msg}"
-                  </div>
-                );
-              })()}
 
               {/* Action Buttons - Improved spacing */}
               <div className="w-full max-w-lg space-y-2 mt-4">
@@ -18937,15 +18830,9 @@ const App = () => {
         // Translations already checked above - show game immediately
         if (currentLevel === null || currentLevel < 1) { setCurrentScreen('menu'); return <div className="text-red-500 p-10">{t('errors.levelNotSelected')}</div>; }
         let gameProps = { key: gameInstanceKey, gameInstanceKey: gameInstanceKey, level: currentLevel, selectedDestroyerId: playerData.selectedDestroyer, onGameEnd: handleGameEnd, updateCoins: updateCoins, initialTarget: getLevelTarget(currentLevel), initialTime: GAME_DURATION, playerLives: playerData.playerLives, onAbortRequest: handleAbortGameRequest, destroyersData: DESTROYERS_DATA, playerData: playerData };
-        // v1.9.0: tutorial overlay shown ONCE on level 1 (gates by localStorage flag).
-        // Dismisses on tap, keydown, or after 5s auto-fade. Doesn't block gameplay
-        // input — touchstart-thru-overlay; this is just a visual hint layer.
-        const showTutorial = currentLevel === 1 && (typeof window !== 'undefined') &&
-          window.localStorage && !window.localStorage.getItem('cd_tutorial_seen_v1');
         return (
           <div className="w-full bg-gray-900 flex flex-col overflow-hidden relative" style={{ height: '100dvh', maxWidth: '100vw', touchAction: 'none', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', backgroundColor: '#1f2937' }}>
             <GameCanvas {...gameProps} />
-            {showTutorial && <TutorialOverlayLevel1 />}
           </div>
         );
       }
@@ -19031,7 +18918,7 @@ const App = () => {
             {/* Current Balance Bar - fixed height */}
             <div className="flex-shrink-0 px-4 md:px-6 pb-4">
               <div className="max-w-7xl mx-auto">
-                <div className="glass-morphism rounded-2xl p-4 shadow-xl">
+                <div className="glass-morphism rounded-[24px] p-4 shadow-xl">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="bg-gradient-to-br from-yellow-500/50 to-yellow-600/50 rounded-xl p-3">
@@ -19063,7 +18950,7 @@ const App = () => {
                   if (categoryDestroyers.length === 0) return null;
                   
                   return (
-                    <div key={category.id} className="glass-morphism rounded-2xl p-6 shadow-xl">
+                    <div key={category.id} className="glass-morphism rounded-[28px] p-6 shadow-xl">
                       {/* Category Header */}
                       <div className={`flex items-center justify-between mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
                         <div className="flex items-center gap-3">
@@ -19087,17 +18974,18 @@ const App = () => {
                           const canAfford = playerData.coins >= destroyer.cost;
                           
                           return (
-                            <div 
-                              key={destroyer.id} 
-                              className={`glass-morphism-dark group relative rounded-xl overflow-hidden transition-all duration-300 
-                                ${isOwned 
-                                  ? (isSelected 
-                                    ? 'ring-2 ring-yellow-400 shadow-yellow-400/30 shadow-lg' 
-                                    : 'hover:scale-105') 
-                                  : (canAfford 
-                                    ? 'hover:scale-105 opacity-90' 
+                            <div
+                              key={destroyer.id}
+                              className={`glass-morphism-dark group relative rounded-[24px] overflow-hidden transition-all duration-300
+                                ${isOwned
+                                  ? (isSelected
+                                    ? 'ring-2 ring-yellow-400 shadow-yellow-400/30 shadow-lg'
+                                    : 'hover:-translate-y-1')
+                                  : (canAfford
+                                    ? 'hover:-translate-y-1 opacity-90'
                                     : 'opacity-60')
                                 }`}
+                              style={{ boxShadow: '0 14px 36px -16px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)' }}
                             >
                               {/* Status Badges */}
                               {isSelected && (
@@ -19324,12 +19212,12 @@ const App = () => {
                   </Button3D>
                 </div>
                 {selectedLeaderboardView === 'weekly' && (
-                  <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                  <div className="glass-morphism rounded-[24px] p-4 shadow-xl text-center">
                     <p className="text-lg text-gray-300">{t('leaderboard.weekPeriod', { period: readableWeek })}</p>
                   </div>
                 )}
                 {selectedLeaderboardView === 'allTime' && (
-                  <div className="glass-morphism rounded-2xl p-4 shadow-xl text-center">
+                  <div className="glass-morphism rounded-[24px] p-4 shadow-xl text-center">
                     <p className="text-lg text-gray-300">{t('leaderboard.lifetimeScore') || 'Lifetime Score Competition'}</p>
                   </div>
                 )}
@@ -19365,7 +19253,7 @@ const App = () => {
                   <div className="space-y-8">
                     {/* Champions Section - Top 3 */}
                     {displayLeaderboard.length > 0 && (
-                      <div className="glass-morphism rounded-2xl p-6 shadow-xl">
+                      <div className="glass-morphism rounded-[28px] p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-yellow-400 border-opacity-30">
                           <div className="flex items-center gap-3">
@@ -19433,7 +19321,7 @@ const App = () => {
                     
                     {/* All Players Section */}
                     {displayLeaderboard.length > 3 && (
-                      <div className="glass-morphism rounded-2xl p-6 shadow-xl">
+                      <div className="glass-morphism rounded-[28px] p-6 shadow-xl">
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-400 border-opacity-30">
                           <div className="flex items-center gap-3">
@@ -19670,7 +19558,7 @@ const App = () => {
               <div className="max-w-7xl mx-auto space-y-6">
                 {/* Help Categories */}
                 {HELP_CATEGORIES.map((category) => (
-                  <div key={category.id} className="glass-morphism rounded-2xl p-6 shadow-xl">
+                  <div key={category.id} className="glass-morphism rounded-[28px] p-6 shadow-xl">
                     {/* Category Header */}
                     <div className={`flex items-center gap-3 mb-6 pb-4 border-b ${category.borderColor} border-opacity-30`}>
                       <span className="text-3xl">{category.icon}</span>

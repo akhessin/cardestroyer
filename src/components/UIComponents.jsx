@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Loader2, Volume2, VolumeX, Music, Zap, X } from 'lucide-react';
 
 // Modern 3D Button Component inspired by Brawl Stars
@@ -134,13 +134,14 @@ export const GlassCard = ({
       onClick={onClick}
       className={`
         ${variants[variant]}
-        rounded-xl
+        rounded-[28px]
         ${responsive ? 'p-3 sm:p-4 md:p-6 lg:p-8' : 'p-6'}
         transition-all duration-300
-        ${hoverable ? 'hover:scale-105 hover:shadow-xl cursor-pointer' : ''}
+        ${hoverable ? 'hover:-translate-y-0.5 hover:shadow-xl cursor-pointer' : ''}
         ${onClick ? 'cursor-pointer' : ''}
         ${className}
       `}
+      style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)' }}
       {...props}
     >
       {children}
@@ -542,26 +543,169 @@ export const AnimatedCounter = ({
 };
 
 // Confetti Particle System
-export const Confetti = ({ active, particles = 50 }) => {
+// Kinetic canvas confetti. v1.9.0 rewrite — the previous div-based version
+// barely moved. This one runs a real physics loop: gravity, drag, rotation,
+// variable shapes/sizes/colors, with a celebratory burst from two side cannons.
+export const Confetti = ({ active, particles = 120, duration = 4200 }) => {
+  const canvasRef = useRef(null);
+  const rafRef = useRef(0);
+  const piecesRef = useRef([]);
+  const startedAtRef = useRef(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Premium palette — bold + jewel tones, no muddy mid-saturation
+    const COLORS = [
+      '#FF3D5A', '#FF7A39', '#FFC857', '#FFEE5A',
+      '#4ADE80', '#22D3EE', '#5B8DEF', '#9D4EDD',
+      '#FF4FD8', '#FFFFFF',
+    ];
+
+    const SHAPES = ['rect', 'rect', 'ribbon', 'circle']; // ribbons + rects more common
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+
+    // Two-cannon burst from bottom-left and bottom-right, plus a soft "rain"
+    // overlay from the top — gives that satisfying "explosion + fall" feel.
+    const cannonSpawn = (originX, originY, baseAngle, count) => {
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * 0.7; // ~±40°
+        const angle = baseAngle + spread;
+        const speed = 9 + Math.random() * 9; // 9-18 px/frame at 60fps
+        piecesRef.current.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.4,
+          size: 6 + Math.random() * 10,
+          color: COLORS[(Math.random() * COLORS.length) | 0],
+          shape: SHAPES[(Math.random() * SHAPES.length) | 0],
+          flutter: Math.random() * Math.PI * 2,
+          alpha: 1,
+        });
+      }
+    };
+
+    // Cannons (angle pointing roughly up-and-inward)
+    cannonSpawn(W * 0.08, H * 0.92, -Math.PI / 2 - 0.55, Math.floor(particles * 0.42));
+    cannonSpawn(W * 0.92, H * 0.92, -Math.PI / 2 + 0.55, Math.floor(particles * 0.42));
+    // Top rain
+    const rainCount = Math.max(particles - piecesRef.current.length, 0);
+    for (let i = 0; i < rainCount; i++) {
+      piecesRef.current.push({
+        x: Math.random() * W,
+        y: -20 - Math.random() * H * 0.4,
+        vx: (Math.random() - 0.5) * 2,
+        vy: 2 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        size: 5 + Math.random() * 9,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        shape: SHAPES[(Math.random() * SHAPES.length) | 0],
+        flutter: Math.random() * Math.PI * 2,
+        alpha: 1,
+      });
+    }
+
+    startedAtRef.current = performance.now();
+
+    const GRAVITY = 0.32;
+    const DRAG = 0.992;
+
+    const draw = (now) => {
+      const elapsed = now - startedAtRef.current;
+      const fadeStart = duration - 900;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of piecesRef.current) {
+        // physics
+        p.vy += GRAVITY;
+        p.vx *= DRAG;
+        p.vy *= DRAG;
+        p.flutter += 0.16;
+        // gentle side-to-side flutter for ribbons gives the paper-like swing
+        const flutterX = Math.sin(p.flutter) * (p.shape === 'ribbon' ? 1.4 : 0.4);
+        p.x += p.vx + flutterX;
+        p.y += p.vy;
+        p.rot += p.vrot;
+
+        if (elapsed > fadeStart) {
+          p.alpha = Math.max(0, 1 - (elapsed - fadeStart) / 900);
+        }
+        if (p.alpha <= 0 || p.y > h + 40) continue;
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, (p.size * 2) / 3);
+        } else if (p.shape === 'ribbon') {
+          // skewed ribbon — looks like a streamer in mid-air
+          ctx.beginPath();
+          ctx.moveTo(-p.size, -p.size * 0.18);
+          ctx.lineTo(p.size, -p.size * 0.12);
+          ctx.lineTo(p.size * 0.9, p.size * 0.18);
+          ctx.lineTo(-p.size * 0.95, p.size * 0.14);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // circle
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (elapsed < duration) {
+        rafRef.current = requestAnimationFrame(draw);
+      } else {
+        piecesRef.current = [];
+        ctx.clearRect(0, 0, w, h);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('resize', resize);
+      piecesRef.current = [];
+    };
+  }, [active, particles, duration]);
+
   if (!active) return null;
-  
   return (
-    <div className="fixed inset-0 pointer-events-none z-[200]">
-      {[...Array(particles)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute w-3 h-3 animate-float"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 2}s`,
-            animationDuration: `${2 + Math.random() * 2}s`,
-            backgroundColor: `hsl(${Math.random() * 360}, 100%, 65%)`,
-            transform: `rotate(${Math.random() * 360}deg)`
-          }}
-        />
-      ))}
-    </div>
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 pointer-events-none z-[200]"
+      aria-hidden="true"
+    />
   );
 };
 
@@ -842,11 +986,12 @@ export const HolographicCard = ({
     <div
       className={`
         ${variants[variant]}
-        rounded-xl p-6
+        rounded-[28px] p-6
         transition-all duration-300
-        hover:scale-105
+        hover:-translate-y-0.5
         ${className}
       `}
+      style={{ boxShadow: '0 12px 36px -10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08)' }}
       {...props}
     >
       {children}
