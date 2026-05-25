@@ -37,8 +37,8 @@
     "instructionsButton": "Comment jouer",
     "changeAccountButton": "Recommencer",
     "highScore": "Meilleur Score:",
-    "levelsUnlocked": "Niveaux:",
-    "destroyers": "Destructeurs:",
+    "levelsUnlocked": "Niveaux",
+    "destroyers": "Destructeurs",
     "weekScore": "Score Hebdo"
   },
   "levelSelect": {
@@ -212,13 +212,13 @@
     "gameObjective": "Objectif du Jeu",
     "objectiveDescription": "Détruisez le nombre cible de voitures pour terminer chaque niveau et progresser à travers les zones.",
     "objectiveTitle": "Objectifs du Jeu",
-    "objective1": "🚗 Détruisez le nombre cible de voitures pour terminer le niveau.",
-    "objective2": "🚲 Évitez de toucher les vélos ! Cela donne des points négatifs.",
+    "objective1": "Détruisez le nombre cible de voitures pour terminer le niveau.",
+    "objective2": "Évitez de toucher les vélos ! Cela donne des points négatifs.",
     "scoringSystem": "Système de Points",
     "scoringTitle": "Comment Fonctionne le Score",
-    "scoring1": "✅ Les voitures donnent des points positifs",
-    "scoring2": "❌ Les vélos donnent des points négatifs",
-    "scoring3": "🏆 Les scores hebdomadaires sont en compétition sur le classement",
+    "scoring1": "Les voitures donnent des points positifs",
+    "scoring2": "Les vélos donnent des points négatifs",
+    "scoring3": "Les scores hebdomadaires sont en compétition sur le classement",
     "carPoints": "Voitures : +10 points",
     "bicyclePoints": "Vélos : -10 points (évitez-les !)",
     "emergencyPoints": "Véhicules d'urgence : -15 points (ambulance/police)",
@@ -226,25 +226,25 @@
     "weeklyLeaderboard": "Les scores hebdomadaires concourent dans le classement global",
     "destroyersTitle": "Destructeurs",
     "destroyerStatsTitle": "Caractéristiques du Destructeur",
-    "destroyerStats1": "💨 Cadence de Tir : Vitesse de tir de l'arme",
-    "destroyerStats2": "💥 Dégâts : Dégâts infligés par chaque tir",
-    "destroyerStats3": "⚡ Spécial : Capacités uniques comme perforation ou dégâts de zone",
+    "destroyerStats1": "Cadence de Tir : Vitesse de tir de l'arme",
+    "destroyerStats2": "Dégâts : Dégâts infligés par chaque tir",
+    "destroyerStats3": "Spécial : Capacités uniques comme perforation ou dégâts de zone",
     "fireRateExplain": "Cadence de Tir : Vitesse de tir de l'arme",
     "damageExplain": "Dégâts : Dégâts infligés par chaque tir",
     "specialExplain": "Spécial : Capacités uniques comme perforation ou dégâts de zone",
     "superSkillsTitle": "Super Compétences",
-    "superSkills1": "🎯 Touchez des voitures pour charger votre super compétence (8/6/4 touches selon le niveau)",
-    "superSkills2": "🔥 Chaque destructeur a une super compétence unique",
-    "superSkills3": "💫 Les super compétences peuvent nettoyer des écrans entiers",
+    "superSkills1": "Touchez des voitures pour charger votre super compétence (8/6/4 touches selon le niveau)",
+    "superSkills2": "Chaque destructeur a une super compétence unique",
+    "superSkills3": "Les super compétences peuvent nettoyer des écrans entiers",
     "superSkillExplain": "Capacités puissantes activées après des coups réussis (8 coups pour niveaux 1-15, 6 pour niveaux 16-30, 4 pour niveaux 31+)",
     "uniquePerDestroyer": "Chaque destructeur a une super compétence unique",
     "progressionTitle": "Progression du Jeu",
-    "progression1": "🔓 Terminez des niveaux pour en débloquer de nouveaux",
-    "progression2": "💰 Gagnez des pièces pour acheter de nouveaux destructeurs",
-    "progression3": "🛒 Achetez des super compétences pour les destructeurs",
+    "progression1": "Terminez des niveaux pour en débloquer de nouveaux",
+    "progression2": "Gagnez des pièces pour acheter de nouveaux destructeurs",
+    "progression3": "Achetez des super compétences pour les destructeurs",
     "leaderboardTitle": "Compétition de Classement",
-    "leaderboard1": "📅 Le classement montre les points gagnés dans la semaine calendaire en cours.",
-    "leaderboard2": "🥇 Participez aux classements hebdomadaires",
+    "leaderboard1": "Le classement montre les points gagnés dans la semaine calendaire en cours.",
+    "leaderboard2": "Participez aux classements hebdomadaires",
     "gameProgress": "Progression du Jeu",
     "progressExplain": "Terminez des niveaux pour débloquer de nouvelles zones et destructeurs",
     "coinsExplain": "Gagnez des pièces en terminant des niveaux",
@@ -502,5 +502,54 @@
     "coastalParadise": "Paradis Côtier",
     "cosmicNebula": "Nébuleuse Cosmique",
     "enchantedForest": "Forêt Enchantée"
+  },
+  "share": {
+    "button": "Partager",
+    "copiedToast": "Score copié dans le presse-papier",
+    "scoreText": "Je viens de marquer {score} points au Niveau {level} dans Car Destroyer! Peux-tu me battre? Joue sur https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "Zone",
+    "skipHint": "Touchez pour passer",
+    "cityLights": {
+      "name": "Lumières de la ville",
+      "tagline": "Là où la nuit ne dort jamais"
+    },
+    "sandstorms": {
+      "name": "Aventures du désert",
+      "tagline": "Affronte la tempête"
+    },
+    "iceWorld": {
+      "name": "Monde de glace",
+      "tagline": "Brave le blizzard"
+    },
+    "neonCity": {
+      "name": "Ville néon",
+      "tagline": "Bienvenue en 2099"
+    },
+    "industrialDistrict": {
+      "name": "Quartier industriel",
+      "tagline": "Quand l'acier rencontre la vitesse"
+    },
+    "wasteland": {
+      "name": "Terres désolées",
+      "tagline": "Conduis. Survis."
+    },
+    "volcanicZone": {
+      "name": "Zone volcanique",
+      "tagline": "Feu en bas, fureur en avant"
+    },
+    "coastalParadise": {
+      "name": "Paradis côtier",
+      "tagline": "Sel, soleil et vitesse"
+    },
+    "cosmicNebula": {
+      "name": "Nébuleuse cosmique",
+      "tagline": "Au-delà de l'horizon"
+    },
+    "enchantedForest": {
+      "name": "Forêt enchantée",
+      "tagline": "Magie en mouvement"
+    }
   }
 }

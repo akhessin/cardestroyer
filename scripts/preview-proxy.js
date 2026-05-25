@@ -9,7 +9,7 @@
 import http from 'http';
 import { request as httpsRequest } from 'https';
 
-const TARGET = process.env.TARGET || 'cardestroyer-a61d1--preview-v1-8-1-bbh3k0fr.web.app';
+const TARGET = process.env.TARGET || 'cardestroyer-a61d1--preview-v1-9-0-full-e52yh3xk.web.app';
 const PORT = Number(process.env.PORT || 5174);
 
 const server = http.createServer((req, res) => {

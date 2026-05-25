@@ -212,13 +212,13 @@
     "gameObjective": "ゲームの目標",
     "objectiveDescription": "目標数の車を破壊して各レベルをクリアし、ゾーンを進みます。",
     "objectiveTitle": "ゲームの目標",
-    "objective1": "🚗 目標数の車を破壊してレベルをクリア。",
-    "objective2": "🚲 自転車を避けろ！マイナスポイントになる。",
+    "objective1": "目標数の車を破壊してレベルをクリア。",
+    "objective2": "自転車を避けろ！マイナスポイントになる。",
     "scoringSystem": "スコアシステム",
     "scoringTitle": "スコアの仕組み",
-    "scoring1": "✅ 車はプラスポイント",
-    "scoring2": "❌ 自転車はマイナスポイント",
-    "scoring3": "🏆 週間スコアはランキングで競争",
+    "scoring1": "車はプラスポイント",
+    "scoring2": "自転車はマイナスポイント",
+    "scoring3": "週間スコアはランキングで競争",
     "carPoints": "車：+10ポイント",
     "bicyclePoints": "自転車：-10ポイント（避けましょう！）",
     "emergencyPoints": "緊急車両：-15ポイント（救急車/警察車）",
@@ -226,25 +226,25 @@
     "weeklyLeaderboard": "週間スコアはグローバルランキングで競争",
     "destroyersTitle": "破壊者",
     "destroyerStatsTitle": "破壊者の特性",
-    "destroyerStats1": "💨 発射速度：武器の射撃速度",
-    "destroyerStats2": "💥 ダメージ：各ショットのダメージ量",
-    "destroyerStats3": "⚡ 特殊：貫通や範囲ダメージなどのユニークな能力",
+    "destroyerStats1": "発射速度：武器の射撃速度",
+    "destroyerStats2": "ダメージ：各ショットのダメージ量",
+    "destroyerStats3": "特殊：貫通や範囲ダメージなどのユニークな能力",
     "fireRateExplain": "発射速度：武器の射撃速度",
     "damageExplain": "ダメージ：各ショットのダメージ量",
     "specialExplain": "特殊：貫通や範囲ダメージなどのユニークな能力",
     "superSkillsTitle": "スーパースキル",
-    "superSkills1": "🎯 車にヒットしてスーパースキルをチャージ（レベルにより8/6/4ヒット）",
-    "superSkills2": "🔥 各破壊者は独自のスーパースキルを持つ",
-    "superSkills3": "💫 スーパースキルは画面全体をクリアできる",
+    "superSkills1": "車にヒットしてスーパースキルをチャージ（レベルにより8/6/4ヒット）",
+    "superSkills2": "各破壊者は独自のスーパースキルを持つ",
+    "superSkills3": "スーパースキルは画面全体をクリアできる",
     "superSkillExplain": "成功ヒット後に発動する強力な能力（レベル1-15は8回、レベル16-30は6回、レベル31+は4回）",
     "uniquePerDestroyer": "各破壊者は独自のスーパースキルを持つ",
     "progressionTitle": "ゲーム進行",
-    "progression1": "🔓 レベルをクリアして新しいものをアンロック",
-    "progression2": "💰 コインを獲得して新しい破壊者を購入",
-    "progression3": "🛒 破壊者用のスーパースキルを購入",
+    "progression1": "レベルをクリアして新しいものをアンロック",
+    "progression2": "コインを獲得して新しい破壊者を購入",
+    "progression3": "破壊者用のスーパースキルを購入",
     "leaderboardTitle": "リーダーボード競争",
-    "leaderboard1": "📅 ランキングは現在のカレンダー週に獲得したポイントを表示。",
-    "leaderboard2": "🥇 週間ランキングで競争",
+    "leaderboard1": "ランキングは現在のカレンダー週に獲得したポイントを表示。",
+    "leaderboard2": "週間ランキングで競争",
     "gameProgress": "ゲーム進行",
     "progressExplain": "レベルをクリアして新しいゾーンと破壊者をアンロック",
     "coinsExplain": "レベルをクリアしてコインを獲得",
@@ -502,5 +502,54 @@
     "coastalParadise": "海岸の楽園",
     "cosmicNebula": "宇宙星雲",
     "enchantedForest": "魔法の森"
+  },
+  "share": {
+    "button": "共有",
+    "copiedToast": "スコアをクリップボードにコピーしました",
+    "scoreText": "Car Destroyer のレベル {level} で {score} ポイントを獲得しました！超えられる？プレイは https://cardestroyer.de"
+  },
+  "zones": {
+    "zoneLabel": "ゾーン",
+    "skipHint": "タップでスキップ",
+    "cityLights": {
+      "name": "シティライツ",
+      "tagline": "夜は決して眠らない"
+    },
+    "sandstorms": {
+      "name": "砂漠の冒険",
+      "tagline": "嵐に挑め"
+    },
+    "iceWorld": {
+      "name": "氷の世界",
+      "tagline": "吹雪に立ち向かえ"
+    },
+    "neonCity": {
+      "name": "ネオン・シティ",
+      "tagline": "2099年へようこそ"
+    },
+    "industrialDistrict": {
+      "name": "工業地区",
+      "tagline": "鉄とスピードの交差点"
+    },
+    "wasteland": {
+      "name": "荒れ地",
+      "tagline": "走れ。生き残れ。"
+    },
+    "volcanicZone": {
+      "name": "火山地帯",
+      "tagline": "足元は炎、前方は怒り"
+    },
+    "coastalParadise": {
+      "name": "沿岸の楽園",
+      "tagline": "塩、太陽、スピード"
+    },
+    "cosmicNebula": {
+      "name": "宇宙星雲",
+      "tagline": "地平線の彼方へ"
+    },
+    "enchantedForest": {
+      "name": "魔法の森",
+      "tagline": "動き出す魔法"
+    }
   }
 }
