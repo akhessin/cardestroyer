@@ -502,5 +502,10 @@
     "coastalParadise": "Παράκτιος Παράδεισος",
     "cosmicNebula": "Κοσμικό Νεφέλωμα",
     "enchantedForest": "Μαγεμένο Δάσος"
+  },
+  "share": {
+    "button": "Μοιραστείτε",
+    "copiedToast": "Η βαθμολογία αντιγράφηκε στο πρόχειρο",
+    "scoreText": "Μόλις σκόραρα {score} πόντους στο Επίπεδο {level} στο Car Destroyer! Μπορείς να με νικήσεις; Παίξε στο https://cardestroyer.de"
   }
 }

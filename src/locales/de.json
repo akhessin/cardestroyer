@@ -502,5 +502,10 @@
     "coastalParadise": "Küstenparadies",
     "cosmicNebula": "Kosmischer Nebel",
     "enchantedForest": "Verzauberter Wald"
+  },
+  "share": {
+    "button": "Teilen",
+    "copiedToast": "Punktzahl in die Zwischenablage kopiert",
+    "scoreText": "Ich habe gerade {score} Punkte auf Level {level} bei Car Destroyer erzielt! Kannst du mich schlagen? Spiel auf https://cardestroyer.de"
   }
 }

@@ -502,5 +502,10 @@
     "coastalParadise": "海岸の楽園",
     "cosmicNebula": "宇宙星雲",
     "enchantedForest": "魔法の森"
+  },
+  "share": {
+    "button": "共有",
+    "copiedToast": "スコアをクリップボードにコピーしました",
+    "scoreText": "Car Destroyer のレベル {level} で {score} ポイントを獲得しました！超えられる？プレイは https://cardestroyer.de"
   }
 }

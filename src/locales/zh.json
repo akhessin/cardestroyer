@@ -502,5 +502,10 @@
     "coastalParadise": "海岸天堂",
     "cosmicNebula": "宇宙星云",
     "enchantedForest": "魔法森林"
+  },
+  "share": {
+    "button": "分享",
+    "copiedToast": "得分已复制到剪贴板",
+    "scoreText": "我刚在 Car Destroyer 第 {level} 关获得 {score} 分！你能超过我吗？快来玩 https://cardestroyer.de"
   }
 }

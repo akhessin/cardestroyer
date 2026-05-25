@@ -502,5 +502,10 @@
     "coastalParadise": "Coastal Paradise",
     "cosmicNebula": "Cosmic Nebula",
     "enchantedForest": "Enchanted Forest"
+  },
+  "share": {
+    "button": "Share",
+    "copiedToast": "Score copied to clipboard",
+    "scoreText": "I just scored {score} points on Level {level} in Car Destroyer! Can you beat me? Play at https://cardestroyer.de"
   }
 }

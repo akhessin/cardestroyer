@@ -502,5 +502,10 @@
     "coastalParadise": "Paradis de Coastă",
     "cosmicNebula": "Nebuloasă Cosmică",
     "enchantedForest": "Pădure Fermecată"
+  },
+  "share": {
+    "button": "Distribuie",
+    "copiedToast": "Scor copiat în clipboard",
+    "scoreText": "Tocmai am făcut {score} puncte la Nivelul {level} în Car Destroyer! Mă poți depăși? Joacă la https://cardestroyer.de"
   }
 }

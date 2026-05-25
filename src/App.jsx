@@ -1,6 +1,6 @@
 import './safari-polyfill';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees } from 'lucide-react';
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
@@ -966,36 +966,81 @@ const UiButton = React.memo(({ onClick, children, color = 'blue', className = ''
     prevProps.disabled === nextProps.disabled &&
     prevProps.isLoading === nextProps.isLoading;
 });
-const Modal = React.memo(({ isOpen, title, children, actions }) => { 
-  if (!isOpen) return null; 
-  
-  return ( 
-    <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[200] p-4 transition-opacity duration-300 ease-in-out"> 
-      <div className="bg-gray-700 p-4 sm:p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col transform transition-all duration-300 ease-in-out scale-100 opacity-100"> 
-        <div className="flex justify-between items-center mb-4 flex-shrink-0"> 
-          <h2 className="text-xl sm:text-2xl font-bold text-white">{title}</h2> 
-        </div> 
-        <div className="text-gray-200 mb-4 overflow-y-auto flex-grow custom-scrollbar">{children}</div> 
-        {actions && actions.length > 0 && ( 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 pt-4 border-t border-gray-600 flex-shrink-0"> 
-            {/* --- MODIFIED: className for modal action buttons --- */} 
-            {actions.map((action, index) => ( 
-              <UiButton 
-                key={index} 
-                onClick={action.onClick} 
-                color={action.color || 'blue'} 
-                className={`text-sm sm:text-base px-3 sm:px-4 py-2 w-full sm:w-auto ${action.className || ''}`} 
-                isLoading={action.isLoading} 
+const Modal = React.memo(({ isOpen, title, children, actions }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[200] p-4 flex items-center justify-center transition-opacity duration-300 ease-in-out"
+      style={{
+        background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.92) 80%)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
+      }}
+    >
+      {/* v1.9.0 premium modal: glass-morphism + gradient ring + animated entrance */}
+      <div
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col rounded-[28px]"
+        style={{
+          background: 'linear-gradient(135deg, rgba(30, 30, 45, 0.95) 0%, rgba(20, 18, 35, 0.96) 100%)',
+          backdropFilter: 'blur(20px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 10px 30px -10px rgba(255, 195, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+          animation: 'modalIn 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+      >
+        <style>{`
+          @keyframes modalIn {
+            from { transform: scale(0.92) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+          }
+        `}</style>
+
+        {/* Subtle ambient glow at the top corners — celebration without being noisy */}
+        <div
+          className="absolute -top-12 left-1/2 -translate-x-1/2 w-2/3 h-20 pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse, rgba(255, 195, 0, 0.18) 0%, transparent 70%)',
+          }}
+        />
+
+        <div className="relative px-6 py-5 sm:px-8 sm:py-6 flex-shrink-0">
+          <h2
+            className="text-2xl sm:text-3xl font-bold text-white text-center tracking-tight"
+            style={{
+              fontFamily: "'Bungee', system-ui, sans-serif",
+              letterSpacing: '0.02em',
+              textShadow: '0 2px 12px rgba(0,0,0,0.5)',
+            }}
+          >
+            {title}
+          </h2>
+        </div>
+
+        <div className="text-gray-200 overflow-y-auto flex-grow custom-scrollbar px-6 sm:px-8 pb-2">
+          {children}
+        </div>
+
+        {actions && actions.length > 0 && (
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 px-6 sm:px-8 py-5 border-t border-white/10 flex-shrink-0">
+            {actions.map((action, index) => (
+              <UiButton
+                key={index}
+                onClick={action.onClick}
+                color={action.color || 'blue'}
+                className={`text-sm sm:text-base px-3 sm:px-4 py-2 w-full sm:w-auto ${action.className || ''}`}
+                isLoading={action.isLoading}
                 disabled={action.disabled}
-              > 
-                {action.icon && React.cloneElement(action.icon, { className: "mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0"})} 
+              >
+                {action.icon && React.cloneElement(action.icon, { className: "mr-1 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0"})}
                 {action.label}
-              </UiButton> 
-            ))} 
-          </div> 
-        )} 
-      </div> 
-    </div> 
+              </UiButton>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   ); 
 });
 
@@ -15909,96 +15954,97 @@ const MarkCarGraphic = React.memo(() => {
 // Enhanced Kid-Friendly Level Select Component
 const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer, t, onNavigateToShop, onManualLanguageChange }) => {
   
-  // Define level themes with accurate gameplay environments
+  // Define level themes with accurate gameplay environments.
+  // v1.9.0 consistency: emoji icons → lucide for unified visual language.
   const LEVEL_THEMES = [
-    { 
-      name: "cityLights", 
-      levels: [1, 2, 3, 4, 5], 
-      color: "blue", 
+    {
+      name: "cityLights",
+      levels: [1, 2, 3, 4, 5],
+      color: "blue",
       bgClass: "from-blue-600 to-blue-900",
       borderClass: "border-blue-400",
-      icon: "🏙️",
+      icon: <Building2 />,
       gradient: "from-blue-600/20 to-blue-900/20"
     },
-    { 
-      name: "sandstorms", 
-      levels: [6, 7, 8, 9, 10], 
-      color: "orange", 
+    {
+      name: "sandstorms",
+      levels: [6, 7, 8, 9, 10],
+      color: "orange",
       bgClass: "from-orange-600 to-red-700",
       borderClass: "border-orange-400",
-      icon: "🏜️",
+      icon: <Sun />,
       gradient: "from-orange-600/20 to-red-700/20"
     },
-    { 
-      name: "iceWorld", 
-      levels: [11, 12, 13, 14, 15], 
-      color: "cyan", 
+    {
+      name: "iceWorld",
+      levels: [11, 12, 13, 14, 15],
+      color: "cyan",
       bgClass: "from-cyan-400 to-blue-600",
       borderClass: "border-cyan-400",
-      icon: "❄️",
+      icon: <Snowflake />,
       gradient: "from-cyan-400/20 to-blue-600/20"
     },
-    { 
-      name: "neonCity", 
-      levels: [16, 17, 18, 19, 20], 
-      color: "purple", 
+    {
+      name: "neonCity",
+      levels: [16, 17, 18, 19, 20],
+      color: "purple",
       bgClass: "from-purple-600 to-pink-600",
       borderClass: "border-purple-400",
-      icon: "🌃",
+      icon: <Cpu />,
       gradient: "from-purple-600/20 to-pink-600/20"
     },
-    { 
-      name: "industrialDistrict", 
-      levels: [21, 22, 23, 24, 25], 
-      color: "gray", 
+    {
+      name: "industrialDistrict",
+      levels: [21, 22, 23, 24, 25],
+      color: "gray",
       bgClass: "from-gray-600 to-gray-800",
       borderClass: "border-gray-400",
-      icon: "🏭",
+      icon: <Factory />,
       gradient: "from-gray-600/20 to-gray-800/20"
     },
-    { 
-      name: "wasteland", 
-      levels: [26, 27, 28, 29, 30], 
-      color: "red", 
+    {
+      name: "wasteland",
+      levels: [26, 27, 28, 29, 30],
+      color: "red",
       bgClass: "from-red-600 to-red-900",
       borderClass: "border-red-400",
-      icon: "🌋",
+      icon: <Skull />,
       gradient: "from-red-600/20 to-red-900/20"
     },
-    { 
-      name: "volcanicZone", 
-      levels: [31, 32, 33, 34, 35], 
-      color: "orange", 
+    {
+      name: "volcanicZone",
+      levels: [31, 32, 33, 34, 35],
+      color: "orange",
       bgClass: "from-orange-500 to-red-800",
       borderClass: "border-orange-500",
-      icon: "🔥",
+      icon: <Flame />,
       gradient: "from-orange-500/20 to-red-800/20"
     },
-    { 
-      name: "coastalParadise", 
-      levels: [36, 37, 38, 39, 40], 
-      color: "teal", 
+    {
+      name: "coastalParadise",
+      levels: [36, 37, 38, 39, 40],
+      color: "teal",
       bgClass: "from-teal-400 to-blue-600",
       borderClass: "border-teal-400",
-      icon: "🏖️",
+      icon: <Palmtree />,
       gradient: "from-teal-400/20 to-blue-600/20"
     },
-    { 
-      name: "cosmicNebula", 
-      levels: [41, 42, 43, 44, 45], 
-      color: "indigo", 
+    {
+      name: "cosmicNebula",
+      levels: [41, 42, 43, 44, 45],
+      color: "indigo",
       bgClass: "from-indigo-600 to-purple-900",
       borderClass: "border-indigo-400",
-      icon: "🌌",
+      icon: <Sparkle />,
       gradient: "from-indigo-600/20 to-purple-900/20"
     },
-    { 
-      name: "enchantedForest", 
-      levels: [46, 47, 48, 49, 50], 
-      color: "green", 
+    {
+      name: "enchantedForest",
+      levels: [46, 47, 48, 49, 50],
+      color: "green",
       bgClass: "from-green-600 to-purple-700",
       borderClass: "border-green-400",
-      icon: "🧚",
+      icon: <Trees />,
       gradient: "from-green-600/20 to-purple-700/20"
     }
   ];
@@ -16008,20 +16054,24 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+    <div className="flex flex-col h-screen bg-gradient-dark relative overflow-hidden">
+      {/* Premium ambient background — same primitives as the main menu */}
+      <AuroraBackground intensity="medium" className="z-0" />
+      <SparkleField density="low" color="rgba(255, 217, 61, 0.6)" />
+
       {/* Header */}
-      <div className="flex-shrink-0 flex items-center justify-between p-4 bg-black/20 backdrop-blur-sm">
-        <Button3D onClick={onBack} variant="gray" size="sm">
-          ← {t('common.back')}
+      <div className="flex-shrink-0 flex items-center justify-between p-4 bg-black/30 backdrop-blur-md border-b border-white/5 relative z-10">
+        <Button3D onClick={onBack} variant="gray" size="sm" icon={<ArrowLeft />}>
+          {t('common.back')}
         </Button3D>
-        <h1 className="text-3xl font-bold text-white text-center flex-1">
+        <h1 className="text-2xl md:text-3xl font-bungee text-white text-center flex-1 drop-shadow-lg">
           {t('levelSelect.title')}
         </h1>
         <LanguageSelector onManualChange={onManualLanguageChange} />
       </div>
 
       {/* Progress at Top */}
-      <div className="flex-shrink-0 p-4">
+      <div className="flex-shrink-0 p-4 relative z-10">
         <div className="glass-morphism rounded-[28px] p-6 shadow-xl max-w-4xl mx-auto">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -16045,15 +16095,15 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       </div>
 
       {/* Destroyer Display - With Actual Icon */}
-      <div className="flex-shrink-0 p-4">
-        <div className="glass-morphism rounded-xl p-4 max-w-4xl mx-auto">
+      <div className="flex-shrink-0 p-4 relative z-10">
+        <div className="glass-morphism rounded-[20px] p-4 max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-slate-700/50 rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-slate-700/50 rounded-xl flex items-center justify-center ring-1 ring-white/10">
                 {selectedDestroyer?.icon ? (
                   React.cloneElement(selectedDestroyer.icon, { className: "w-7 h-7 text-white" })
                 ) : (
-                  <span className="text-2xl">🚗</span>
+                  <Car className="w-7 h-7 text-white" />
                 )}
               </div>
               <div>
@@ -16082,7 +16132,7 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
       </div>
 
       {/* Themed Level Groups */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 relative z-10">
         <div className="w-full space-y-10">
           {LEVEL_THEMES.map((theme) => {
             const themeLevels = theme.levels.filter(level => level <= TOTAL_LEVELS);
@@ -16092,10 +16142,10 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
               <div key={theme.name} className={`transition-all duration-500 ${themeUnlocked ? 'opacity-100' : 'opacity-60'}`}>
                 {/* Theme Header - Enhanced */}
                 <div className="mb-6 relative">
-                  <div className={`absolute inset-0 h-16 bg-gradient-to-r ${theme.bgClass} opacity-20 rounded-2xl blur-xl`}></div>
-                  <div className="relative flex items-center gap-4 p-4 rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10">
-                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.bgClass} shadow-xl flex items-center justify-center text-3xl transform rotate-3 hover:rotate-0 transition-transform`}>
-                      {theme.icon}
+                  <div className={`absolute inset-0 h-16 bg-gradient-to-r ${theme.bgClass} opacity-25 rounded-[20px] blur-xl`}></div>
+                  <div className="relative flex items-center gap-4 p-4 rounded-[20px] bg-black/35 backdrop-blur-md border border-white/10">
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${theme.bgClass} shadow-xl flex items-center justify-center text-white transform rotate-3 hover:rotate-0 transition-transform`}>
+                      {React.cloneElement(theme.icon, { className: "w-8 h-8" })}
                     </div>
                     <div>
                       <h3 className="text-3xl font-bold text-white mb-1">{t(`themes.${theme.name}`)}</h3>
@@ -16130,10 +16180,14 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                           }
                         `}
                       >
-                        {/* Decorative Background Pattern */}
-                        <div className="absolute inset-0 opacity-10">
-                          <div className="absolute top-0 right-0 w-32 h-32 text-6xl transform rotate-12">{theme.icon}</div>
-                          <div className="absolute bottom-0 left-0 w-24 h-24 text-5xl transform -rotate-12 opacity-50">{theme.icon}</div>
+                        {/* Decorative Background Pattern — subtle lucide accents */}
+                        <div className="absolute inset-0 opacity-[0.08] pointer-events-none">
+                          <div className="absolute top-2 right-2 transform rotate-12 text-white">
+                            {React.cloneElement(theme.icon, { className: "w-24 h-24" })}
+                          </div>
+                          <div className="absolute -bottom-3 -left-3 transform -rotate-12 text-white">
+                            {React.cloneElement(theme.icon, { className: "w-20 h-20" })}
+                          </div>
                         </div>
 
                         {/* Level Number - Large and Prominent */}
@@ -16147,13 +16201,13 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                         <div className="flex-1 flex flex-col justify-center space-y-3 relative z-10">
                           {isUnlocked ? (
                             <>
-                              <div className="bg-black/30 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                              <div className="bg-black/35 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
                                 <div className="flex items-center justify-center space-x-2">
                                   <span className="text-sm font-medium opacity-90">{t('levelSelect.destroyTargets')}</span>
                                 </div>
-                                <div className="flex items-center justify-center space-x-2 mt-1">
-                                  <span className="text-3xl">🚗</span>
-                                  <span className="text-2xl font-bold">×{target}</span>
+                                <div className="flex items-center justify-center gap-2 mt-1.5">
+                                  <Car className="w-7 h-7" strokeWidth={2.4} />
+                                  <span className="text-2xl font-bold tracking-tight">× {target}</span>
                                 </div>
                               </div>
                             </>
