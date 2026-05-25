@@ -37,8 +37,8 @@
     "instructionsButton": "Como jogar",
     "changeAccountButton": "Mudar conta",
     "highScore": "Pontuação Máxima:",
-    "levelsUnlocked": "Níveis:",
-    "destroyers": "Destruidores:",
+    "levelsUnlocked": "Níveis",
+    "destroyers": "Destruidores",
     "weekScore": "Pontos Semana"
   },
   "levelSelect": {

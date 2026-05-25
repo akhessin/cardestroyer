@@ -37,8 +37,8 @@
     "instructionsButton": "Spielhilfe",
     "changeAccountButton": "Neu starten",
     "highScore": "Highscore:",
-    "levelsUnlocked": "Level:",
-    "destroyers": "Zerstörer:",
+    "levelsUnlocked": "Level",
+    "destroyers": "Zerstörer",
     "weekScore": "Wochenpunkte"
   },
   "levelSelect": {

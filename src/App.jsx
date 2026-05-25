@@ -18635,7 +18635,7 @@ const App = () => {
              />
             
             {/* Content */}
-            <Container size="lg" className="relative z-10 flex flex-col items-center h-full overflow-y-auto custom-scrollbar safe-area-insets">
+            <Container size="lg" className="relative z-10 flex flex-col items-center h-full overflow-y-auto custom-scrollbar safe-area-insets" style={{ scrollbarWidth: 'none' }}>
             <div className="relative w-full">
                 <div className="fixed top-4 right-4 z-50">
                 <LanguageSelector onManualChange={setIsManualLanguageChange} />

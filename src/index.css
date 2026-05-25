@@ -37,29 +37,32 @@ html {
   padding: 0;
   width: 100%;
   height: 100%;
-  /* Allow scrolling on mobile Safari */
-  overflow-x: hidden;
-  overflow-y: auto;
+  /* v1.9.0: kill the document-level scrollbar artifact — inner containers
+     scroll if needed. No body overflow means no scrollbar gutter rendered. */
+  overflow: hidden;
   -webkit-overflow-scrolling: touch;
+  /* Hide scrollbars at the document level on all platforms */
+  scrollbar-width: none;
 }
+html::-webkit-scrollbar { display: none; }
 
 body {
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100%;
-  /* Better scrolling on iOS */
+  height: 100%;
+  overflow: hidden;
   -webkit-overflow-scrolling: touch;
-  /* Prevent pull-to-refresh */
   overscroll-behavior-y: none;
-  /* Dark background to prevent white showing through */
   background-color: #1f2937;
+  scrollbar-width: none;
 }
+body::-webkit-scrollbar { display: none; }
 
 #root {
   width: 100%;
-  min-height: 100vh; /* Use min-height instead of height */
-  /* Remove position: fixed and overflow: hidden to allow scrolling */
+  height: 100%;
+  overflow: hidden;
 }
 
 /*
@@ -226,30 +229,22 @@ canvas {
   background: linear-gradient(135deg, #ffd93d, #ffc107);
 }
 
-/* Custom scrollbar — v1.9.0 polish pass: thinner, more transparent, only
-   visible when actively scrolling. Removes the gray rail Gemini called out. */
+/* Custom scrollbar — v1.9.0: completely hidden on screens that should never
+   show a scrollbar (menu, level-select). Inner scroll still works via touch
+   + mouse-wheel + drag, just no visible track/thumb. */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
+  width: 0px;
+  height: 0px;
+  display: none;
 }
-
-.custom-scrollbar::-webkit-scrollbar-track {
+.custom-scrollbar::-webkit-scrollbar-track,
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  display: none;
   background: transparent;
 }
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.10);
-  border-radius: 4px;
-  transition: background 200ms ease;
-}
-
-.custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-/* Firefox + standards */
 .custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.10) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 /* iOS Safari scrolling optimizations */

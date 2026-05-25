@@ -37,8 +37,8 @@
     "instructionsButton": "How to Play",
     "changeAccountButton": "Start Fresh",
     "highScore": "High Score:",
-    "levelsUnlocked": "Levels:",
-    "destroyers": "Destroyers:",
+    "levelsUnlocked": "Levels",
+    "destroyers": "Destroyers",
     "weekScore": "Week Score"
   },
   "levelSelect": {

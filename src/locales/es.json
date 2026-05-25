@@ -37,8 +37,8 @@
     "instructionsButton": "Cómo jugar",
     "changeAccountButton": "Empezar de nuevo",
     "highScore": "Puntuación Máxima:",
-    "levelsUnlocked": "Niveles:",
-    "destroyers": "Destructores:",
+    "levelsUnlocked": "Niveles",
+    "destroyers": "Destructores",
     "weekScore": "Puntos Semana"
   },
   "levelSelect": {

@@ -69,9 +69,9 @@ export const Button3D = ({
       onTouchStart={handleMouseDown}
       onTouchEnd={handleMouseUp}
       className={`
-        btn-3d btn-glow font-fredoka font-semibold rounded-xl
+        btn-3d btn-glow font-fredoka font-semibold rounded-2xl
         transform transition-all duration-200 ease-out
-        relative overflow-hidden
+        relative overflow-hidden whitespace-nowrap
         ${variants[variant]}
         ${sizes[size]}
         ${fullWidth ? 'w-full' : ''}
