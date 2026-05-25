@@ -1,9 +1,35 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '1.9.0-alpha';
+export const APP_VERSION = '2.0.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.0.0',
+    date: '2026-05-25',
+    changes: [
+      '- Visual identity overhaul: luxury Bugatti-inspired palette (royal blue #1c4f8a, platinum #3a5f78, champagne #c9a96a, carbon dark).',
+      '- Side-profile Bugatti Chiron Super Sport hero sprite (royal blue, #11, MARK decal) replaces every menu/shop/select destroyer card; gameplay sprite preserved as standard-topdown.png.',
+      '- 13 visually-distinct destroyer designs (standard / double / hyper / spread / sniper / laser / frost / plasma / gravity / lightning / mega / ferrara / nuke).',
+      '- Apple Liquid Glass / Aqua button system: translucent tinted backgrounds, heavy backdrop-blur, inner light reflection, ring-1 white/30 — replaces all solid gradient buttons.',
+      '- Chrome→gold premium CAR DESTROYER wordmark with showroom spotlight + champagne ring on Play.',
+      '- NEW: cinematic Zone Intro v2 — 10 hand-crafted Gemini hero key-arts (1280×714 progressive JPEGs) drive a 6-second multi-stage choreography: Ken-Burns slow zoom + ambient flare + per-zone particle physics (snow drives sideways, embers meander up, cyber rain pours, warp streaks for cosmic) + cascading reveal of zone label → giant Bungee title slam (blur 8px→0, scale 0.32→1.18→1.0) → tagline → hold → graceful fade-out. Plays EVERY time the player enters the entry level of a zone (1/6/11/16/21/26/31/36/41/46), translated in all 10 locales.',
+      '- NEW: Level-Complete Celebration card — Trophy header with animated gold ray burst, 3-star cascade reveal with bounce + glow, hero stat (huge animated count-up of points earned in Bungee chrome→gold gradient), 3 glass stat tiles (cars/bikes/coins) in luxury palette, weekly subtotal divider. "Share" button removed.',
+      '- Select Level redesigned with "CURRENTLY USING:" header + actual destroyer sprite (lucide rocket icon dropped); per-level cards consistent across all 50 levels; Play hover overlay z-index fixed (z-30) so it never hides behind stat chip.',
+      '- Game Header (HUD) rebuilt as deep-glass dashboard with backdrop-blur + saturate + inset highlight + time-low red flash ≤5s.',
+      '- Game Over: lives row redesigned for visibility (empty hearts now text-white/25 + strokeWidth=2, no longer disappear on dark glass).',
+      '- "Play Level N" success button promoted to color="green" so it visually dominates "Back to Menu" in the post-win modal.',
+      '- Help, Leaderboard, Shop: emoji clutter replaced with consistent lucide icons; date locales now follow selected UI language; trailing colons stripped from menu chips.',
+      '- Confetti rewritten as canvas physics (gravity, drag, rotation, flutter, particle pool) — no more awkward block animation.',
+      '- Difficulty curve smoothed through levels 11–50, no more plateau.',
+      '- Performance: React error boundary at root, Firestore-write guard during gameplay, restored Safari error visibility (logs to localStorage), gradient cache wired into cosmic theme, off-screen vehicle culling, particle pool everywhere, scrollbar nuked at document level for embedded immersion.',
+      '- i18n: zone names + taglines + intro labels translated across all 10 locales (en/de/es/fr/it/pt/el/ro/zh/ja); 160 stale emojis stripped from help bullets.',
+      '- Accessibility: skip-to-main link, focus-visible rings, aria-label on quit, prefers-reduced-motion respected on kinetic title.',
+      '- PWA: installable on iOS/Android (vite-plugin-pwa + workbox precaching of app shell + all sprites); iOS Add-to-Home-Screen hint after first level completion.',
+      '- Critical bug fixes: levels 41–45 Cosmic Nebula no longer freeze (missing render-quality variable in background renderer); Safari hover on title wordmark no longer makes it disappear (WebKit text-clip + 3D perspective repaint bug).',
+      '- Infrastructure: og:image, optimized favicon, debug-mode helpers (?cd_debug=1) for audit pipeline.'
+    ]
+  },
   {
     version: '1.9.0-alpha',
     date: '2026-05-25',

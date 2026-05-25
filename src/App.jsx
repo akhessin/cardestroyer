@@ -16422,9 +16422,12 @@ const App = () => {
       if (!flag) return;
       try { localStorage.setItem('cd_debug', '1'); } catch {}
       window.__cdJumpTo = (lvl) => {
-        // v1.9.0 E4: route through zone-intro logic so cinematic plays
+        // v2.0 H1: zone-intro cinematic fires EVERY time a zone-entry level
+        // is played (no localStorage gate). zoneIdForLevel only returns a
+        // zone for entry levels (1, 6, 11, ...), so non-entry levels still
+        // skip the intro automatically.
         const zoneId = zoneIdForLevel(lvl);
-        if (zoneId && !hasSeenZone(zoneId)) {
+        if (zoneId) {
           setActiveZoneIntro(zoneId);
         }
         setCurrentLevel(lvl);
@@ -17445,12 +17448,13 @@ const App = () => {
       return;
     }
     if (forceUnlock || playerData.unlockedLevels.includes(level)) {
-      // v1.9.0 E4: if entering a zone-entry level for the first time, queue
-      // the zone intro cinematic. The intro is rendered as an OVERLAY above
-      // the GameCanvas (which mounts behind it for smooth handoff) — per
-      // Gemini Pro Preview's architecture review.
+      // v2.0 H1: zone-intro cinematic fires EVERY time the first level of a
+      // zone is entered (previously gated by localStorage to play once per
+      // device; user wants the awe-drop every entry, not just first-ever).
+      // The intro is rendered as an OVERLAY above the GameCanvas (which
+      // mounts behind it for smooth handoff) — per Gemini Pro architecture.
       const zoneId = zoneIdForLevel(level);
-      if (zoneId && !hasSeenZone(zoneId)) {
+      if (zoneId) {
         setActiveZoneIntro(zoneId);
       }
       setCurrentLevel(level);
