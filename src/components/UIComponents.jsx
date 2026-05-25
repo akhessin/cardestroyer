@@ -17,30 +17,31 @@ export const Button3D = ({
   const [isPressed, setIsPressed] = useState(false);
   const [ripples, setRipples] = useState([]);
   
-  // v1.9.0 luxury palette pass: replaced bright candy gradients with refined
-  // automotive-luxury tones (Bugatti blue, brushed champagne, platinum,
-  // carbon graphite). The arcade-color CTAs read as "kids game" per judges;
-  // these reads as "premium configurator" matching the hero supercar brand.
+  // v1.9.0 LIQUID GLASS pass (Apple Aqua design language):
+  // - Translucent surfaces — not muddy gradients
+  // - Heavy backdrop-blur for the "glass" refraction
+  // - Strong inner top-edge highlight (light catching glass)
+  // - Subtle bottom-edge shadow (depth)
+  // - Color is a soft TINT inside the glass, never a solid fill
+  // - Outer ring is hairline white/colored, not heavy
+  // User feedback: "buttons look dirty, consider Apple's new Aqua design instead"
   const variants = {
-    // Primary = Bugatti Atlantic Blue with a METALLIC GRADIENT champagne edge
-    // (not a flat ring). Pro Preview judge: "replace flat mustard yellow stroke
-    // with a metallic gradient to actually achieve champagne". Implemented as
-    // a 4-stop box-shadow stack that fakes brushed-metal edge lighting.
-    primary: 'bg-gradient-to-b from-[#1c4f8a] via-[#0d3b73] to-[#082a55] text-white shadow-[inset_0_1px_0_rgba(255,237,180,0.55),inset_0_-1px_0_rgba(80,60,20,0.6),0_0_0_1px_rgba(201,169,106,0.55),0_0_0_2px_rgba(80,55,20,0.35),0_8px_22px_rgba(8,42,85,0.6),0_0_28px_rgba(201,169,106,0.22)]',
-    // Secondary = midnight slate with subtle blue cast
-    secondary: 'bg-gradient-to-b from-slate-700 to-slate-900 text-white ring-1 ring-white/10',
-    // Accent = brushed champagne gold (warm metallic, not yellow plastic)
-    accent: 'bg-gradient-to-b from-[#c9a96a] via-[#b8923f] to-[#8a6a2a] text-zinc-900 ring-1 ring-amber-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_rgba(138,106,42,0.4)]',
-    // Success = brushed platinum (was bright green) — for "owned/done" affordances
-    success: 'bg-gradient-to-b from-[#3a5f78] via-[#284861] to-[#173249] text-white ring-1 ring-cyan-300/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_4px_12px_rgba(23,50,73,0.45)]',
-    // Danger kept as deep claret (more refined than fire-red)
-    danger: 'bg-gradient-to-b from-[#7a1c2c] via-[#601420] to-[#430d17] text-white ring-1 ring-red-300/20',
-    // Gray = carbon graphite (used for tertiary actions)
-    gray: 'bg-gradient-to-b from-[#3a3a3f] via-[#26262b] to-[#161618] text-white ring-1 ring-white/10',
-    // Purple = deep amethyst (sparingly — for special-skill chips)
-    purple: 'bg-gradient-to-b from-[#4a3b78] via-[#322859] to-[#1f1a3c] text-white ring-1 ring-violet-300/20',
-    // Green = forest-emerald (rare — for confirm/check)
-    green: 'bg-gradient-to-b from-[#2f6e5a] via-[#1d4c3e] to-[#102b22] text-white ring-1 ring-emerald-300/20'
+    // Primary = clear glass with a soft Bugatti-blue tint inside, brighter Play
+    primary: 'text-white bg-gradient-to-b from-[#3a82d4]/55 via-[#1c4f8a]/55 to-[#0d3b73]/55 backdrop-blur-2xl ring-1 ring-white/40 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.55),inset_0_-1px_0_rgba(0,0,0,0.35),0_10px_30px_-8px_rgba(8,42,85,0.55),0_2px_6px_rgba(255,255,255,0.10)]',
+    // Secondary = neutral glass — light grey tint
+    secondary: 'text-white bg-gradient-to-b from-white/18 via-white/10 to-white/6 backdrop-blur-2xl ring-1 ring-white/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.3),0_8px_24px_-6px_rgba(0,0,0,0.45)]',
+    // Accent = warm champagne-tinted glass
+    accent: 'text-zinc-900 bg-gradient-to-b from-[#fde9b4]/85 via-[#e5c477]/75 to-[#c9a96a]/65 backdrop-blur-2xl ring-1 ring-white/55 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(120,90,30,0.4),0_8px_24px_-6px_rgba(138,106,42,0.45)]',
+    // Success = aqua green glass (Apple-style mint hint)
+    success: 'text-white bg-gradient-to-b from-[#4ade80]/35 via-[#22a55a]/35 to-[#0f6e3a]/35 backdrop-blur-2xl ring-1 ring-white/35 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.3),0_8px_24px_-6px_rgba(15,110,58,0.4)]',
+    // Danger = rosé glass (deep claret with translucent finish)
+    danger: 'text-white bg-gradient-to-b from-[#ff5d7a]/45 via-[#a3193a]/45 to-[#601420]/45 backdrop-blur-2xl ring-1 ring-white/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(0,0,0,0.3),0_8px_24px_-6px_rgba(96,20,32,0.45)]',
+    // Gray = smoke glass (neutral carbon hint)
+    gray: 'text-white bg-gradient-to-b from-white/12 via-white/6 to-black/15 backdrop-blur-2xl ring-1 ring-white/25 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(0,0,0,0.3),0_8px_24px_-6px_rgba(0,0,0,0.45)]',
+    // Purple = lilac glass (special-skill)
+    purple: 'text-white bg-gradient-to-b from-[#b48dff]/40 via-[#7a4ed1]/40 to-[#3f238a]/40 backdrop-blur-2xl ring-1 ring-white/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.5),0_8px_24px_-6px_rgba(63,35,138,0.45)]',
+    // Green = emerald glass
+    green: 'text-white bg-gradient-to-b from-[#4ade80]/40 via-[#22a55a]/40 to-[#0f6e3a]/40 backdrop-blur-2xl ring-1 ring-white/30 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.5),0_8px_24px_-6px_rgba(15,110,58,0.45)]'
   };
   
   const sizes = {

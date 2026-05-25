@@ -116,19 +116,16 @@ if (typeof window !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navig
 // chassis + their unique weapon configuration (quad cannons, gatling barrels,
 // spread emitter, sniper rifle, laser tubes, ice cannon, plasma orbs,
 // gravity well dish, tesla coils, mega cannons, flame nozzles, missile pod).
-// v1.9.0 R1: only preload the top-down standard sprite for canvas player draw.
-// The 12 V2 side-profile sprites are shop-display assets — they load via
-// <img> tags on the shop card hero banners, not via canvas drawImage.
-const __destroyerSpriteIds = ['standard'];
-const __destroyerSprites = {}; // { id: { img: Image, ready: boolean } }
+// v1.9.0 D2: separate assets for shop vs gameplay so each looks right in its
+// context. /destroyers/standard.png is now a SIDE-PROFILE Bugatti Chiron with
+// #11 + MARK markings, matching the V2 destroyer art language for the shop
+// card hero banner. The gameplay canvas player draw uses the original
+// TOP-DOWN Bugatti sprite at /destroyers/standard-topdown.png.
+const __destroyerSprites = { standard: { img: new Image(), ready: false } };
 if (typeof window !== 'undefined') {
-  for (const id of __destroyerSpriteIds) {
-    const entry = { img: new Image(), ready: false };
-    entry.img.onload = () => { entry.ready = true; };
-    entry.img.onerror = () => { entry.ready = false; };
-    entry.img.src = `/destroyers/${id}.png`;
-    __destroyerSprites[id] = entry;
-  }
+  __destroyerSprites.standard.img.onload = () => { __destroyerSprites.standard.ready = true; };
+  __destroyerSprites.standard.img.onerror = () => { __destroyerSprites.standard.ready = false; };
+  __destroyerSprites.standard.img.src = '/destroyers/standard-topdown.png';
 }
 
 const initialPlayerData = {
@@ -16086,22 +16083,28 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
         </div>
       </div>
 
-      {/* Destroyer Display - With Actual Icon */}
+      {/* Your Destroyer card — v1.9.0 clarity pass:
+          User feedback: "rocket icon + 'Standard' is unclear — what's Standard?".
+          Now we show the actual destroyer sprite as the hero element + an
+          explicit label "Your destroyer:" so the meaning is obvious. */}
       <div className="flex-shrink-0 p-4 relative z-10">
-        <div className="glass-morphism rounded-[20px] p-4 max-w-4xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-slate-700/50 rounded-xl flex items-center justify-center ring-1 ring-white/10">
-                {selectedDestroyer?.icon ? (
-                  React.cloneElement(selectedDestroyer.icon, { className: "w-7 h-7 text-white" })
-                ) : (
-                  <Car className="w-7 h-7 text-white" />
-                )}
+        <div className="glass-morphism rounded-[20px] p-3 max-w-4xl mx-auto">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              {/* Hero sprite of the selected destroyer */}
+              <div className="relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl bg-gradient-to-br from-gray-700/40 to-gray-900/60 ring-1 ring-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <img
+                  src={`/destroyers/${playerData.selectedDestroyer || 'standard'}.png`}
+                  alt={selectedDestroyer?.name || 'Standard'}
+                  className="w-full h-full object-contain p-1"
+                  style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                />
               </div>
-              <div>
-                <p className="text-slate-300 text-sm">{t('levelSelect.currentlyUsing')}</p>
-                <div className="flex items-center gap-2">
-                  <p className="text-white font-bold text-lg">{selectedDestroyer?.name || 'Standard'}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-slate-400 text-xs uppercase tracking-wide">{t('levelSelect.currentlyUsing')}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-white font-bold text-lg truncate">{selectedDestroyer?.name || 'Standard'}</p>
                   {playerData.ownedSuperSkills?.includes(playerData.selectedDestroyer) && (
                     <div className="flex items-center gap-1 bg-purple-600/20 border border-purple-400/50 rounded-full px-2 py-0.5">
                       <Sparkles className="w-3 h-3 text-purple-400" />
@@ -16113,9 +16116,9 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                 </div>
               </div>
             </div>
-            <button 
+            <button
               onClick={onNavigateToShop}
-              className="text-slate-400 hover:text-white transition-colors text-sm px-3 py-1 rounded-lg border border-slate-600/50 hover:border-slate-500"
+              className="text-slate-300 hover:text-white transition-colors text-sm px-3 py-1.5 rounded-full bg-white/5 ring-1 ring-white/15 hover:bg-white/10 hover:ring-white/25 flex-shrink-0"
             >
               {t('levelSelect.changeDestroyer')}
             </button>
@@ -16218,10 +16221,12 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
                           </div>
                         )}
                         
-                        {/* Giant Play Icon Overlay on Hover */}
+                        {/* Hover overlay — v1.9.0 fix: z-30 so the Play button
+                            sits above the destroy-target chip (which has z-10).
+                            Previously the chip overlapped the Play icon. */}
                         {isUnlocked && playerData.playerLives > 0 && (
-                          <div className="absolute inset-0 bg-black/60 rounded-2xl opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-sm">
-                            <div className="bg-white/20 rounded-full p-6 backdrop-blur-md border-2 border-white/30 transform scale-0 group-hover:scale-100 transition-transform duration-300">
+                          <div className="absolute inset-0 bg-black/65 rounded-[26px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-md z-30">
+                            <div className="bg-white/25 rounded-full p-6 backdrop-blur-xl ring-2 ring-white/45 transform scale-90 group-hover:scale-100 transition-transform duration-300 shadow-2xl">
                               <Play className="w-12 h-12 text-white fill-white" />
                             </div>
                           </div>
@@ -19197,15 +19202,16 @@ const App = () => {
                               
                               {/* Card Content — hero banner is edge-to-edge, body has padding */}
                               <div>
-                                {/* Hero sprite — full-width banner above name+stats so the V2
-                                    designs actually pop in the shop instead of a tiny corner icon. */}
+                                {/* v1.9.0 D4 fill: bumped height + object-cover so the
+                                    destroyer fills the hero banner like magazine photography
+                                    instead of floating with whitespace around it. */}
                                 <div
-                                  className={`relative w-full h-32 sm:h-36 md:h-40 overflow-hidden flex items-center justify-center ${
+                                  className={`relative w-full h-40 sm:h-44 md:h-48 overflow-hidden flex items-center justify-center ${
                                     isOwned
                                       ? (isSelected
-                                        ? 'bg-gradient-to-br from-yellow-500/20 via-orange-500/10 to-yellow-600/15'
-                                        : 'bg-gradient-to-br from-gray-700/40 to-gray-900/50')
-                                      : 'bg-gradient-to-br from-gray-800/55 to-gray-900/65'
+                                        ? 'bg-gradient-to-br from-yellow-500/15 via-orange-500/8 to-yellow-600/10'
+                                        : 'bg-gradient-to-br from-slate-800/60 to-slate-900/80')
+                                      : 'bg-gradient-to-br from-slate-900/70 to-black/80'
                                   }`}
                                 >
                                   {/* radial spotlight behind the car for premium presentation */}
@@ -19214,24 +19220,25 @@ const App = () => {
                                     style={{
                                       background:
                                         isOwned
-                                          ? 'radial-gradient(ellipse at center, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0) 60%)'
-                                          : 'radial-gradient(ellipse at center, rgba(255,255,255,0.04) 0%, rgba(0,0,0,0) 60%)',
+                                          ? 'radial-gradient(ellipse 80% 70% at 50% 55%, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0) 70%)'
+                                          : 'radial-gradient(ellipse 80% 70% at 50% 55%, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 70%)',
                                     }}
                                   />
                                   <img
                                     src={`/destroyers/${destroyer.id}.png`}
                                     alt={destroyer.name}
                                     loading="lazy"
-                                    className="relative z-10 max-h-full max-w-full object-contain px-3"
+                                    className="relative z-10 w-full h-full object-cover"
                                     style={{
+                                      objectPosition: 'center center',
                                       filter: isOwned
-                                        ? 'drop-shadow(0 6px 14px rgba(0,0,0,0.6))'
-                                        : 'grayscale(0.45) brightness(0.75) drop-shadow(0 6px 14px rgba(0,0,0,0.5))',
+                                        ? 'drop-shadow(0 8px 18px rgba(0,0,0,0.7))'
+                                        : 'grayscale(0.45) brightness(0.7) drop-shadow(0 8px 18px rgba(0,0,0,0.6))',
                                     }}
                                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                   />
                                   {/* Tier indicator: small icon top-left */}
-                                  <div className="absolute top-2 left-2 w-7 h-7 rounded-lg bg-black/55 backdrop-blur flex items-center justify-center ring-1 ring-white/10">
+                                  <div className="absolute top-2 left-2 w-7 h-7 rounded-lg bg-black/65 backdrop-blur flex items-center justify-center ring-1 ring-white/10 z-20">
                                     {React.cloneElement(destroyer.icon, {className: "w-4 h-4 text-yellow-300"})}
                                   </div>
                                 </div>
