@@ -2274,45 +2274,11 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
           
           // SKY AREA
           if (skyHeight > 0) {
-          
-            // Setting sun positioned in sky
-            ctx.save();
-            const sunX = width * 0.7;
-            const sunY = skyHeight * 0.5;
-            const sunGrad = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 60);
-            sunGrad.addColorStop(0, '#FFEB3B');
-            sunGrad.addColorStop(0.4, '#FF9800');
-            sunGrad.addColorStop(1, '#FF5722');
-            ctx.fillStyle = sunGrad;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, 60, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Sun corona
-            ctx.save();
-            ctx.globalAlpha = 0.4;
-            const coronaGrad = ctx.createRadialGradient(sunX, sunY, 50, sunX, sunY, 100);
-            coronaGrad.addColorStop(0, '#FF9800');
-            coronaGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = coronaGrad;
-            ctx.beginPath();
-            ctx.arc(sunX, sunY, 100, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-            
-            // Dynamic sun rays
-            ctx.strokeStyle = 'rgba(255, 152, 0, 0.3)';
-            ctx.lineWidth = 2;
-            for (let i = 0; i < 20; i++) {
-              const angle = (i / 20) * Math.PI * 2 + timestamp / 5000;
-              const rayLength = 80 + Math.sin(timestamp / 1000 + i) * 20;
-              ctx.beginPath();
-              ctx.moveTo(sunX + Math.cos(angle) * 70, sunY + Math.sin(angle) * 70);
-              ctx.lineTo(sunX + Math.cos(angle) * rayLength, sunY + Math.sin(angle) * rayLength);
-              ctx.stroke();
-            }
-            ctx.restore();
-          
+            // v1.9.0 fix: removed a STATIC sun at (0.7w, 0.5h) that rendered
+            // alongside the dynamic time-of-day sun further down — caused the
+            // "two suns" visual bug on level 6. The dynamic sun/moon is drawn
+            // ~700 lines below based on timePhase.
+
             // Desert clouds in sky
             for (let i = 0; i < 6; i++) {
               const cloudX = (i * 220 + timestamp / 1200) % (width + 200) - 100;
@@ -15674,20 +15640,31 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       });
       ctx.restore(); // Restore context after screen shake
 
-      // R6 / C1+C6 (v1.9.0): cross-theme kinetic overlay — animated speed streaks
-      // at the screen edges + soft vignette. Cheap (few rects) and screen-space,
-      // so it works for ALL 50 levels without touching the per-theme renderers.
+      // R6 / C1+C6 / B5 (v1.9.0): cross-theme kinetic overlay applied to all 50
+      // levels uniformly — vignette + atmospheric depth haze + speed streaks.
+      // Single screen-space pass, no per-theme renderer edits.
       try {
         const _now = performance.now();
-        // Vignette: dark radial gradient ring, very subtle
+        // (1) Vignette: dark radial gradient ring, very subtle
         const _vg = ctx.createRadialGradient(
           cssCanvasWidth / 2, cssCanvasHeight / 2, Math.min(cssCanvasWidth, cssCanvasHeight) * 0.42,
           cssCanvasWidth / 2, cssCanvasHeight / 2, Math.max(cssCanvasWidth, cssCanvasHeight) * 0.78
         );
         _vg.addColorStop(0, 'rgba(0,0,0,0)');
-        _vg.addColorStop(1, 'rgba(0,0,0,0.32)');
+        _vg.addColorStop(1, 'rgba(0,0,0,0.34)');
         ctx.fillStyle = _vg;
         ctx.fillRect(0, 0, cssCanvasWidth, cssCanvasHeight);
+
+        // (2) Atmospheric depth haze: subtle horizontal band near the horizon
+        // gives every theme the impression of distance/air-perspective. Pushed
+        // by Gemini's "no depth in bg/mid/fg layers" critique across all themes.
+        const _horizonY = cssCanvasHeight * 0.32;
+        const _hazeGrad = ctx.createLinearGradient(0, _horizonY - 30, 0, _horizonY + 80);
+        _hazeGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        _hazeGrad.addColorStop(0.5, 'rgba(255,255,255,0.07)');
+        _hazeGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = _hazeGrad;
+        ctx.fillRect(0, _horizonY - 30, cssCanvasWidth, 110);
 
         // Edge speed lines: 6 left + 6 right, scrolling. Density bumps with level.
         const _streakBaseSpeed = 0.18 + Math.min(0.22, (level || 1) * 0.005);
