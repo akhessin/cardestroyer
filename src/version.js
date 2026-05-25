@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.0.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.0.1',
+    date: '2026-05-25',
+    changes: [
+      '- Zone-intro titles now auto-shrink for long translations (German "Wüstenabenteuer", Greek "Παραθαλάσσιος παράδεισος", etc.) — length-aware 5-tier font ramp keeps every locale inside 92vw on any screen.',
+      '- 12 weapon-typed TOP-DOWN destroyer sprites in gameplay: sniper = green camo + sniper barrel, lightning = tesla coils + gold trim, ferrara = firebrick + flamethrower nozzles, nuke = olive drab + missile pod, plus 8 others. Generated via Gemini image-edit from the standard-topdown reference, compressed 15.8 MB → 965 KB (~16× ratio). Replaces the v2.0 hardcode that drew everyone as the standard Bugatti.',
+      '- New active-destroyer chip in the top-left of the gameplay HUD showing the current destroyer sprite — any mismatch between selected and active is now instantly visible during play.',
+      '- Defensive fallback in GameCanvas: if destroyersData is empty (translations still loading), fall back to DESTROYERS_DATA_BASE with the correct weaponType instead of crashing on .weaponType. Console.warn fires when this happens so we can detect regressions. One-time console.log at game mount confirms which weaponType resolved.',
+      '- Boot watchdog: 8-second hard ceiling on isInitializing. On Safari first-cold-load to a new origin (no IndexedDB cache, fresh Firestore TLS handshake), a slow getDoc could previously hang the loading spinner for ~2 minutes. Now bounded; the real-time onSnapshot listener fills cloud data in after the app proceeds.',
+      '- CI: GH Actions firestore:rules step now uses GOOGLE_APPLICATION_CREDENTIALS instead of the deprecated --token. Auth + IAM corrected; rules deploys now succeed end-to-end on every push to main.',
+      '- Emergency rules fix: Firestore rules now match the app\'s real artifacts/{appId}/users/... and artifacts/{appId}/public/data/... paths. Default-deny preserved; leaderboard entry writes require UID-match.'
+    ]
+  },
   {
     version: '2.0.0',
     date: '2026-05-25',
