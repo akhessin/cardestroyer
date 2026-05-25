@@ -19829,7 +19829,7 @@ const App = () => {
   // Removed debug logging that was causing re-renders
   
   return (
-    <div className="App bg-gradient-dark w-full min-h-screen text-white selection:bg-red-500 selection:text-white">
+    <div className="App bg-gradient-dark w-full h-screen overflow-hidden text-white selection:bg-red-500 selection:text-white">
       <Modal isOpen={modal.isOpen} title={modal.title} onClose={modal.onClose} actions={modal.actions}> {modal.content} </Modal>
       
       {/* Toast Notifications removed - rendered at the end of the component */}
@@ -19876,12 +19876,12 @@ const App = () => {
             }
             desktop={
               <div
-                className="fixed glass-dark px-6 py-3.5 rounded-full shadow-2xl flex items-center gap-3 z-40 transition-all duration-300 hover:-translate-y-0.5 ring-1 ring-yellow-400/25"
+                className="fixed glass-dark pl-5 pr-7 py-3.5 rounded-full shadow-2xl flex items-center gap-3 z-40 transition-all duration-300 hover:-translate-y-0.5 ring-1 ring-yellow-400/25"
                 style={{
-                  bottom: `calc(1.5rem + env(safe-area-inset-bottom, 0px))`,
-                  right: `calc(1.5rem + env(safe-area-inset-right, 0px))`,
+                  bottom: `calc(1.75rem + env(safe-area-inset-bottom, 0px))`,
+                  right: `calc(1.75rem + env(safe-area-inset-right, 0px))`,
                   minHeight: '60px',
-                  minWidth: '100px',
+                  minWidth: '120px',
                 }}
               >
                 <Coins className="w-7 h-7 text-yellow-400 shrink-0" />
