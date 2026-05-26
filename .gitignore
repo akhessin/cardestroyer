@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# v2.1 audit/capture artifacts (not for repo)
+audit-screenshots/
+captures-50levels/
+captures-50levels-small/
+captures-mini/

@@ -141,6 +141,467 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// ============================================================================
+// v2.1 REALISM UPGRADE — A0: Architectural Foundations
+// Triple-validated by Opus 4.7 + Gemini 3.1 Pro Preview
+// ============================================================================
+
+// --- Performance monitor (P50/P99/avg/fps tracking) ---
+// 1024 samples = ~17s @60fps for stable P99 (Gemini 3.1 Pro recommendation)
+if (typeof window !== 'undefined' && !window.__perfMonitor) {
+  const RING_SIZE = 1024;
+  const frameLog = new Float32Array(RING_SIZE);
+  let frameIdx = 0;
+  let frameCount = 0;
+  let lastTime = 0;
+  window.__perfMonitor = {
+    log() {
+      const now = performance.now();
+      if (lastTime > 0) {
+        frameLog[frameIdx] = now - lastTime;
+        frameIdx = (frameIdx + 1) % RING_SIZE;
+        frameCount++;
+      }
+      lastTime = now;
+    },
+    stats() {
+      const n = Math.min(frameCount, RING_SIZE);
+      if (n < 10) return { msg: 'not enough samples yet' };
+      const arr = Array.from(frameLog.slice(0, n)).filter(v => v > 0).sort((a, b) => a - b);
+      const p50 = arr[Math.floor(arr.length * 0.5)] || 0;
+      const p99 = arr[Math.floor(arr.length * 0.99)] || 0;
+      const avg = arr.reduce((s, v) => s + v, 0) / arr.length || 0;
+      const max = arr[arr.length - 1] || 0;
+      return {
+        samples: n,
+        p50: p50.toFixed(2) + 'ms',
+        p99: p99.toFixed(2) + 'ms',
+        max: max.toFixed(2) + 'ms',
+        avg: avg.toFixed(2) + 'ms',
+        fps: (1000 / avg).toFixed(1),
+      };
+    },
+    reset() { frameIdx = 0; frameCount = 0; lastTime = 0; }
+  };
+}
+
+// --- Visual mode feature flag ('enhanced' | 'classic') ---
+// classic = legacy rendering preserved; enhanced = v2.1 realism upgrade
+const __getVisualMode = () => {
+  if (typeof window === 'undefined') return 'enhanced';
+  try { return window.localStorage.getItem('cd_visual_mode') || 'enhanced'; }
+  catch { return 'enhanced'; }
+};
+if (typeof window !== 'undefined') {
+  window.__cdSetVisualMode = (mode) => {
+    try { window.localStorage.setItem('cd_visual_mode', mode); } catch {}
+    window.location.reload();
+  };
+  window.__cdGetVisualMode = __getVisualMode;
+}
+
+// --- Pre-baked sprite cache (singleton) ---
+const SpriteCache = {
+  shadow: null,
+  glowSprites: {},
+  roadTiles: {},
+  parallaxFar: {},
+  parallaxMid: {},
+  propAtlas: {},
+  ambientOverlay: {},
+  vehicleCache: new Map(), // keyed by quantized cache key
+  ready: false,
+  initStarted: false,
+};
+
+// Helper: safely close ImageBitmap (Gemini 3.1 Pro: prevent VRAM leak)
+const __closeBitmap = (bm) => {
+  try { if (bm && typeof bm.close === 'function') bm.close(); } catch {}
+};
+
+// Bake a soft drop-shadow ellipse (used universally under vehicles/props)
+async function __bakeShadowSprite() {
+  const c = document.createElement('canvas');
+  c.width = 80; c.height = 32;
+  const cx = c.getContext('2d');
+  const g = cx.createRadialGradient(40, 16, 0, 40, 16, 38);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)');
+  g.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, 80, 32);
+  if (typeof createImageBitmap === 'function') return await createImageBitmap(c);
+  return c; // fallback: drawImage works on canvas elements too
+}
+
+// Map game's bgType identifiers to our zone config keys
+const __BGTYPE_TO_ZONE = {
+  urbanNight: 'cityLights',
+  desertDusk: 'desert',
+  snowyPass: 'iceWorld',
+  cyberpunkCity: 'neonCity',
+  industrialZone: 'industrial',
+  apocalypticWasteland: 'wasteland',
+  volcano: 'volcanic',
+  coastalParadise: 'coastal',
+  cosmicNebula: 'cosmic',
+  enchantedForest: 'enchanted',
+};
+
+// Zone road configurations — per-zone visual identity for road tiles
+const ROAD_CONFIGS = {
+  cityLights: { base: '#1F1F26', grain: [25, 30], decals: ['oil', 'skid'], lightStreak: 'rgba(255,200,120,0.05)' },
+  desert:     { base: '#3A3328', grain: [60, 30], decals: ['sand', 'crack'], lightStreak: 'rgba(255,200,100,0.04)' },
+  iceWorld:   { base: '#2C3540', grain: [50, 30], decals: ['ice', 'track'], lightStreak: 'rgba(180,220,255,0.06)' },
+  neonCity:   { base: '#0A0A14', grain: [15, 25], decals: ['neonReflect', 'wet'], lightStreak: 'rgba(100,220,255,0.08)' },
+  industrial: { base: '#26262C', grain: [30, 30], decals: ['oil', 'metal'], lightStreak: 'rgba(255,180,80,0.05)' },
+  wasteland:  { base: '#33271C', grain: [45, 35], decals: ['crack', 'pothole'], lightStreak: 'rgba(180,150,60,0.04)' },
+  volcanic:   { base: '#1A1010', grain: [25, 30], decals: ['heatCrack', 'char'], lightStreak: 'rgba(255,100,50,0.07)' },
+  coastal:    { base: '#42423D', grain: [55, 30], decals: ['sand', 'faded'], lightStreak: 'rgba(255,230,150,0.06)' },
+  cosmic:     { base: '#1A0A2E', grain: [40, 30], decals: ['energyVein', 'starDust'], lightStreak: 'rgba(180,150,255,0.07)' },
+  enchanted:  { base: '#1F2A1F', grain: [40, 30], decals: ['moss', 'runePattern'], lightStreak: 'rgba(200,255,180,0.06)' },
+};
+
+// Draw zone-specific decals onto a road tile
+// Decals are sized for visibility AFTER the 1024x256 tile is stretched to viewport width × ~80px road height
+function __drawRoadDecals(ctx, w, h, decalType) {
+  const seed = (i, j) => ((i * 7919 + j * 4099) % 1000) / 1000;
+  switch (decalType) {
+    case 'oil': {
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      for (let i = 0; i < 8; i++) {
+        const x = seed(i, 1) * w, y = seed(i, 2) * h;
+        const r = 25 + seed(i, 3) * 20;
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'skid': {
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const x1 = seed(i, 7) * w, y = h * (0.3 + seed(i, 8) * 0.4);
+        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + 150 + seed(i, 9) * 100, y + 8); ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+      break;
+    }
+    case 'sand': {
+      // Sand drifts on edges + scattered grains
+      const sandGrad = ctx.createLinearGradient(0, 0, 0, h);
+      sandGrad.addColorStop(0, 'rgba(210,180,130,0.5)');
+      sandGrad.addColorStop(0.15, 'rgba(210,180,130,0)');
+      sandGrad.addColorStop(0.85, 'rgba(210,180,130,0)');
+      sandGrad.addColorStop(1, 'rgba(210,180,130,0.5)');
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(210,180,130,0.35)';
+      for (let i = 0; i < 80; i++) {
+        const x = seed(i, 11) * w, y = seed(i, 12) * h;
+        ctx.fillRect(x, y, 3 + seed(i, 14) * 5, 3);
+      }
+      break;
+    }
+    case 'ice': {
+      // Translucent blue ice patches
+      ctx.fillStyle = 'rgba(180,220,255,0.5)';
+      for (let i = 0; i < 7; i++) {
+        const x = seed(i, 15) * w, y = seed(i, 16) * h;
+        ctx.beginPath(); ctx.ellipse(x, y, 60 + seed(i, 17) * 40, 20 + seed(i, 18) * 12, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Sheen highlights
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      for (let i = 0; i < 12; i++) {
+        const x = seed(i, 19) * w, y = seed(i, 20) * h;
+        ctx.fillRect(x, y, 30 + seed(i, 17) * 20, 2);
+      }
+      break;
+    }
+    case 'track': {
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      for (let i = 0; i < 8; i++) {
+        const x = seed(i, 19) * w;
+        ctx.fillRect(x, h * 0.4, 3, 2);
+        ctx.fillRect(x + 6, h * 0.6, 3, 2);
+      }
+      break;
+    }
+    case 'neonReflect': {
+      // Bright cyan/magenta neon streaks reflecting on wet asphalt
+      ctx.fillStyle = 'rgba(100,220,255,0.3)';
+      for (let i = 0; i < 10; i++) {
+        const x = seed(i, 21) * w;
+        ctx.fillRect(x, h * 0.45 - 3, 100 + seed(i, 22) * 80, 6);
+      }
+      ctx.fillStyle = 'rgba(255,100,220,0.2)';
+      for (let i = 0; i < 8; i++) {
+        const x = seed(i, 41) * w;
+        ctx.fillRect(x, h * 0.65, 80 + seed(i, 42) * 60, 4);
+      }
+      break;
+    }
+    case 'wet': {
+      // Wet-look puddle reflections
+      ctx.fillStyle = 'rgba(50,80,120,0.35)';
+      for (let i = 0; i < 6; i++) {
+        const x = seed(i, 23) * w, y = seed(i, 24) * h;
+        ctx.beginPath(); ctx.ellipse(x, y, 60 + seed(i, 27) * 30, 22 + seed(i, 28) * 10, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      for (let i = 0; i < 10; i++) {
+        const x = seed(i, 29) * w, y = seed(i, 30) * h;
+        ctx.fillRect(x, y, 20, 1);
+      }
+      break;
+    }
+    case 'metal': {
+      ctx.strokeStyle = 'rgba(180,180,200,0.15)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        const x = seed(i, 25) * w, y = h / 2;
+        ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x, y + 20); ctx.stroke();
+      }
+      break;
+    }
+    case 'crack': {
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) {
+        const x = seed(i, 27) * w, y = seed(i, 28) * h;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 30 * (seed(i, 29) - 0.5), y + 18 * (seed(i, 30) - 0.5));
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'pothole': {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      for (let i = 0; i < 3; i++) {
+        const x = seed(i, 31) * w, y = seed(i, 32) * h;
+        ctx.beginPath(); ctx.ellipse(x, y, 14 + seed(i, 33) * 8, 8 + seed(i, 34) * 4, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'heatCrack': {
+      ctx.strokeStyle = 'rgba(255,80,30,0.4)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        const x = seed(i, 35) * w, y = seed(i, 36) * h;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 25, y + 12); ctx.stroke();
+      }
+      break;
+    }
+    case 'char': {
+      ctx.fillStyle = 'rgba(40,20,10,0.5)';
+      for (let i = 0; i < 8; i++) {
+        const x = seed(i, 37) * w, y = seed(i, 38) * h;
+        ctx.beginPath(); ctx.ellipse(x, y, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      break;
+    }
+    case 'faded': {
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let i = 0; i < 6; i++) {
+        const x = seed(i, 39) * w;
+        ctx.fillRect(x, h * 0.5 - 2, 40, 4);
+      }
+      break;
+    }
+    case 'energyVein': {
+      ctx.strokeStyle = 'rgba(180,150,255,0.3)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        const x = seed(i, 41) * w, y = seed(i, 42) * h;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40, y + 6); ctx.stroke();
+      }
+      break;
+    }
+    case 'starDust': {
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      for (let i = 0; i < 30; i++) {
+        const x = seed(i, 43) * w, y = seed(i, 44) * h;
+        ctx.fillRect(x, y, 1, 1);
+      }
+      break;
+    }
+    case 'moss': {
+      ctx.fillStyle = 'rgba(60,140,80,0.25)';
+      for (let i = 0; i < 8; i++) {
+        const x = seed(i, 45) * w, y = (i % 2 === 0) ? 4 : h - 8;
+        ctx.fillRect(x, y, 40 + seed(i, 46) * 30, 4);
+      }
+      break;
+    }
+    case 'runePattern': {
+      ctx.strokeStyle = 'rgba(200,255,180,0.2)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const x = seed(i, 47) * w, y = h / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y);
+        ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6);
+        ctx.stroke();
+      }
+      break;
+    }
+  }
+}
+
+// Bake a per-zone ambient overlay (subtle screen-wide color cast for mood)
+async function __bakeAmbientOverlay(zoneType) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const cx = c.getContext('2d');
+  // Per-zone color cast — vignette + tint
+  const TINTS = {
+    cityLights:  { center: 'rgba(255,200,120,0.0)',  edge: 'rgba(20,10,40,0.45)' },
+    desert:      { center: 'rgba(255,200,100,0.05)', edge: 'rgba(100,50,20,0.3)' },
+    iceWorld:    { center: 'rgba(220,240,255,0.0)',  edge: 'rgba(40,60,100,0.35)' },
+    neonCity:    { center: 'rgba(140,80,200,0.05)',  edge: 'rgba(20,5,60,0.5)' },
+    industrial:  { center: 'rgba(200,140,80,0.04)',  edge: 'rgba(40,30,20,0.42)' },
+    wasteland:   { center: 'rgba(180,150,80,0.05)',  edge: 'rgba(40,30,15,0.45)' },
+    volcanic:    { center: 'rgba(255,80,30,0.08)',   edge: 'rgba(40,10,10,0.5)' },
+    coastal:     { center: 'rgba(255,230,160,0.04)', edge: 'rgba(60,90,120,0.25)' },
+    cosmic:      { center: 'rgba(180,140,255,0.0)',  edge: 'rgba(20,5,40,0.5)' },
+    enchanted:   { center: 'rgba(160,255,180,0.04)', edge: 'rgba(30,15,60,0.42)' },
+  };
+  const t = TINTS[zoneType] || TINTS.cityLights;
+  const g = cx.createRadialGradient(128, 128, 60, 128, 128, 180);
+  g.addColorStop(0, t.center);
+  g.addColorStop(1, t.edge);
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, 256, 256);
+  if (typeof createImageBitmap === 'function') return await createImageBitmap(c);
+  return c;
+}
+
+// Bake a road tile for a given zone type
+// Note: tile is 1024x256 but gets stretched to viewport width × road.height (typically 80-100px)
+// So small details get squashed. We compensate with LARGER, BOLDER decals.
+async function __bakeRoadTile(zoneType) {
+  const cfg = ROAD_CONFIGS[zoneType];
+  if (!cfg) return null;
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 256;
+  const cx = c.getContext('2d');
+  // Base
+  cx.fillStyle = cfg.base;
+  cx.fillRect(0, 0, 1024, 256);
+  // Stronger vertical gradient for depth (top darker, middle lighter, bottom darker)
+  const grad = cx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, 'rgba(0,0,0,0.3)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.04)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.3)');
+  cx.fillStyle = grad;
+  cx.fillRect(0, 0, 1024, 256);
+  // Noise grain — larger blocks for visibility after downscale
+  const [gMin, gRange] = cfg.grain;
+  for (let i = 0; i < 1500; i++) {
+    const x = (i * 8191) % 1024;
+    const y = (i * 4099) % 256;
+    const v = gMin + ((i * 73) % gRange);
+    cx.fillStyle = `rgba(${v},${v},${v},0.18)`;
+    cx.fillRect(x, y, 3, 3);
+  }
+  // Stronger ambient light streak
+  const lg = cx.createLinearGradient(0, 0, 1024, 0);
+  lg.addColorStop(0, 'rgba(0,0,0,0)');
+  lg.addColorStop(0.5, cfg.lightStreak.replace(/[\d.]+\)/, m => (parseFloat(m) * 3.5).toFixed(2) + ')'));
+  lg.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = lg;
+  cx.fillRect(0, 0, 1024, 256);
+  // Zone decals — bolder
+  for (const dec of cfg.decals) {
+    __drawRoadDecals(cx, 1024, 256, dec);
+  }
+  if (typeof createImageBitmap === 'function') return await createImageBitmap(c);
+  return c;
+}
+
+// Bake a colored glow sprite (used with 'lighter' blend for neon/light effects)
+async function __bakeGlowSprite(rgbStr) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const cx = c.getContext('2d');
+  const g = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  // rgbStr like "255,200,120"
+  g.addColorStop(0, `rgba(${rgbStr},0.85)`);
+  g.addColorStop(0.4, `rgba(${rgbStr},0.4)`);
+  g.addColorStop(1, `rgba(${rgbStr},0)`);
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, 128, 128);
+  if (typeof createImageBitmap === 'function') return await createImageBitmap(c);
+  return c;
+}
+
+async function __initSpriteCache() {
+  if (SpriteCache.ready || SpriteCache.initStarted) return;
+  SpriteCache.initStarted = true;
+  try {
+    SpriteCache.shadow = await __bakeShadowSprite();
+    const GLOW_COLORS = {
+      white:   '255,255,255',
+      yellow:  '255,220,120',
+      red:     '255,80,80',
+      cyan:    '100,220,255',
+      magenta: '255,100,220',
+      green:   '120,255,180',
+      orange:  '255,150,80',
+    };
+    for (const [name, rgb] of Object.entries(GLOW_COLORS)) {
+      SpriteCache.glowSprites[name] = await __bakeGlowSprite(rgb);
+    }
+    // Bake road tiles + ambient overlays for all 10 zones
+    const ZONES = ['cityLights','desert','iceWorld','neonCity','industrial','wasteland','volcanic','coastal','cosmic','enchanted'];
+    for (const zone of ZONES) {
+      SpriteCache.roadTiles[zone] = await __bakeRoadTile(zone);
+      SpriteCache.ambientOverlay[zone] = await __bakeAmbientOverlay(zone);
+    }
+    SpriteCache.ready = true;
+    if (typeof window !== 'undefined') window.__spriteCacheDebug = SpriteCache;
+    console.log('[SpriteCache] Ready — sprites baked for v2.1 realism upgrade');
+  } catch (e) {
+    console.warn('[SpriteCache] Init failed, fallback to classic:', e);
+    SpriteCache.ready = false;
+  }
+}
+
+// Universal drop-shadow helper
+// Use `| 0` floor on coords to avoid Mali driver software-rasterization fallback
+function __drawShadow(ctx, x, y, width, alpha = 1.0) {
+  if (!SpriteCache.shadow) return;
+  const w = width;
+  const h = w * 0.3;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(SpriteCache.shadow, (x - w/2) | 0, (y - h/2) | 0, w | 0, h | 0);
+  ctx.restore();
+}
+
+// Batched glow flusher — call when Y-depth context changes so glows don't render
+// in front of objects that should be above them.
+// glowQueue is a stack-allocated array reused per frame.
+function __flushGlows(ctx, glowQueue) {
+  if (!glowQueue || glowQueue.length === 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < glowQueue.length; i++) {
+    const g = glowQueue[i];
+    const spr = SpriteCache.glowSprites[g.color];
+    if (!spr) continue;
+    ctx.globalAlpha = g.alpha;
+    const sz = g.size || 128;
+    ctx.drawImage(spr, (g.x - sz/2) | 0, (g.y - sz/2) | 0, sz | 0, sz | 0);
+  }
+  ctx.restore();
+  glowQueue.length = 0;
+}
+
+// Quantize a number to nearest step (used for vehicle cache keys)
+const __quantize = (n, step = 4) => Math.round(n / step) * step;
+
+// ============================================================================
+// END A0 Foundations
+// ============================================================================
+
 const initialPlayerData = {
     coins: 0,
     unlockedLevels: [1],
@@ -4637,7 +5098,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                   ctx.globalAlpha = 1;
                   
                   // Walking animation
-                  const walkPhase = Math.sin(timestamp / 100 + p);
+                  const walkPhase = Math.sin(timestamp / 400 + p);
                   ctx.strokeStyle = ctx.fillStyle;
                   ctx.lineWidth = 2;
                   ctx.beginPath();
@@ -5958,7 +6419,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               }
               
               // Walking animation
-              const walkPhase = Math.sin(timestamp / 100 + w);
+              const walkPhase = Math.sin(timestamp / 400 + w);
               ctx.strokeStyle = 'rgba(50, 40, 30, 0.7)';
               ctx.lineWidth = 2;
               ctx.beginPath();
@@ -6021,7 +6482,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               }
               
               // Horse with animation
-              const horseGallop = Math.sin(timestamp / 100 + c) * 3;
+              const horseGallop = Math.sin(timestamp / 300 + c) * 1;
               ctx.fillStyle = '#3C2415';
               // Body
               ctx.beginPath();
@@ -6036,7 +6497,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.lineWidth = 3;
               for (let leg = 0; leg < 4; leg++) {
                 const legX = carriageX - 35 + leg * 8;
-                const legPhase = Math.sin(timestamp / 50 + leg * Math.PI / 2) * 5;
+                const legPhase = Math.sin(timestamp / 200 + leg * Math.PI / 2) * 2;
                 ctx.beginPath();
                 ctx.moveTo(legX, carriageY + 20);
                 ctx.lineTo(legX + legPhase, carriageY + 35);
@@ -6217,7 +6678,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.moveTo(workerX, workerY - 15);
-                ctx.lineTo(workerX + 8, workerY - 10 + Math.sin(timestamp / 100) * 5);
+                ctx.lineTo(workerX + 8, workerY - 10 + Math.sin(timestamp / 400) * 2);
                 ctx.stroke();
               }
             }
@@ -6356,7 +6817,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
                 // Shipping info
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = '8px monospace';
-                ctx.fillText(`${stack}${c}X-${Math.floor(Math.random() * 1000)}`, stackX - 25, containerY + 18);
+                ctx.fillText(`${stack}${c}X-${((stack * 731 + c * 47) % 1000).toString().padStart(3, '0')}`, stackX - 25, containerY + 18);
               }
             }
             
@@ -7626,13 +8087,16 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.ellipse(puddleX, puddleY, 40, 20, 0, 0, Math.PI * 2);
               ctx.fill();
               
-              // Bubbles
+              // Bubbles (v2.1: deterministic positions, slow drift)
               ctx.fillStyle = 'rgba(0, 255, 0, 0.3)';
               for (let b = 0; b < 3; b++) {
-                const bubbleX = puddleX + (Math.random() - 0.5) * 30;
-                const bubbleY = puddleY + (Math.random() - 0.5) * 10;
+                const seed = (p * 17 + b * 31) % 100;
+                const t = timestamp / 2000;
+                const bubbleX = puddleX + (Math.sin(t + seed) - 0.5) * 30;
+                const bubbleY = puddleY + (Math.cos(t * 1.3 + seed) - 0.5) * 10;
+                const r = 2 + (seed / 100) * 3;
                 ctx.beginPath();
-                ctx.arc(bubbleX, bubbleY, 2 + Math.random() * 3, 0, Math.PI * 2);
+                ctx.arc(bubbleX, bubbleY, r, 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
@@ -7680,7 +8144,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               for (let b = 0; b < 5; b++) {
                 ctx.beginPath();
                 ctx.moveTo(grassX + b * 3, grassY);
-                ctx.lineTo(grassX + b * 3 - 1, grassY - 10 - Math.random() * 5);
+                ctx.lineTo(grassX + b * 3 - 1, grassY - 10 - ((b * 6151) % 100) / 100 * 5);
                 ctx.stroke();
               }
               ctx.restore();
@@ -7692,7 +8156,7 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               const rockX = Math.random() * width;
               const rockY = bottomAreaY + Math.random() * (height - bottomAreaY);
               ctx.beginPath();
-              ctx.arc(rockX, rockY, 3 + Math.random() * 5, 0, Math.PI * 2);
+              ctx.arc(rockX, rockY, 3 + (((Math.floor(rockX) * 5419) % 100) / 100) * 5, 0, Math.PI * 2);
               ctx.fill();
             }
             break;
@@ -8951,8 +9415,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.lineWidth = 1;
               for (let c = 0; c < 3; c++) {
                 ctx.beginPath();
-                ctx.moveTo(Math.random() * width, road.y);
-                ctx.lineTo(Math.random() * width, road.y + road.height);
+                ctx.moveTo(((i * 8191 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y);
+                ctx.lineTo(((i * 8191 + 4099 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y + road.height);
                 ctx.stroke();
               }
               // Patches of repair
@@ -11629,10 +12093,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     ctx.imageSmoothingEnabled = true; // Enable for smoother rendering
     let gameRunning = true;
     if (lastTimestampRef.current === 0 && !gameEndedRef.current) { lastTimestampRef.current = performance.now(); }
+    // v2.1: Initialize sprite cache on first mount (idempotent)
+    if (typeof window !== 'undefined') { __initSpriteCache(); }
     const loop = (timestamp) => {
       internalLoopRef.current = loop;
       if (!gameRunning) return;
-      
+
+      // v2.1: Per-frame perf monitoring
+      if (typeof window !== 'undefined' && window.__perfMonitor) window.__perfMonitor.log();
+
       // Start frame budget tracking
       if (frameBudgetControllerRef.current) {
         frameBudgetControllerRef.current.startFrame();
@@ -12497,6 +12966,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
 
       drawDynamicBackground(ctx, cssCanvasWidth, cssCanvasHeight, level, timestamp, backgroundParticlesRef, roadsRef, playerRef, currentBackgroundTypeRef, gradientCacheRef.current, renderQualityManagerRef.current, frameBudgetControllerRef.current);
       // Draw roads
+      // v2.1: Determine current zone for textured road tile
+      const __currentVisualMode = (typeof window !== 'undefined' && window.__cdGetVisualMode) ? window.__cdGetVisualMode() : 'enhanced';
+      const __bgType = currentBackgroundTypeRef.current;
+      const __zoneKey = __BGTYPE_TO_ZONE[__bgType];
+      const __roadTile = (__currentVisualMode === 'enhanced' && SpriteCache.ready && __zoneKey) ? SpriteCache.roadTiles[__zoneKey] : null;
       roadsRef.current.forEach((road, roadIndex) => { 
         // Road surface with gradient (cached for performance)
         let roadGrad;
@@ -12511,15 +12985,19 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
           // Low quality: solid color
           roadGrad = '#3A3A3A';
         }
-        ctx.fillStyle = roadGrad; 
-        ctx.fillRect(0, road.y, cssCanvasWidth, road.height);
-        
-        // Simple road texture
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-        for (let i = 0; i < 20; i++) {
-          const x = Math.random() * cssCanvasWidth;
-          const y = road.y + Math.random() * road.height;
-          ctx.fillRect(x, y, Math.random() * 10 + 5, 2);
+        // v2.1: Use pre-baked road tile if available (much higher fidelity, zone-specific)
+        if (__roadTile) {
+          ctx.drawImage(__roadTile, 0, road.y | 0, cssCanvasWidth | 0, road.height | 0);
+        } else {
+          ctx.fillStyle = roadGrad;
+          ctx.fillRect(0, road.y, cssCanvasWidth, road.height);
+          // Simple road texture (classic mode)
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+          for (let i = 0; i < 20; i++) {
+            const x = Math.random() * cssCanvasWidth;
+            const y = road.y + Math.random() * road.height;
+            ctx.fillRect(x, y, ((Math.floor(x) * 7919) % 100) / 100 * 10 + 5, 2);
+          }
         }
         
         // Yellow side lines
@@ -12865,23 +13343,29 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       }
 
       ctx.restore();
+      const __visualMode = (typeof window !== 'undefined' && window.__cdGetVisualMode) ? window.__cdGetVisualMode() : 'enhanced';
       vehiclesRef.current.forEach(vehicle => {
         ctx.save();
         ctx.globalAlpha=vehicle.opacity||1;
         let { x, y, width, height, type } = vehicle;
-        
+
         // Safety check: ensure positive dimensions
         width = Math.max(10, Math.abs(width) || 50);
         height = Math.max(10, Math.abs(height) || 30);
-        
-        // Draw shadow
-        ctx.save();
-        ctx.globalAlpha = 0.3;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        ctx.beginPath();
-        ctx.ellipse(x + width/2, y + height + 2, Math.max(5, width/2), 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+
+        // v2.1: Universal drop shadow under vehicle
+        // Enhanced mode uses pre-baked soft sprite; classic mode keeps the old inline ellipse.
+        if (__visualMode === 'enhanced' && SpriteCache.shadow) {
+          __drawShadow(ctx, x + width/2, y + height + 2, Math.max(20, width * 0.95), (vehicle.opacity || 1) * 0.85);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+          ctx.beginPath();
+          ctx.ellipse(x + width/2, y + height + 2, Math.max(5, width/2), 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
 
         if (type === 'bicycle') {
             
@@ -13113,7 +13597,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             }
             
             // Vehicle suspension animation (subtle bounce)
-            const suspensionOffset = Math.sin(timestamp / 200 + vehicle.id) * 1.5;
+            const suspensionOffset = Math.sin(timestamp / 1000 + vehicle.id) * 0.5;
             ctx.translate(-vehicleCenterX, -vehicleCenterY + suspensionOffset);
             
             // Main body with curved edges (cached for performance)
@@ -14199,7 +14683,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                 for (let ws = 0; ws < 8; ws++) {
                     const sparkleX = x + (ws < 4 ? -roofWidth * 0.2 : width + roofWidth * 0.2) + Math.sin(timestamp / 300 + ws) * 10;
                     const sparkleY = roofY + roofHeight * 0.5 + Math.cos(timestamp / 300 + ws) * roofHeight * 0.3;
-                    ctx.globalAlpha = Math.sin(timestamp / 200 + ws * 2) * 0.5 + 0.5;
+                    ctx.globalAlpha = Math.sin(timestamp / 1200 + ws * 2) * 0.2 + 0.6;
                     ctx.beginPath();
                     ctx.arc(sparkleX, sparkleY, 2, 0, Math.PI * 2);
                     ctx.fill();
@@ -14276,7 +14760,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
                     const sparkleOpacity = (1 - st / 10) * 0.7;
                     
                     ctx.save();
-                    ctx.globalAlpha = sparkleOpacity * (Math.sin(timestamp / 100 + st) * 0.5 + 0.5);
+                    ctx.globalAlpha = sparkleOpacity * (Math.sin(timestamp / 800 + st) * 0.175 + 0.675);
                     ctx.fillStyle = '#FFD700';
                     ctx.translate(trailX, trailY);
                     ctx.rotate(timestamp / 300 + st);
@@ -15675,6 +16159,17 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       // Single screen-space pass, no per-theme renderer edits.
       try {
         const _now = performance.now();
+        // v2.1 Phase 3: Per-zone ambient atmospheric overlay (mood tint)
+        {
+          const __vm = (window.__cdGetVisualMode && window.__cdGetVisualMode()) || 'enhanced';
+          if (__vm === 'enhanced' && SpriteCache.ready) {
+            const __zk = __BGTYPE_TO_ZONE[currentBackgroundTypeRef.current];
+            const __aov = __zk ? SpriteCache.ambientOverlay[__zk] : null;
+            if (__aov) {
+              ctx.drawImage(__aov, 0, 0, cssCanvasWidth | 0, cssCanvasHeight | 0);
+            }
+          }
+        }
         // (1) Vignette: dark radial gradient ring, very subtle
         const _vg = ctx.createRadialGradient(
           cssCanvasWidth / 2, cssCanvasHeight / 2, Math.min(cssCanvasWidth, cssCanvasHeight) * 0.42,
