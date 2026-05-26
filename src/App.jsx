@@ -17486,7 +17486,26 @@ const App = () => {
 
   // Session logic removed - using guest-only mode with local storage
 
-  useEffect(() => { const unsubscribe = onAuthStateChanged(auth, async (user) => {
+  useEffect(() => {
+    // v2.1.7 BUG FIX: if a migration token is present in window.__initial_auth_token
+    // (set by the inline <head> script from the URL hash), we MUST consume it
+    // immediately — even if there's already an anonymous session on this origin
+    // from a previous visit. Otherwise the existing session swallows the
+    // migration and the user lands as a stranger despite the token transfer
+    // working perfectly.
+    if (typeof window !== 'undefined' && window.__initial_auth_token) {
+      const token = window.__initial_auth_token;
+      // Consume immediately so duplicate auth-observer fires don't re-trigger
+      window.__initial_auth_token = undefined;
+      // signInWithCustomToken signs OUT any existing user and signs in as the
+      // token's UID. The onAuthStateChanged listener below then fires with
+      // the migrated user.
+      signInWithCustomToken(auth, token).catch((tErr) => {
+        console.warn('[migration] signInWithCustomToken failed, falling back to anonymous:', tErr?.code, tErr?.message);
+        // Fall through to normal flow; signInAnonymously will run if needed.
+      });
+    }
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
     // Keep initialization state active to prevent re-renders during startup
     if (user) {
       // ============================================================
@@ -17755,6 +17774,16 @@ const App = () => {
   
   // PIN-based login function removed - using guest-only mode
   // Legacy PIN-based login removed - now using guest-only onboarding
+
+  // v2.1.7 FIX: If migration delivers a playerName after the intro already
+  // shipped the user to onboarding, auto-promote them to the menu. Prevents
+  // confused returning players from being asked to "pick a new name" when
+  // their old profile just finished loading.
+  useEffect(() => {
+    if (playerData?.playerName && currentScreen === 'onboarding') {
+      setCurrentScreen('menu');
+    }
+  }, [playerData?.playerName, currentScreen]);
 
   // Auto-save guest data when meaningful data changes (not during gameplay)
   useEffect(() => {
@@ -18399,19 +18428,35 @@ const App = () => {
   }, [playerData.coins, playerData.ownedDestroyers, setPlayerData, t, DESTROYERS_DATA, showToast]);
   const handleSelectDestroyer = useCallback((destroyerId) => { if (playerData.ownedDestroyers.includes(destroyerId)) setPlayerData(prev => ({ ...prev, selectedDestroyer: destroyerId })); }, [playerData.ownedDestroyers, setPlayerData]);
   const handleIntroComplete = useCallback(() => {
-    // Check for existing guest data first
+    // v2.1.7 FIX: A migrating user (Firebase custom-token sign-in from old domain)
+    // arrives on .de with empty localStorage but loads their profile from Firestore
+    // via the onAuthStateChanged → loadPlayerDataFromFirestore chain. If the
+    // intro animation finishes BEFORE that load resolves, the original code
+    // looked only at localStorage and sent the user to onboarding even though
+    // playerData (state) already had their name. We now check playerData first.
+    if (playerData?.playerName) {
+      setCurrentScreen('menu');
+      return;
+    }
+    // If auth or data is still loading (e.g., migration in flight), wait briefly
+    // and re-check rather than committing to onboarding prematurely.
+    if (isLoadingAuth || isLoadingData) {
+      setTimeout(() => handleIntroComplete(), 120);
+      return;
+    }
+    // Check for existing guest data (localStorage) — non-migrating returning user
     const existingGuestData = loadGuestDataLocally();
     if (existingGuestData && existingGuestData.playerName) {
       // Restore guest session
       setPlayerData(validateAndRepairPlayerData(existingGuestData, true));
       setCurrentScreen('menu');
     } else {
-      // Show modern onboarding for new users - skip directly to name entry
+      // Genuinely new user — show onboarding
       setShowOnboarding(true);
       setOnboardingStep('nameEntry');
       setCurrentScreen('onboarding');
     }
-  }, []); // Empty dependencies - these functions are stable within the component lifecycle
+  }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData]);
   
   // Modern Onboarding Handlers - simplified for guest-only mode
   
