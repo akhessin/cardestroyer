@@ -933,21 +933,20 @@ const getTotalVehiclesToSpawn = (level) => {
 
 // Smart spawn interval that adapts to current game state
 const getSmartSpawnInterval = (level, currentVehicleCount, targetProgress, accuracy = 1) => {
-  // Much faster base spawning for better game flow
-  const baseInterval = 1000 - level * 12; // Faster scaling: 988ms → 400ms (was 1200-16*level)
-  // Reduced density penalty to prevent spawn starvation
-  const densityPenalty = currentVehicleCount * 20; // Reduced from 40
-  const progressBonus = targetProgress > 0.8 ? -200 : 0; // Faster if doing well
-  
-  // Accuracy adjustment: spawn faster if player is accurate (reward skill)
-  const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0; // Up to -30ms for 100% accuracy
-  
-  // Progressive minimum intervals for each difficulty tier
-  const minInterval = level <= 10 ? 600 : 
-                     (level <= 20 ? 500 : 
-                     (level <= 30 ? 400 : 
-                     (level <= 40 ? 350 : 300)));
-  
+  // v2.1.1: Tighter spawn rate so mid-late levels actually deliver target cars in 30s.
+  // Base interval lowered (940ms → 850ms at L1) and density penalty halved.
+  const baseInterval = 900 - level * 11; // 889ms → 350ms across L1-L50
+  // Density penalty halved to prevent spawn starvation under heavy load
+  const densityPenalty = currentVehicleCount * 10; // was 20
+  const progressBonus = targetProgress > 0.8 ? -200 : 0;
+  const accuracyBonus = accuracy > 0.7 ? -100 * (accuracy - 0.7) : 0;
+
+  // Progressive minimum intervals lowered ~100ms each tier to guarantee enough spawns in 30s
+  const minInterval = level <= 10 ? 500 :
+                     (level <= 20 ? 420 :
+                     (level <= 30 ? 340 :
+                     (level <= 40 ? 290 : 260)));
+
   return Math.max(minInterval, baseInterval + densityPenalty + progressBonus + accuracyBonus);
 };
 
@@ -11938,18 +11937,22 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         const carsAvailableToSpawn = totalCars - carsSpawnedThisLevelRef.current;
         const timeRemainingRatio = gameTimeMsRef.current / (GAME_DURATION * 1000);
 
-        // Dynamic car spawn probability based on progress and needs
-        let carSpawnProbability = 0.7;
+        // v2.1.1: Higher baseline car probability + aggressive guarantee mode for last 50% of timer
+        // Baseline raised 0.7 → 0.82 so enough cars spawn before any help mode kicks in.
+        let carSpawnProbability = 0.82;
         if (carsNeededToReachTarget > 0 && carsAvailableToSpawn > 0) {
-            if (timeRemainingRatio < 0.4 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.8) {
+            // Guarantee mode tiers — more aggressive than before, kicks in earlier
+            if (timeRemainingRatio < 0.5 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.6) {
+                carSpawnProbability = 0.98; // Last-ditch: almost no bicycles
+            } else if (timeRemainingRatio < 0.4 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.8) {
                 carSpawnProbability = 0.95; // Enhanced help mode
-            } else if (timeRemainingRatio < 0.3 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.7) {
-                carSpawnProbability = 0.9; // Help mode
-            } else if (timeRemainingRatio < 0.5 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.5) {
-                carSpawnProbability = 0.85;
+            } else if (timeRemainingRatio < 0.6 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.5) {
+                carSpawnProbability = 0.92; // Earlier help
+            } else if (timeRemainingRatio < 0.7 && carsDestroyedRef.current < targetCarsForLevelRef.current * 0.35) {
+                carSpawnProbability = 0.88; // Early intervention
             }
-        } else if (carsAvailableToSpawn <= 0) { 
-            carSpawnProbability = 0.4; // More bicycles when out of cars
+        } else if (carsAvailableToSpawn <= 0) {
+            carSpawnProbability = 0.4; // More bicycles when out of cars budget
         }
 
         // AI Bicycle Suppression (0-1 strength)
@@ -12075,6 +12078,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
         
         // Track total vehicles spawned
         totalVehiclesSpawnedRef.current++;
+        // v2.1.1: expose spawn counters for diagnostic validation (no impact on perf, cheap assignment)
+        if (typeof window !== 'undefined') {
+          window.__cdSpawnDebug = {
+            total: totalVehiclesSpawnedRef.current,
+            cars: carsSpawnedThisLevelRef.current,
+            destroyed: carsDestroyedRef.current,
+            target: targetCarsForLevelRef.current,
+          };
+        }
     };
     
     // Start spawning
