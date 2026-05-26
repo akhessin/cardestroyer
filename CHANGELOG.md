@@ -5,6 +5,46 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-05-26
+
+### Minor
+- feat: v2.1 realism upgrade — shadows, road textures, ambient overlays
+- Merge pull request #14 from akhessin/feat/v2.0.3-canonical-link
+- chore(version): correct v2.0.3 release date to deploy date
+- feat(v2.0.3): add canonical link + custom-domain migration guide
+- Merge pull request #13 from akhessin/fix/v2.0.2-destroyer-sprites-redesign
+- fix(v2.0.2): 12 distinct destroyer archetypes + transparent backgrounds
+- Merge pull request #12 from akhessin/chore/v2.0.1-bump
+- chore(release): bump 2.0.0 → 2.0.1
+- Merge pull request #11 from akhessin/fix/v2-three-issues
+- fix(v2.0): boot watchdog — prevent 2-min loading spinner on slow Firestore
+- fix(v2.0): three production issues — zone-intro overflow, sniper defense, per-destroyer sprites
+- Merge pull request #10 from akhessin/fix/firestore-rules-match-app-paths
+- fix(firestore): rules now match app's real artifacts/* paths
+- fix(ci): firestore:rules auth via GOOGLE_APPLICATION_CREDENTIALS (#9)
+- Merge v2.0.0 — showroom edition (full luxury rebuild)
+- release(v2.0.0): showroom edition — full luxury rebuild
+- feat(v1.9.0): cinematic zone intros v2 — hero key-art + multi-stage choreography
+- fix(v1.9.0): F1 lives visibility + F2 Play CTA prominence + F3 zone i18n
+- feat(v1.9.0-alpha): zone-intro cinematics + Level-Complete redesign
+- feat(menu): bump Play CTA prominence per F2 hierarchy fix
+- feat(v1.9.0): Aqua/Liquid Glass + side-profile Bugatti + clarity fixes
+- feat(menu): metallic champagne edge on Play CTA
+- feat(menu): luxury palette + showroom spotlight + champagne Play ring
+- feat(menu): premium chrome+gold title (judge consensus fix)
+- feat(menu+UI): cycle 2 polish — hide scrollbars, nowrap buttons, strip colons
+- fix(menu): force overflow-hidden on App root + bump coin chip padding
+- feat(v1.9.0-alpha): full-page capture + menu APPDIIV cycle 1 (8.6→9.0)
+- fix(levels): two-suns bug on level 6 + cross-theme depth haze
+- feat(v1.9.0-alpha): premium redesign — share trans + level-select + modal
+- feat(v1.9.0-alpha): consistency pass — emoji → lucide icons across UI
+- feat(v1.9.0-alpha): R1 hero shop cards + canvas player fix + R6 audit overlay
+- feat(v1.9.0-alpha): 13 unique destroyers + de-boxify + kinetic confetti + R2/R3 removal
+- fix(name-check): cancel timeout when check resolves to silence false warning
+- fix(onboarding): cap name-check at 6s; disable PWA service worker
+- feat(shop): surface H1-bis destroyer sprites on shop cards
+- feat(v1.9.0-alpha): premium rollout — H1 + H1-bis + H2 + H3 + P1/3/7/10 + F1 + F2
+
 ## [1.8.1] - 2026-05-24
 
 ### Patch — Critical Bug Fixes
