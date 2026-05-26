@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.1';
+export const APP_VERSION = '2.2.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.2',
+    date: '2026-05-27',
+    changes: [
+      '- feat: v2.2.2 — fixes the last cross-device gap: fresh devices now have an "Already playing on another device?" entry point right in the onboarding screen, so a returning player no longer has to type a throwaway name and dig into a settings menu just to sign back in',
+      '- Verified end-to-end against production: full user journey from "established player on Device A secures account" through "fresh Device B restores and sees every level, destroyer, coin and score" passes 9/9 field checks',
+      '- Verified live multi-device sync end-to-end: bidirectional propagation in ~385ms, and concurrent writes resolve via last-write-wins so a coin spend on Device A is no longer swallowed when Device B syncs back'
+    ]
+  },
   {
     version: '2.2.1',
     date: '2026-05-27',

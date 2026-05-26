@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Troppi tentativi. Riprova tra {seconds}s.",
       "warnLocalDataTitle": "Sostituire i progressi?",
       "warnLocalDataBody": "L'accesso sostituirà i progressi su questo dispositivo. Verranno caricati i progressi del tuo account salvato.",
-      "warnLocalDataConfirm": "Sì, accedi"
+      "warnLocalDataConfirm": "Sì, accedi",
+      "alreadyHaveAccount": "Giochi già su un altro dispositivo?"
     },
     "recover": {
       "button": "Password dimenticata",

@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Demasiadas tentativas. Tenta em {seconds}s.",
       "warnLocalDataTitle": "Substituir progresso?",
       "warnLocalDataBody": "Entrar vai substituir o progresso neste dispositivo. Será carregado o progresso da tua conta guardada.",
-      "warnLocalDataConfirm": "Sim, entrar"
+      "warnLocalDataConfirm": "Sim, entrar",
+      "alreadyHaveAccount": "Já estás a jogar noutro dispositivo?"
     },
     "recover": {
       "button": "Esqueci a palavra-passe",

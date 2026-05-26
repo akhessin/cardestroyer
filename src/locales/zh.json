@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "尝试次数过多。请在 {seconds} 秒后重试。",
       "warnLocalDataTitle": "替换进度?",
       "warnLocalDataBody": "登录将替换此设备上的进度,改为加载已保存账号的进度。",
-      "warnLocalDataConfirm": "是,登录"
+      "warnLocalDataConfirm": "是,登录",
+      "alreadyHaveAccount": "已经在其他设备上玩了吗?"
     },
     "recover": {
       "button": "忘记密码",

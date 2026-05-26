@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Πάρα πολλές προσπάθειες. Ξαναπροσπάθησε σε {seconds}δ.",
       "warnLocalDataTitle": "Αντικατάσταση προόδου;",
       "warnLocalDataBody": "Η σύνδεση θα αντικαταστήσει την πρόοδο σε αυτή τη συσκευή. Θα φορτωθεί η πρόοδος του αποθηκευμένου λογαριασμού σου.",
-      "warnLocalDataConfirm": "Ναι, σύνδεση"
+      "warnLocalDataConfirm": "Ναι, σύνδεση",
+      "alreadyHaveAccount": "Παίζεις ήδη σε άλλη συσκευή;"
     },
     "recover": {
       "button": "Ξέχασα τον κωδικό",

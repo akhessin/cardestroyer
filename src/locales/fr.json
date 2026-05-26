@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Trop de tentatives. Réessaie dans {seconds}s.",
       "warnLocalDataTitle": "Remplacer la progression ?",
       "warnLocalDataBody": "La connexion remplacera la progression sur cet appareil. La progression de ton compte sauvegardé sera chargée à la place.",
-      "warnLocalDataConfirm": "Oui, me connecter"
+      "warnLocalDataConfirm": "Oui, me connecter",
+      "alreadyHaveAccount": "Tu joues déjà sur un autre appareil ?"
     },
     "recover": {
       "button": "Mot de passe oublié",

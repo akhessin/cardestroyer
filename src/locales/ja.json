@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "試行回数が多すぎます。{seconds}秒後に再度お試しください。",
       "warnLocalDataTitle": "進行状況を置き換えますか?",
       "warnLocalDataBody": "ログインするとこのデバイスの進行状況は置き換えられ、保存済みアカウントの進行状況が読み込まれます。",
-      "warnLocalDataConfirm": "はい、ログイン"
+      "warnLocalDataConfirm": "はい、ログイン",
+      "alreadyHaveAccount": "別のデバイスでもう遊んでいますか?"
     },
     "recover": {
       "button": "パスワードを忘れた",

@@ -618,7 +618,8 @@
       "errorTooManyAttempts": "Too many attempts. Try again in {seconds}s.",
       "warnLocalDataTitle": "Replace progress?",
       "warnLocalDataBody": "Signing in will replace progress on this device. Your saved account's progress will be loaded instead.",
-      "warnLocalDataConfirm": "Yes, sign in"
+      "warnLocalDataConfirm": "Yes, sign in",
+      "alreadyHaveAccount": "Already playing on another device?"
     },
     "recover": {
       "button": "Forgot password",

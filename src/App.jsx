@@ -1519,7 +1519,7 @@ const Modal = React.memo(({ isOpen, title, children, actions }) => {
 
 
 // Modern Onboarding Components - Welcome step removed, direct to name entry
-const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestions, setNameSuggestions, onNameConfirm, onBack, isCheckingName, t }) => {
+const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestions, setNameSuggestions, onNameConfirm, onBack, onSignInExisting, isCheckingName, t }) => {
   const [localNameInput, setLocalNameInput] = useState(guestNameInput);
   
   useEffect(() => {
@@ -1624,6 +1624,25 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
           {t('system.guest.startPlaying')}
         </Button3D>
       </div>
+
+      {/* v2.2.1: critical scenario — player already has an account on another
+          device. Without this entry point the only path was "type a fresh
+          name and hope it's not your own", then dig into the Account & Sync
+          modal post-onboarding. */}
+      {onSignInExisting && (
+        <div className="pt-2 text-center border-t border-white/10">
+          <p className="text-sm text-gray-400 mb-2">{t('auth.restore.alreadyHaveAccount')}</p>
+          <button
+            type="button"
+            onClick={onSignInExisting}
+            disabled={isCheckingName}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-blue-200 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 hover:border-blue-500/60 transition-colors disabled:opacity-50"
+          >
+            <LogIn className="w-4 h-4" />
+            {t('auth.restore.button')}
+          </button>
+        </div>
+      )}
     </GlassCard>
   );
 };
@@ -20010,6 +20029,7 @@ const App = () => {
                   setNameSuggestions={setNameSuggestions}
                   onNameConfirm={handleGuestNameConfirm}
                   onBack={handleOnboardingBack}
+                  onSignInExisting={handleShowRestoreModal}
                   isCheckingName={isCheckingName}
                   t={t}
                 />

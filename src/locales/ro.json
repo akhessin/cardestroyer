@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Prea multe încercări. Reîncearcă în {seconds}s.",
       "warnLocalDataTitle": "Înlocuiești progresul?",
       "warnLocalDataBody": "Conectarea va înlocui progresul de pe acest dispozitiv. Se va încărca progresul contului salvat.",
-      "warnLocalDataConfirm": "Da, conectează-mă"
+      "warnLocalDataConfirm": "Da, conectează-mă",
+      "alreadyHaveAccount": "Joci deja pe alt dispozitiv?"
     },
     "recover": {
       "button": "Am uitat parola",

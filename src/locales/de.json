@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Zu viele Versuche. Bitte in {seconds}s erneut versuchen.",
       "warnLocalDataTitle": "Fortschritt ersetzen?",
       "warnLocalDataBody": "Die Anmeldung ersetzt den Fortschritt auf diesem Gerät. Stattdessen wird der Fortschritt deines gespeicherten Kontos geladen.",
-      "warnLocalDataConfirm": "Ja, anmelden"
+      "warnLocalDataConfirm": "Ja, anmelden",
+      "alreadyHaveAccount": "Spielst du schon auf einem anderen Gerät?"
     },
     "recover": {
       "button": "Passwort vergessen",

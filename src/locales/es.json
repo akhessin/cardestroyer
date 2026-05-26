@@ -592,7 +592,8 @@
       "errorTooManyAttempts": "Demasiados intentos. Inténtalo de nuevo en {seconds}s.",
       "warnLocalDataTitle": "¿Reemplazar progreso?",
       "warnLocalDataBody": "Iniciar sesión reemplazará el progreso en este dispositivo. Se cargará el progreso de tu cuenta guardada.",
-      "warnLocalDataConfirm": "Sí, iniciar sesión"
+      "warnLocalDataConfirm": "Sí, iniciar sesión",
+      "alreadyHaveAccount": "¿Ya estás jugando en otro dispositivo?"
     },
     "recover": {
       "button": "Olvidé la contraseña",
