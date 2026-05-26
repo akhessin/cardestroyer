@@ -39,7 +39,9 @@
     "highScore": "ハイスコア：",
     "levelsUnlocked": "レベル：",
     "destroyers": "デストロイヤー：",
-    "weekScore": "今週のスコア"
+    "weekScore": "今週のスコア",
+    "recoverBanner": "古いURLでプレイしましたか？",
+    "recoverButton": "プロフィール復元"
   },
   "levelSelect": {
     "title": "レベル選択",

@@ -39,7 +39,9 @@
     "highScore": "Scor Maxim:",
     "levelsUnlocked": "Niveluri",
     "destroyers": "Distrugători",
-    "weekScore": "Scor Săptămână"
+    "weekScore": "Scor Săptămână",
+    "recoverBanner": "Ai jucat la URL-ul vechi?",
+    "recoverButton": "Recuperează profilul"
   },
   "levelSelect": {
     "title": "Selectează nivel",

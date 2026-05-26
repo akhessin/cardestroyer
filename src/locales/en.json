@@ -39,7 +39,9 @@
     "highScore": "High Score:",
     "levelsUnlocked": "Levels",
     "destroyers": "Destroyers",
-    "weekScore": "Week Score"
+    "weekScore": "Week Score",
+    "recoverBanner": "Played at the old URL?",
+    "recoverButton": "Recover Profile"
   },
   "levelSelect": {
     "title": "Select Level",

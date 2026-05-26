@@ -39,7 +39,9 @@
     "highScore": "Highscore:",
     "levelsUnlocked": "Level",
     "destroyers": "Zerstörer",
-    "weekScore": "Wochenpunkte"
+    "weekScore": "Wochenpunkte",
+    "recoverBanner": "An der alten URL gespielt?",
+    "recoverButton": "Profil wiederherstellen"
   },
   "levelSelect": {
     "title": "Level auswählen",

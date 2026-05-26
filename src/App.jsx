@@ -16867,6 +16867,8 @@ const App = () => {
 
   const [loadingStartTime] = useState(Date.now()); // Track when loading started
   const [currentScreen, setCurrentScreenRaw] = useState('intro');
+  // v2.1.2: dismissible recover-profile banner for direct visitors to cardestroyer.de
+  const [recoverBannerHidden, setRecoverBannerHidden] = useState(false);
   const currentScreenRef = useRef('intro');
   
   // Wrap setCurrentScreen to log state changes - no dependencies to prevent recreation
@@ -19230,6 +19232,46 @@ const App = () => {
             {/* Content */}
             <Container size="lg" className="relative z-10 flex flex-col items-center h-full overflow-y-auto custom-scrollbar safe-area-insets" style={{ scrollbarWidth: 'none' }}>
             <div className="relative w-full">
+                {/* v2.1.2: Recover-profile banner for direct visitors who never went through the old domain. */}
+                {(() => {
+                  if (typeof window === 'undefined') return null;
+                  if (recoverBannerHidden) return null;
+                  const host = window.location.hostname;
+                  const onNewDomain = host === 'cardestroyer.de' || host === 'www.cardestroyer.de';
+                  if (!onNewDomain) return null;
+                  let dismissed = false;
+                  try { dismissed = window.localStorage.getItem('cd_dismissed_recover') === '1'; } catch {}
+                  if (dismissed) return null;
+                  // Heuristic: only show for users who look fresh (no progress yet)
+                  const looksFresh = (playerData?.unlockedLevels?.length || 0) <= 1
+                    && (playerData?.lastKnownTrophies || 0) === 0
+                    && (playerData?.totalScore || 0) === 0;
+                  if (!looksFresh) return null;
+                  const recover = () => {
+                    try { window.sessionStorage.setItem('cd_came_from_recover_link', '1'); } catch {}
+                    window.location.href = 'https://cardestroyer-a61d1.web.app/';
+                  };
+                  const dismiss = () => {
+                    try { window.localStorage.setItem('cd_dismissed_recover', '1'); } catch {}
+                    setRecoverBannerHidden(true);
+                  };
+                  return (
+                    <div className="mx-auto mt-4 mb-2 max-w-md px-3 py-2 rounded-lg bg-white/5 backdrop-blur-sm border border-white/10 flex items-center gap-2 text-sm text-white/80">
+                      <span className="flex-1 leading-tight">{t('menu.recoverBanner')}</span>
+                      <button
+                        onClick={recover}
+                        className="px-3 py-1.5 rounded-md bg-blue-500/30 hover:bg-blue-500/50 border border-blue-400/40 text-white text-xs font-medium transition-colors whitespace-nowrap"
+                      >
+                        {t('menu.recoverButton')}
+                      </button>
+                      <button
+                        onClick={dismiss}
+                        aria-label="dismiss"
+                        className="px-2 py-1.5 text-white/40 hover:text-white/80 text-lg leading-none"
+                      >×</button>
+                    </div>
+                  );
+                })()}
                 <div className="fixed top-4 right-4 z-50">
                 <LanguageSelector onManualChange={setIsManualLanguageChange} />
               </div>

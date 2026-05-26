@@ -39,7 +39,9 @@
     "highScore": "Καλύτερο Σκορ:",
     "levelsUnlocked": "Επίπεδα",
     "destroyers": "Καταστροφείς",
-    "weekScore": "Βαθμοί Εβδομάδας"
+    "weekScore": "Βαθμοί Εβδομάδας",
+    "recoverBanner": "Παίξατε στην παλιά διεύθυνση;",
+    "recoverButton": "Ανάκτηση προφίλ"
   },
   "levelSelect": {
     "title": "Επιλογή επιπέδου",

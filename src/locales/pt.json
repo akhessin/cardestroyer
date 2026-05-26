@@ -39,7 +39,9 @@
     "highScore": "Pontuação Máxima:",
     "levelsUnlocked": "Níveis",
     "destroyers": "Destruidores",
-    "weekScore": "Pontos Semana"
+    "weekScore": "Pontos Semana",
+    "recoverBanner": "Jogou no URL antigo?",
+    "recoverButton": "Recuperar perfil"
   },
   "levelSelect": {
     "title": "Selecionar nível",

@@ -39,7 +39,9 @@
     "highScore": "最高分：",
     "levelsUnlocked": "关卡：",
     "destroyers": "破坏者：",
-    "weekScore": "本周得分"
+    "weekScore": "本周得分",
+    "recoverBanner": "在旧网址玩过？",
+    "recoverButton": "恢复资料"
   },
   "levelSelect": {
     "title": "选择关卡",

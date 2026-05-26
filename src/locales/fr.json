@@ -39,7 +39,9 @@
     "highScore": "Meilleur Score:",
     "levelsUnlocked": "Niveaux",
     "destroyers": "Destructeurs",
-    "weekScore": "Score Hebdo"
+    "weekScore": "Score Hebdo",
+    "recoverBanner": "Joué à l'ancienne URL ?",
+    "recoverButton": "Récupérer le profil"
   },
   "levelSelect": {
     "title": "Sélectionner le niveau",
