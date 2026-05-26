@@ -5,6 +5,11 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.4] - 2026-05-26
+
+### Patch
+- feat: v2.1.4 — hardened migration with rate-limit + custom-claim suppression
+
 ## [2.1.3] - 2026-05-26
 
 ### Patch
