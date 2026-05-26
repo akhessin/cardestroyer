@@ -632,6 +632,32 @@
       "copiedConfirmation": "Copiat!",
       "savedItButton": "L-am salvat",
       "working": "Se procesează…"
+    },
+    "moreOptions": "Mai multe opțiuni",
+    "changePassword": {
+      "button": "Schimbă parola",
+      "title": "Schimbă parola",
+      "description": "Introdu parola actuală apoi alege una nouă. Codul de recuperare rămâne neschimbat.",
+      "currentLabel": "Parola actuală",
+      "newLabel": "Parolă nouă",
+      "confirmLabel": "Confirmă parola nouă",
+      "submit": "Actualizează parola",
+      "successTitle": "Parolă actualizată",
+      "successDescription": "Parola ta a fost schimbată.",
+      "errorTitle": "Nu s-a putut actualiza",
+      "errorWrong": "Parola actuală este greșită.",
+      "errorSame": "Parola nouă trebuie să difere de cea actuală."
+    },
+    "regenCode": {
+      "button": "Cod de recuperare nou",
+      "title": "Cod de recuperare nou",
+      "description": "Vom genera un cod de recuperare nou de 8 caractere. Cel vechi nu va mai funcționa. Introdu parola pentru a continua.",
+      "passwordLabel": "Parolă",
+      "submit": "Generează cod nou",
+      "successTitle": "Cod nou gata",
+      "successDescription": "Salvează acest cod nou — cel vechi nu mai funcționează.",
+      "errorTitle": "Nu s-a putut genera",
+      "errorWrong": "Parolă greșită."
     }
   }
 }

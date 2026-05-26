@@ -632,6 +632,32 @@
       "copiedConfirmation": "Kopiert!",
       "savedItButton": "Habe ich gespeichert",
       "working": "Wird verarbeitet…"
+    },
+    "moreOptions": "Weitere Optionen",
+    "changePassword": {
+      "button": "Passwort ändern",
+      "title": "Passwort ändern",
+      "description": "Gib dein aktuelles Passwort ein und wähle ein neues. Dein Wiederherstellungscode bleibt gleich.",
+      "currentLabel": "Aktuelles Passwort",
+      "newLabel": "Neues Passwort",
+      "confirmLabel": "Neues Passwort bestätigen",
+      "submit": "Passwort aktualisieren",
+      "successTitle": "Passwort aktualisiert",
+      "successDescription": "Dein Passwort wurde geändert.",
+      "errorTitle": "Aktualisierung fehlgeschlagen",
+      "errorWrong": "Aktuelles Passwort ist falsch.",
+      "errorSame": "Neues Passwort muss sich vom aktuellen unterscheiden."
+    },
+    "regenCode": {
+      "button": "Neuer Wiederherstellungscode",
+      "title": "Neuer Wiederherstellungscode",
+      "description": "Wir erstellen einen neuen 8-stelligen Wiederherstellungscode. Der alte Code funktioniert dann nicht mehr. Gib dein Passwort ein, um fortzufahren.",
+      "passwordLabel": "Passwort",
+      "submit": "Neuen Code erstellen",
+      "successTitle": "Neuer Code bereit",
+      "successDescription": "Speichere diesen neuen Code — der alte funktioniert nicht mehr.",
+      "errorTitle": "Erstellung fehlgeschlagen",
+      "errorWrong": "Falsches Passwort."
     }
   }
 }

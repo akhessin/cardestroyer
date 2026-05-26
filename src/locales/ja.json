@@ -632,6 +632,32 @@
       "copiedConfirmation": "コピーしました!",
       "savedItButton": "保存しました",
       "working": "処理中…"
+    },
+    "moreOptions": "その他のオプション",
+    "changePassword": {
+      "button": "パスワードを変更",
+      "title": "パスワードを変更",
+      "description": "現在のパスワードを入力してから新しいパスワードを選んでください。復旧コードは変わりません。",
+      "currentLabel": "現在のパスワード",
+      "newLabel": "新しいパスワード",
+      "confirmLabel": "新しいパスワード(再入力)",
+      "submit": "パスワードを更新",
+      "successTitle": "パスワードを更新しました",
+      "successDescription": "パスワードを変更しました。",
+      "errorTitle": "更新できませんでした",
+      "errorWrong": "現在のパスワードが間違っています。",
+      "errorSame": "新しいパスワードは現在のものと異なる必要があります。"
+    },
+    "regenCode": {
+      "button": "新しい復旧コード",
+      "title": "新しい復旧コード",
+      "description": "新しい 8 文字の復旧コードを発行します。古いコードはすぐに無効になります。続行するにはパスワードを入力してください。",
+      "passwordLabel": "パスワード",
+      "submit": "新しいコードを生成",
+      "successTitle": "新しいコードができました",
+      "successDescription": "この新しいコードを保存してください — 古いものは使えなくなりました。",
+      "errorTitle": "生成できませんでした",
+      "errorWrong": "パスワードが違います。"
     }
   }
 }

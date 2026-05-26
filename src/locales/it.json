@@ -632,6 +632,32 @@
       "copiedConfirmation": "Copiato!",
       "savedItButton": "L'ho salvato",
       "working": "In corso…"
+    },
+    "moreOptions": "Altre opzioni",
+    "changePassword": {
+      "button": "Cambia password",
+      "title": "Cambia password",
+      "description": "Inserisci la password attuale e scegline una nuova. Il tuo codice di recupero resta lo stesso.",
+      "currentLabel": "Password attuale",
+      "newLabel": "Nuova password",
+      "confirmLabel": "Conferma nuova password",
+      "submit": "Aggiorna password",
+      "successTitle": "Password aggiornata",
+      "successDescription": "La tua password è stata cambiata.",
+      "errorTitle": "Aggiornamento non riuscito",
+      "errorWrong": "La password attuale è errata.",
+      "errorSame": "La nuova password deve essere diversa da quella attuale."
+    },
+    "regenCode": {
+      "button": "Nuovo codice di recupero",
+      "title": "Nuovo codice di recupero",
+      "description": "Genereremo un nuovo codice di recupero di 8 caratteri. Il vecchio non funzionerà più subito. Inserisci la password per continuare.",
+      "passwordLabel": "Password",
+      "submit": "Genera nuovo codice",
+      "successTitle": "Nuovo codice pronto",
+      "successDescription": "Salva il nuovo codice — il vecchio non funziona più.",
+      "errorTitle": "Generazione non riuscita",
+      "errorWrong": "Password errata."
     }
   }
 }

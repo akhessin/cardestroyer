@@ -20,11 +20,11 @@ const {
   COMMON_CF_OPTS, IP_HMAC_SECRET, argon2lib, argonParams, ensureDummyHash, dummyVerify,
   parseCookies, setSessionCookie, clearSessionCookie,
   validateUsernameForCreate, normalizeUsername, validatePassword,
-  generateRecoveryCode, normalizeRecoveryCode,
+  generateRecoveryCode, normalizeRecoveryCode, formatRecoveryCodeForDisplay,
   generateDeviceToken, generateMigrationCode, hashToken,
   APP_ID,
   pathCredentials, pathDeviceToken, pathLoginThrottleShard,
-  pathMigrationCode, pathNameRegistry, pathGameProgress,
+  pathMigrationCode, pathNameRegistry, pathGameProgress, pathPlayerTrophies,
   checkRateLimit, backoffMs, recordFailedAttempt, resetThrottle, auditLog, ipHmac,
   parseBody, sendError,
   HttpsError, FieldValue, Timestamp, getAuth, getFirestore, crypto,
@@ -126,11 +126,16 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
         recoveryCodeRegeneratedCount: 0,
       });
 
+      // Note: if an existing registry doc was created by older code paths
+      // (onboarding before v2.2.0), it may not have a claimedAt field. We
+      // fall back to serverTimestamp() in that case to avoid the
+      // "Cannot use undefined" Firestore validation error.
+      const existingClaimedAt = registrySnap.exists ? registrySnap.data().claimedAt : null;
       tx.set(registryRef, {
         normalizedName: normalized,
         usernameDisplay: displayName,
         uid,
-        claimedAt: registrySnap.exists ? registrySnap.data().claimedAt : FieldValue.serverTimestamp(),
+        claimedAt: existingClaimedAt || FieldValue.serverTimestamp(),
         lastUpdatedAt: FieldValue.serverTimestamp(),
         passwordProtected: true,
       }, { merge: true });
@@ -158,8 +163,18 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
 
     await auditLog(db, req, 'password_set', { uid, username: normalized, result: 'success' });
 
+    // Mint a fresh custom token so the client can sign in again immediately.
+    // Without this, the existing anonymous session's ID token has an
+    // auth_time predating passwordChangedAt, which causes tokenFresh()
+    // Firestore reads to be denied until the user manually re-signs in.
+    const customToken = await getAuth().createCustomToken(uid, {
+      passwordVerified: true,
+      authMethod: 'password',
+      restoredAt: Date.now(),
+    });
+
     setSessionCookie(res, deviceToken);
-    return res.status(200).json({ ok: true, recoveryCode, bonusCoins: 500 });
+    return res.status(200).json({ ok: true, recoveryCode: formatRecoveryCodeForDisplay(recoveryCode), bonusCoins: 500, customToken });
   } catch (e) {
     if (e instanceof HttpsError) return sendError(res, e.code, e.message);
     console.error('[setPassword] error:', e);
@@ -371,7 +386,15 @@ exports.changePassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, asyn
 
     await auditLog(db, req, 'password_change', { uid, result: 'success' });
 
-    return res.status(200).json({ ok: true, recoveryCode: newRecoveryCode });
+    // Mint a fresh custom token so the caller can immediately re-authenticate
+    // with an auth_time newer than passwordChangedAt — otherwise tokenFresh()
+    // Firestore reads would be denied on the same device.
+    const customToken = await getAuth().createCustomToken(uid, {
+      passwordVerified: true,
+      authMethod: 'password',
+      restoredAt: Date.now(),
+    });
+    return res.status(200).json({ ok: true, recoveryCode: formatRecoveryCodeForDisplay(newRecoveryCode), customToken });
   } catch (e) {
     if (e instanceof HttpsError) return sendError(res, e.code, e.message);
     console.error('[changePassword] error:', e);
@@ -414,7 +437,7 @@ exports.regenerateRecoveryCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS
 
     await auditLog(db, req, 'recovery_code_regenerated', { uid, result: 'success' });
 
-    return res.status(200).json({ ok: true, recoveryCode: newCode });
+    return res.status(200).json({ ok: true, recoveryCode: formatRecoveryCodeForDisplay(newCode) });
   } catch (e) {
     if (e instanceof HttpsError) return sendError(res, e.code, e.message);
     console.error('[regenerateRecoveryCode] error:', e);

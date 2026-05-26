@@ -1,9 +1,25 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.0';
+export const APP_VERSION = '2.2.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.1',
+    date: '2026-05-27',
+    changes: [
+      '- feat: v2.2.1 — completes cross-device sync (Change Password, Regenerate Recovery Code) + UX redesign',
+      '- New "Account & Sync" entry point in the main menu (replaces the hidden tiny "Start Fresh" text link)',
+      '- "Save Progress" promo banner appears above Play once a player has earned non-trivial progress',
+      '- Redesigned Account modal — three clean rows (status + primary actions) with a "More options" toggle for secondary actions, instead of the previous five-block layout',
+      '- New Change Password modal (current → new with confirmation)',
+      '- New Regenerate Recovery Code modal (password challenge, copy-button reveal of the new code)',
+      '- onSnapshot live sync now uses last-write-wins for password-protected accounts (cross-device) and the Math.max safety merge only for anonymous accounts (so a legitimate coin spend on Device A no longer gets reverted by Device B)',
+      '- CF fixes proven by full end-to-end test against production: setPassword/changePassword now return a customToken so the client can refresh auth_time and pass the tokenFresh() Firestore rule; recovery codes hash the raw 8-char form (the previous dashed-hash + undashed-verify mismatch caused recoverByCode to reject every regenerated code); deleteAccount missing pathPlayerTrophies import fixed',
+      '- tokenFresh() Firestore rule adds 5-second slack to absorb JWT auth_time second-precision truncation (passwordChangedAt is millis)',
+      '- All new UI strings translated to 10 languages (en, de, es, fr, it, pt, el, ro, zh, ja)'
+    ]
+  },
   {
     version: '2.2.0',
     date: '2026-05-26',

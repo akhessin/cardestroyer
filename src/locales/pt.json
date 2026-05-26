@@ -632,6 +632,32 @@
       "copiedConfirmation": "Copiado!",
       "savedItButton": "Guardei",
       "working": "A processar…"
+    },
+    "moreOptions": "Mais opções",
+    "changePassword": {
+      "button": "Mudar palavra-passe",
+      "title": "Mudar palavra-passe",
+      "description": "Introduz a palavra-passe atual e escolhe uma nova. O teu código de recuperação não muda.",
+      "currentLabel": "Palavra-passe atual",
+      "newLabel": "Nova palavra-passe",
+      "confirmLabel": "Confirmar nova palavra-passe",
+      "submit": "Atualizar palavra-passe",
+      "successTitle": "Palavra-passe atualizada",
+      "successDescription": "A tua palavra-passe foi alterada.",
+      "errorTitle": "Não foi possível atualizar",
+      "errorWrong": "A palavra-passe atual está errada.",
+      "errorSame": "A nova palavra-passe deve ser diferente da atual."
+    },
+    "regenCode": {
+      "button": "Novo código de recuperação",
+      "title": "Novo código de recuperação",
+      "description": "Vamos gerar um novo código de recuperação de 8 caracteres. O antigo deixará de funcionar imediatamente. Introduz a palavra-passe para continuar.",
+      "passwordLabel": "Palavra-passe",
+      "submit": "Gerar novo código",
+      "successTitle": "Novo código pronto",
+      "successDescription": "Guarda este novo código — o antigo já não funciona.",
+      "errorTitle": "Não foi possível gerar",
+      "errorWrong": "Palavra-passe errada."
     }
   }
 }

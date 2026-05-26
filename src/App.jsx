@@ -17717,31 +17717,37 @@ const App = () => {
     const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
     
     // Set up real-time listener with Safari CORS error handling
-    const unsubscribe = onSnapshot(progressDocRef, 
+    const unsubscribe = onSnapshot(progressDocRef,
       (docSnap) => {
         if (docSnap.exists() && !isSyncing) {
           const remoteData = docSnap.data();
           const remoteTimestamp = remoteData.lastUpdated?.toMillis() || 0;
           const localTimestamp = lastRemoteUpdate || 0;
-          
+
           // Only update if remote data is newer
           if (remoteTimestamp > localTimestamp) {
             setLastRemoteUpdate(remoteTimestamp);
-            
-            // Smart merge: Take best values for player
+
+            // v2.2.0 cross-device sync semantics:
+            //   - Password-protected accounts: last-write-wins for monetary
+            //     state (coins, totalScore, currentWeekScore). Math.max would
+            //     swallow legitimate spends made on Device A when Device B
+            //     syncs back with a lower balance.
+            //   - Anonymous (non-password) accounts: keep Math.max + union
+            //     merge as a data-loss safety net since the user has no
+            //     authoritative cloud identity to recover from.
+            // Owned-item arrays always use union (additive — players don't
+            // un-buy destroyers, so set-union is safe for both modes).
             setPlayerData(prev => {
               // Don't update if we're in the middle of a game
               if (currentScreen === 'game') return prev;
-              
-              return {
+
+              const synced = !!(prev.hasPassword || remoteData.hasPassword);
+              const merged = {
                 ...prev,
-                coins: Math.max(prev.coins, remoteData.coins || 0),
                 unlockedLevels: [...new Set([...prev.unlockedLevels, ...(remoteData.unlockedLevels || [])])],
                 ownedDestroyers: [...new Set([...prev.ownedDestroyers, ...(remoteData.ownedDestroyers || [])])],
                 ownedSuperSkills: [...new Set([...prev.ownedSuperSkills, ...(remoteData.ownedSuperSkills || [])])],
-                currentWeekScore: Math.max(prev.currentWeekScore, remoteData.currentWeekScore || 0),
-                totalScore: Math.max(prev.totalScore, remoteData.totalScore || 0),
-                lastKnownTrophies: Math.max(prev.lastKnownTrophies, remoteData.lastKnownTrophies || 0),
                 // Keep local values for these
                 playerLives: prev.playerLives,
                 selectedDestroyer: prev.selectedDestroyer,
@@ -17749,8 +17755,25 @@ const App = () => {
                 playerName: remoteData.playerName || prev.playerName,
                 guestUUID: remoteData.guestUUID || prev.guestUUID || generateGuestUUID(),
                 isGuestAccount: true,
-                preferredLanguage: remoteData.preferredLanguage || prev.preferredLanguage
+                preferredLanguage: remoteData.preferredLanguage || prev.preferredLanguage,
+                hasPassword: !!remoteData.hasPassword || !!prev.hasPassword,
               };
+
+              if (synced) {
+                // Cross-device authoritative path: remote wins for spendables.
+                merged.coins = (typeof remoteData.coins === 'number') ? remoteData.coins : prev.coins;
+                merged.currentWeekScore = (typeof remoteData.currentWeekScore === 'number') ? remoteData.currentWeekScore : prev.currentWeekScore;
+                merged.totalScore = (typeof remoteData.totalScore === 'number') ? remoteData.totalScore : prev.totalScore;
+                merged.lastKnownTrophies = (typeof remoteData.lastKnownTrophies === 'number') ? remoteData.lastKnownTrophies : prev.lastKnownTrophies;
+                merged.nameChangeCount = (typeof remoteData.nameChangeCount === 'number') ? remoteData.nameChangeCount : prev.nameChangeCount;
+              } else {
+                // Anonymous safety path: prefer the higher value.
+                merged.coins = Math.max(prev.coins || 0, remoteData.coins || 0);
+                merged.currentWeekScore = Math.max(prev.currentWeekScore || 0, remoteData.currentWeekScore || 0);
+                merged.totalScore = Math.max(prev.totalScore || 0, remoteData.totalScore || 0);
+                merged.lastKnownTrophies = Math.max(prev.lastKnownTrophies || 0, remoteData.lastKnownTrophies || 0);
+              }
+              return merged;
             });
           }
         }
@@ -18606,88 +18629,122 @@ const App = () => {
 
   const handleRequestResetOptions = () => {
     const hasPassword = !!playerData?.hasPassword;
-    // The big visual hero/explainer that frames what "sync" means in this app.
-    const content = (
-        <div className="space-y-4">
-            <div className={`flex items-start gap-3 p-3 rounded-lg border ${hasPassword ? 'bg-green-500/10 border-green-500/40' : 'bg-blue-500/10 border-blue-500/40'}`}>
-              {hasPassword
-                ? <Cloud className="w-6 h-6 text-green-400 flex-shrink-0 mt-0.5" />
-                : <CloudOff className="w-6 h-6 text-blue-300 flex-shrink-0 mt-0.5" />}
-              <div className="text-sm">
-                <p className={`font-semibold ${hasPassword ? 'text-green-300' : 'text-blue-200'}`}>
-                  {hasPassword ? t('auth.syncedBadge') : t('auth.localOnlyBadge')}
-                </p>
-                <p className="text-gray-300">
-                  {hasPassword ? t('auth.menuSubtitleProtected') : t('auth.menuSubtitleUnprotected')}
-                </p>
-              </div>
-            </div>
-            {!hasPassword && (
-              <>
-                <button
-                  onClick={() => { closeModal(); handleShowSaveProgressModal(); }}
-                  className="w-full p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/40 hover:bg-yellow-500/20 transition-colors text-left flex items-start gap-3"
-                >
-                  <Save className="w-6 h-6 text-yellow-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-yellow-300">{t('auth.saveProgress.button')}</p>
-                    <p className="text-xs text-yellow-200/80">{t('auth.saveProgress.subtitle')}</p>
-                  </div>
-                </button>
-                <button
-                  onClick={() => { closeModal(); handleShowRestoreModal(); }}
-                  className="w-full p-3 rounded-lg bg-blue-500/10 border border-blue-500/40 hover:bg-blue-500/20 transition-colors text-left flex items-start gap-3"
-                >
-                  <LogIn className="w-6 h-6 text-blue-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-blue-300">{t('auth.restore.button')}</p>
-                    <p className="text-xs text-blue-200/80">{t('auth.restore.subtitle')}</p>
-                  </div>
-                </button>
-              </>
-            )}
-            {hasPassword && (
-              <button
-                onClick={() => { closeModal(); handleShowDeleteAccountModal(); }}
-                className="w-full p-3 rounded-lg bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 transition-colors text-left flex items-start gap-3"
-              >
-                <Trash2 className="w-6 h-6 text-red-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-red-300">{t('auth.deleteAccount.button')}</p>
-                  <p className="text-xs text-red-200/80">{t('auth.deleteAccount.subtitle')}</p>
-                </div>
-              </button>
-            )}
-            <div className="pt-2 border-t border-white/10">
-              <p className="font-semibold text-gray-300 text-sm mb-2">{t('system.chooseOption')}</p>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <h4 className="font-medium text-yellow-400">A: {t('system.switchAccount')}</h4>
-                  <p className="text-gray-400">{t('system.switchAccountDesc')}</p>
-                </div>
-                <div>
-                  <h4 className="font-medium text-yellow-400">B: {t('system.changeName')}</h4>
-                  <p className="text-gray-400">{t('system.changeNameDesc')}</p>
-                </div>
-              </div>
-            </div>
-        </div>
+    const displayName = playerData?.playerName || '';
+
+    // Clean settings-panel layout: status row, primary actions for the user's
+    // state, and a "More" section for secondary actions. Avoids stacking 5+
+    // tiles and the A/B explanation block from the previous design.
+    const Row = ({ icon, color, title, subtitle, danger, onClick }) => (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`w-full px-3 py-2.5 rounded-lg text-left flex items-center gap-3 transition-colors border ${
+          danger
+            ? 'border-red-500/30 hover:bg-red-500/10 hover:border-red-500/50'
+            : 'border-white/10 hover:bg-white/5 hover:border-white/20'
+        }`}
+      >
+        <span className={`w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 ${color}`}>
+          {icon}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className={`block text-sm font-semibold ${danger ? 'text-red-300' : 'text-white'}`}>{title}</span>
+          {subtitle && <span className="block text-xs text-gray-400 mt-0.5 truncate">{subtitle}</span>}
+        </span>
+        <ArrowRight className={`w-4 h-4 flex-shrink-0 ${danger ? 'text-red-400' : 'text-gray-500'}`} />
+      </button>
     );
+
+    const content = (
+      <div className="space-y-3">
+        {/* Status row — compact, single line */}
+        <div className={`flex items-center gap-2 px-3 py-2 rounded-md ${hasPassword ? 'bg-green-500/5 border border-green-500/20' : 'bg-blue-500/5 border border-blue-500/20'}`}>
+          {hasPassword
+            ? <Cloud className="w-4 h-4 text-green-400 flex-shrink-0" />
+            : <CloudOff className="w-4 h-4 text-blue-300 flex-shrink-0" />}
+          <span className="text-xs text-gray-300">
+            {hasPassword
+              ? <>{t('auth.syncedBadge')}{displayName ? <span className="text-gray-500"> — {displayName}</span> : null}</>
+              : t('auth.menuSubtitleUnprotected')}
+          </span>
+        </div>
+
+        {/* Primary actions — only what's relevant to the user's state */}
+        {!hasPassword ? (
+          <div className="space-y-2">
+            <Row
+              icon={<Save className="w-5 h-5 text-yellow-300" />}
+              color="bg-yellow-500/15"
+              title={t('auth.saveProgress.button')}
+              subtitle={t('auth.saveProgress.subtitle')}
+              onClick={() => { closeModal(); handleShowSaveProgressModal(); }}
+            />
+            <Row
+              icon={<LogIn className="w-5 h-5 text-blue-300" />}
+              color="bg-blue-500/15"
+              title={t('auth.restore.button')}
+              subtitle={t('auth.restore.subtitle')}
+              onClick={() => { closeModal(); handleShowRestoreModal(); }}
+            />
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <Row
+              icon={<Key className="w-5 h-5 text-yellow-300" />}
+              color="bg-yellow-500/15"
+              title={t('auth.changePassword.button')}
+              onClick={() => { closeModal(); handleShowChangePasswordModal(); }}
+            />
+            <Row
+              icon={<Redo className="w-5 h-5 text-blue-300" />}
+              color="bg-blue-500/15"
+              title={t('auth.regenCode.button')}
+              onClick={() => { closeModal(); handleShowRegenerateCodeModal(); }}
+            />
+          </div>
+        )}
+
+        {/* Secondary actions — grouped under a subtle divider */}
+        <details className="group">
+          <summary className="cursor-pointer text-xs text-gray-400 hover:text-gray-200 list-none flex items-center gap-1 px-1 py-1 select-none">
+            <ChevronsDown className="w-3 h-3 transition-transform group-open:rotate-180" />
+            {t('auth.moreOptions')}
+          </summary>
+          <div className="mt-2 space-y-2">
+            <Row
+              icon={<UserPlus className="w-5 h-5 text-purple-300" />}
+              color="bg-purple-500/15"
+              title={t('system.changeName')}
+              onClick={() => { handleInitiateNameChange(); }}
+            />
+            <Row
+              icon={<LogOut className="w-5 h-5 text-gray-300" />}
+              color="bg-gray-500/15"
+              title={t('system.switchAccount')}
+              onClick={() => { closeModal(); handleCompleteResetAndNewUser(); }}
+            />
+            {hasPassword && (
+              <Row
+                icon={<Trash2 className="w-5 h-5 text-red-300" />}
+                color="bg-red-500/15"
+                title={t('auth.deleteAccount.button')}
+                danger
+                onClick={() => { closeModal(); handleShowDeleteAccountModal(); }}
+              />
+            )}
+          </div>
+        </details>
+      </div>
+    );
+
     showModal(
-        t('auth.menuTitle'),
-        content,
-        [
-            { label: t('system.switchAccount'), color: "blue", icon: <LogOut />, onClick: () => {
-                closeModal();
-                handleCompleteResetAndNewUser();
-            }},
-            { label: t('system.changeName'), color: "purple", icon: <UserPlus />, onClick: () => {
-                handleInitiateNameChange();
-            }},
-            { label: t('buttons.cancel'), color: "gray", icon: <XCircle />, onClick: closeModal }
-        ],
-        0,
-        null
+      t('auth.menuTitle'),
+      content,
+      [
+        { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+      ],
+      0,
+      null,
     );
   };
 
@@ -18999,6 +19056,13 @@ const App = () => {
             coins: (prev.coins || 0) + (result.bonusCoins || 500),
             hasPassword: true,
           }));
+          // Re-authenticate with the fresh customToken so the client's
+          // auth_time post-dates the credentials.passwordChangedAt — required
+          // for tokenFresh() Firestore reads to succeed on this device.
+          if (result.customToken) {
+            try { await signInWithCustomToken(auth, result.customToken); }
+            catch (e) { console.warn('[setPassword] customToken sign-in failed:', e?.code); }
+          }
           closeModal();
           // Show recovery code reveal
           const RecoveryCodeReveal = () => {
@@ -19362,6 +19426,191 @@ const App = () => {
       );
     };
     showModal(t('auth.deleteAccount.title'), <DeleteForm />, [], 0, null);
+  };
+
+  const handleShowChangePasswordModal = () => {
+    closeModal();
+    const ChangePasswordForm = () => {
+      const [oldPw, setOldPw] = React.useState('');
+      const [newPw, setNewPw] = React.useState('');
+      const [confirmPw, setConfirmPw] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+
+      const submit = async () => {
+        setError('');
+        if (!oldPw) { setError(t('auth.common.passwordRequired')); return; }
+        if (newPw.length < 8) { setError(t('auth.common.passwordTooShort')); return; }
+        if (newPw !== confirmPw) { setError(t('auth.common.passwordMismatch')); return; }
+        if (newPw === oldPw) { setError(t('auth.changePassword.errorSame')); return; }
+        setBusy(true);
+        try {
+          const { changePassword } = await import('./auth-client');
+          const result = await changePassword(auth, oldPw, newPw);
+          // Re-auth with the rotated customToken so subsequent reads pass tokenFresh.
+          if (result?.customToken) {
+            try { await signInWithCustomToken(auth, result.customToken); }
+            catch (e) { console.warn('[changePassword] customToken sign-in failed:', e?.code); }
+          }
+          closeModal();
+          showToast(t('auth.changePassword.successDescription'));
+        } catch (e) {
+          if (e?.code === 'permission-denied') setError(t('auth.changePassword.errorWrong'));
+          else if (e?.code === 'resource-exhausted') {
+            const m = (e?.message || '').match(/(\d+)\s*seconds?/i);
+            setError(m ? t('auth.restore.errorTooManyAttempts', { seconds: m[1] }) : t('auth.restore.errorLocked'));
+          } else if (e?.code === 'network') setError(t('auth.common.networkError'));
+          else setError(e?.message || t('auth.changePassword.errorTitle'));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <p className="text-gray-300">{t('auth.changePassword.description')}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.changePassword.currentLabel')}</label>
+            <input
+              type="password"
+              value={oldPw}
+              onChange={(e) => setOldPw(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              autoFocus
+              disabled={busy}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.changePassword.newLabel')}</label>
+            <input
+              type="password"
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              placeholder={t('auth.saveProgress.passwordPlaceholder')}
+              disabled={busy}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.changePassword.confirmLabel')}</label>
+            <input
+              type="password"
+              value={confirmPw}
+              onChange={(e) => setConfirmPw(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color="yellow" onClick={submit} isLoading={busy} className="flex-1">
+              <Key className="w-5 h-5 mr-2" /> {t('auth.changePassword.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+        </div>
+      );
+    };
+    showModal(t('auth.changePassword.title'), <ChangePasswordForm />, [], 0, null);
+  };
+
+  const handleShowRegenerateCodeModal = () => {
+    closeModal();
+    const RegenForm = () => {
+      const [password, setPassword] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+
+      const submit = async () => {
+        setError('');
+        if (!password) { setError(t('auth.common.passwordRequired')); return; }
+        setBusy(true);
+        try {
+          const { regenerateRecoveryCode } = await import('./auth-client');
+          const result = await regenerateRecoveryCode(auth, password);
+          closeModal();
+          // Reuse the same recovery-code reveal UX as setPassword.
+          const RecoveryCodeReveal = () => {
+            const [copied, setCopied] = React.useState(false);
+            const copy = async () => {
+              try {
+                await navigator.clipboard.writeText(result.recoveryCode);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              } catch (_) { /* clipboard denied */ }
+            };
+            return (
+              <div className="space-y-4">
+                <p className="text-green-400 font-medium">{t('auth.regenCode.successDescription')}</p>
+                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/40">
+                  <p className="text-sm text-yellow-300 font-medium mb-2">{t('auth.common.recoveryCodeTitle')}</p>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 px-3 py-2 bg-black/50 rounded text-yellow-100 font-mono text-lg tracking-wider select-all">
+                      {result.recoveryCode}
+                    </code>
+                    <button
+                      onClick={copy}
+                      className="px-3 py-2 rounded bg-yellow-500 hover:bg-yellow-400 text-black font-semibold text-sm inline-flex items-center gap-1"
+                    >
+                      <Copy className="w-4 h-4" />
+                      {copied ? t('auth.common.copiedConfirmation') : t('auth.common.copyButton')}
+                    </button>
+                  </div>
+                  <p className="text-xs text-yellow-200/80 mt-3">{t('auth.common.recoveryCodeHint')}</p>
+                </div>
+              </div>
+            );
+          };
+          showModal(
+            t('auth.regenCode.successTitle'),
+            <RecoveryCodeReveal />,
+            [{ label: t('auth.common.savedItButton'), color: 'green', icon: <CheckCircle />, onClick: closeModal }],
+            0,
+            null,
+          );
+        } catch (e) {
+          if (e?.code === 'permission-denied') setError(t('auth.regenCode.errorWrong'));
+          else if (e?.code === 'resource-exhausted') {
+            const m = (e?.message || '').match(/(\d+)\s*seconds?/i);
+            setError(m ? t('auth.restore.errorTooManyAttempts', { seconds: m[1] }) : t('auth.restore.errorLocked'));
+          } else if (e?.code === 'network') setError(t('auth.common.networkError'));
+          else setError(e?.message || t('auth.regenCode.errorTitle'));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <p className="text-gray-300">{t('auth.regenCode.description')}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.regenCode.passwordLabel')}</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              autoFocus
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color="yellow" onClick={submit} isLoading={busy} className="flex-1">
+              <Redo className="w-5 h-5 mr-2" /> {t('auth.regenCode.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+        </div>
+      );
+    };
+    showModal(t('auth.regenCode.title'), <RegenForm />, [], 0, null);
   };
 
   const handleInitiateNameChange = () => {
@@ -20193,15 +20442,54 @@ const App = () => {
             
 
             
-            {/* Account upgrade removed - guest-only mode */}
-              <div className="flex flex-col items-center space-y-2 mt-6">
-
-                <button 
-                  onClick={handleRequestResetOptions} 
-                  className="text-sm text-gray-400 hover:text-red-500 flex items-center transition-colors"
+            {/* v2.2.0: Save Progress promo + discoverable Account entry.
+                Replaces the tiny gray "Start Fresh" text-link that users
+                couldn't find. The promo banner only renders for accounts that
+                aren't yet password-protected and have made enough progress
+                that losing it would actually hurt. */}
+              <div className="w-full max-w-lg flex flex-col items-center mt-5 space-y-3">
+                {!playerData?.hasPassword && playerData?.playerName && (
+                  ((playerData?.unlockedLevels?.length || 0) > 1
+                   || (playerData?.totalScore || 0) > 0
+                   || (playerData?.coins || 0) > 100) && (
+                    <button
+                      onClick={() => handleShowSaveProgressModal()}
+                      className="w-full px-4 py-3 rounded-xl flex items-center gap-3 text-left transition-all hover:-translate-y-0.5"
+                      style={{
+                        background: 'linear-gradient(135deg, rgba(255,196,80,0.18) 0%, rgba(201,169,106,0.12) 100%)',
+                        border: '1px solid rgba(255,196,80,0.35)',
+                        boxShadow: '0 8px 24px -10px rgba(255,196,80,0.35)',
+                      }}
+                    >
+                      <span className="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                        <Save className="w-5 h-5 text-yellow-300" />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-semibold text-yellow-100">
+                          {t('auth.saveProgress.button')}
+                        </span>
+                        <span className="block text-xs text-yellow-200/80">
+                          {t('auth.saveProgress.subtitle')}
+                        </span>
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-yellow-300 flex-shrink-0" />
+                    </button>
+                  )
+                )}
+                <button
+                  onClick={handleRequestResetOptions}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 transition-colors"
                 >
-                <Redo className="w-4 h-4 mr-1" /> {t('menu.changeAccountButton')}
-            </button>
+                  {playerData?.hasPassword
+                    ? <Cloud className="w-4 h-4 text-green-300" />
+                    : <CloudOff className="w-4 h-4 text-blue-300" />}
+                  {t('auth.menuTitle')}
+                  {playerData?.hasPassword && (
+                    <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/30">
+                      {t('auth.syncedBadge')}
+                    </span>
+                  )}
+                </button>
               </div>
               
               <ResponsiveText size="xs" className="mt-4 text-gray-500 text-center">

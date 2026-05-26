@@ -52,10 +52,18 @@ service cloud.firestore {
     // This is the "revokeRefreshTokens but enforced at the read layer" pattern.
     // It closes the 1-hour window where a stale ID token (cached refresh-token
     // session) could still write after a password change on another device.
+    //
+    // 5-second slack absorbs the JWT auth_time truncation-to-seconds (passwordChangedAt
+    // is millis, auth_time is seconds — a same-second password set + sign-in would
+    // otherwise falsely fail the rule). Doesn't meaningfully weaken the security
+    // boundary: the 5s window only matters against an attacker who can both
+    // (1) steal a fresh ID token AND (2) trigger the password-change race within
+    // a few seconds — orders of magnitude smaller than the legitimate refresh-token
+    // window this rule was designed to close.
     function tokenFresh(userId) {
       let credPath = /databases/$(database)/documents/user_credentials/$(userId);
       return !exists(credPath)
-          || request.auth.token.auth_time * 1000
+          || (request.auth.token.auth_time * 1000) + 5000
              >= get(credPath).data.passwordChangedAt.toMillis();
     }
 

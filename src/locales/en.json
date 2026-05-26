@@ -560,6 +560,32 @@
     "menuSubtitleUnprotected": "Save a password to play on any device.",
     "syncedBadge": "Synced",
     "localOnlyBadge": "This device only",
+    "moreOptions": "More options",
+    "changePassword": {
+      "button": "Change Password",
+      "title": "Change Password",
+      "description": "Enter your current password, then choose a new one. Your recovery code stays the same.",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "confirmLabel": "Confirm new password",
+      "submit": "Update Password",
+      "successTitle": "Password Updated",
+      "successDescription": "Your password has been changed.",
+      "errorTitle": "Couldn't Update",
+      "errorWrong": "Current password is wrong.",
+      "errorSame": "New password must be different from the current one."
+    },
+    "regenCode": {
+      "button": "New Recovery Code",
+      "title": "New Recovery Code",
+      "description": "We'll generate a brand-new 8-character recovery code. The old one stops working immediately. Enter your password to continue.",
+      "passwordLabel": "Password",
+      "submit": "Generate New Code",
+      "successTitle": "New Code Ready",
+      "successDescription": "Save this new code — the old one no longer works.",
+      "errorTitle": "Couldn't Generate",
+      "errorWrong": "Wrong password."
+    },
     "saveProgress": {
       "button": "Save Progress",
       "subtitle": "+500 coin bonus",
