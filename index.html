@@ -1,6 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <!--
+      v2.1.2 — domain-migration bridge (cardestroyer-a61d1.web.app → cardestroyer.de).
+      Runs SYNCHRONOUSLY before any other script (Firebase, React, Vite bundle) so that
+      when the auth init code in App.jsx checks `window.__initial_auth_token`, it picks
+      up our migration token instead of falling through to signInAnonymously().
+      The hash is also stripped from the URL immediately so the SPA router never sees it.
+    -->
+    <script>
+      (function () {
+        try {
+          var h = window.location.hash || '';
+          var key = '#cdmigrate=';
+          if (h.indexOf(key) === 0) {
+            var token = h.substring(key.length);
+            if (token && token.length > 50) {
+              // Hand off to App.jsx's existing custom-token sign-in path
+              window.__initial_auth_token = token;
+              // Mark that we received a migration so we can tell the user it worked
+              try { window.sessionStorage.setItem('cd_migration_received', '1'); } catch (_) {}
+            }
+            // Scrub the URL whether token was valid or not
+            try {
+              var clean = window.location.pathname + window.location.search;
+              window.history.replaceState(null, '', clean);
+            } catch (_) {}
+          }
+        } catch (e) { /* never block boot on migration errors */ }
+      })();
+    </script>
     <!-- Suppress harmless Firebase CORS errors in Safari - load as early as possible -->
     <script src="/safari-cors-fix.js"></script>
     <meta charset="UTF-8" />

@@ -18,6 +18,7 @@ import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './componen
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs, runTransaction, Timestamp, serverTimestamp, onSnapshot, startAfter, updateDoc, deleteDoc, enableNetwork, disableNetwork, writeBatch } from 'firebase/firestore';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 // Firebase Configuration
 const firebaseConfig = typeof window.__firebase_config !== 'undefined' ? JSON.parse(window.__firebase_config) : {
@@ -31,8 +32,9 @@ const firebaseConfig = typeof window.__firebase_config !== 'undefined' ? JSON.pa
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const functions = getFunctions(app, 'us-central1');
 
-// Initialize Firestore with modern cache settings for offline persistence  
+// Initialize Firestore with modern cache settings for offline persistence
 const db = initializeFirestore(app, {
   localCache: persistentLocalCache({
     tabManager: persistentMultipleTabManager()
@@ -17480,11 +17482,54 @@ const App = () => {
 
   // Session logic removed - using guest-only mode with local storage
 
-  useEffect(() => { const unsubscribe = onAuthStateChanged(auth, async (user) => { 
+  useEffect(() => { const unsubscribe = onAuthStateChanged(auth, async (user) => {
     // Keep initialization state active to prevent re-renders during startup
-    if (user) { 
-      setUserId(user.uid); 
-      
+    if (user) {
+      // ============================================================
+      // v2.1.2: Domain migration bridge — automatic cross-origin
+      // identity transfer from cardestroyer-a61d1.web.app → cardestroyer.de.
+      // We mint a custom token bound to this UID, then redirect to the new
+      // domain with the token in the URL hash. The receiving domain's
+      // <head> script picks it up via window.__initial_auth_token and the
+      // existing auth code at signInWithCustomToken takes over.
+      // ============================================================
+      try {
+        if (typeof window !== 'undefined') {
+          const host = window.location.hostname;
+          const isOldDomain = host === 'cardestroyer-a61d1.web.app' || host === 'cardestroyer-a61d1.firebaseapp.com';
+          if (isOldDomain) {
+            // Debounce: don't migrate twice if user reloads old domain
+            const lastMigrated = parseInt(window.localStorage.getItem('cd_migrated_to') || '0', 10);
+            const now = Date.now();
+            const ONE_DAY = 24 * 60 * 60 * 1000;
+            if (now - lastMigrated > ONE_DAY) {
+              // Multi-tab debounce
+              if (!window.sessionStorage.getItem('cd_migration_started')) {
+                window.sessionStorage.setItem('cd_migration_started', '1');
+                try {
+                  const mint = httpsCallable(functions, 'mintmigrationtoken');
+                  const result = await mint({});
+                  const token = result?.data?.token;
+                  if (token) {
+                    window.localStorage.setItem('cd_migrated_to', String(now));
+                    // Hand off to the new domain — token in hash (not sent to server)
+                    window.location.replace('https://cardestroyer.de/#cdmigrate=' + encodeURIComponent(token));
+                    return; // navigation pending; halt further init
+                  }
+                } catch (mErr) {
+                  console.warn('[migration] mint failed, continuing on old domain:', mErr);
+                  // Don't strand the user — they can still play on old domain
+                  window.sessionStorage.removeItem('cd_migration_started');
+                }
+              }
+            }
+          }
+        }
+      } catch (mOuter) {
+        console.warn('[migration] bridge error (non-fatal):', mOuter);
+      }
+      setUserId(user.uid);
+
       // Batch all initialization operations
       try {
         // Load all data in parallel for faster initialization
