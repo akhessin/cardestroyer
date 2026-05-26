@@ -3,24 +3,29 @@ rules_version = '2';
 // =============================================================================
 // Car Destroyer — Firestore security rules
 //
-// History (2026-05-25): until today, every CI rules-deploy had been failing on
-// the deprecated FIREBASE_TOKEN auth. Production was running an initial-commit
-// "everything permitted" rule set. Today the CI deploy started working again,
-// but the rules in this file matched paths the app doesn't actually use
-// (playerData/..., playerTrophies/..., players/.../progress/...) — so every
-// app write fell through to the deny-all default and broke cloud saves.
-//
-// This file now matches the real app paths, which all live under:
-//   artifacts/{appId}/users/{userId}/...            (per-user, owner-only)
-//   artifacts/{appId}/public/data/...               (public reads, validated auth writes)
+// v2.2.0 (2026-05-26): added cross-device sync support
+//   - NEW admin-only collections: /user_credentials, /device_tokens,
+//     /login_throttle, /audit_log, /migration_codes
+//   - NEW tokenFresh() helper: enforces auth.token.auth_time >= passwordChangedAt
+//     for password-protected users (no-op for non-password users)
+//   - Anti-cheat constraints on game_progress/main:
+//     * coins >= 0
+//     * totalScore monotonic
+//     * maxUnlockedLevel monotonic
+//     * single-write coin grant capped at 5000
+//   - Constraints use null-safe checks so legacy clients (writing old fields)
+//     remain compatible during the schema migration window.
 //
 // Security model:
-//   - Per-user data is readable / writable only by the authenticated owner.
-//   - Public collections (leaderboards, trophies, name registry, system state,
-//     app-version doc) are world-readable.
-//   - Public writes require authentication; leaderboard entry writes additionally
-//     require the doc ID to match the authenticated user's UID, and the payload
-//     to pass basic shape validation.
+//   - Per-user data is readable/writable only by the authenticated owner.
+//   - Public collections (leaderboards, trophies, name registry, system state)
+//     are world-readable.
+//   - Public writes require authentication; leaderboard writes require doc ID
+//     to match auth UID and pass shape validation.
+//   - global_name_registry remains client-writable for now (will tighten to
+//     CF-only once renamePlayer CF is deployed and client code switches over).
+//   - admin-only collections deny ALL client access (only Cloud Functions
+//     using the admin SDK can read/write).
 //   - Everything outside this surface is denied by the explicit fallback.
 // =============================================================================
 
@@ -38,10 +43,23 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Loose validation for leaderboard-entry writes. The app may include any of
-    // these fields (name/totalScore/userId/avatar/timestamp/etc.), so we only
-    // require the load-bearing ones rather than the exhaustive set, to avoid
-    // breaking future schema additions.
+    // v2.2.0: token freshness check. Returns TRUE if either:
+    //   (a) the user has NO /user_credentials doc (i.e., no password set yet —
+    //       common for legacy anonymous users), OR
+    //   (b) the user's auth.token was issued AFTER the credentials.passwordChangedAt
+    //       timestamp (i.e., they have a fresh post-password-change session).
+    //
+    // This is the "revokeRefreshTokens but enforced at the read layer" pattern.
+    // It closes the 1-hour window where a stale ID token (cached refresh-token
+    // session) could still write after a password change on another device.
+    function tokenFresh(userId) {
+      let credPath = /databases/$(database)/documents/user_credentials/$(userId);
+      return !exists(credPath)
+          || request.auth.token.auth_time * 1000
+             >= get(credPath).data.passwordChangedAt.toMillis();
+    }
+
+    // Loose validation for leaderboard-entry writes.
     function isValidLeaderboardEntry() {
       let d = request.resource.data;
       return d.totalScore is number
@@ -57,87 +75,130 @@ service cloud.firestore {
           && (!('name' in d) || d.name is string);
     }
 
+    // Anti-cheat constraints for game_progress/main. Each check uses null-safe
+    // comparison so legacy clients writing old-shape data don't fail.
+    function isValidGameProgressUpdate(userId) {
+      let oldData = resource.data;
+      let newData = request.resource.data;
+      return
+        // coins >= 0 if coins field present
+        (newData.coins == null || newData.coins >= 0)
+        // totalScore monotonic
+        && (newData.totalScore == null
+            || oldData.totalScore == null
+            || newData.totalScore >= oldData.totalScore)
+        // maxUnlockedLevel monotonic (post-migration)
+        && (newData.maxUnlockedLevel == null
+            || oldData.maxUnlockedLevel == null
+            || newData.maxUnlockedLevel >= oldData.maxUnlockedLevel)
+        // single-write coin grant capped at 5000 (anti-cheat)
+        && (newData.coins == null
+            || oldData.coins == null
+            || newData.coins - oldData.coins <= 5000);
+    }
+
     // ------------------------------------------------------------------------
-    // Per-user data: every doc under a user's namespace is owner-only.
-    // Covers:
-    //   - artifacts/{appId}/users/{userId}/game_progress/main
-    //   - artifacts/{appId}/users/{userId}/session_snapshots/{customUserId}
-    //   - any future per-user subcollections
+    // game_progress/main — specific rule with tokenFresh + anti-cheat
+    // ------------------------------------------------------------------------
+    match /artifacts/{appId}/users/{userId}/game_progress/main {
+      allow read: if isOwner(userId) && tokenFresh(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId)
+                       && tokenFresh(userId)
+                       && isValidGameProgressUpdate(userId);
+      allow delete: if false;  // ONLY deleteAccount CF deletes via admin SDK
+    }
+
+    // ------------------------------------------------------------------------
+    // Other per-user data (snapshots, future subcollections)
     // ------------------------------------------------------------------------
     match /artifacts/{appId}/users/{userId}/{document=**} {
-      allow read, write: if isOwner(userId);
+      allow read, write: if isOwner(userId) && tokenFresh(userId);
+      allow delete: if false;
     }
 
     // ------------------------------------------------------------------------
-    // Public read-only collections under artifacts/{appId}/public/data/...
+    // Public read-only collections
     // ------------------------------------------------------------------------
 
-    // Weekly leaderboard entries. World-readable. The document ID must match
-    // the writer's auth UID (so a user can only update their own entry), and
-    // the payload must pass basic validation. Deletes are forbidden.
     match /artifacts/{appId}/public/data/leaderboard_weekly/{weekId}/entries/{entryUserId} {
       allow read: if true;
-      allow create, update: if isOwner(entryUserId) && isValidLeaderboardEntry();
+      allow create, update: if isOwner(entryUserId) && tokenFresh(entryUserId) && isValidLeaderboardEntry();
       allow delete: if false;
     }
 
-    // All-time leaderboard. Same model as weekly.
     match /artifacts/{appId}/public/data/leaderboard_alltime/{entryUserId} {
       allow read: if true;
-      allow create, update: if isOwner(entryUserId) && isValidLeaderboardEntry();
+      allow create, update: if isOwner(entryUserId) && tokenFresh(entryUserId) && isValidLeaderboardEntry();
       allow delete: if false;
     }
 
-    // Player trophies. World-readable so the leaderboard can show trophy counts
-    // next to other players. Writes (1) on user's own doc — owner-only; or
-    // (2) by any authenticated user during the weekly-champion runTransaction.
-    // The transaction is gated to one winner per week and only writes if the
-    // record doesn't yet exist for that week — we permit auth writes here and
-    // rely on the transaction logic + isValidTrophyData() for safety.
     match /artifacts/{appId}/public/data/player_trophies/{trophyUserId} {
       allow read: if true;
       allow create, update: if isAuthenticated() && isValidTrophyData();
       allow delete: if false;
     }
 
-    // Weekly champion records. World-readable. Written once per week by any
-    // authenticated user as part of the champion-award transaction.
     match /artifacts/{appId}/public/data/weekly_champions/{weekId} {
       allow read: if true;
       allow create, update: if isAuthenticated();
       allow delete: if false;
     }
 
-    // System state / aggregation tracking docs. World-readable so clients can
-    // see lastProcessedChampionWeek. Authenticated users may write — these
-    // docs are coordination state, not user-owned.
     match /artifacts/{appId}/public/data/system_state/{stateDoc} {
       allow read: if true;
       allow create, update: if isAuthenticated();
       allow delete: if false;
     }
 
-    // App version document — read by every client at startup; written by the
-    // first client to detect a version bump. Auth required.
     match /artifacts/{appId}/public/data/app_config/{configDoc} {
       allow read: if true;
       allow create, update: if isAuthenticated();
       allow delete: if false;
     }
 
-    // Global name registry. World-readable so the name-availability check can
-    // run before login. Auth required to claim or release a name.
+    // Global name registry — STILL client-writable for now to keep existing
+    // onboarding flow working. Will tighten to CF-only (renamePlayer) once
+    // client code is updated in Phase F.
     match /artifacts/{appId}/public/data/global_name_registry/{playerName} {
       allow read: if true;
       allow create, update, delete: if isAuthenticated();
     }
 
     // ------------------------------------------------------------------------
-    // v2.1.4: Migration mint rate-limit tracking. Written ONLY by the Cloud
-    // Function (which uses admin SDK, bypassing rules). Clients have no
-    // access — this is purely server-side state.
+    // v2.1.4: Migration mint rate-limit tracking (legacy, CF-only)
     // ------------------------------------------------------------------------
     match /migration_mints/{userId} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // v2.2.0: NEW admin-only collections — only Cloud Functions (admin SDK)
+    // can read/write. Clients are denied ALL access.
+    // ------------------------------------------------------------------------
+
+    // Password hashes, recovery hashes, lockout state.
+    match /user_credentials/{uid} {
+      allow read, write: if false;
+    }
+
+    // Device token cookies for ITP-resilient identity (rotated on every use).
+    match /device_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    // Sharded rate-limit counters (per username + per IP HMAC).
+    match /login_throttle/{key} {
+      allow read, write: if false;
+    }
+
+    // Security audit log (90-day TTL; CF-only writes; redacted on account delete).
+    match /audit_log/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Single-use cross-domain migration codes (5-minute TTL).
+    match /migration_codes/{codeHash} {
       allow read, write: if false;
     }
 

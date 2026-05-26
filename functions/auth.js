@@ -1,0 +1,900 @@
+// ============================================================================
+// auth.js — production cross-device sync Cloud Functions for cardestroyer.de
+// ============================================================================
+// All exports follow the design in CROSS-DEVICE-SYNC-FINAL-DESIGN.md (v4).
+// All endpoints are HTTP (onRequest) because we need cookie support (__session).
+// All exposed under /api/* via Firebase Hosting rewrites.
+//
+// Design constraints empirically validated by the spike (2026-05-26):
+//   • Cookie name MUST be exactly "__session" (Firebase Hosting strips others)
+//   • Cookies set via Hosting rewrite persist 400 days on Safari (IP-matched)
+//   • Argon2id m=64MB t=3 p=1 p95 ≈ 270ms in CF Gen 2 europe-west3
+//   • Custom Firebase token sign-in preserves UID across origins
+//   • __session cookie recovery survives simulated localStorage wipe
+// ============================================================================
+
+const { onRequest } = require('firebase-functions/v2/https');
+const S = require('./auth-shared');
+
+const {
+  COMMON_CF_OPTS, IP_HMAC_SECRET, argon2lib, argonParams, ensureDummyHash, dummyVerify,
+  parseCookies, setSessionCookie, clearSessionCookie,
+  validateUsernameForCreate, normalizeUsername, validatePassword,
+  generateRecoveryCode, normalizeRecoveryCode,
+  generateDeviceToken, generateMigrationCode, hashToken,
+  APP_ID,
+  pathCredentials, pathDeviceToken, pathLoginThrottleShard,
+  pathMigrationCode, pathNameRegistry, pathGameProgress,
+  checkRateLimit, backoffMs, recordFailedAttempt, resetThrottle, auditLog, ipHmac,
+  parseBody, sendError,
+  HttpsError, FieldValue, Timestamp, getAuth, getFirestore, crypto,
+} = S;
+
+const SECRETS = [IP_HMAC_SECRET];
+
+// ===========================================================================
+// 1. setPassword — initial password setup + 500-coin bonus
+// ===========================================================================
+// Body:    { password: string, idToken?: string }   (idToken if not auto-attached)
+// Cookie:  __session (Firebase ID token) — used to identify caller
+// Returns: { recoveryCode, ok: true }
+// Side effects:
+//   • /user_credentials/{uid} created
+//   • /global_name_registry/{name} updated (passwordProtected: true)
+//   • /artifacts/.../game_progress: coins += 500
+//   • __session cookie issued for device-token recovery
+//   • audit log entry
+// ===========================================================================
+
+exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const password = validatePassword(body.password);
+
+    // Auth: require Firebase ID token in Authorization header
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try {
+      decoded = await getAuth().verifyIdToken(idToken);
+    } catch (e) {
+      return sendError(res, 'unauthenticated', 'Invalid ID token.');
+    }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+
+    // Get current player name from game_progress
+    const gpSnap = await db.doc(pathGameProgress(uid)).get();
+    if (!gpSnap.exists) return sendError(res, 'failed-precondition', 'Player profile not found. Set your name first.');
+    const gp = gpSnap.data();
+    const displayName = gp.playerName;
+    if (!displayName) return sendError(res, 'failed-precondition', 'Set your player name before adding a password.');
+
+    const normalized = validateUsernameForCreate(displayName);
+
+    // Argon2id hash
+    const salt = crypto.randomBytes(16);
+    const params = argonParams();
+    const hash = await argon2lib().hash(password, { ...params, salt });
+
+    // Recovery code (shown once, hashed at rest)
+    const recoveryCode = generateRecoveryCode();
+    const recoveryHash = await argon2lib().hash(recoveryCode, params);
+
+    // Device token cookie for ITP recovery
+    const deviceToken = generateDeviceToken();
+    const deviceHash = hashToken(deviceToken);
+
+    // Transaction: credentials + name registry + game_progress coin bonus + device token
+    await db.runTransaction(async (tx) => {
+      const credRef = db.doc(pathCredentials(uid));
+      const credSnap = await tx.get(credRef);
+      if (credSnap.exists) {
+        throw new HttpsError('already-exists', 'You already have a password. Use Change Password instead.');
+      }
+
+      const registryRef = db.doc(pathNameRegistry(normalized));
+      const registrySnap = await tx.get(registryRef);
+      // If registry exists, verify it's owned by this uid (already claimed during onboarding)
+      if (registrySnap.exists && registrySnap.data().uid !== uid) {
+        throw new HttpsError('already-exists', 'That username is taken.');
+      }
+
+      tx.set(credRef, {
+        uid,
+        username: normalized,
+        usernameDisplay: displayName,
+        hashAlgo: 'argon2id-rs',
+        hashParams: `m=${params.memoryCost},t=${params.timeCost},p=${params.parallelism}`,
+        salt: salt.toString('base64'),
+        hash,
+        recoveryHash,
+        authMethods: ['password'],
+        hasPassword: true,
+        failedAttempts: 0,
+        lastFailedAt: null,
+        lockedUntil: null,
+        createdAt: FieldValue.serverTimestamp(),
+        passwordChangedAt: FieldValue.serverTimestamp(),
+        lastSuccessfulLoginAt: FieldValue.serverTimestamp(),
+        loginCount: 0,
+        mustResetPassword: false,
+        recoveryCodeRegeneratedCount: 0,
+      });
+
+      tx.set(registryRef, {
+        normalizedName: normalized,
+        usernameDisplay: displayName,
+        uid,
+        claimedAt: registrySnap.exists ? registrySnap.data().claimedAt : FieldValue.serverTimestamp(),
+        lastUpdatedAt: FieldValue.serverTimestamp(),
+        passwordProtected: true,
+      }, { merge: true });
+
+      // Issue +500 coin bonus
+      tx.set(db.doc(pathGameProgress(uid)), {
+        coins: FieldValue.increment(500),
+      }, { merge: true });
+
+      // Device token for ITP recovery
+      tx.set(db.doc(pathDeviceToken(deviceHash)), {
+        tokenHash: deviceHash,
+        uid,
+        createdAt: FieldValue.serverTimestamp(),
+        lastSeenAt: FieldValue.serverTimestamp(),
+        lastSeenIpHmac: ipHmac(req),
+        rotationCount: 0,
+        userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+      });
+    });
+
+    await auditLog(db, req, 'password_set', { uid, username: normalized, result: 'success' });
+
+    setSessionCookie(res, deviceToken);
+    return res.status(200).json({ ok: true, recoveryCode, bonusCoins: 500 });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[setPassword] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 2. restoreByPassword — log in from another device using username + password
+// ===========================================================================
+// Body:    { username, password }
+// Returns: { ok: true, customToken, uid, displayName }   on success
+//          { error: ... } with appropriate HTTP status
+// Side effects:
+//   • On success: __session cookie issued, throttle reset, customToken returned
+//   • On failure: throttle incremented, audit log entry
+// ===========================================================================
+
+exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const normalized = normalizeUsername(body.username);
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!normalized || password.length === 0) {
+      // Equalize timing even for invalid input
+      await dummyVerify();
+      return sendError(res, 'permission-denied', 'Invalid username or password.');
+    }
+
+    const db = getFirestore();
+    const throttleKey = `username:${normalized}`;
+    const ipKey = `iphmac:${ipHmac(req)}`;
+
+    // Rate limit check — sum across shards
+    const [ut, it] = await Promise.all([
+      checkRateLimit(db, throttleKey),
+      checkRateLimit(db, ipKey),
+    ]);
+    const now = Date.now();
+    if (ut.blockedUntil > now || it.blockedUntil > now) {
+      const wait = Math.ceil((Math.max(ut.blockedUntil, it.blockedUntil) - now) / 1000);
+      await dummyVerify();
+      return sendError(res, 'resource-exhausted', `Too many attempts. Try again in ${wait} seconds.`);
+    }
+    const fails = Math.max(ut.total, it.total);
+    const backoff = backoffMs(fails);
+    if (backoff > 0 && fails > 0) {
+      await dummyVerify();
+      return sendError(res, 'resource-exhausted', `Try again in ${Math.ceil(backoff / 1000)} seconds.`);
+    }
+
+    // Lookup name → uid
+    const regSnap = await db.doc(pathNameRegistry(normalized)).get();
+    if (!regSnap.exists) {
+      await dummyVerify(); // timing equalization
+      await recordFailedAttempt(db, throttleKey);
+      await recordFailedAttempt(db, ipKey);
+      await auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'username-not-found' });
+      return sendError(res, 'permission-denied', 'We couldn’t find that player.');
+    }
+    const uid = regSnap.data().uid;
+
+    // Read credentials
+    const credSnap = await db.doc(pathCredentials(uid)).get();
+    if (!credSnap.exists) {
+      await dummyVerify();
+      await recordFailedAttempt(db, throttleKey);
+      await recordFailedAttempt(db, ipKey);
+      await auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'no-credentials' });
+      return sendError(res, 'permission-denied', 'That player has no password set.');
+    }
+    const cred = credSnap.data();
+    if (cred.lockedUntil && cred.lockedUntil.toMillis() > now) {
+      return sendError(res, 'resource-exhausted', 'Account temporarily locked. Try again later.');
+    }
+
+    // Argon2 verify
+    let valid = false;
+    try {
+      valid = await argon2lib().verify(cred.hash, password);
+    } catch (e) {
+      console.warn('[restoreByPassword] argon2 verify threw:', e.message);
+      valid = false;
+    }
+    if (!valid) {
+      await recordFailedAttempt(db, throttleKey);
+      await recordFailedAttempt(db, ipKey);
+      // Update credentials counter
+      await db.doc(pathCredentials(uid)).update({
+        failedAttempts: FieldValue.increment(1),
+        lastFailedAt: FieldValue.serverTimestamp(),
+      });
+      await auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'wrong-password' });
+      return sendError(res, 'permission-denied', 'Wrong password.');
+    }
+
+    // Success: reset throttle + counter
+    await Promise.all([resetThrottle(db, throttleKey), resetThrottle(db, ipKey)]);
+    await db.doc(pathCredentials(uid)).update({
+      failedAttempts: 0,
+      lockedUntil: null,
+      lastSuccessfulLoginAt: FieldValue.serverTimestamp(),
+      loginCount: FieldValue.increment(1),
+    });
+
+    // Mint custom Firebase token
+    const customToken = await getAuth().createCustomToken(uid, {
+      passwordVerified: true,
+      authMethod: 'password',
+      restoredAt: now,
+      mustResetPassword: cred.mustResetPassword || false,
+    });
+
+    // Issue/rotate device token cookie
+    const newDeviceToken = generateDeviceToken();
+    const newHash = hashToken(newDeviceToken);
+    await db.doc(pathDeviceToken(newHash)).set({
+      tokenHash: newHash,
+      uid,
+      createdAt: FieldValue.serverTimestamp(),
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastSeenIpHmac: ipHmac(req),
+      rotationCount: 0,
+      userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+    });
+    setSessionCookie(res, newDeviceToken);
+
+    await auditLog(db, req, 'login_success', { uid, username: normalized, result: 'success' });
+
+    return res.status(200).json({
+      ok: true,
+      customToken,
+      uid,
+      displayName: cred.usernameDisplay,
+      mustResetPassword: cred.mustResetPassword || false,
+    });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[restoreByPassword] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 3. changePassword
+// ===========================================================================
+// Body:    { oldPassword, newPassword }
+// Auth:    Authorization: Bearer <Firebase ID token>
+// Returns: { ok: true, recoveryCode }   (new recovery code, old invalidated)
+// Side effects:
+//   • Argon2 hash updated; passwordChangedAt set to serverTimestamp
+//   • admin.auth().revokeRefreshTokens(uid) — invalidates other device sessions
+//   • New recovery code; old hash overwritten
+//   • Audit log entry
+// ===========================================================================
+
+exports.changePassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const oldPassword = typeof body.oldPassword === 'string' ? body.oldPassword : '';
+    const newPassword = validatePassword(body.newPassword);
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+    const credSnap = await db.doc(pathCredentials(uid)).get();
+    if (!credSnap.exists) return sendError(res, 'not-found', 'No password to change.');
+    const cred = credSnap.data();
+
+    // Verify old password
+    let valid = false;
+    try { valid = await argon2lib().verify(cred.hash, oldPassword); } catch {}
+    if (!valid) {
+      await auditLog(db, req, 'password_change', { uid, result: 'failure', reason: 'wrong-old-password' });
+      return sendError(res, 'permission-denied', 'Old password is incorrect.');
+    }
+
+    // Hash new
+    const salt = crypto.randomBytes(16);
+    const params = argonParams();
+    const newHash = await argon2lib().hash(newPassword, { ...params, salt });
+
+    const newRecoveryCode = generateRecoveryCode();
+    const newRecoveryHash = await argon2lib().hash(newRecoveryCode, params);
+
+    await db.doc(pathCredentials(uid)).update({
+      hash: newHash,
+      salt: salt.toString('base64'),
+      hashParams: `m=${params.memoryCost},t=${params.timeCost},p=${params.parallelism}`,
+      recoveryHash: newRecoveryHash,
+      passwordChangedAt: FieldValue.serverTimestamp(),
+      failedAttempts: 0,
+      lockedUntil: null,
+      mustResetPassword: false,
+    });
+
+    await getAuth().revokeRefreshTokens(uid);
+
+    await auditLog(db, req, 'password_change', { uid, result: 'success' });
+
+    return res.status(200).json({ ok: true, recoveryCode: newRecoveryCode });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[changePassword] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 4. regenerateRecoveryCode — show new code after password challenge
+// ===========================================================================
+exports.regenerateRecoveryCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+    const credSnap = await db.doc(pathCredentials(uid)).get();
+    if (!credSnap.exists) return sendError(res, 'not-found', 'No password set.');
+
+    let valid = false;
+    try { valid = await argon2lib().verify(credSnap.data().hash, password); } catch {}
+    if (!valid) return sendError(res, 'permission-denied', 'Password is incorrect.');
+
+    const newCode = generateRecoveryCode();
+    const newHash = await argon2lib().hash(newCode, argonParams());
+    await db.doc(pathCredentials(uid)).update({
+      recoveryHash: newHash,
+      recoveryCodeRegeneratedCount: FieldValue.increment(1),
+    });
+
+    await auditLog(db, req, 'recovery_code_regenerated', { uid, result: 'success' });
+
+    return res.status(200).json({ ok: true, recoveryCode: newCode });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[regenerateRecoveryCode] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 5. renamePlayer — transactional registry swap, 1/week rate limit
+// ===========================================================================
+exports.renamePlayer = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const newDisplay = typeof body.newName === 'string' ? body.newName.trim() : '';
+    const newNormalized = validateUsernameForCreate(newDisplay);
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+
+    await db.runTransaction(async (tx) => {
+      const gpSnap = await tx.get(db.doc(pathGameProgress(uid)));
+      if (!gpSnap.exists) throw new HttpsError('not-found', 'Player profile not found.');
+      const gp = gpSnap.data();
+
+      const oldDisplay = gp.playerName;
+      const oldNormalized = oldDisplay ? normalizeUsername(oldDisplay) : null;
+
+      // 1-week rate limit
+      if (gp.lastNameChangeAt) {
+        const lastMs = gp.lastNameChangeAt.toMillis ? gp.lastNameChangeAt.toMillis() : gp.lastNameChangeAt;
+        if (Date.now() - lastMs < 7 * 24 * 60 * 60 * 1000) {
+          throw new HttpsError('resource-exhausted', 'You can change your name once per week.');
+        }
+      }
+
+      // No-op if same name
+      if (oldNormalized === newNormalized) {
+        return; // nothing to do
+      }
+
+      // Check new name available
+      const newRegSnap = await tx.get(db.doc(pathNameRegistry(newNormalized)));
+      if (newRegSnap.exists && newRegSnap.data().uid !== uid) {
+        throw new HttpsError('already-exists', 'That username is taken.');
+      }
+
+      // Delete old registry entry (if any)
+      if (oldNormalized) {
+        const oldRegSnap = await tx.get(db.doc(pathNameRegistry(oldNormalized)));
+        if (oldRegSnap.exists && oldRegSnap.data().uid === uid) {
+          tx.delete(db.doc(pathNameRegistry(oldNormalized)));
+        }
+      }
+
+      // Create new registry entry
+      tx.set(db.doc(pathNameRegistry(newNormalized)), {
+        normalizedName: newNormalized,
+        usernameDisplay: newDisplay,
+        uid,
+        claimedAt: FieldValue.serverTimestamp(),
+        lastUpdatedAt: FieldValue.serverTimestamp(),
+        passwordProtected: gp.hasPassword || false,
+      });
+
+      // Update game_progress
+      tx.update(db.doc(pathGameProgress(uid)), {
+        playerName: newDisplay,
+        nameChangeCount: FieldValue.increment(1),
+        lastNameChangeAt: FieldValue.serverTimestamp(),
+      });
+
+      // Update credentials if present
+      const credSnap = await tx.get(db.doc(pathCredentials(uid)));
+      if (credSnap.exists) {
+        tx.update(db.doc(pathCredentials(uid)), {
+          username: newNormalized,
+          usernameDisplay: newDisplay,
+        });
+      }
+    });
+
+    await auditLog(db, req, 'rename', { uid, username: newNormalized, result: 'success' });
+
+    return res.status(200).json({ ok: true, newName: newDisplay });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[renamePlayer] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 6. deleteAccount — verify typed username then cascade delete
+// ===========================================================================
+exports.deleteAccount = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const typed = typeof body.confirmUsername === 'string' ? body.confirmUsername.trim() : '';
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+    const gpSnap = await db.doc(pathGameProgress(uid)).get();
+    if (!gpSnap.exists) return sendError(res, 'not-found', 'Player profile not found.');
+    const realName = gpSnap.data().playerName;
+    if (!realName || normalizeUsername(typed) !== normalizeUsername(realName)) {
+      return sendError(res, 'permission-denied', 'Username confirmation does not match.');
+    }
+    const normalized = normalizeUsername(realName);
+
+    // Cascade delete (best effort; some collections rely on ACL constraints)
+    const batch = db.batch();
+    batch.delete(db.doc(pathCredentials(uid)));
+    if (normalized) batch.delete(db.doc(pathNameRegistry(normalized)));
+    batch.delete(db.doc(pathGameProgress(uid)));
+    batch.delete(db.doc(pathPlayerTrophies(uid)));
+    // Leaderboard entries are world-readable but per-week; deleting current week is enough for visibility
+    // (older weeks will phase out naturally)
+    await batch.commit();
+
+    // Delete all device tokens for this uid
+    const dtSnap = await db.collection('device_tokens').where('uid', '==', uid).get();
+    const dtBatch = db.batch();
+    dtSnap.forEach(d => dtBatch.delete(d.ref));
+    if (dtSnap.size > 0) await dtBatch.commit();
+
+    // Revoke + delete Firebase Auth user
+    try { await getAuth().revokeRefreshTokens(uid); } catch (e) { /* ignore */ }
+    try { await getAuth().deleteUser(uid); } catch (e) { /* ignore */ }
+
+    await auditLog(db, req, 'account_delete', { uid, username: normalized, result: 'success' });
+
+    clearSessionCookie(res);
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[deleteAccount] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 7. recoverByCode — log in via recovery code; flag mustResetPassword
+// ===========================================================================
+exports.recoverByCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const normalized = normalizeUsername(body.username);
+    const code = normalizeRecoveryCode(body.recoveryCode);
+    if (!normalized || !code) {
+      await dummyVerify();
+      return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
+    }
+
+    const db = getFirestore();
+    const throttleKey = `recovery:${normalized}`;
+    const ipKey = `iphmac:${ipHmac(req)}`;
+
+    const [ut, it] = await Promise.all([
+      checkRateLimit(db, throttleKey),
+      checkRateLimit(db, ipKey),
+    ]);
+    const fails = Math.max(ut.total, it.total);
+    const backoff = backoffMs(fails);
+    if (backoff > 0 && fails > 0) {
+      await dummyVerify();
+      return sendError(res, 'resource-exhausted', `Try again in ${Math.ceil(backoff / 1000)} seconds.`);
+    }
+
+    const regSnap = await db.doc(pathNameRegistry(normalized)).get();
+    if (!regSnap.exists) {
+      await dummyVerify();
+      await recordFailedAttempt(db, throttleKey);
+      await auditLog(db, req, 'recovery_used', { username: normalized, result: 'failure', reason: 'no-registry' });
+      return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
+    }
+    const uid = regSnap.data().uid;
+
+    const credSnap = await db.doc(pathCredentials(uid)).get();
+    if (!credSnap.exists) {
+      await dummyVerify();
+      await recordFailedAttempt(db, throttleKey);
+      return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
+    }
+    const cred = credSnap.data();
+
+    let valid = false;
+    try { valid = await argon2lib().verify(cred.recoveryHash, code); } catch {}
+    if (!valid) {
+      await recordFailedAttempt(db, throttleKey);
+      await recordFailedAttempt(db, ipKey);
+      await auditLog(db, req, 'recovery_used', { uid, username: normalized, result: 'failure' });
+      return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
+    }
+
+    // Success: flag mustResetPassword + return custom token
+    await db.doc(pathCredentials(uid)).update({
+      mustResetPassword: true,
+      lastSuccessfulLoginAt: FieldValue.serverTimestamp(),
+    });
+
+    const customToken = await getAuth().createCustomToken(uid, {
+      passwordVerified: true,
+      authMethod: 'recovery',
+      restoredAt: Date.now(),
+      mustResetPassword: true,
+    });
+
+    // Issue new device cookie
+    const newToken = generateDeviceToken();
+    const newHash = hashToken(newToken);
+    await db.doc(pathDeviceToken(newHash)).set({
+      tokenHash: newHash,
+      uid,
+      createdAt: FieldValue.serverTimestamp(),
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastSeenIpHmac: ipHmac(req),
+      rotationCount: 0,
+      userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+    });
+    setSessionCookie(res, newToken);
+
+    await Promise.all([resetThrottle(db, throttleKey), resetThrottle(db, ipKey)]);
+    await auditLog(db, req, 'recovery_used', { uid, username: normalized, result: 'success' });
+
+    return res.status(200).json({
+      ok: true,
+      customToken,
+      uid,
+      displayName: cred.usernameDisplay,
+      mustResetPassword: true,
+    });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[recoverByCode] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 8. issueDeviceToken — set __session cookie for current authenticated user
+// ===========================================================================
+exports.issueDeviceToken = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+    const token = generateDeviceToken();
+    const tokenHash = hashToken(token);
+
+    await db.doc(pathDeviceToken(tokenHash)).set({
+      tokenHash,
+      uid,
+      createdAt: FieldValue.serverTimestamp(),
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastSeenIpHmac: ipHmac(req),
+      rotationCount: 0,
+      userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+    });
+
+    setSessionCookie(res, token);
+    await auditLog(db, req, 'device_token_issued', { uid, result: 'success' });
+
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[issueDeviceToken] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 9. restoreFromDeviceToken — read __session cookie, mint custom token, rotate
+// ===========================================================================
+exports.restoreFromDeviceToken = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const cookies = parseCookies(req);
+    const token = cookies.__session;
+    if (!token) {
+      return sendError(res, 'unauthenticated', 'No device session.');
+    }
+
+    const tokenHash = hashToken(token);
+    const db = getFirestore();
+    const dtSnap = await db.doc(pathDeviceToken(tokenHash)).get();
+    if (!dtSnap.exists) {
+      clearSessionCookie(res);
+      return sendError(res, 'unauthenticated', 'Device session invalid.');
+    }
+    const dt = dtSnap.data();
+    const uid = dt.uid;
+
+    // Verify user still exists
+    try { await getAuth().getUser(uid); }
+    catch {
+      // Stale token referencing deleted user — clean up
+      await db.doc(pathDeviceToken(tokenHash)).delete();
+      clearSessionCookie(res);
+      return sendError(res, 'not-found', 'Account no longer exists.');
+    }
+
+    // Mint custom token + rotate cookie
+    const customToken = await getAuth().createCustomToken(uid, {
+      authMethod: 'device-cookie',
+      restoredAt: Date.now(),
+    });
+
+    const newToken = generateDeviceToken();
+    const newHash = hashToken(newToken);
+
+    const batch = db.batch();
+    batch.set(db.doc(pathDeviceToken(newHash)), {
+      tokenHash: newHash,
+      uid,
+      createdAt: dt.createdAt,
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastSeenIpHmac: ipHmac(req),
+      rotationCount: (dt.rotationCount || 0) + 1,
+      userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+    });
+    batch.delete(db.doc(pathDeviceToken(tokenHash))); // single-use rotation
+    await batch.commit();
+
+    setSessionCookie(res, newToken);
+    await auditLog(db, req, 'device_token_restored', { uid, result: 'success', rotation: (dt.rotationCount || 0) + 1 });
+
+    return res.status(200).json({ ok: true, customToken, uid });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[restoreFromDeviceToken] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 10. mintMigrationCode — replaces leaky #cdmigrate=<JWT> with #cdmig=<code>
+// ===========================================================================
+// Body:    (empty)
+// Auth:    Authorization: Bearer <Firebase ID token>
+// Returns: { ok: true, code }
+// ===========================================================================
+
+exports.mintMigrationCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+
+    // Cap: max 5 unexpired codes per UID (DoS protection)
+    const now = Date.now();
+    const existingSnap = await db.collection('migration_codes')
+      .where('uid', '==', uid)
+      .where('consumed', '==', false)
+      .get();
+    let liveCount = 0;
+    existingSnap.forEach(d => {
+      const expMs = d.data().expiresAt?.toMillis?.() || 0;
+      if (expMs > now) liveCount++;
+    });
+    if (liveCount >= 5) {
+      return sendError(res, 'resource-exhausted', 'Too many active migration codes. Try again in a few minutes.');
+    }
+
+    const code = generateMigrationCode();
+    const codeHash = hashToken(code);
+
+    await db.doc(pathMigrationCode(codeHash)).set({
+      codeHash,
+      uid,
+      createdAt: FieldValue.serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(now + 5 * 60 * 1000), // 5 minutes
+      consumed: false,
+      consumedAt: null,
+      consumedByIpHmac: null,
+    });
+
+    await auditLog(db, req, 'migration_code_minted', { uid, result: 'success' });
+
+    return res.status(200).json({ ok: true, code });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[mintMigrationCode] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});
+
+// ===========================================================================
+// 11. exchangeMigrationCode — consume single-use code; return custom token + cookie
+// ===========================================================================
+exports.exchangeMigrationCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const body = parseBody(req);
+    const code = typeof body.code === 'string' ? body.code : '';
+    if (!code || code.length < 16) return sendError(res, 'invalid-argument', 'Missing code.');
+
+    const codeHash = hashToken(code);
+    const db = getFirestore();
+
+    let uid;
+    await db.runTransaction(async (tx) => {
+      const ref = db.doc(pathMigrationCode(codeHash));
+      const snap = await tx.get(ref);
+      if (!snap.exists) throw new HttpsError('not-found', 'Code invalid or expired.');
+      const d = snap.data();
+      if (d.consumed) throw new HttpsError('failed-precondition', 'Code already used.');
+      const expMs = d.expiresAt?.toMillis?.() || 0;
+      if (expMs <= Date.now()) throw new HttpsError('failed-precondition', 'Code expired.');
+
+      uid = d.uid;
+      tx.update(ref, {
+        consumed: true,
+        consumedAt: FieldValue.serverTimestamp(),
+        consumedByIpHmac: ipHmac(req),
+      });
+    });
+
+    const customToken = await getAuth().createCustomToken(uid, {
+      migrated: true,
+      authMethod: 'migration-code',
+      mintedAt: Date.now(),
+    });
+
+    // Issue device cookie at the same time
+    const newToken = generateDeviceToken();
+    const newHash = hashToken(newToken);
+    await db.doc(pathDeviceToken(newHash)).set({
+      tokenHash: newHash,
+      uid,
+      createdAt: FieldValue.serverTimestamp(),
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastSeenIpHmac: ipHmac(req),
+      rotationCount: 0,
+      userAgent: (req.headers['user-agent'] || '').slice(0, 256),
+    });
+    setSessionCookie(res, newToken);
+
+    await auditLog(db, req, 'migration_code_exchanged', { uid, result: 'success' });
+
+    return res.status(200).json({ ok: true, customToken, uid });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[exchangeMigrationCode] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});

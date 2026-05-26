@@ -13,6 +13,10 @@ const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 initializeApp();
 
+// v2.2.0 — Cross-device sync auth Cloud Functions (see CROSS-DEVICE-SYNC-FINAL-DESIGN.md).
+// All endpoints exposed under /api/* via Firebase Hosting rewrites.
+Object.assign(exports, require('./auth'));
+
 // v2.1.4: rate-limit token mints per UID (60s lockout) to prevent billing DOS
 // via ?cd_force_migrate=1 query-param bypass on the old domain.
 const RATE_LIMIT_MS = 60 * 1000;

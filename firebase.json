@@ -8,6 +8,17 @@
       "**/node_modules/**"
     ],
     "rewrites": [
+      { "source": "/api/setPassword",             "function": { "functionId": "setPassword",             "region": "europe-west3" } },
+      { "source": "/api/restoreByPassword",       "function": { "functionId": "restoreByPassword",       "region": "europe-west3" } },
+      { "source": "/api/changePassword",          "function": { "functionId": "changePassword",          "region": "europe-west3" } },
+      { "source": "/api/regenerateRecoveryCode",  "function": { "functionId": "regenerateRecoveryCode",  "region": "europe-west3" } },
+      { "source": "/api/renamePlayer",            "function": { "functionId": "renamePlayer",            "region": "europe-west3" } },
+      { "source": "/api/deleteAccount",           "function": { "functionId": "deleteAccount",           "region": "europe-west3" } },
+      { "source": "/api/recoverByCode",           "function": { "functionId": "recoverByCode",           "region": "europe-west3" } },
+      { "source": "/api/issueDeviceToken",        "function": { "functionId": "issueDeviceToken",        "region": "europe-west3" } },
+      { "source": "/api/restoreFromDeviceToken",  "function": { "functionId": "restoreFromDeviceToken",  "region": "europe-west3" } },
+      { "source": "/api/mintMigrationCode",       "function": { "functionId": "mintMigrationCode",       "region": "europe-west3" } },
+      { "source": "/api/exchangeMigrationCode",   "function": { "functionId": "exchangeMigrationCode",   "region": "europe-west3" } },
       {
         "source": "**",
         "destination": "/index.html"
