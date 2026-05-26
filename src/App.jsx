@@ -17487,25 +17487,30 @@ const App = () => {
   // Session logic removed - using guest-only mode with local storage
 
   useEffect(() => {
-    // v2.1.7 BUG FIX: if a migration token is present in window.__initial_auth_token
-    // (set by the inline <head> script from the URL hash), we MUST consume it
-    // immediately — even if there's already an anonymous session on this origin
-    // from a previous visit. Otherwise the existing session swallows the
-    // migration and the user lands as a stranger despite the token transfer
-    // working perfectly.
+    // v2.1.8 BUG FIX: when a migration token arrives, we must (1) consume it
+    // immediately so the existing anonymous session doesn't swallow the
+    // migration, AND (2) tell the auth observer to skip the FIRST event (which
+    // fires with the old session, racing the sign-out caused by the token
+    // consumption and producing a spurious permission-denied error modal).
     if (typeof window !== 'undefined' && window.__initial_auth_token) {
       const token = window.__initial_auth_token;
-      // Consume immediately so duplicate auth-observer fires don't re-trigger
       window.__initial_auth_token = undefined;
-      // signInWithCustomToken signs OUT any existing user and signs in as the
-      // token's UID. The onAuthStateChanged listener below then fires with
-      // the migrated user.
+      // Mark migration in-flight so the auth observer doesn't start loading
+      // data for the OLD session that's about to be replaced.
+      window.__cd_migration_in_flight = true;
       signInWithCustomToken(auth, token).catch((tErr) => {
         console.warn('[migration] signInWithCustomToken failed, falling back to anonymous:', tErr?.code, tErr?.message);
-        // Fall through to normal flow; signInAnonymously will run if needed.
+      }).finally(() => {
+        window.__cd_migration_in_flight = false;
       });
     }
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    // v2.1.8: Skip data loading for the stale session while migration is in
+    // flight. The observer will fire again momentarily with the migrated UID.
+    if (user && typeof window !== 'undefined' && window.__cd_migration_in_flight) {
+      console.log('[migration] auth observer fired with stale session during migration — skipping init for', user.uid);
+      return;
+    }
     // Keep initialization state active to prevent re-renders during startup
     if (user) {
       // ============================================================
