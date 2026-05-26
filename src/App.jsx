@@ -17502,39 +17502,30 @@ const App = () => {
           const host = window.location.hostname;
           const isOldDomain = host === 'cardestroyer-a61d1.web.app' || host === 'cardestroyer-a61d1.firebaseapp.com';
           if (isOldDomain) {
-            // v2.1.4: ?cd_force_migrate=1 bypasses the 24h client debounce so the
-            // Recover button on cardestroyer.de always works. Server enforces a
-            // 60s rate-limit so this cannot be abused for billing DOS.
-            const forceMigrate = new URLSearchParams(window.location.search).get('cd_force_migrate') === '1';
-            const lastMigrated = parseInt(window.localStorage.getItem('cd_migrated_to') || '0', 10);
-            const now = Date.now();
-            const ONE_DAY = 24 * 60 * 60 * 1000;
-            const debouncePassed = forceMigrate || (now - lastMigrated > ONE_DAY);
-            if (debouncePassed) {
-              // Multi-tab debounce
-              if (!window.sessionStorage.getItem('cd_migration_started')) {
-                window.sessionStorage.setItem('cd_migration_started', '1');
-                try {
-                  const mint = httpsCallable(functions, 'mintmigrationtoken');
-                  const result = await mint({});
-                  const token = result?.data?.token;
-                  if (token) {
-                    window.localStorage.setItem('cd_migrated_to', String(now));
-                    // Hand off to the new domain — token in hash (not sent to server)
-                    window.location.replace('https://cardestroyer.de/#cdmigrate=' + encodeURIComponent(token));
-                    return; // navigation pending; halt further init
-                  }
-                } catch (mErr) {
-                  console.warn('[migration] mint failed, continuing on old domain:', mErr);
-                  // v2.1.4: If the call was force-triggered from new domain, send the
-                  // user back to .de with an explanatory marker rather than stranding
-                  // them on the deprecated old domain.
-                  if (forceMigrate) {
-                    window.location.replace('https://cardestroyer.de/?cd_migrate_failed=1');
-                    return;
-                  }
-                  window.sessionStorage.removeItem('cd_migration_started');
+            // v2.1.5: ALWAYS redirect from the deprecated old domain — it's a gateway,
+            // never a destination. window.location.replace() does NOT add a history
+            // entry, so Back button takes the user to wherever they came from (search,
+            // bookmark, etc.) — no redirect loop possible. The sessionStorage flag
+            // still prevents multi-tab race within the same session.
+            // Server-side 60s rate-limit on the Cloud Function prevents billing abuse.
+            if (!window.sessionStorage.getItem('cd_migration_started')) {
+              window.sessionStorage.setItem('cd_migration_started', '1');
+              try {
+                const mint = httpsCallable(functions, 'mintmigrationtoken');
+                const result = await mint({});
+                const token = result?.data?.token;
+                if (token) {
+                  // Hand off to the new domain — token in hash (not sent to server)
+                  window.location.replace('https://cardestroyer.de/#cdmigrate=' + encodeURIComponent(token));
+                  return; // navigation pending; halt further init
                 }
+              } catch (mErr) {
+                console.warn('[migration] mint failed, redirecting to .de without token:', mErr);
+                // Server-side rate-limit hit, or transient CF failure: don't strand
+                // the user on the deprecated origin. Send them to .de anyway —
+                // they'll sign in fresh there, can use the Recover banner to retry.
+                window.location.replace('https://cardestroyer.de/?cd_migrate_failed=1');
+                return;
               }
             }
           }
