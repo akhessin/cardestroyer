@@ -1,9 +1,16 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.1.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.1.1',
+    date: '2026-05-26',
+    changes: [
+      '- fix: spawn rate guarantees target cars in 30s window'
+    ]
+  },
   {
     version: '2.1.0',
     date: '2026-05-26',
