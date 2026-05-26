@@ -16869,6 +16869,8 @@ const App = () => {
   const [currentScreen, setCurrentScreenRaw] = useState('intro');
   // v2.1.2: dismissible recover-profile banner for direct visitors to cardestroyer.de
   const [recoverBannerHidden, setRecoverBannerHidden] = useState(false);
+  // v2.1.4: server-side truth — if user has `migrated:true` custom claim, never show banner.
+  const [isMigratedUser, setIsMigratedUser] = useState(false);
   const currentScreenRef = useRef('intro');
   
   // Wrap setCurrentScreen to log state changes - no dependencies to prevent recreation
@@ -17500,11 +17502,15 @@ const App = () => {
           const host = window.location.hostname;
           const isOldDomain = host === 'cardestroyer-a61d1.web.app' || host === 'cardestroyer-a61d1.firebaseapp.com';
           if (isOldDomain) {
-            // Debounce: don't migrate twice if user reloads old domain
+            // v2.1.4: ?cd_force_migrate=1 bypasses the 24h client debounce so the
+            // Recover button on cardestroyer.de always works. Server enforces a
+            // 60s rate-limit so this cannot be abused for billing DOS.
+            const forceMigrate = new URLSearchParams(window.location.search).get('cd_force_migrate') === '1';
             const lastMigrated = parseInt(window.localStorage.getItem('cd_migrated_to') || '0', 10);
             const now = Date.now();
             const ONE_DAY = 24 * 60 * 60 * 1000;
-            if (now - lastMigrated > ONE_DAY) {
+            const debouncePassed = forceMigrate || (now - lastMigrated > ONE_DAY);
+            if (debouncePassed) {
               // Multi-tab debounce
               if (!window.sessionStorage.getItem('cd_migration_started')) {
                 window.sessionStorage.setItem('cd_migration_started', '1');
@@ -17520,7 +17526,13 @@ const App = () => {
                   }
                 } catch (mErr) {
                   console.warn('[migration] mint failed, continuing on old domain:', mErr);
-                  // Don't strand the user — they can still play on old domain
+                  // v2.1.4: If the call was force-triggered from new domain, send the
+                  // user back to .de with an explanatory marker rather than stranding
+                  // them on the deprecated old domain.
+                  if (forceMigrate) {
+                    window.location.replace('https://cardestroyer.de/?cd_migrate_failed=1');
+                    return;
+                  }
                   window.sessionStorage.removeItem('cd_migration_started');
                 }
               }
@@ -17531,6 +17543,19 @@ const App = () => {
         console.warn('[migration] bridge error (non-fatal):', mOuter);
       }
       setUserId(user.uid);
+
+      // v2.1.4: read custom claim to detect already-migrated users. If `migrated:true`
+      // is set on the token, suppress the recover banner permanently — this is
+      // server-side truth that can't be faked by clearing localStorage.
+      try {
+        const tokenResult = await user.getIdTokenResult(false);
+        if (tokenResult?.claims?.migrated === true) {
+          setIsMigratedUser(true);
+        }
+      } catch (claimErr) {
+        // Non-fatal — fall back to localStorage-based banner suppression
+        console.warn('[migration] claim check failed:', claimErr?.message);
+      }
 
       // Batch all initialization operations
       try {
@@ -19232,10 +19257,12 @@ const App = () => {
             {/* Content */}
             <Container size="lg" className="relative z-10 flex flex-col items-center h-full overflow-y-auto custom-scrollbar safe-area-insets" style={{ scrollbarWidth: 'none' }}>
             <div className="relative w-full">
-                {/* v2.1.2: Recover-profile banner for direct visitors who never went through the old domain. */}
+                {/* v2.1.2/.3/.4: Recover-profile banner for direct visitors who never went through the old domain. */}
                 {(() => {
                   if (typeof window === 'undefined') return null;
                   if (recoverBannerHidden) return null;
+                  // v2.1.4: server-side truth — suppress if user already has migrated:true claim
+                  if (isMigratedUser) return null;
                   const host = window.location.hostname;
                   const onNewDomain = host === 'cardestroyer.de' || host === 'www.cardestroyer.de';
                   if (!onNewDomain) return null;
@@ -19243,13 +19270,17 @@ const App = () => {
                   try { dismissed = window.localStorage.getItem('cd_dismissed_recover') === '1'; } catch {}
                   if (dismissed) return null;
                   // Heuristic: only show for users who look fresh (no progress yet)
+                  // Keeps established players from accidentally overwriting their .de progress
                   const looksFresh = (playerData?.unlockedLevels?.length || 0) <= 1
                     && (playerData?.lastKnownTrophies || 0) === 0
                     && (playerData?.totalScore || 0) === 0;
                   if (!looksFresh) return null;
                   const recover = () => {
                     try { window.sessionStorage.setItem('cd_came_from_recover_link', '1'); } catch {}
-                    window.location.href = 'https://cardestroyer-a61d1.web.app/';
+                    // v2.1.4: ?cd_force_migrate=1 ensures the old domain skips its 24h
+                    // client debounce and always attempts the migration round-trip.
+                    // Server-side rate-limit (60s) protects against abuse.
+                    window.location.href = 'https://cardestroyer-a61d1.web.app/?cd_force_migrate=1';
                   };
                   const dismiss = () => {
                     try { window.localStorage.setItem('cd_dismissed_recover', '1'); } catch {}

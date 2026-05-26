@@ -133,6 +133,15 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
+    // v2.1.4: Migration mint rate-limit tracking. Written ONLY by the Cloud
+    // Function (which uses admin SDK, bypassing rules). Clients have no
+    // access — this is purely server-side state.
+    // ------------------------------------------------------------------------
+    match /migration_mints/{userId} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
     // Default fallback — deny everything else.
     // ------------------------------------------------------------------------
     match /{document=**} {

@@ -9,8 +9,13 @@
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 initializeApp();
+
+// v2.1.4: rate-limit token mints per UID (60s lockout) to prevent billing DOS
+// via ?cd_force_migrate=1 query-param bypass on the old domain.
+const RATE_LIMIT_MS = 60 * 1000;
 
 exports.mintmigrationtoken = onCall(
   {
@@ -24,6 +29,35 @@ exports.mintmigrationtoken = onCall(
     if (!uid) {
       throw new HttpsError('unauthenticated', 'You must be signed in to migrate.');
     }
+
+    // Per-UID rate-limit (60s) — protects against billing abuse from
+    // anyone scripting cd_force_migrate=1 cycles.
+    const db = getFirestore();
+    const rateLimitRef = db.collection('migration_mints').doc(uid);
+    try {
+      const snap = await rateLimitRef.get();
+      const now = Date.now();
+      if (snap.exists) {
+        const last = snap.data().lastMintMs || 0;
+        if (now - last < RATE_LIMIT_MS) {
+          throw new HttpsError(
+            'resource-exhausted',
+            `Migration token recently issued. Retry in ${Math.ceil((RATE_LIMIT_MS - (now - last)) / 1000)}s.`
+          );
+        }
+      }
+      // Record this mint (idempotent overwrite)
+      await rateLimitRef.set({
+        lastMintMs: now,
+        lastMintISO: new Date(now).toISOString(),
+        mintCount: FieldValue.increment(1),
+      }, { merge: true });
+    } catch (rlErr) {
+      // Rethrow HttpsError as-is; otherwise log and proceed (don't block on rate-limit infra failure)
+      if (rlErr.code === 'resource-exhausted') throw rlErr;
+      console.warn('[migration] rate-limit check failed, proceeding:', rlErr?.message);
+    }
+
     try {
       const token = await getAuth().createCustomToken(uid, {
         migrated: true,
