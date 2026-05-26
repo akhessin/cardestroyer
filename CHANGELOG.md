@@ -5,6 +5,12 @@ All notable changes to Car Destroyer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.6] - 2026-05-26
+
+### Patch
+- fix: v2.1.7 — actually consume migration token + don't strand user on onboarding
+- fix: v2.1.6 — CF service account permission for custom token signing
+
 ## [2.1.5] - 2026-05-26
 
 ### Patch

@@ -1,9 +1,17 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.1.5';
+export const APP_VERSION = '2.1.6';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.1.6',
+    date: '2026-05-26',
+    changes: [
+      '- fix: v2.1.7 — actually consume migration token + don\'t strand user on onboarding',
+      '- fix: v2.1.6 — CF service account permission for custom token signing'
+    ]
+  },
   {
     version: '2.1.5',
     date: '2026-05-26',
