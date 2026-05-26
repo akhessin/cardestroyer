@@ -23,6 +23,12 @@ exports.mintmigrationtoken = onCall(
     maxInstances: 10,
     timeoutSeconds: 10,
     memory: '256MiB',
+    // v2.1.6 FIX: Use the App Engine default service account, which has
+    // iam.serviceAccounts.signBlob by default for Firebase Auth operations.
+    // The Cloud Functions v2 default (PROJECT_NUMBER-compute@developer.gserviceaccount.com)
+    // lacks this permission, causing createCustomToken to fail with
+    // auth/insufficient-permission.
+    serviceAccount: 'cardestroyer-a61d1@appspot.gserviceaccount.com',
   },
   async (request) => {
     const uid = request.auth?.uid;
