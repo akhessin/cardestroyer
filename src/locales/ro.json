@@ -553,5 +553,85 @@
       "name": "Pădurea fermecată",
       "tagline": "Magie în mișcare"
     }
+  },
+  "auth": {
+    "menuTitle": "Cont și sincronizare",
+    "menuSubtitleProtected": "Progresul tău se sincronizează între dispozitive.",
+    "menuSubtitleUnprotected": "Salvează o parolă pentru a juca pe orice dispozitiv.",
+    "syncedBadge": "Sincronizat",
+    "localOnlyBadge": "Doar pe acest dispozitiv",
+    "saveProgress": {
+      "button": "Salvează progresul",
+      "subtitle": "+500 monede bonus",
+      "title": "Salvează-ți progresul",
+      "description": "Setează o parolă pentru a-ți sincroniza progresul pe orice dispozitiv. Vei primi și 500 de monede bonus.",
+      "passwordLabel": "Parolă",
+      "passwordPlaceholder": "Minim 8 caractere",
+      "confirmLabel": "Confirmă parola",
+      "submit": "Salvează & primește bonusul",
+      "successTitle": "Progres salvat!",
+      "successDescription": "Contul tău este acum protejat cu parolă. Ți-am adăugat 500 de monede.",
+      "errorTitle": "Nu s-a putut salva",
+      "errorAlreadyExists": "Ai deja o parolă.",
+      "errorWeakPassword": "Parola trebuie să aibă minim 8 caractere."
+    },
+    "restore": {
+      "button": "Restaurează pe acest dispozitiv",
+      "subtitle": "Conectează-te la un cont salvat",
+      "title": "Restaurează-ți progresul",
+      "description": "Conectează-te cu numele de jucător și parola de pe alt dispozitiv.",
+      "usernameLabel": "Nume jucător",
+      "passwordLabel": "Parolă",
+      "submit": "Conectare",
+      "forgotLink": "Ai uitat parola?",
+      "successTitle": "Bine ai revenit!",
+      "successDescription": "Progresul tău este acum sincronizat pe acest dispozitiv.",
+      "errorTitle": "Conectarea a eșuat",
+      "errorWrong": "Nume sau parolă greșite.",
+      "errorLocked": "Prea multe încercări. Reîncearcă mai târziu.",
+      "errorTooManyAttempts": "Prea multe încercări. Reîncearcă în {seconds}s.",
+      "warnLocalDataTitle": "Înlocuiești progresul?",
+      "warnLocalDataBody": "Conectarea va înlocui progresul de pe acest dispozitiv. Se va încărca progresul contului salvat.",
+      "warnLocalDataConfirm": "Da, conectează-mă"
+    },
+    "recover": {
+      "button": "Am uitat parola",
+      "subtitle": "Folosește codul de recuperare",
+      "title": "Recuperează contul",
+      "description": "Introdu numele de jucător și codul de recuperare de 8 caractere (l-ai salvat când ai creat parola).",
+      "usernameLabel": "Nume jucător",
+      "codeLabel": "Cod de recuperare",
+      "codePlaceholder": "8 caractere",
+      "submit": "Recuperează accesul",
+      "errorTitle": "Recuperarea a eșuat",
+      "errorWrong": "Nume sau cod de recuperare greșite.",
+      "afterSuccessTitle": "Aproape gata",
+      "afterSuccessDescription": "Setează o parolă nouă pentru a finaliza recuperarea."
+    },
+    "deleteAccount": {
+      "button": "Șterge contul",
+      "subtitle": "Șterge totul definitiv",
+      "title": "Șterge contul",
+      "description": "Aceasta șterge definitiv contul, progresul, scorurile și toate datele. Nu se poate anula.",
+      "confirmLabel": "Tastează-ți numele {name} pentru a confirma",
+      "submit": "Șterge definitiv",
+      "errorTitle": "Ștergerea a eșuat",
+      "errorMismatch": "Numele nu se potrivește.",
+      "successTitle": "Cont șters",
+      "successDescription": "Contul tău a fost șters definitiv."
+    },
+    "common": {
+      "passwordTooShort": "Parola trebuie să aibă minim 8 caractere.",
+      "passwordMismatch": "Parolele nu coincid.",
+      "usernameRequired": "Numele de jucător este obligatoriu.",
+      "passwordRequired": "Parola este obligatorie.",
+      "networkError": "Problemă de rețea. Verifică conexiunea.",
+      "recoveryCodeTitle": "Codul tău de recuperare",
+      "recoveryCodeHint": "Păstrează-l în siguranță. Este SINGURA modalitate de a-ți recupera contul dacă uiți parola.",
+      "copyButton": "Copiază",
+      "copiedConfirmation": "Copiat!",
+      "savedItButton": "L-am salvat",
+      "working": "Se procesează…"
+    }
   }
 }

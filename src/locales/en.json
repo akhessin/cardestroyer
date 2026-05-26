@@ -553,5 +553,85 @@
       "name": "Enchanted Forest",
       "tagline": "Magic in motion"
     }
+  },
+  "auth": {
+    "menuTitle": "Account & Sync",
+    "menuSubtitleProtected": "Your progress syncs across devices.",
+    "menuSubtitleUnprotected": "Save a password to play on any device.",
+    "syncedBadge": "Synced",
+    "localOnlyBadge": "This device only",
+    "saveProgress": {
+      "button": "Save Progress",
+      "subtitle": "+500 coin bonus",
+      "title": "Save Your Progress",
+      "description": "Set a password to sync your progress to any device. You'll get a 500-coin bonus, too.",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmLabel": "Confirm password",
+      "submit": "Save & Get Bonus",
+      "successTitle": "Progress Saved!",
+      "successDescription": "Your account is now password-protected. We added 500 coins to your wallet.",
+      "errorTitle": "Couldn't Save",
+      "errorAlreadyExists": "You already have a password.",
+      "errorWeakPassword": "Password must be at least 8 characters."
+    },
+    "restore": {
+      "button": "Restore on This Device",
+      "subtitle": "Sign in to a saved account",
+      "title": "Restore Your Progress",
+      "description": "Sign in with the username and password from another device.",
+      "usernameLabel": "Player name",
+      "passwordLabel": "Password",
+      "submit": "Sign In",
+      "forgotLink": "Forgot password?",
+      "successTitle": "Welcome Back!",
+      "successDescription": "Your progress is now synced on this device.",
+      "errorTitle": "Couldn't Sign In",
+      "errorWrong": "Wrong player name or password.",
+      "errorLocked": "Too many tries. Try again later.",
+      "errorTooManyAttempts": "Too many attempts. Try again in {seconds}s.",
+      "warnLocalDataTitle": "Replace progress?",
+      "warnLocalDataBody": "Signing in will replace progress on this device. Your saved account's progress will be loaded instead.",
+      "warnLocalDataConfirm": "Yes, sign in"
+    },
+    "recover": {
+      "button": "Forgot password",
+      "subtitle": "Use your recovery code",
+      "title": "Recover Account",
+      "description": "Enter your player name and 8-character recovery code (you saved this when you set your password).",
+      "usernameLabel": "Player name",
+      "codeLabel": "Recovery code",
+      "codePlaceholder": "8 characters",
+      "submit": "Recover Access",
+      "errorTitle": "Couldn't Recover",
+      "errorWrong": "Wrong player name or recovery code.",
+      "afterSuccessTitle": "Almost there",
+      "afterSuccessDescription": "Set a new password to finish recovering your account."
+    },
+    "deleteAccount": {
+      "button": "Delete Account",
+      "subtitle": "Permanently delete everything",
+      "title": "Delete Account",
+      "description": "This permanently deletes your account, progress, scores and all data. There is no undo.",
+      "confirmLabel": "Type your player name {name} to confirm",
+      "submit": "Delete Permanently",
+      "errorTitle": "Couldn't Delete",
+      "errorMismatch": "Player name doesn't match.",
+      "successTitle": "Account Deleted",
+      "successDescription": "Your account has been permanently removed."
+    },
+    "common": {
+      "passwordTooShort": "Password must be at least 8 characters.",
+      "passwordMismatch": "Passwords don't match.",
+      "usernameRequired": "Player name is required.",
+      "passwordRequired": "Password is required.",
+      "networkError": "Network problem. Check your connection.",
+      "recoveryCodeTitle": "Your Recovery Code",
+      "recoveryCodeHint": "Save this somewhere safe. It's the ONLY way to recover your account if you forget your password.",
+      "copyButton": "Copy",
+      "copiedConfirmation": "Copied!",
+      "savedItButton": "I saved it",
+      "working": "Working…"
+    }
   }
 }

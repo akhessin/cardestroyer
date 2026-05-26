@@ -553,5 +553,85 @@
       "name": "魔法の森",
       "tagline": "動き出す魔法"
     }
+  },
+  "auth": {
+    "menuTitle": "アカウントと同期",
+    "menuSubtitleProtected": "進行状況はデバイス間で同期されます。",
+    "menuSubtitleUnprotected": "パスワードを保存すれば、どのデバイスでもプレイできます。",
+    "syncedBadge": "同期済み",
+    "localOnlyBadge": "このデバイスのみ",
+    "saveProgress": {
+      "button": "進行状況を保存",
+      "subtitle": "+500 コインボーナス",
+      "title": "進行状況を保存",
+      "description": "パスワードを設定すれば、どのデバイスでも進行状況が同期されます。さらに 500 コインのボーナスがもらえます。",
+      "passwordLabel": "パスワード",
+      "passwordPlaceholder": "8 文字以上",
+      "confirmLabel": "パスワードを再入力",
+      "submit": "保存してボーナスを受け取る",
+      "successTitle": "保存しました!",
+      "successDescription": "アカウントがパスワードで保護されました。財布に 500 コインを追加しました。",
+      "errorTitle": "保存できませんでした",
+      "errorAlreadyExists": "すでにパスワードが設定されています。",
+      "errorWeakPassword": "パスワードは 8 文字以上にしてください。"
+    },
+    "restore": {
+      "button": "このデバイスで復元",
+      "subtitle": "保存済みアカウントでログイン",
+      "title": "進行状況を復元",
+      "description": "他のデバイスで使っているプレイヤー名とパスワードでログインしてください。",
+      "usernameLabel": "プレイヤー名",
+      "passwordLabel": "パスワード",
+      "submit": "ログイン",
+      "forgotLink": "パスワードを忘れた?",
+      "successTitle": "おかえりなさい!",
+      "successDescription": "進行状況がこのデバイスに同期されました。",
+      "errorTitle": "ログインできませんでした",
+      "errorWrong": "プレイヤー名またはパスワードが違います。",
+      "errorLocked": "試行回数が多すぎます。あとで再度お試しください。",
+      "errorTooManyAttempts": "試行回数が多すぎます。{seconds}秒後に再度お試しください。",
+      "warnLocalDataTitle": "進行状況を置き換えますか?",
+      "warnLocalDataBody": "ログインするとこのデバイスの進行状況は置き換えられ、保存済みアカウントの進行状況が読み込まれます。",
+      "warnLocalDataConfirm": "はい、ログイン"
+    },
+    "recover": {
+      "button": "パスワードを忘れた",
+      "subtitle": "復旧コードを使う",
+      "title": "アカウントを復旧",
+      "description": "プレイヤー名と 8 文字の復旧コード(パスワード設定時に保存したもの)を入力してください。",
+      "usernameLabel": "プレイヤー名",
+      "codeLabel": "復旧コード",
+      "codePlaceholder": "8 文字",
+      "submit": "アクセスを復旧",
+      "errorTitle": "復旧できませんでした",
+      "errorWrong": "プレイヤー名または復旧コードが違います。",
+      "afterSuccessTitle": "あと少し",
+      "afterSuccessDescription": "新しいパスワードを設定して復旧を完了してください。"
+    },
+    "deleteAccount": {
+      "button": "アカウントを削除",
+      "subtitle": "すべてを完全に削除",
+      "title": "アカウントを削除",
+      "description": "アカウント・進行状況・スコア・全データを完全に削除します。元には戻せません。",
+      "confirmLabel": "確認のためプレイヤー名 {name} を入力してください",
+      "submit": "完全に削除",
+      "errorTitle": "削除できませんでした",
+      "errorMismatch": "プレイヤー名が一致しません。",
+      "successTitle": "アカウントを削除しました",
+      "successDescription": "アカウントは完全に削除されました。"
+    },
+    "common": {
+      "passwordTooShort": "パスワードは 8 文字以上にしてください。",
+      "passwordMismatch": "パスワードが一致しません。",
+      "usernameRequired": "プレイヤー名は必須です。",
+      "passwordRequired": "パスワードは必須です。",
+      "networkError": "ネットワークの問題です。接続を確認してください。",
+      "recoveryCodeTitle": "あなたの復旧コード",
+      "recoveryCodeHint": "安全な場所に保管してください。パスワードを忘れた場合に復旧する唯一の方法です。",
+      "copyButton": "コピー",
+      "copiedConfirmation": "コピーしました!",
+      "savedItButton": "保存しました",
+      "working": "処理中…"
+    }
   }
 }

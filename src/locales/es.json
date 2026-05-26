@@ -553,5 +553,85 @@
       "name": "Bosque encantado",
       "tagline": "Magia en movimiento"
     }
+  },
+  "auth": {
+    "menuTitle": "Cuenta y sincronización",
+    "menuSubtitleProtected": "Tu progreso se sincroniza entre dispositivos.",
+    "menuSubtitleUnprotected": "Guarda una contraseña para jugar en cualquier dispositivo.",
+    "syncedBadge": "Sincronizado",
+    "localOnlyBadge": "Solo este dispositivo",
+    "saveProgress": {
+      "button": "Guardar progreso",
+      "subtitle": "+500 monedas de bonificación",
+      "title": "Guardar tu progreso",
+      "description": "Crea una contraseña para sincronizar tu progreso con cualquier dispositivo. Además recibirás 500 monedas de bonificación.",
+      "passwordLabel": "Contraseña",
+      "passwordPlaceholder": "Al menos 8 caracteres",
+      "confirmLabel": "Confirmar contraseña",
+      "submit": "Guardar y obtener bonificación",
+      "successTitle": "¡Progreso guardado!",
+      "successDescription": "Tu cuenta ahora está protegida con contraseña. Te añadimos 500 monedas a tu cartera.",
+      "errorTitle": "No se pudo guardar",
+      "errorAlreadyExists": "Ya tienes una contraseña.",
+      "errorWeakPassword": "La contraseña debe tener al menos 8 caracteres."
+    },
+    "restore": {
+      "button": "Restaurar en este dispositivo",
+      "subtitle": "Inicia sesión con una cuenta guardada",
+      "title": "Restaurar tu progreso",
+      "description": "Inicia sesión con el nombre y la contraseña de otro dispositivo.",
+      "usernameLabel": "Nombre de jugador",
+      "passwordLabel": "Contraseña",
+      "submit": "Iniciar sesión",
+      "forgotLink": "¿Olvidaste la contraseña?",
+      "successTitle": "¡Bienvenido de nuevo!",
+      "successDescription": "Tu progreso ya está sincronizado en este dispositivo.",
+      "errorTitle": "No se pudo iniciar sesión",
+      "errorWrong": "Nombre o contraseña incorrectos.",
+      "errorLocked": "Demasiados intentos. Inténtalo más tarde.",
+      "errorTooManyAttempts": "Demasiados intentos. Inténtalo de nuevo en {seconds}s.",
+      "warnLocalDataTitle": "¿Reemplazar progreso?",
+      "warnLocalDataBody": "Iniciar sesión reemplazará el progreso en este dispositivo. Se cargará el progreso de tu cuenta guardada.",
+      "warnLocalDataConfirm": "Sí, iniciar sesión"
+    },
+    "recover": {
+      "button": "Olvidé la contraseña",
+      "subtitle": "Usa tu código de recuperación",
+      "title": "Recuperar cuenta",
+      "description": "Introduce tu nombre de jugador y el código de recuperación de 8 caracteres (lo guardaste al crear la contraseña).",
+      "usernameLabel": "Nombre de jugador",
+      "codeLabel": "Código de recuperación",
+      "codePlaceholder": "8 caracteres",
+      "submit": "Recuperar acceso",
+      "errorTitle": "No se pudo recuperar",
+      "errorWrong": "Nombre o código de recuperación incorrectos.",
+      "afterSuccessTitle": "Casi listo",
+      "afterSuccessDescription": "Crea una nueva contraseña para terminar la recuperación."
+    },
+    "deleteAccount": {
+      "button": "Eliminar cuenta",
+      "subtitle": "Elimina todo permanentemente",
+      "title": "Eliminar cuenta",
+      "description": "Esto elimina permanentemente tu cuenta, tu progreso, tus puntuaciones y todos los datos. No se puede deshacer.",
+      "confirmLabel": "Escribe tu nombre de jugador {name} para confirmar",
+      "submit": "Eliminar permanentemente",
+      "errorTitle": "No se pudo eliminar",
+      "errorMismatch": "El nombre no coincide.",
+      "successTitle": "Cuenta eliminada",
+      "successDescription": "Tu cuenta ha sido eliminada permanentemente."
+    },
+    "common": {
+      "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "usernameRequired": "El nombre de jugador es obligatorio.",
+      "passwordRequired": "La contraseña es obligatoria.",
+      "networkError": "Problema de red. Comprueba tu conexión.",
+      "recoveryCodeTitle": "Tu código de recuperación",
+      "recoveryCodeHint": "Guárdalo en un lugar seguro. Es la ÚNICA forma de recuperar tu cuenta si olvidas la contraseña.",
+      "copyButton": "Copiar",
+      "copiedConfirmation": "¡Copiado!",
+      "savedItButton": "Lo he guardado",
+      "working": "Procesando…"
+    }
   }
 }

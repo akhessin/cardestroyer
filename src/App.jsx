@@ -1,6 +1,6 @@
 import './safari-polyfill';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees, Cloud, CloudOff, Key, Save, Trash2, Copy } from 'lucide-react';
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
@@ -17487,16 +17487,34 @@ const App = () => {
   // Session logic removed - using guest-only mode with local storage
 
   useEffect(() => {
-    // v2.1.8 BUG FIX: when a migration token arrives, we must (1) consume it
-    // immediately so the existing anonymous session doesn't swallow the
-    // migration, AND (2) tell the auth observer to skip the FIRST event (which
-    // fires with the old session, racing the sign-out caused by the token
-    // consumption and producing a spurious permission-denied error modal).
+    // v2.2.0: NEW migration-code path. The <head> script extracted #cdmig=<code>
+    // from the URL fragment into window.__cd_migration_code. We exchange it
+    // server-side via /api/exchangeMigrationCode to get a Firebase custom token.
+    // This replaces the legacy v2.1.x flow where the JWT was sent directly in
+    // the URL hash (security hardening — opaque code is single-use + short TTL).
+    if (typeof window !== 'undefined' && window.__cd_migration_code) {
+      const code = window.__cd_migration_code;
+      window.__cd_migration_code = undefined;
+      window.__cd_migration_in_flight = true;
+      (async () => {
+        try {
+          const { exchangeMigrationCode } = await import('./auth-client');
+          const { customToken } = await exchangeMigrationCode(code);
+          await signInWithCustomToken(auth, customToken);
+        } catch (e) {
+          console.warn('[migration v2.2] exchange failed, falling back:', e?.code, e?.message);
+        } finally {
+          window.__cd_migration_in_flight = false;
+        }
+      })();
+    }
+
+    // v2.1.8: LEGACY migration token path (deployed v2.1.x). The <head> script
+    // extracted #cdmigrate=<JWT> directly into window.__initial_auth_token.
+    // Kept alive for 90 days so cached old clients continue to work.
     if (typeof window !== 'undefined' && window.__initial_auth_token) {
       const token = window.__initial_auth_token;
       window.__initial_auth_token = undefined;
-      // Mark migration in-flight so the auth observer doesn't start loading
-      // data for the OLD session that's about to be replaced.
       window.__cd_migration_in_flight = true;
       signInWithCustomToken(auth, token).catch((tErr) => {
         console.warn('[migration] signInWithCustomToken failed, falling back to anonymous:', tErr?.code, tErr?.message);
@@ -17580,15 +17598,37 @@ const App = () => {
           loadPlayerDataFromFirestore(user.uid),
           checkAppVersion()
         ]);
-        
+
         // Update player data with trophy info
           setPlayerData(prev => ({
             ...prev,
           lastKnownTrophies: trophyData.exists() ? trophyData.data().trophies || 0 : 0
         }));
-        
+
       } catch (error) {
         console.error("Initialization error:", error);
+      }
+
+      // v2.2.0: Claim a __session device cookie for ITP-resilience. iOS Safari
+      // wipes IndexedDB after 7 days of inactivity; an HttpOnly Secure cookie
+      // routed through Firebase Hosting rewrites (so the IP-matching ITP rule
+      // sees same-origin) persists for ~1 year. The cookie alone re-mints a
+      // Firebase custom token via restoreFromDeviceToken on the next visit.
+      // Skip if we just restored from the cookie (CF already rotated). Set the
+      // flag BEFORE the call so transient failures (or dev-server 404s where
+      // /api/* isn't proxied) don't cause a retry storm on every auth-observer
+      // re-mount within the same session — next session will retry fresh.
+      try {
+        if (typeof window !== 'undefined'
+            && !window.__cd_session_restored_from_cookie
+            && !window.sessionStorage.getItem('cd_device_token_issued')) {
+          window.sessionStorage.setItem('cd_device_token_issued', '1');
+          const { issueDeviceToken } = await import('./auth-client');
+          await issueDeviceToken(auth);
+        }
+      } catch (devTokErr) {
+        // Non-fatal — cookie issuance is opportunistic.
+        console.warn('[v2.2] issueDeviceToken failed (non-fatal):', devTokErr?.code, devTokErr?.message);
       }
       
       // Ensure minimum loading time to prevent flicker
@@ -17605,13 +17645,39 @@ const App = () => {
           });
         }, 50);
       }, remainingTime);
-    } else { 
-      try { 
-        if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) 
-          await signInWithCustomToken(auth, window.__initial_auth_token); 
-        else 
-          await signInAnonymously(auth); 
-      } catch (error) { 
+    } else {
+      try {
+        if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else {
+          // v2.2.0: Before falling back to a fresh anonymous user, try restoring
+          // the player's identity via the __session device-token cookie. This
+          // recovers users whose IndexedDB was wiped by iOS Safari ITP after 7
+          // days of inactivity. The cookie is HttpOnly + Secure + 1-year and
+          // routed through Firebase Hosting rewrites so Safari treats it as
+          // same-origin (no 7-day cap).
+          let restored = false;
+          try {
+            const { restoreFromDeviceToken } = await import('./auth-client');
+            const { customToken } = await restoreFromDeviceToken();
+            if (customToken) {
+              await signInWithCustomToken(auth, customToken);
+              restored = true;
+              // Mark so we don't re-issue a device token below — CF already rotated.
+              if (typeof window !== 'undefined') window.__cd_session_restored_from_cookie = true;
+              console.log('[v2.2] restored identity from __session cookie');
+            }
+          } catch (e) {
+            // 401 = no/invalid cookie, this is the normal "fresh user" path
+            if (e?.code !== 'unauthenticated' && e?.code !== 'not-found' && e?.code !== 'network') {
+              console.warn('[v2.2] device-token restore failed:', e?.code, e?.message);
+            }
+          }
+          if (!restored) {
+            await signInAnonymously(auth);
+          }
+        }
+      } catch (error) {
         console.error("Auth Error:", error); 
         if (!(typeof window.__initial_auth_token === 'undefined' || !window.__initial_auth_token) || (error.code && error.code !== "auth/operation-not-allowed")){ 
           try { 
@@ -18539,21 +18605,76 @@ const App = () => {
 
 
   const handleRequestResetOptions = () => {
+    const hasPassword = !!playerData?.hasPassword;
+    // The big visual hero/explainer that frames what "sync" means in this app.
     const content = (
-        <div className="space-y-3">
-            <p className="font-semibold">{t('system.chooseOption')}</p>
-            <div>
-                <h4 className="font-medium text-yellow-400">A: {t('system.switchAccount')}</h4>
-                <p className="text-sm text-gray-300">{t('system.switchAccountDesc')}</p>
+        <div className="space-y-4">
+            <div className={`flex items-start gap-3 p-3 rounded-lg border ${hasPassword ? 'bg-green-500/10 border-green-500/40' : 'bg-blue-500/10 border-blue-500/40'}`}>
+              {hasPassword
+                ? <Cloud className="w-6 h-6 text-green-400 flex-shrink-0 mt-0.5" />
+                : <CloudOff className="w-6 h-6 text-blue-300 flex-shrink-0 mt-0.5" />}
+              <div className="text-sm">
+                <p className={`font-semibold ${hasPassword ? 'text-green-300' : 'text-blue-200'}`}>
+                  {hasPassword ? t('auth.syncedBadge') : t('auth.localOnlyBadge')}
+                </p>
+                <p className="text-gray-300">
+                  {hasPassword ? t('auth.menuSubtitleProtected') : t('auth.menuSubtitleUnprotected')}
+                </p>
+              </div>
             </div>
-            <div>
-                <h4 className="font-medium text-yellow-400">B: {t('system.changeName')}</h4>
-                <p className="text-sm text-gray-300">{t('system.changeNameDesc')}</p>
+            {!hasPassword && (
+              <>
+                <button
+                  onClick={() => { closeModal(); handleShowSaveProgressModal(); }}
+                  className="w-full p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/40 hover:bg-yellow-500/20 transition-colors text-left flex items-start gap-3"
+                >
+                  <Save className="w-6 h-6 text-yellow-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-yellow-300">{t('auth.saveProgress.button')}</p>
+                    <p className="text-xs text-yellow-200/80">{t('auth.saveProgress.subtitle')}</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => { closeModal(); handleShowRestoreModal(); }}
+                  className="w-full p-3 rounded-lg bg-blue-500/10 border border-blue-500/40 hover:bg-blue-500/20 transition-colors text-left flex items-start gap-3"
+                >
+                  <LogIn className="w-6 h-6 text-blue-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-blue-300">{t('auth.restore.button')}</p>
+                    <p className="text-xs text-blue-200/80">{t('auth.restore.subtitle')}</p>
+                  </div>
+                </button>
+              </>
+            )}
+            {hasPassword && (
+              <button
+                onClick={() => { closeModal(); handleShowDeleteAccountModal(); }}
+                className="w-full p-3 rounded-lg bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 transition-colors text-left flex items-start gap-3"
+              >
+                <Trash2 className="w-6 h-6 text-red-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-red-300">{t('auth.deleteAccount.button')}</p>
+                  <p className="text-xs text-red-200/80">{t('auth.deleteAccount.subtitle')}</p>
+                </div>
+              </button>
+            )}
+            <div className="pt-2 border-t border-white/10">
+              <p className="font-semibold text-gray-300 text-sm mb-2">{t('system.chooseOption')}</p>
+              <div className="space-y-2 text-sm">
+                <div>
+                  <h4 className="font-medium text-yellow-400">A: {t('system.switchAccount')}</h4>
+                  <p className="text-gray-400">{t('system.switchAccountDesc')}</p>
+                </div>
+                <div>
+                  <h4 className="font-medium text-yellow-400">B: {t('system.changeName')}</h4>
+                  <p className="text-gray-400">{t('system.changeNameDesc')}</p>
+                </div>
+              </div>
             </div>
         </div>
     );
     showModal(
-        t('system.accountOptions'),
+        t('auth.menuTitle'),
         content,
         [
             { label: t('system.switchAccount'), color: "blue", icon: <LogOut />, onClick: () => {
@@ -18841,9 +18962,411 @@ const App = () => {
     );
   };
 
+  // ============================================================================
+  // v2.2.0: Cross-device sync UI flows (set password, restore, recover, delete)
+  // ============================================================================
+  // All flows call into src/auth-client.js (which hits /api/* endpoints routed
+  // through Firebase Hosting rewrites — required for the __session cookie to
+  // pass through). Errors come back as AuthClientError with a `.code` field.
+  // ============================================================================
+
+  const handleShowSaveProgressModal = () => {
+    closeModal();
+    const SaveProgressForm = () => {
+      const [password, setPassword] = React.useState('');
+      const [confirmPassword, setConfirmPassword] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+
+      const submit = async () => {
+        setError('');
+        if (password.length < 8) {
+          setError(t('auth.common.passwordTooShort'));
+          return;
+        }
+        if (password !== confirmPassword) {
+          setError(t('auth.common.passwordMismatch'));
+          return;
+        }
+        setBusy(true);
+        try {
+          const { setPassword: setPasswordApi } = await import('./auth-client');
+          const result = await setPasswordApi(auth, password);
+          // Optimistically reflect the bonus + flag locally; Firestore will
+          // sync the canonical value on next read.
+          setPlayerData(prev => ({
+            ...prev,
+            coins: (prev.coins || 0) + (result.bonusCoins || 500),
+            hasPassword: true,
+          }));
+          closeModal();
+          // Show recovery code reveal
+          const RecoveryCodeReveal = () => {
+            const [copied, setCopied] = React.useState(false);
+            const copy = async () => {
+              try {
+                await navigator.clipboard.writeText(result.recoveryCode);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              } catch (_) { /* clipboard denied */ }
+            };
+            return (
+              <div className="space-y-4">
+                <p className="text-green-400 font-medium">{t('auth.saveProgress.successDescription')}</p>
+                <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/40">
+                  <p className="text-sm text-yellow-300 font-medium mb-2">{t('auth.common.recoveryCodeTitle')}</p>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 px-3 py-2 bg-black/50 rounded text-yellow-100 font-mono text-lg tracking-wider select-all">
+                      {result.recoveryCode}
+                    </code>
+                    <button
+                      onClick={copy}
+                      className="px-3 py-2 rounded bg-yellow-500 hover:bg-yellow-400 text-black font-semibold text-sm inline-flex items-center gap-1"
+                    >
+                      <Copy className="w-4 h-4" />
+                      {copied ? t('auth.common.copiedConfirmation') : t('auth.common.copyButton')}
+                    </button>
+                  </div>
+                  <p className="text-xs text-yellow-200/80 mt-3">{t('auth.common.recoveryCodeHint')}</p>
+                </div>
+              </div>
+            );
+          };
+          showModal(
+            t('auth.saveProgress.successTitle'),
+            <RecoveryCodeReveal />,
+            [{ label: t('auth.common.savedItButton'), color: 'green', icon: <CheckCircle />, onClick: closeModal }],
+            0,
+            null,
+          );
+        } catch (e) {
+          if (e?.code === 'already-exists') setError(t('auth.saveProgress.errorAlreadyExists'));
+          else if (e?.code === 'network') setError(t('auth.common.networkError'));
+          else setError(e?.message || t('auth.saveProgress.errorTitle'));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <p className="text-gray-300">{t('auth.saveProgress.description')}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.saveProgress.passwordLabel')}</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              placeholder={t('auth.saveProgress.passwordPlaceholder')}
+              autoFocus
+              disabled={busy}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.saveProgress.confirmLabel')}</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color="yellow" onClick={submit} isLoading={busy} className="flex-1">
+              <Save className="w-5 h-5 mr-2" /> {t('auth.saveProgress.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+        </div>
+      );
+    };
+    showModal(t('auth.saveProgress.title'), <SaveProgressForm />, [], 0, null);
+  };
+
+  const handleShowRestoreModal = () => {
+    closeModal();
+    const hasLocalProgress = (playerData?.totalScore || 0) > 0 || (playerData?.coins || 0) > 100;
+
+    const RestoreForm = () => {
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const [confirming, setConfirming] = React.useState(false);
+
+      const actuallySubmit = async () => {
+        setBusy(true);
+        setError('');
+        try {
+          const { restoreByPassword } = await import('./auth-client');
+          const result = await restoreByPassword(username.trim(), password);
+          if (!result?.customToken) throw new Error('Missing token');
+          // Sign in to the restored UID — onAuthStateChanged will reload data.
+          await signInWithCustomToken(auth, result.customToken);
+          closeModal();
+          showToast(t('auth.restore.successTitle'));
+        } catch (e) {
+          if (e?.code === 'resource-exhausted') {
+            const m = (e?.message || '').match(/(\d+)\s*seconds?/i);
+            setError(m ? t('auth.restore.errorTooManyAttempts', { seconds: m[1] }) : t('auth.restore.errorLocked'));
+          } else if (e?.code === 'permission-denied') {
+            setError(t('auth.restore.errorWrong'));
+          } else if (e?.code === 'network') {
+            setError(t('auth.common.networkError'));
+          } else {
+            setError(e?.message || t('auth.restore.errorTitle'));
+          }
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const submit = () => {
+        setError('');
+        if (!username.trim()) { setError(t('auth.common.usernameRequired')); return; }
+        if (!password) { setError(t('auth.common.passwordRequired')); return; }
+        if (hasLocalProgress && !confirming) {
+          setConfirming(true);
+          return;
+        }
+        actuallySubmit();
+      };
+
+      return (
+        <div className="space-y-4">
+          <p className="text-gray-300">{t('auth.restore.description')}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.restore.usernameLabel')}</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => { setUsername(e.target.value); setConfirming(false); }}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck="false"
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-blue-500 outline-none"
+              autoFocus
+              disabled={busy}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.restore.passwordLabel')}</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setConfirming(false); }}
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-blue-500 outline-none"
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {confirming && (
+            <div className="p-3 rounded bg-orange-500/10 border border-orange-500/40">
+              <p className="text-orange-300 font-medium mb-1">{t('auth.restore.warnLocalDataTitle')}</p>
+              <p className="text-orange-200/80 text-sm">{t('auth.restore.warnLocalDataBody')}</p>
+            </div>
+          )}
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color={confirming ? 'red' : 'blue'} onClick={submit} isLoading={busy} className="flex-1">
+              <LogIn className="w-5 h-5 mr-2" />
+              {confirming ? t('auth.restore.warnLocalDataConfirm') : t('auth.restore.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+          <button
+            type="button"
+            onClick={() => { closeModal(); handleShowRecoverByCodeModal(); }}
+            className="block w-full text-sm text-blue-300 hover:text-blue-200 underline text-center mt-2"
+            disabled={busy}
+          >
+            {t('auth.restore.forgotLink')}
+          </button>
+        </div>
+      );
+    };
+    showModal(t('auth.restore.title'), <RestoreForm />, [], 0, null);
+  };
+
+  const handleShowRecoverByCodeModal = () => {
+    closeModal();
+    const RecoverForm = () => {
+      const [username, setUsername] = React.useState('');
+      const [code, setCode] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+
+      const submit = async () => {
+        setError('');
+        if (!username.trim()) { setError(t('auth.common.usernameRequired')); return; }
+        const normalized = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (normalized.length !== 8) {
+          setError(t('auth.recover.errorWrong'));
+          return;
+        }
+        setBusy(true);
+        try {
+          const { recoverByCode } = await import('./auth-client');
+          const result = await recoverByCode(username.trim(), normalized);
+          if (!result?.customToken) throw new Error('Missing token');
+          await signInWithCustomToken(auth, result.customToken);
+          closeModal();
+          // Recovery succeeded but credentials require a fresh password before
+          // most writes — surface that immediately.
+          if (result.mustResetPassword !== false) {
+            handleShowSaveProgressModal();
+          } else {
+            showToast(t('auth.restore.successTitle'));
+          }
+        } catch (e) {
+          if (e?.code === 'resource-exhausted') {
+            const m = (e?.message || '').match(/(\d+)\s*seconds?/i);
+            setError(m ? t('auth.restore.errorTooManyAttempts', { seconds: m[1] }) : t('auth.restore.errorLocked'));
+          } else if (e?.code === 'permission-denied') {
+            setError(t('auth.recover.errorWrong'));
+          } else if (e?.code === 'network') {
+            setError(t('auth.common.networkError'));
+          } else {
+            setError(e?.message || t('auth.recover.errorTitle'));
+          }
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <p className="text-gray-300">{t('auth.recover.description')}</p>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.recover.usernameLabel')}</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck="false"
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none"
+              autoFocus
+              disabled={busy}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">{t('auth.recover.codeLabel')}</label>
+            <input
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 12))}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck="false"
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-yellow-500 outline-none font-mono tracking-widest"
+              placeholder={t('auth.recover.codePlaceholder')}
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color="yellow" onClick={submit} isLoading={busy} className="flex-1">
+              <Key className="w-5 h-5 mr-2" /> {t('auth.recover.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+        </div>
+      );
+    };
+    showModal(t('auth.recover.title'), <RecoverForm />, [], 0, null);
+  };
+
+  const handleShowDeleteAccountModal = () => {
+    closeModal();
+    const expectedName = (playerData?.playerName || '').trim();
+    const DeleteForm = () => {
+      const [typed, setTyped] = React.useState('');
+      const [error, setError] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+
+      const submit = async () => {
+        setError('');
+        if (typed.trim() !== expectedName) {
+          setError(t('auth.deleteAccount.errorMismatch'));
+          return;
+        }
+        setBusy(true);
+        try {
+          const { deleteAccount } = await import('./auth-client');
+          await deleteAccount(auth, typed.trim());
+          closeModal();
+          // Sign out + clear local state so a fresh anonymous session starts.
+          try { await auth.signOut(); } catch (_) { /* ignore */ }
+          try { window.sessionStorage.removeItem('cd_device_token_issued'); } catch (_) {}
+          showModal(
+            t('auth.deleteAccount.successTitle'),
+            t('auth.deleteAccount.successDescription'),
+            [{ label: t('buttons.ok'), color: 'gray', onClick: () => { closeModal(); window.location.reload(); } }],
+            0,
+            null,
+          );
+        } catch (e) {
+          if (e?.code === 'permission-denied') setError(t('auth.deleteAccount.errorMismatch'));
+          else if (e?.code === 'network') setError(t('auth.common.networkError'));
+          else setError(e?.message || t('auth.deleteAccount.errorTitle'));
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="p-3 rounded bg-red-500/10 border border-red-500/40">
+            <p className="text-red-300">{t('auth.deleteAccount.description')}</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-1">
+              {t('auth.deleteAccount.confirmLabel', { name: expectedName || '—' })}
+            </label>
+            <input
+              type="text"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck="false"
+              className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 focus:border-red-500 outline-none"
+              autoFocus
+              disabled={busy}
+              onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <div className="pt-2 flex flex-col sm:flex-row gap-2">
+            <UiButton color="red" onClick={submit} isLoading={busy} disabled={!typed} className="flex-1">
+              <Trash2 className="w-5 h-5 mr-2" /> {t('auth.deleteAccount.submit')}
+            </UiButton>
+            <UiButton color="gray" onClick={closeModal} disabled={busy} className="sm:w-auto">
+              {t('buttons.cancel')}
+            </UiButton>
+          </div>
+        </div>
+      );
+    };
+    showModal(t('auth.deleteAccount.title'), <DeleteForm />, [], 0, null);
+  };
+
   const handleInitiateNameChange = () => {
     closeModal();
-    
+
     // Clear the input for fresh start
     setNameChangeInput('');
 

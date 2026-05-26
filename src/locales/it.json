@@ -553,5 +553,85 @@
       "name": "Foresta incantata",
       "tagline": "Magia in movimento"
     }
+  },
+  "auth": {
+    "menuTitle": "Account e sincronizzazione",
+    "menuSubtitleProtected": "I tuoi progressi si sincronizzano tra dispositivi.",
+    "menuSubtitleUnprotected": "Imposta una password per giocare su qualsiasi dispositivo.",
+    "syncedBadge": "Sincronizzato",
+    "localOnlyBadge": "Solo questo dispositivo",
+    "saveProgress": {
+      "button": "Salva progressi",
+      "subtitle": "+500 monete bonus",
+      "title": "Salva i tuoi progressi",
+      "description": "Imposta una password per sincronizzare i tuoi progressi su qualsiasi dispositivo. Riceverai anche 500 monete bonus.",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Almeno 8 caratteri",
+      "confirmLabel": "Conferma password",
+      "submit": "Salva e ottieni bonus",
+      "successTitle": "Progressi salvati!",
+      "successDescription": "Il tuo account è ora protetto da password. Abbiamo aggiunto 500 monete al tuo portafoglio.",
+      "errorTitle": "Salvataggio non riuscito",
+      "errorAlreadyExists": "Hai già impostato una password.",
+      "errorWeakPassword": "La password deve avere almeno 8 caratteri."
+    },
+    "restore": {
+      "button": "Ripristina su questo dispositivo",
+      "subtitle": "Accedi a un account salvato",
+      "title": "Ripristina i tuoi progressi",
+      "description": "Accedi con il nome utente e la password che usi su un altro dispositivo.",
+      "usernameLabel": "Nome giocatore",
+      "passwordLabel": "Password",
+      "submit": "Accedi",
+      "forgotLink": "Password dimenticata?",
+      "successTitle": "Bentornato!",
+      "successDescription": "I tuoi progressi sono ora sincronizzati su questo dispositivo.",
+      "errorTitle": "Accesso non riuscito",
+      "errorWrong": "Nome o password errati.",
+      "errorLocked": "Troppi tentativi. Riprova più tardi.",
+      "errorTooManyAttempts": "Troppi tentativi. Riprova tra {seconds}s.",
+      "warnLocalDataTitle": "Sostituire i progressi?",
+      "warnLocalDataBody": "L'accesso sostituirà i progressi su questo dispositivo. Verranno caricati i progressi del tuo account salvato.",
+      "warnLocalDataConfirm": "Sì, accedi"
+    },
+    "recover": {
+      "button": "Password dimenticata",
+      "subtitle": "Usa il codice di recupero",
+      "title": "Recupera account",
+      "description": "Inserisci il nome giocatore e il codice di recupero di 8 caratteri (lo hai salvato quando hai impostato la password).",
+      "usernameLabel": "Nome giocatore",
+      "codeLabel": "Codice di recupero",
+      "codePlaceholder": "8 caratteri",
+      "submit": "Recupera accesso",
+      "errorTitle": "Recupero non riuscito",
+      "errorWrong": "Nome o codice di recupero errati.",
+      "afterSuccessTitle": "Quasi fatto",
+      "afterSuccessDescription": "Imposta una nuova password per completare il recupero."
+    },
+    "deleteAccount": {
+      "button": "Elimina account",
+      "subtitle": "Elimina tutto definitivamente",
+      "title": "Elimina account",
+      "description": "Questa operazione elimina definitivamente il tuo account, i progressi, i punteggi e tutti i dati. Non è possibile annullare.",
+      "confirmLabel": "Digita il tuo nome {name} per confermare",
+      "submit": "Elimina definitivamente",
+      "errorTitle": "Eliminazione non riuscita",
+      "errorMismatch": "Il nome non corrisponde.",
+      "successTitle": "Account eliminato",
+      "successDescription": "Il tuo account è stato eliminato definitivamente."
+    },
+    "common": {
+      "passwordTooShort": "La password deve avere almeno 8 caratteri.",
+      "passwordMismatch": "Le password non corrispondono.",
+      "usernameRequired": "Il nome giocatore è obbligatorio.",
+      "passwordRequired": "La password è obbligatoria.",
+      "networkError": "Problema di rete. Controlla la connessione.",
+      "recoveryCodeTitle": "Il tuo codice di recupero",
+      "recoveryCodeHint": "Conservalo al sicuro. È l'UNICO modo per recuperare il tuo account se dimentichi la password.",
+      "copyButton": "Copia",
+      "copiedConfirmation": "Copiato!",
+      "savedItButton": "L'ho salvato",
+      "working": "In corso…"
+    }
   }
 }

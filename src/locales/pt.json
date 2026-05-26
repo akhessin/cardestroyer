@@ -553,5 +553,85 @@
       "name": "Floresta encantada",
       "tagline": "Magia em movimento"
     }
+  },
+  "auth": {
+    "menuTitle": "Conta e sincronização",
+    "menuSubtitleProtected": "O teu progresso sincroniza entre dispositivos.",
+    "menuSubtitleUnprotected": "Guarda uma palavra-passe para jogar em qualquer dispositivo.",
+    "syncedBadge": "Sincronizado",
+    "localOnlyBadge": "Só neste dispositivo",
+    "saveProgress": {
+      "button": "Guardar progresso",
+      "subtitle": "+500 moedas de bónus",
+      "title": "Guarda o teu progresso",
+      "description": "Define uma palavra-passe para sincronizar o teu progresso em qualquer dispositivo. Vais receber 500 moedas de bónus.",
+      "passwordLabel": "Palavra-passe",
+      "passwordPlaceholder": "Pelo menos 8 caracteres",
+      "confirmLabel": "Confirmar palavra-passe",
+      "submit": "Guardar & obter bónus",
+      "successTitle": "Progresso guardado!",
+      "successDescription": "A tua conta está agora protegida por palavra-passe. Adicionámos 500 moedas à tua carteira.",
+      "errorTitle": "Não foi possível guardar",
+      "errorAlreadyExists": "Já tens uma palavra-passe.",
+      "errorWeakPassword": "A palavra-passe deve ter pelo menos 8 caracteres."
+    },
+    "restore": {
+      "button": "Restaurar neste dispositivo",
+      "subtitle": "Entra com uma conta guardada",
+      "title": "Restaurar o teu progresso",
+      "description": "Entra com o nome de jogador e a palavra-passe de outro dispositivo.",
+      "usernameLabel": "Nome de jogador",
+      "passwordLabel": "Palavra-passe",
+      "submit": "Entrar",
+      "forgotLink": "Esqueceste a palavra-passe?",
+      "successTitle": "Bem-vindo de volta!",
+      "successDescription": "O teu progresso está sincronizado neste dispositivo.",
+      "errorTitle": "Não foi possível entrar",
+      "errorWrong": "Nome ou palavra-passe errados.",
+      "errorLocked": "Demasiadas tentativas. Tenta mais tarde.",
+      "errorTooManyAttempts": "Demasiadas tentativas. Tenta em {seconds}s.",
+      "warnLocalDataTitle": "Substituir progresso?",
+      "warnLocalDataBody": "Entrar vai substituir o progresso neste dispositivo. Será carregado o progresso da tua conta guardada.",
+      "warnLocalDataConfirm": "Sim, entrar"
+    },
+    "recover": {
+      "button": "Esqueci a palavra-passe",
+      "subtitle": "Usa o teu código de recuperação",
+      "title": "Recuperar conta",
+      "description": "Introduz o nome de jogador e o código de recuperação de 8 caracteres (guardaste-o ao criar a palavra-passe).",
+      "usernameLabel": "Nome de jogador",
+      "codeLabel": "Código de recuperação",
+      "codePlaceholder": "8 caracteres",
+      "submit": "Recuperar acesso",
+      "errorTitle": "Não foi possível recuperar",
+      "errorWrong": "Nome ou código errados.",
+      "afterSuccessTitle": "Quase pronto",
+      "afterSuccessDescription": "Define uma nova palavra-passe para concluir a recuperação."
+    },
+    "deleteAccount": {
+      "button": "Eliminar conta",
+      "subtitle": "Apaga tudo permanentemente",
+      "title": "Eliminar conta",
+      "description": "Isto elimina permanentemente a tua conta, progresso, pontuações e todos os dados. Não há volta.",
+      "confirmLabel": "Escreve o teu nome {name} para confirmar",
+      "submit": "Eliminar permanentemente",
+      "errorTitle": "Não foi possível eliminar",
+      "errorMismatch": "O nome não coincide.",
+      "successTitle": "Conta eliminada",
+      "successDescription": "A tua conta foi eliminada permanentemente."
+    },
+    "common": {
+      "passwordTooShort": "A palavra-passe deve ter pelo menos 8 caracteres.",
+      "passwordMismatch": "As palavras-passe não coincidem.",
+      "usernameRequired": "O nome de jogador é obrigatório.",
+      "passwordRequired": "A palavra-passe é obrigatória.",
+      "networkError": "Problema de rede. Verifica a tua ligação.",
+      "recoveryCodeTitle": "O teu código de recuperação",
+      "recoveryCodeHint": "Guarda-o num lugar seguro. É a ÚNICA forma de recuperar a conta se esqueceres a palavra-passe.",
+      "copyButton": "Copiar",
+      "copiedConfirmation": "Copiado!",
+      "savedItButton": "Guardei",
+      "working": "A processar…"
+    }
   }
 }

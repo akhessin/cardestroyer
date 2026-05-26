@@ -1,9 +1,26 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.1.7';
+export const APP_VERSION = '2.2.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.0',
+    date: '2026-05-26',
+    changes: [
+      '- feat: v2.2.0 — cross-device sync via username + password (no email, no app store)',
+      '- New "Save Progress" flow grants +500 coin bonus and generates an 8-char recovery code',
+      '- New "Restore on this Device" flow lets players sign in from any other device',
+      '- New "Forgot password" flow uses the recovery code to sign in (forces a fresh password)',
+      '- New "Delete Account" flow with username-typed confirmation for GDPR-style erasure',
+      '- ITP-resilient identity: HttpOnly __session device cookie auto-restores accounts after 7+ days of inactivity on iOS Safari',
+      '- Hardened domain-migration link (#cdmig=opaque-code, single-use 5-min TTL) replaces the legacy #cdmigrate=JWT path',
+      '- 11 production Cloud Functions in europe-west3 (setPassword, restoreByPassword, changePassword, regenerateRecoveryCode, recoverByCode, renamePlayer, deleteAccount, issueDeviceToken, restoreFromDeviceToken, mintMigrationCode, exchangeMigrationCode)',
+      '- Argon2id m=64MB t=3 p=1 + per-username/per-IP-HMAC sharded rate-limit + 30s/1m/3m exponential backoff',
+      '- Tightened Firestore rules: new tokenFresh() helper, anti-cheat constraints on game_progress (monotonic totalScore/maxLevel, coin grants ≤5000), 5 admin-only collections (user_credentials, device_tokens, login_throttle, audit_log, migration_codes)',
+      '- Auth UI translated to all 10 languages (en/de/es/fr/it/pt/el/ro/zh/ja)'
+    ]
+  },
   {
     version: '2.1.7',
     date: '2026-05-26',

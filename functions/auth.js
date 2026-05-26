@@ -135,9 +135,13 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
         passwordProtected: true,
       }, { merge: true });
 
-      // Issue +500 coin bonus
+      // Issue +500 coin bonus + flag account as password-protected so the
+      // client can detect it from its own (rule-readable) game_progress doc
+      // without needing to read /user_credentials (admin-only).
       tx.set(db.doc(pathGameProgress(uid)), {
         coins: FieldValue.increment(500),
+        hasPassword: true,
+        passwordSetAt: FieldValue.serverTimestamp(),
       }, { merge: true });
 
       // Device token for ITP recovery

@@ -2,26 +2,40 @@
 <html lang="en">
 <head>
     <!--
-      v2.1.2 — domain-migration bridge (cardestroyer-a61d1.web.app → cardestroyer.de).
-      Runs SYNCHRONOUSLY before any other script (Firebase, React, Vite bundle) so that
-      when the auth init code in App.jsx checks `window.__initial_auth_token`, it picks
-      up our migration token instead of falling through to signInAnonymously().
-      The hash is also stripped from the URL immediately so the SPA router never sees it.
+      v2.1.2 / v2.2.0 — domain-migration bridge handlers.
+      Reads two URL-fragment formats:
+        #cdmigrate=<JWT>   (legacy, deployed v2.1.x; direct custom token)
+        #cdmig=<code>      (v2.2.0; single-use opaque code → /api/exchangeMigrationCode)
+      URL FRAGMENT (#) is used because fragments are never sent to servers,
+      never logged in proxies, never included in Referer headers.
+      The hash is stripped immediately via replaceState so the SPA router
+      and subresource requests never see it.
     -->
     <script>
       (function () {
         try {
           var h = window.location.hash || '';
-          var key = '#cdmigrate=';
-          if (h.indexOf(key) === 0) {
-            var token = h.substring(key.length);
+          var KEY_LEGACY = '#cdmigrate=';
+          var KEY_V22 = '#cdmig=';
+          var consumed = false;
+          if (h.indexOf(KEY_LEGACY) === 0) {
+            // Legacy v2.1.x path: JWT directly in URL
+            var token = h.substring(KEY_LEGACY.length);
             if (token && token.length > 50) {
-              // Hand off to App.jsx's existing custom-token sign-in path
               window.__initial_auth_token = token;
-              // Mark that we received a migration so we can tell the user it worked
               try { window.sessionStorage.setItem('cd_migration_received', '1'); } catch (_) {}
             }
-            // Scrub the URL whether token was valid or not
+            consumed = true;
+          } else if (h.indexOf(KEY_V22) === 0) {
+            // v2.2.0 path: opaque code → exchange via /api/exchangeMigrationCode
+            var code = h.substring(KEY_V22.length);
+            if (code && code.length >= 16 && code.length <= 64) {
+              window.__cd_migration_code = code;
+              try { window.sessionStorage.setItem('cd_migration_received', '1'); } catch (_) {}
+            }
+            consumed = true;
+          }
+          if (consumed) {
             try {
               var clean = window.location.pathname + window.location.search;
               window.history.replaceState(null, '', clean);
@@ -30,6 +44,7 @@
         } catch (e) { /* never block boot on migration errors */ }
       })();
     </script>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- Suppress harmless Firebase CORS errors in Safari - load as early as possible -->
     <script src="/safari-cors-fix.js"></script>
     <meta charset="UTF-8" />

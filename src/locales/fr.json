@@ -553,5 +553,85 @@
       "name": "Forêt enchantée",
       "tagline": "Magie en mouvement"
     }
+  },
+  "auth": {
+    "menuTitle": "Compte et synchronisation",
+    "menuSubtitleProtected": "Ta progression est synchronisée entre tes appareils.",
+    "menuSubtitleUnprotected": "Crée un mot de passe pour jouer sur tous tes appareils.",
+    "syncedBadge": "Synchronisé",
+    "localOnlyBadge": "Cet appareil uniquement",
+    "saveProgress": {
+      "button": "Sauvegarder la progression",
+      "subtitle": "+500 pièces bonus",
+      "title": "Sauvegarder ta progression",
+      "description": "Crée un mot de passe pour synchroniser ta progression sur tous tes appareils. Tu recevras aussi 500 pièces bonus.",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Au moins 8 caractères",
+      "confirmLabel": "Confirmer le mot de passe",
+      "submit": "Sauvegarder & obtenir le bonus",
+      "successTitle": "Progression sauvegardée !",
+      "successDescription": "Ton compte est désormais protégé par mot de passe. Nous avons ajouté 500 pièces à ton portefeuille.",
+      "errorTitle": "Sauvegarde impossible",
+      "errorAlreadyExists": "Tu as déjà un mot de passe.",
+      "errorWeakPassword": "Le mot de passe doit faire au moins 8 caractères."
+    },
+    "restore": {
+      "button": "Restaurer sur cet appareil",
+      "subtitle": "Connecte-toi avec un compte sauvegardé",
+      "title": "Restaurer ta progression",
+      "description": "Connecte-toi avec le nom et le mot de passe utilisés sur un autre appareil.",
+      "usernameLabel": "Nom de joueur",
+      "passwordLabel": "Mot de passe",
+      "submit": "Se connecter",
+      "forgotLink": "Mot de passe oublié ?",
+      "successTitle": "Bon retour !",
+      "successDescription": "Ta progression est désormais synchronisée sur cet appareil.",
+      "errorTitle": "Connexion impossible",
+      "errorWrong": "Nom ou mot de passe incorrect.",
+      "errorLocked": "Trop de tentatives. Réessaie plus tard.",
+      "errorTooManyAttempts": "Trop de tentatives. Réessaie dans {seconds}s.",
+      "warnLocalDataTitle": "Remplacer la progression ?",
+      "warnLocalDataBody": "La connexion remplacera la progression sur cet appareil. La progression de ton compte sauvegardé sera chargée à la place.",
+      "warnLocalDataConfirm": "Oui, me connecter"
+    },
+    "recover": {
+      "button": "Mot de passe oublié",
+      "subtitle": "Utilise ton code de récupération",
+      "title": "Récupérer le compte",
+      "description": "Entre ton nom de joueur et le code de récupération à 8 caractères (sauvegardé lors de la création du mot de passe).",
+      "usernameLabel": "Nom de joueur",
+      "codeLabel": "Code de récupération",
+      "codePlaceholder": "8 caractères",
+      "submit": "Récupérer l'accès",
+      "errorTitle": "Récupération impossible",
+      "errorWrong": "Nom ou code de récupération incorrect.",
+      "afterSuccessTitle": "Presque fini",
+      "afterSuccessDescription": "Crée un nouveau mot de passe pour terminer la récupération."
+    },
+    "deleteAccount": {
+      "button": "Supprimer le compte",
+      "subtitle": "Tout supprimer définitivement",
+      "title": "Supprimer le compte",
+      "description": "Ceci supprime définitivement ton compte, ta progression, tes scores et toutes tes données. Aucune annulation possible.",
+      "confirmLabel": "Tape ton nom de joueur {name} pour confirmer",
+      "submit": "Supprimer définitivement",
+      "errorTitle": "Suppression impossible",
+      "errorMismatch": "Le nom ne correspond pas.",
+      "successTitle": "Compte supprimé",
+      "successDescription": "Ton compte a été supprimé définitivement."
+    },
+    "common": {
+      "passwordTooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "usernameRequired": "Le nom de joueur est requis.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "networkError": "Problème réseau. Vérifie ta connexion.",
+      "recoveryCodeTitle": "Ton code de récupération",
+      "recoveryCodeHint": "Garde-le en sécurité. C'est le SEUL moyen de récupérer ton compte si tu oublies ton mot de passe.",
+      "copyButton": "Copier",
+      "copiedConfirmation": "Copié !",
+      "savedItButton": "Sauvegardé",
+      "working": "Traitement…"
+    }
   }
 }
