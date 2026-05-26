@@ -1,9 +1,16 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.1.1';
+export const APP_VERSION = '2.1.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.1.2',
+    date: '2026-05-26',
+    changes: [
+      '- feat: v2.1.2 — zero-click domain migration via Firebase custom token bridge'
+    ]
+  },
   {
     version: '2.1.1',
     date: '2026-05-26',
