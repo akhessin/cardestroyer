@@ -607,6 +607,16 @@ exports.renamePlayer = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async 
         return; // nothing to do
       }
 
+      // ====================================================================
+      // v2.2.12 — ALL READS MUST COME BEFORE ANY WRITES (Firestore tx rule).
+      // The pre-v2.2.12 ordering read pathCredentials at line 644, AFTER
+      // tx.set/tx.update on lines 627+, which Firestore rejects with:
+      //   "Firestore transactions require all reads to be executed before
+      //    all writes."
+      // That's been broken since v2.2.0 (every rename attempt failed with
+      // 500), discovered via the v2.2.11 realistic E2E test.
+      // ====================================================================
+
       // Check new name available
       // v2.2.11 — registryUid() shim handles legacy `userId`-only registry docs
       const newRegSnap = await tx.get(db.doc(pathNameRegistry(newNormalized)));
@@ -615,12 +625,20 @@ exports.renamePlayer = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async 
         throw new HttpsError('already-exists', 'That username is taken.');
       }
 
-      // Delete old registry entry (if any)
+      // Read old registry doc (for ownership-verified delete)
+      let oldRegSnap = null;
       if (oldNormalized) {
-        const oldRegSnap = await tx.get(db.doc(pathNameRegistry(oldNormalized)));
-        if (oldRegSnap.exists && registryUid(oldRegSnap) === uid) {
-          tx.delete(db.doc(pathNameRegistry(oldNormalized)));
-        }
+        oldRegSnap = await tx.get(db.doc(pathNameRegistry(oldNormalized)));
+      }
+
+      // v2.2.12 — read credentials BEFORE the writes that follow
+      const credSnap = await tx.get(db.doc(pathCredentials(uid)));
+
+      // === All reads above this line; all writes below ===
+
+      // Delete old registry entry (if any, and only if it's actually ours)
+      if (oldRegSnap && oldRegSnap.exists && registryUid(oldRegSnap) === uid) {
+        tx.delete(db.doc(pathNameRegistry(oldNormalized)));
       }
 
       // Create new registry entry
@@ -641,7 +659,6 @@ exports.renamePlayer = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async 
       });
 
       // Update credentials if present
-      const credSnap = await tx.get(db.doc(pathCredentials(uid)));
       if (credSnap.exists) {
         tx.update(db.doc(pathCredentials(uid)), {
           username: newNormalized,

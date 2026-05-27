@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.11';
+export const APP_VERSION = '2.2.12';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.12',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.12 — renamePlayer transaction has been broken since v2.2.0 (every rename attempt 500\'d)',
+      '- Discovered via the realistic E2E test for the v2.2.11 fix: tried to call /api/renamePlayer on production from a real browser session, got HTTP 500. Production logs showed `Firestore transactions require all reads to be executed before all writes` — the read of pathCredentials was happening AFTER tx.set on pathNameRegistry and tx.update on pathGameProgress',
+      '- Bug present since 707f969a (2026-05-26, v2.2.0 initial release). Every name change attempt has been failing for 24+ hours with a generic "Something went wrong" message — completely invisible to client telemetry because the client just maps 500 → generic error',
+      '- Fix: pulled the credentials read up to sit alongside the other reads, before the registry/game_progress writes. Verified with a tx-ordering audit across all three runTransaction blocks in auth.js — only renamePlayer was affected',
+      '- Lesson for the testing layer: our journey 6 test (Change Password + Regen Recovery Code) and the prior rename functionality test must have been hitting paths that bypassed this race, OR were silently passing due to the same client-side 500-as-generic-error mapping that hid the bug from users'
+    ]
+  },
   {
     version: '2.2.11',
     date: '2026-05-27',
