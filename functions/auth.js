@@ -621,35 +621,52 @@ exports.deleteAccount = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async
       db.collection('migration_codes').where('uid', '==', uid).get(),
     ]);
 
-    // Firestore batches cap at 500 ops. credentials + registry + gp + trophy
-    // + device_tokens + migration_codes + 2*10 throttle shards = small.
-    // If a user is somehow above the cap (DoS attempt to make their account
-    // undeletable), we chunk into multiple batches and accept partial
-    // atomicity for that pathological case.
-    const ops = [];
-    ops.push({ type: 'delete', ref: db.doc(pathCredentials(uid)) });
-    if (normalized) ops.push({ type: 'delete', ref: db.doc(pathNameRegistry(normalized)) });
-    ops.push({ type: 'delete', ref: db.doc(pathGameProgress(uid)) });
-    ops.push({ type: 'delete', ref: db.doc(pathPlayerTrophies(uid)) });
-    dtSnap.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
-    migSnap.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
+    // v2.2.6 — two-phase cascade so credentials + name_registry are
+    // GUARANTEED to land in the SAME final batch, no matter how many
+    // dynamic ops we have.
+    //
+    // Phase 1 (chunked): every "outer" doc — device_tokens, migration_codes,
+    //   throttle shards, game_progress, player_trophies. If any chunk
+    //   fails, the user can still sign in (credentials + name_registry
+    //   intact) and retry deletion. We don't pre-emptively delete those
+    //   here because blind 450-op chunking could otherwise split them
+    //   across batch boundaries (e.g. a heavy user whose op count hits
+    //   449 dynamic + 2 critical → critical-1 in batch N, critical-2 in
+    //   batch N+1 → split-brain on partial failure: username freed but
+    //   credentials still bound, lets a third party claim the freed name
+    //   over a still-active credential doc).
+    //
+    // Phase 2 (single atomic batch): name_registry + credentials.
+    //   Both are 1 doc each, so this batch is always 1-2 ops, never
+    //   anywhere near the 500-op cap. Atomically frees the username
+    //   only if credentials are removed in the same commit.
+    const phase1 = [];
+    dtSnap.forEach(d => phase1.push(d.ref));
+    migSnap.forEach(d => phase1.push(d.ref));
     if (normalized) {
       for (let i = 0; i < SHARD_COUNT; i++) {
-        ops.push({ type: 'delete', ref: db.doc(pathLoginThrottleShard(`username:${normalized}`, i)) });
+        phase1.push(db.doc(pathLoginThrottleShard(`username:${normalized}`, i)));
       }
-      // Recovery throttle key (different prefix than login)
       for (let i = 0; i < SHARD_COUNT; i++) {
-        ops.push({ type: 'delete', ref: db.doc(pathLoginThrottleShard(`recovery:${normalized}`, i)) });
+        phase1.push(db.doc(pathLoginThrottleShard(`recovery:${normalized}`, i)));
       }
     }
+    phase1.push(db.doc(pathGameProgress(uid)));
+    phase1.push(db.doc(pathPlayerTrophies(uid)));
 
-    // Commit in 500-op chunks
-    for (let i = 0; i < ops.length; i += 450) {
-      const chunk = ops.slice(i, i + 450);
+    // Phase 1 — chunked. If any chunk fails, the function throws and the
+    // user retains login (credentials intact) to retry.
+    for (let i = 0; i < phase1.length; i += 450) {
       const batch = db.batch();
-      for (const op of chunk) batch.delete(op.ref);
+      for (const ref of phase1.slice(i, i + 450)) batch.delete(ref);
       await batch.commit();
     }
+
+    // Phase 2 — single atomic batch. credentials + registry in one commit.
+    const finalBatch = db.batch();
+    if (normalized) finalBatch.delete(db.doc(pathNameRegistry(normalized)));
+    finalBatch.delete(db.doc(pathCredentials(uid)));
+    await finalBatch.commit();
     // Leaderboard entries are world-readable but per-week; deleting current
     // week is enough for visibility (older weeks phase out naturally on
     // weekly reset). Audit log is intentionally retained for the 90-day TTL
@@ -794,8 +811,11 @@ exports.issueDeviceToken = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, as
     // tokens. That would (a) bloat the delete-cascade batch past Firestore's
     // 500-op limit and make the account undeletable in one transaction,
     // and (b) bloat per-uid query scans for cleanup jobs.
-    // We sort in memory (no composite index needed) — N ≤ MAX_TOKENS by
-    // construction, so this is cheap.
+    //
+    // v2.2.5 — chunk pruning into 450-op batches so grandfathered accounts
+    // with >500 tokens DON'T silently bypass the cap (single-batch commit
+    // would hit Firestore's 500-op limit and the .catch would swallow the
+    // error). Each batch is logged so monitoring catches sustained failures.
     const MAX_TOKENS = 10;
     const existing = await db.collection('device_tokens').where('uid', '==', uid).get();
     if (existing.size >= MAX_TOKENS) {
@@ -806,9 +826,19 @@ exports.issueDeviceToken = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, as
       });
       // Prune oldest down to MAX_TOKENS - 1 so we have headroom for the new one.
       const prune = sorted.slice(0, sorted.length - (MAX_TOKENS - 1));
-      const pruneBatch = db.batch();
-      for (const d of prune) pruneBatch.delete(d.ref);
-      await pruneBatch.commit().catch((e) => console.warn('[issueDeviceToken] prune failed:', e.message));
+      const CHUNK = 450;
+      for (let i = 0; i < prune.length; i += CHUNK) {
+        const pruneBatch = db.batch();
+        for (const d of prune.slice(i, i + CHUNK)) pruneBatch.delete(d.ref);
+        try {
+          await pruneBatch.commit();
+        } catch (e) {
+          // Log loudly — chunked failure means the cap MAY not have fully
+          // enforced. Don't fail the parent request (issuing a new token is
+          // still valuable for the user), but make sure we see it.
+          console.error(`[issueDeviceToken] prune chunk ${i / CHUNK} of ${Math.ceil(prune.length / CHUNK)} failed for uid=${uid}: ${e.message}`);
+        }
+      }
     }
 
     const token = generateDeviceToken();

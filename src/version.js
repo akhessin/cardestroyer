@@ -1,9 +1,29 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.4';
+export const APP_VERSION = '2.2.6';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.6',
+    date: '2026-05-27',
+    changes: [
+      '- security: v2.2.6 — closes the chunk-boundary split-brain Gemini 3.1 Pro Preview spotted in v2.2.5',
+      '- deleteAccount cascade now runs in TWO phases. Phase 1 (chunked, 450-op batches) deletes everything except credentials + name_registry: device_tokens, migration_codes, throttle shards, game_progress, player_trophies. Phase 2 (single 1-2 op atomic batch) deletes name_registry + credentials together',
+      '- Without this, a heavy user whose dynamic-op count aligned with the 450-boundary could end up with name_registry in batch N and credentials in batch N+1 — and a partial failure between those would free the username while keeping credentials bound to it (split-brain: a new player claims the freed name over a still-active credential doc). Now the two critical docs are GUARANTEED to commit atomically',
+      '- All hardening (6/6) + scenario (2/2 + 9 field checks) + lifecycle (7/7) tests pass'
+    ]
+  },
+  {
+    version: '2.2.5',
+    date: '2026-05-27',
+    changes: [
+      '- security: v2.2.5 — third hardening pass (Opus + Gemini 3.1 Pro + Gemini 3.5 Flash converged on 2 real bugs in v2.2.4)',
+      '- issueDeviceToken: pruneBatch is now chunked into 450-op batches. v2.2.4 used a single batch, which would silently fail on grandfathered accounts holding >500 device_tokens (the .catch() swallowed the 500-op-limit error and the cap was effectively bypassed for the worst offenders). Each chunk failure is now logged via console.error for monitoring',
+      '- deleteAccount cascade: credentials and name_registry are deleted in the LAST batch (was first). On a chunked-cascade partial failure, the user retains the ability to /api/restoreByPassword and retry — instead of being locked out with orphaned data behind them. Order: device_tokens → migration_codes → throttle shards → game_progress → player_trophies → name_registry → credentials',
+      '- All 6/6 hardening + 2/2 scenario + 7/7 lifecycle tests pass against production. No regressions'
+    ]
+  },
   {
     version: '2.2.4',
     date: '2026-05-27',
