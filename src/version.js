@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.17';
+export const APP_VERSION = '2.2.18';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.18',
+    date: '2026-05-28',
+    changes: [
+      '- feat: v2.2.18 — photoreal Bugatti Chiron replaces the hand-crafted SVG intro car',
+      '- User feedback on v2.2.17: "the animated intro car looks horrible — wheels misplaced, no doors, tiny windows". SVG was rejected. Switched to a photoreal AI-generated PNG approach',
+      '- Process: generated 9 candidate Bugatti Chiron side-view photographs via gemini-3.1-flash-image-preview with detailed prompts (vivid two-tone Bugatti blue + dark navy livery, exact 90° lateral camera, both wheels round, doors visible, proper window proportions, no rear spoiler). Multi-LLM judged with Gemini 3.1 Pro Preview (all candidates passed brand authenticity check) and Gemini 3.5 Flash (more discriminative, candidate c09 tied for top score)',
+      '- Winner: c09 — vibrant Bugatti racing blue lower body + deep navy upper, clean Chiron silhouette, both wheels perfectly round, proportional doors/windows. Chroma-keyed white studio background to transparent alpha via PIL script, cropped to content bbox',
+      '- /chiron-intro.png (1198×358 RGBA, 700KB) ships as the intro car. The new IntroAnimationV2 component drives this image from right edge → center over 1500ms with expo.out easing, CSS filter blur ramp from 8px → 0px to simulate motion blur (replaces tacky speed lines, modern luxury technique), brief suspension settle bounce on arrival, single light glint sweep',
+      '- Wheel-spin: instead of splitting body + wheels (risk of misalignment Arthur explicitly called out), the wheels are baked into the photoreal image at perfect positions. The motion-blur filter during drive-in creates the visual sense of speed without requiring perfectly-aligned wheel overlays'
+    ]
+  },
   {
     version: '2.2.17',
     date: '2026-05-28',

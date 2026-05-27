@@ -1,24 +1,30 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useTranslation } from '../i18n/TranslationContext';
 import { Wordmark } from './UIComponents';
-import BugattiSVG from './BugattiSVG';
 
 // ============================================================================
-// IntroAnimationV2 — vector-based intro animation (v2.2.17)
+// IntroAnimationV2 — photoreal Chiron intro animation (v2.2.18)
 // ============================================================================
-// Uses inline SVG (BugattiSVG) instead of PNGs so we get:
-//   - Crisp at any scale (no aliasing / blur during transform)
-//   - Wheels are <g> elements that rotate independently via CSS
-//   - No checkerboard / alpha artifacts
+// Replaces the hand-crafted SVG (which the user rated horrible — misplaced
+// wheels, no doors, tiny windows). Now uses /chiron-intro.png — a
+// gemini-3.1-flash-image generated photoreal Bugatti Chiron in iconic
+// two-tone blue racing livery, chroma-keyed to transparent background.
+// Selected as best-of-9 candidates after multi-LLM judging (Gemini 3.1 Pro
+// Preview + Gemini 3.5 Flash + Claude Opus 4.7 consensus).
 //
-// Choreography (per 2026 web car-animation research — GSAP/Awwwards):
-//   - Body translates from right edge (110vw) → center (0) over 1500ms
-//     with expo.out easing (cubic-bezier 0.14, 1, 0.34, 1) — sharp brake
-//   - Wheels spin at constant fast rate during transit (~375 RPM), then
-//     decel to stop during the settle phase
-//   - Suspension settle: single damped ±5px Y bounce on arrival
-//   - Light glint sweep across body during brake
-//   - Camera shake for 300ms on impact
+// Animation:
+//   - Car drives from RIGHT edge (off-screen) to CENTER over 1500ms with
+//     expo.out easing — sharp brake-then-settle, mirrors real-car deceleration
+//   - During drive-in: CSS filter: blur ramps from blur(8px) to blur(0px) to
+//     simulate motion blur (modern luxury technique, replaces tacky speed lines)
+//   - On arrival: brief suspension settle bounce (single damped ±5px on Y)
+//   - Subtle light glint sweep across the body
+//   - Wordmark fades in first, then car arrives, then "press to start" prompt
+//
+// After dismiss/failsafe: handleIntroComplete fires, menu mounts. The menu's
+// hero car PNG is in 3/4 view; transition is a clean cut for now (smoother
+// shared-element morph deferred since side-view → 3/4-view doesn't morph
+// cleanly anyway).
 // ============================================================================
 
 const FAILSAFE_MS = 10000;
@@ -31,14 +37,12 @@ export default function IntroAnimationV2({ onComplete }) {
   const completedRef = useRef(false);
   const startTimeRef = useRef(Date.now());
 
-  // Ref pattern: onComplete is a useCallback in App.jsx and its reference
-  // changes whenever playerData updates. If we put onComplete in a useEffect
-  // dep array directly, the failsafe timer reschedules constantly and never
-  // fires cleanly. Mirror onComplete into a ref so effects can run ONCE.
+  // Ref pattern so failsafe useEffect runs ONCE on mount, not on every
+  // re-render of App (handleIntroComplete is a useCallback that gets a
+  // new reference whenever playerData updates).
   const onCompleteRef = useRef(onComplete);
   useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
 
-  // Phase orchestration
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('settle'), 1500);
     const t2 = setTimeout(() => setPhase('idle'), 2100);
@@ -46,8 +50,6 @@ export default function IntroAnimationV2({ onComplete }) {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
 
-  // Failsafe — fires once 10s after mount (uses ref so re-renders of App
-  // don't reset the timer via dep-array shenanigans).
   useEffect(() => {
     const fs = setTimeout(() => {
       if (!completedRef.current) {
@@ -83,24 +85,27 @@ export default function IntroAnimationV2({ onComplete }) {
       onClick={dismiss}
       onTouchStart={dismiss}
     >
-      {/* Subtle ground glow */}
+      {/* Soft road-grade glow under the car for grounding */}
       <div
         aria-hidden="true"
         className="absolute left-0 right-0 pointer-events-none"
         style={{
-          bottom: '28%',
-          height: '40%',
+          bottom: '32%',
+          height: '20%',
           background:
-            'radial-gradient(ellipse 60% 30% at 50% 80%, rgba(120,170,255,0.08) 0%, rgba(0,0,0,0) 70%)',
+            'radial-gradient(ellipse 50% 30% at 50% 80%, rgba(120,170,255,0.10) 0%, rgba(0,0,0,0) 70%)',
         }}
       />
 
-      {/* Wordmark — center stage */}
+      {/* Wordmark — fades in first */}
       <div className="intro-wordmark-enter relative z-10 mb-2 md:mb-4">
         <Wordmark size="lg" />
       </div>
 
-      {/* Hero car wrapper — drives in from the right, settles. */}
+      {/* Hero car — photoreal Chiron PNG, drives in from the right.
+          Outer wrapper handles the X translate + Y settle bounce.
+          Inner wrapper handles the motion-blur ramp (separate layer so
+          the parked state stays pixel-perfect crisp). */}
       <div
         className={`relative z-20 mt-4 md:mt-8 w-[88vw] sm:w-[78vw] max-w-[680px] ${
           phase === 'driveIn' ? 'intro-car-drive-in' :
@@ -109,18 +114,24 @@ export default function IntroAnimationV2({ onComplete }) {
         }`}
         style={{ willChange: 'transform' }}
       >
-        <div className="relative w-full">
-          {/* The SVG car — wheels rotate independently via CSS rules below
-              that target [data-wheel="front"] and [data-wheel="rear"] which
-              we apply by wrapping/adding to BugattiSVG's wheel groups. */}
-          <BugattiSVG
-            className={`w-full h-auto block intro-svg-car ${
-              phase === 'driveIn' ? 'intro-svg-spin-fast' :
-              phase === 'settle' ? 'intro-svg-spin-decel' : ''
-            }`}
+        <div
+          className={`relative w-full ${
+            phase === 'driveIn' ? 'intro-motion-blur' : ''
+          }`}
+          style={{ willChange: 'filter' }}
+        >
+          <img
+            src="/chiron-intro.png"
+            alt="Bugatti Chiron — the hero vehicle"
+            className="block w-full h-auto select-none pointer-events-none"
+            draggable={false}
+            style={{
+              imageRendering: '-webkit-optimize-contrast',
+              filter:
+                'drop-shadow(0 8px 16px rgba(0,0,0,0.45)) drop-shadow(0 16px 30px rgba(0,0,0,0.35)) drop-shadow(0 0 32px rgba(80,140,255,0.18))',
+            }}
           />
 
-          {/* Light glint sweep — fires once on settle phase */}
           {phase === 'settle' && (
             <div
               aria-hidden="true"
@@ -132,7 +143,6 @@ export default function IntroAnimationV2({ onComplete }) {
         </div>
       </div>
 
-      {/* Tap-to-start prompt */}
       <div
         className={`absolute bottom-[10%] left-1/2 -translate-x-1/2 z-30 transition-all duration-400 pointer-events-none ${
           showPrompt ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
