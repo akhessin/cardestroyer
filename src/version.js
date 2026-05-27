@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.12';
+export const APP_VERSION = '2.2.13';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.13',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.13 — iOS Safari i18n bug (Arthur on iPhone Air, 2026-05-27)',
+      '- Symptom: After login, language picker showed German flag selected but all content stayed in English; selecting other languages didn\'t change anything either. Desktop Safari worked fine',
+      '- Root cause: TranslationContext.loadTranslations() had a silent fallback path — when `import(../locales/de.json)` failed (likely a stale chunk in iOS HTTP cache from before v2.2.10 cache-control fix, OR a transient network failure on a flaky mobile connection), the function recursively returned English translations. But the CALLER (changeLanguage) still set currentLanguage to the originally-requested code. Result: state divergence — flag = de, translations = en',
+      '- Fix: loadTranslations() now returns `{translations, actualLangCode, fallback}`. Callers use actualLangCode to set currentLanguage, keeping flag and content in sync. localStorage is only persisted if the load succeeded, so a broken locale won\'t poison every future boot',
+      '- The console.error suppression on Safari has been removed for i18n failures — users can now see exactly which chunk failed and grab it from devtools. The previous "don\'t log to avoid re-renders" rule was for missing translation keys, not chunk-load failures',
+      '- Follow-up to consider: eager-prefetch all locale chunks (≈90KB gzipped) so first-load with a non-English preferredLanguage doesn\'t depend on a per-chunk fetch succeeding'
+    ]
+  },
   {
     version: '2.2.12',
     date: '2026-05-27',
