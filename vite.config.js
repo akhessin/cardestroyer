@@ -126,6 +126,20 @@ export default defineConfig({
     hmr: {
       overlay: false,
     },
+    // v2.2.x test harness: forward /api/* to deployed CFs so journey tests
+    // driven by the local dev server exercise the real production auth
+    // surface (the CFs aren't available locally without `firebase emulators`,
+    // which would need argon2 native bindings on the spawned worker). Setting
+    // cookieDomainRewrite=localhost rewrites Set-Cookie Domain attributes so
+    // the __session cookie sticks to localhost during journey tests.
+    proxy: {
+      '/api': {
+        target: 'https://cardestroyer.de',
+        changeOrigin: true,
+        secure: true,
+        cookieDomainRewrite: 'localhost',
+      },
+    },
   },
   // Asset optimization
   assetsInlineLimit: 4096,

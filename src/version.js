@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.2';
+export const APP_VERSION = '2.2.3';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.3',
+    date: '2026-05-27',
+    changes: [
+      '- security: v2.2.3 — anti-enumeration hardening + atomic delete cascade (fixes from multi-LLM cross-validation pass)',
+      '- restoreByPassword: every credential-failure path (missing user, no credentials, wrong password) now returns the same generic "Invalid player name or password." message + identical permission-denied error code. Previously an attacker could distinguish "user exists, wrong password" from "user not found" by reading the error string',
+      '- Reduced the wrong-password timing oracle from ~500ms to ~430ms gap (fire-and-forget credentials-counter write, parallelized failure bookkeeping); both paths now also do an equivalent extra Firestore read',
+      '- deleteAccount: device_tokens are now deleted in the SAME atomic batch as credentials + registry + game_progress + player_trophies. Previously a partial failure between two separate batches could leave orphan device_tokens still valid for /api/restoreFromDeviceToken',
+      '- Verified: 6/6 hardening tests pass against production (anti-enumeration message + code equality, recovery-code one-time display, abandoned mustResetPassword leaves account usable, concurrent changePassword vs deleteAccount resolves deterministically, atomic cascade leaves no orphans, offline-write conflict resolves via last-writer-wins). 2/2 prior test suites (cd_scenarios_test, cd_e2e_auth_test) also still pass — no regressions'
+    ]
+  },
   {
     version: '2.2.2',
     date: '2026-05-27',

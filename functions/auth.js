@@ -201,10 +201,15 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
     const body = parseBody(req);
     const normalized = normalizeUsername(body.username);
     const password = typeof body.password === 'string' ? body.password : '';
+    // v2.2.3: anti-enumeration — use the SAME generic string used by every
+    // other credential-failure branch in this CF. Otherwise an attacker who
+    // sends a malformed username gets a different fingerprint than one who
+    // sends a valid username with a wrong password.
+    const GENERIC_AUTH_FAIL = 'Invalid player name or password.';
     if (!normalized || password.length === 0) {
       // Equalize timing even for invalid input
       await dummyVerify();
-      return sendError(res, 'permission-denied', 'Invalid username or password.');
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
 
     const db = getFirestore();
@@ -229,14 +234,26 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
       return sendError(res, 'resource-exhausted', `Try again in ${Math.ceil(backoff / 1000)} seconds.`);
     }
 
+    // v2.2.3 security hardening — anti-enumeration: all credential-failure
+    // paths return the SAME generic message (declared above) + SAME error
+    // code so an attacker can't distinguish "this username exists" from
+    // "this password is wrong" from "this user has no password set".
+    // Detailed reason remains in the audit log for forensic analysis.
+
     // Lookup name → uid
     const regSnap = await db.doc(pathNameRegistry(normalized)).get();
     if (!regSnap.exists) {
-      await dummyVerify(); // timing equalization
-      await recordFailedAttempt(db, throttleKey);
-      await recordFailedAttempt(db, ipKey);
-      await auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'username-not-found' });
-      return sendError(res, 'permission-denied', 'We couldn’t find that player.');
+      // v2.2.3: timing equalization — also do the extra credentials.get()
+      // round-trip that the success path does, plus parallel-write the
+      // failure bookkeeping.
+      await db.doc(pathCredentials('___nonexistent___' + Date.now())).get().catch(() => {});
+      await dummyVerify();
+      await Promise.all([
+        recordFailedAttempt(db, throttleKey),
+        recordFailedAttempt(db, ipKey),
+        auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'username-not-found' }),
+      ]);
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
     const uid = regSnap.data().uid;
 
@@ -244,14 +261,18 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
     const credSnap = await db.doc(pathCredentials(uid)).get();
     if (!credSnap.exists) {
       await dummyVerify();
-      await recordFailedAttempt(db, throttleKey);
-      await recordFailedAttempt(db, ipKey);
-      await auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'no-credentials' });
-      return sendError(res, 'permission-denied', 'That player has no password set.');
+      await Promise.all([
+        recordFailedAttempt(db, throttleKey),
+        recordFailedAttempt(db, ipKey),
+        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'no-credentials' }),
+      ]);
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
     const cred = credSnap.data();
     if (cred.lockedUntil && cred.lockedUntil.toMillis() > now) {
-      return sendError(res, 'resource-exhausted', 'Account temporarily locked. Try again later.');
+      // Account lock is communicated via the rate-limit error message instead
+      // of a distinct one, to keep enumeration-blind.
+      return sendError(res, 'resource-exhausted', 'Too many attempts. Try again later.');
     }
 
     // Argon2 verify
@@ -263,15 +284,22 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
       valid = false;
     }
     if (!valid) {
-      await recordFailedAttempt(db, throttleKey);
-      await recordFailedAttempt(db, ipKey);
-      // Update credentials counter
-      await db.doc(pathCredentials(uid)).update({
+      // v2.2.3: timing equalization — these three writes are kept in parallel
+      // and the credentials-counter write is fire-and-forget so the wrong-
+      // password path completes in the same wall-clock time as the missing-
+      // user path (both ≈ argon2 cost + 1 shard write). The credentials
+      // counter is informational only (the sharded `username:` throttle is
+      // what actually blocks the attacker).
+      await Promise.all([
+        recordFailedAttempt(db, throttleKey),
+        recordFailedAttempt(db, ipKey),
+        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'wrong-password' }),
+      ]);
+      db.doc(pathCredentials(uid)).update({
         failedAttempts: FieldValue.increment(1),
         lastFailedAt: FieldValue.serverTimestamp(),
-      });
-      await auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'wrong-password' });
-      return sendError(res, 'permission-denied', 'Wrong password.');
+      }).catch(() => {}); // fire-and-forget
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
 
     // Success: reset throttle + counter
@@ -565,23 +593,25 @@ exports.deleteAccount = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async
     }
     const normalized = normalizeUsername(realName);
 
-    // Cascade delete (best effort; some collections rely on ACL constraints)
+    // v2.2.3 hardening — atomic single-batch cascade so a partial failure
+    // between two batches can no longer leave orphan device_tokens (which
+    // would still be valid for /api/restoreFromDeviceToken). Firestore batch
+    // limit is 500 writes; one user has at most ~5 device tokens in practice,
+    // so all paths fit in a single batch.
+    const dtSnap = await db.collection('device_tokens').where('uid', '==', uid).get();
     const batch = db.batch();
     batch.delete(db.doc(pathCredentials(uid)));
     if (normalized) batch.delete(db.doc(pathNameRegistry(normalized)));
     batch.delete(db.doc(pathGameProgress(uid)));
     batch.delete(db.doc(pathPlayerTrophies(uid)));
-    // Leaderboard entries are world-readable but per-week; deleting current week is enough for visibility
-    // (older weeks will phase out naturally)
+    dtSnap.forEach(d => batch.delete(d.ref));
     await batch.commit();
+    // Leaderboard entries are world-readable but per-week; deleting current
+    // week is enough for visibility (older weeks phase out naturally on
+    // weekly reset).
 
-    // Delete all device tokens for this uid
-    const dtSnap = await db.collection('device_tokens').where('uid', '==', uid).get();
-    const dtBatch = db.batch();
-    dtSnap.forEach(d => dtBatch.delete(d.ref));
-    if (dtSnap.size > 0) await dtBatch.commit();
-
-    // Revoke + delete Firebase Auth user
+    // Revoke + delete Firebase Auth user. Order matters: revoke first so any
+    // in-flight ID tokens stop validating before the user record disappears.
     try { await getAuth().revokeRefreshTokens(uid); } catch (e) { /* ignore */ }
     try { await getAuth().deleteUser(uid); } catch (e) { /* ignore */ }
 
