@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.16';
+export const APP_VERSION = '2.2.17';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.17',
+    date: '2026-05-28',
+    changes: [
+      '- feat: v2.2.17 — state-of-the-art DOM intro with hand-crafted vector Bugatti',
+      '- Old canvas IntroAnimation replaced with IntroAnimationV2 (DOM + inline SVG). The new BugattiSVG component renders a stylized side-profile hypercar in pure SVG — wheels are separate <g> elements that rotate independently via CSS, eliminating the "PNG-pasted-on-wheels" Frankenstein look that was rated as horrible',
+      '- Choreography per 2026 web car-animation research (Awwwards/GSAP best practices, multi-agent gemini-2.5-pro consult): drive-in from right edge over 1500ms with expo.out easing (cubic-bezier 0.14, 1, 0.34, 1) — sharp brake then settle, mirrors real car deceleration; suspension settle bounce ±5px; light glint sweep with mix-blend-mode: screen; ~300ms camera shake on impact; wheels spin at ~375 RPM during transit then decelerate in sync with body',
+      '- Failsafe + dismiss handlers use the onCompleteRef pattern (instead of dep-array `[onComplete]`) — previous V2 attempt had the failsafe reset on every App re-render due to playerData updates, causing intermittent premature completion',
+      '- Wordmark stays consistent with the menu (chrome+gold from v2.2.16). All CSS animations are GPU-accelerated transforms — no Framer Motion/GSAP runtime cost. Bundle increase is ~5KB for the SVG component'
+    ]
+  },
   {
     version: '2.2.16',
     date: '2026-05-27',
