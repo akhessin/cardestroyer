@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.10';
+export const APP_VERSION = '2.2.11';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.11',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.11 — ACTUAL ROOT CAUSE of Arthur\'s setPassword loop: legacy registry schema mismatch',
+      '- After v2.2.10 (cache fix) the loop persisted in production. Direct Firestore admin read against Arthur\'s account proved the cache was clean — but his /global_name_registry/arthur doc (created 2025-06-28) stored the owner UID under field `userId`, while v2.2.0+ code reads `data().uid`. Mismatch made every ownership check evaluate `undefined !== uid` → always true → setPassword threw `already-exists: "That username is taken."` → client mis-mapped to "already has a password" → loop',
+      '- Five reader sites in functions/auth.js were affected: setPassword (the visible loop trigger), restoreByPassword (Arthur could not have logged in even with correct password!), renamePlayer (×2: new+old registry checks), recoverByCode',
+      '- All five now go through new registryUid(snap) shim that returns `data().uid || data().userId || null`. Writers were already correct (they emit `uid`), and setPassword\'s `tx.set(..., { merge: true })` automatically heals the legacy doc forward by adding `uid` on first successful password set',
+      '- Defense-in-depth: registryUid() returning null is now treated as "registry doc corrupt" → generic auth-fail (never a 500), so a malformed doc cannot produce a new enumeration oracle',
+      '- This bug was invisible to every test we wrote because all our test accounts were created post-v2.2.0 (correct schema). Arthur\'s account was the only one in the system with pre-v2.2.0 registry — that\'s why preview reproduction never showed it. Lesson: schema migrations need at least one fixture with the old field naming in the test suite'
+    ]
+  },
   {
     version: '2.2.10',
     date: '2026-05-27',

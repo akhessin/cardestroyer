@@ -32,6 +32,27 @@ const {
 
 const SECRETS = [IP_HMAC_SECRET];
 
+// ---------------------------------------------------------------------------
+// v2.2.11 — legacy schema compatibility shim
+// ---------------------------------------------------------------------------
+// /global_name_registry/{name} docs created before the v2.2.0 rewrite
+// stored the owner UID under the field name `userId`. v2.2.0+ writes
+// `uid` instead. Reads that only check `data().uid` silently see
+// `undefined` for legacy docs, which broke every ownership-equality
+// branch in this file (setPassword/renamePlayer/restoreByPassword/
+// recoverByCode) — most visibly the setPassword "That username is taken"
+// path that triggered Arthur's infinite pivot loop (2026-05-27).
+//
+// `registryUid(snap)` is the canonical extractor. All readers must use it.
+// Writers (already correct — they emit `uid`) continue to migrate legacy
+// docs forward automatically via `tx.set(..., { merge: true })`.
+// ---------------------------------------------------------------------------
+function registryUid(snap) {
+  if (!snap || !snap.exists) return null;
+  const d = snap.data() || {};
+  return d.uid || d.userId || null;
+}
+
 // ===========================================================================
 // 1. setPassword — initial password setup + 500-coin bonus
 // ===========================================================================
@@ -97,7 +118,10 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
     // undefined. Detect this and backfill BEFORE rejecting, so the
     // client's next onSnapshot self-corrects and stops offering the
     // wrong CTA.
-    const credPreSnap = await db.doc(pathCredentials(uid)).get();
+    const credPath = pathCredentials(uid);
+    const credPreSnap = await db.doc(credPath).get();
+    // v2.2.11 DIAGNOSTIC — mirror of whoAmI's log for cross-comparison
+    console.log(`[setPassword] uid=${uid} sub=${decoded.sub} iat=${decoded.iat} auth_time=${decoded.auth_time} credPath=${credPath} credPreSnap.exists=${credPreSnap.exists}`);
     if (credPreSnap.exists) {
       try {
         await db.doc(pathGameProgress(uid)).set({ hasPassword: true }, { merge: true });
@@ -120,8 +144,11 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
 
       const registryRef = db.doc(pathNameRegistry(normalized));
       const registrySnap = await tx.get(registryRef);
-      // If registry exists, verify it's owned by this uid (already claimed during onboarding)
-      if (registrySnap.exists && registrySnap.data().uid !== uid) {
+      // If registry exists, verify it's owned by this uid (already claimed during onboarding).
+      // v2.2.11 — use registryUid() shim so legacy `userId`-only docs don't
+      // falsely fail this check (root cause of Arthur's setPassword loop).
+      const existingOwnerUid = registryUid(registrySnap);
+      if (registrySnap.exists && existingOwnerUid && existingOwnerUid !== uid) {
         throw new HttpsError('already-exists', 'That username is taken.');
       }
 
@@ -278,7 +305,18 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
       ]);
       return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
-    const uid = regSnap.data().uid;
+    // v2.2.11 — registryUid() shim handles legacy `userId`-only registry docs
+    const uid = registryUid(regSnap);
+    if (!uid) {
+      // Corrupt registry doc with neither uid nor userId — treat as not found
+      await dummyVerify();
+      await Promise.all([
+        recordFailedAttempt(db, throttleKey).catch(() => {}),
+        recordFailedAttempt(db, ipKey).catch(() => {}),
+        auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'registry-corrupt' }).catch(() => {}),
+      ]);
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
+    }
 
     // Read credentials
     const credSnap = await db.doc(pathCredentials(uid)).get();
@@ -570,15 +608,17 @@ exports.renamePlayer = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async 
       }
 
       // Check new name available
+      // v2.2.11 — registryUid() shim handles legacy `userId`-only registry docs
       const newRegSnap = await tx.get(db.doc(pathNameRegistry(newNormalized)));
-      if (newRegSnap.exists && newRegSnap.data().uid !== uid) {
+      const newOwnerUid = registryUid(newRegSnap);
+      if (newRegSnap.exists && newOwnerUid && newOwnerUid !== uid) {
         throw new HttpsError('already-exists', 'That username is taken.');
       }
 
       // Delete old registry entry (if any)
       if (oldNormalized) {
         const oldRegSnap = await tx.get(db.doc(pathNameRegistry(oldNormalized)));
-        if (oldRegSnap.exists && oldRegSnap.data().uid === uid) {
+        if (oldRegSnap.exists && registryUid(oldRegSnap) === uid) {
           tx.delete(db.doc(pathNameRegistry(oldNormalized)));
         }
       }
@@ -765,7 +805,14 @@ exports.recoverByCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async
       await auditLog(db, req, 'recovery_used', { username: normalized, result: 'failure', reason: 'no-registry' });
       return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
     }
-    const uid = regSnap.data().uid;
+    // v2.2.11 — registryUid() shim handles legacy `userId`-only registry docs
+    const uid = registryUid(regSnap);
+    if (!uid) {
+      await dummyVerify();
+      await recordFailedAttempt(db, throttleKey);
+      await auditLog(db, req, 'recovery_used', { username: normalized, result: 'failure', reason: 'registry-corrupt' });
+      return sendError(res, 'permission-denied', 'Invalid username or recovery code.');
+    }
 
     const credSnap = await db.doc(pathCredentials(uid)).get();
     if (!credSnap.exists) {
@@ -1094,6 +1141,69 @@ exports.exchangeMigrationCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS 
 });
 
 // ===========================================================================
+// TEMP DEBUG ENDPOINT — to remove after Arthur's loop is fully diagnosed.
+// Calls every relevant Firestore read with full visibility so we can see
+// exactly what each CF is seeing for a given uid.
+// ===========================================================================
+exports.debugAuthState = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch (e) { return sendError(res, 'unauthenticated', `Invalid ID token: ${e.message}`); }
+
+    const uid = decoded.uid;
+    const db = getFirestore();
+    const credPath = pathCredentials(uid);
+    const gpPath = pathGameProgress(uid);
+
+    // Two SEPARATE reads of the same doc to detect any inconsistency
+    const credSnap1 = await db.doc(credPath).get();
+    const credSnap2 = await db.doc(credPath).get();
+    const gpSnap = await db.doc(gpPath).get();
+
+    return res.status(200).json({
+      ok: true,
+      diagnosticVersion: 'v2.2.11',
+      tokenClaims: {
+        uid: decoded.uid,
+        sub: decoded.sub,
+        iat: decoded.iat,
+        auth_time: decoded.auth_time,
+        firebase: decoded.firebase ? { sign_in_provider: decoded.firebase.sign_in_provider } : null,
+      },
+      readAtPath: credPath,
+      credSnap1: {
+        exists: credSnap1.exists,
+        createTime: credSnap1.createTime?.toDate?.()?.toISOString?.() || null,
+        updateTime: credSnap1.updateTime?.toDate?.()?.toISOString?.() || null,
+        readTime: credSnap1.readTime?.toDate?.()?.toISOString?.() || null,
+      },
+      credSnap2: {
+        exists: credSnap2.exists,
+        createTime: credSnap2.createTime?.toDate?.()?.toISOString?.() || null,
+        updateTime: credSnap2.updateTime?.toDate?.()?.toISOString?.() || null,
+        readTime: credSnap2.readTime?.toDate?.()?.toISOString?.() || null,
+      },
+      gameProgress: {
+        path: gpPath,
+        exists: gpSnap.exists,
+        hasPasswordField: gpSnap.exists ? gpSnap.data().hasPassword : '(no gp doc)',
+        playerName: gpSnap.exists ? gpSnap.data().playerName : '(no gp doc)',
+      },
+    });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[debugAuthState] error:', e);
+    return sendError(res, 'internal', `Diagnostic error: ${e.message}`);
+  }
+});
+
+// ===========================================================================
 // 12. whoAmI — lightweight diagnostic: returns the current auth user's
 //     actual credentials state. Used by the client as a PREFLIGHT before
 //     opening Save Progress / Change Password / Regen Code modals, so the
@@ -1115,7 +1225,10 @@ exports.whoAmI = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, 
     const uid = decoded.uid;
 
     const db = getFirestore();
-    const credSnap = await db.doc(pathCredentials(uid)).get();
+    const credPath = pathCredentials(uid);
+    const credSnap = await db.doc(credPath).get();
+    // v2.2.11 DIAGNOSTIC — print full read details so we can compare with setPassword logs
+    console.log(`[whoAmI] uid=${uid} sub=${decoded.sub} iat=${decoded.iat} auth_time=${decoded.auth_time} credPath=${credPath} credSnap.exists=${credSnap.exists}`);
 
     // ALSO backfill game_progress.hasPassword to match reality every time
     // whoAmI is called. This is the strongest form of state reconciliation:
