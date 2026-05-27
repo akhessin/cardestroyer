@@ -572,8 +572,9 @@
       "successTitle": "Progresso guardado!",
       "successDescription": "A tua conta está agora protegida por palavra-passe. Adicionámos 500 moedas à tua carteira.",
       "errorTitle": "Não foi possível guardar",
-      "errorAlreadyExists": "Já tens uma palavra-passe.",
-      "errorWeakPassword": "A palavra-passe deve ter pelo menos 8 caracteres."
+      "errorAlreadyExists": "Esta conta já tem uma palavra-passe.",
+      "errorWeakPassword": "A palavra-passe deve ter pelo menos 8 caracteres.",
+      "pivotChangePassword": "Queres atualizá-la? Usa \"Mudar palavra-passe\" em vez disso."
     },
     "restore": {
       "button": "Restaurar neste dispositivo",

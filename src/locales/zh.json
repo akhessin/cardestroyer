@@ -572,8 +572,9 @@
       "successTitle": "进度已保存!",
       "successDescription": "你的账号现已设置密码保护。我们已为你的钱包增加 500 金币。",
       "errorTitle": "保存失败",
-      "errorAlreadyExists": "你已经设置过密码。",
-      "errorWeakPassword": "密码必须至少 8 个字符。"
+      "errorAlreadyExists": "此账号已设置密码。",
+      "errorWeakPassword": "密码必须至少 8 个字符。",
+      "pivotChangePassword": "想要更新?请改用「修改密码」。"
     },
     "restore": {
       "button": "在此设备上恢复",

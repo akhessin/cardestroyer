@@ -572,8 +572,9 @@
       "successTitle": "保存しました!",
       "successDescription": "アカウントがパスワードで保護されました。財布に 500 コインを追加しました。",
       "errorTitle": "保存できませんでした",
-      "errorAlreadyExists": "すでにパスワードが設定されています。",
-      "errorWeakPassword": "パスワードは 8 文字以上にしてください。"
+      "errorAlreadyExists": "このアカウントにはすでにパスワードが設定されています。",
+      "errorWeakPassword": "パスワードは 8 文字以上にしてください。",
+      "pivotChangePassword": "更新するには「パスワードを変更」を使用してください。"
     },
     "restore": {
       "button": "このデバイスで復元",

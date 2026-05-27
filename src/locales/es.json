@@ -572,8 +572,9 @@
       "successTitle": "¡Progreso guardado!",
       "successDescription": "Tu cuenta ahora está protegida con contraseña. Te añadimos 500 monedas a tu cartera.",
       "errorTitle": "No se pudo guardar",
-      "errorAlreadyExists": "Ya tienes una contraseña.",
-      "errorWeakPassword": "La contraseña debe tener al menos 8 caracteres."
+      "errorAlreadyExists": "Esta cuenta ya tiene una contraseña.",
+      "errorWeakPassword": "La contraseña debe tener al menos 8 caracteres.",
+      "pivotChangePassword": "¿Quieres actualizarla? Usa \"Cambiar contraseña\" en su lugar."
     },
     "restore": {
       "button": "Restaurar en este dispositivo",

@@ -19123,8 +19123,31 @@ const App = () => {
             null,
           );
         } catch (e) {
-          if (e?.code === 'already-exists') setError(t('auth.saveProgress.errorAlreadyExists'));
-          else if (e?.code === 'network') setError(t('auth.common.networkError'));
+          if (e?.code === 'already-exists') {
+            // v2.2.7 — server says credentials already exist for this user.
+            // The promo only showed because playerData.hasPassword was stale
+            // (legacy game_progress doc from before v2.2.0 lacked the flag;
+            // server backfills on this 409). Reflect the truth locally NOW
+            // so the menu/Account modal stop offering Save Progress, then
+            // gracefully pivot the user into Change Password.
+            setPlayerData(prev => ({ ...prev, hasPassword: true }));
+            closeModal();
+            showModal(
+              t('auth.saveProgress.errorTitle'),
+              <div className="space-y-3">
+                <p className="text-yellow-200">{t('auth.saveProgress.errorAlreadyExists')}</p>
+                <p className="text-gray-300 text-sm">{t('auth.saveProgress.pivotChangePassword')}</p>
+              </div>,
+              [
+                { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); handleShowChangePasswordModal(); } },
+                { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+              ],
+              0,
+              null,
+            );
+            return;
+          }
+          if (e?.code === 'network') setError(t('auth.common.networkError'));
           else setError(e?.message || t('auth.saveProgress.errorTitle'));
         } finally {
           setBusy(false);

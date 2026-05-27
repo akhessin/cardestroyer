@@ -572,8 +572,9 @@
       "successTitle": "Progressi salvati!",
       "successDescription": "Il tuo account è ora protetto da password. Abbiamo aggiunto 500 monete al tuo portafoglio.",
       "errorTitle": "Salvataggio non riuscito",
-      "errorAlreadyExists": "Hai già impostato una password.",
-      "errorWeakPassword": "La password deve avere almeno 8 caratteri."
+      "errorAlreadyExists": "Questo account ha già una password.",
+      "errorWeakPassword": "La password deve avere almeno 8 caratteri.",
+      "pivotChangePassword": "Vuoi aggiornarla? Usa «Cambia password» invece."
     },
     "restore": {
       "button": "Ripristina su questo dispositivo",

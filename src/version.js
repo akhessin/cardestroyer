@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.6';
+export const APP_VERSION = '2.2.7';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.7',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.7 — legacy account "already have a password" loop',
+      '- Real user (Arthur) hit it: account that already had credentials from earlier testing still saw the "Save Progress" CTA in the menu, because the game_progress doc was created BEFORE v2.2.0 (when we started writing hasPassword:true). Clicking Save → server returned 409 "already-exists" → confusing wall-message with no path forward',
+      '- Server: setPassword now backfills game_progress.hasPassword=true whenever the credentials doc already exists. The next client onSnapshot then removes the Save Progress promo. Self-healing for every legacy account that touches this code path',
+      '- Client: 409 response now ALSO updates playerData.hasPassword=true locally (immediate UI correction) AND pivots the user into a friendly modal that explains the situation and offers a one-tap "Change Password" button. No more dead-end',
+      '- New i18n string auth.saveProgress.pivotChangePassword translated to all 10 languages'
+    ]
+  },
   {
     version: '2.2.6',
     date: '2026-05-27',

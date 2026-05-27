@@ -572,8 +572,9 @@
       "successTitle": "Progression sauvegardée !",
       "successDescription": "Ton compte est désormais protégé par mot de passe. Nous avons ajouté 500 pièces à ton portefeuille.",
       "errorTitle": "Sauvegarde impossible",
-      "errorAlreadyExists": "Tu as déjà un mot de passe.",
-      "errorWeakPassword": "Le mot de passe doit faire au moins 8 caractères."
+      "errorAlreadyExists": "Ce compte a déjà un mot de passe.",
+      "errorWeakPassword": "Le mot de passe doit faire au moins 8 caractères.",
+      "pivotChangePassword": "Tu veux le mettre à jour ? Utilise « Changer le mot de passe » à la place."
     },
     "restore": {
       "button": "Restaurer sur cet appareil",

@@ -90,11 +90,32 @@ exports.setPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (
     const deviceHash = hashToken(deviceToken);
 
     // Transaction: credentials + name registry + game_progress coin bonus + device token
+    // v2.2.7 — if the caller actually DOES have credentials but their
+    // game_progress was created before v2.2.0 (when we started writing
+    // hasPassword:true), the client UI may still be promoting "Save
+    // Progress" because it reads playerData.hasPassword and sees
+    // undefined. Detect this and backfill BEFORE rejecting, so the
+    // client's next onSnapshot self-corrects and stops offering the
+    // wrong CTA.
+    const credPreSnap = await db.doc(pathCredentials(uid)).get();
+    if (credPreSnap.exists) {
+      try {
+        await db.doc(pathGameProgress(uid)).set({ hasPassword: true }, { merge: true });
+      } catch (e) {
+        console.warn('[setPassword] backfill hasPassword failed:', e.message);
+      }
+      // Use a distinct error code the client can detect to gracefully
+      // pivot the user to the Change Password flow rather than just
+      // showing a wall message.
+      return sendError(res, 'already-exists', 'This account already has a password set.');
+    }
+
     await db.runTransaction(async (tx) => {
       const credRef = db.doc(pathCredentials(uid));
       const credSnap = await tx.get(credRef);
       if (credSnap.exists) {
-        throw new HttpsError('already-exists', 'You already have a password. Use Change Password instead.');
+        // Defense in depth — concurrent setPassword on same account
+        throw new HttpsError('already-exists', 'This account already has a password set.');
       }
 
       const registryRef = db.doc(pathNameRegistry(normalized));

@@ -598,8 +598,9 @@
       "successTitle": "Progress Saved!",
       "successDescription": "Your account is now password-protected. We added 500 coins to your wallet.",
       "errorTitle": "Couldn't Save",
-      "errorAlreadyExists": "You already have a password.",
-      "errorWeakPassword": "Password must be at least 8 characters."
+      "errorAlreadyExists": "This account already has a password set.",
+      "errorWeakPassword": "Password must be at least 8 characters.",
+      "pivotChangePassword": "Want to update it? Use Change Password instead."
     },
     "restore": {
       "button": "Restore on This Device",

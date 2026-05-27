@@ -572,8 +572,9 @@
       "successTitle": "Progres salvat!",
       "successDescription": "Contul tău este acum protejat cu parolă. Ți-am adăugat 500 de monede.",
       "errorTitle": "Nu s-a putut salva",
-      "errorAlreadyExists": "Ai deja o parolă.",
-      "errorWeakPassword": "Parola trebuie să aibă minim 8 caractere."
+      "errorAlreadyExists": "Acest cont are deja o parolă.",
+      "errorWeakPassword": "Parola trebuie să aibă minim 8 caractere.",
+      "pivotChangePassword": "Vrei să o actualizezi? Folosește „Schimbă parola\" în schimb."
     },
     "restore": {
       "button": "Restaurează pe acest dispozitiv",
