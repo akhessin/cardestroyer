@@ -16661,9 +16661,16 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
 
         {/* Center: full title OR compact progress chip */}
         <div className="flex-1 min-w-0 relative h-10 sm:h-12">
-          {/* Full title (visible when not compact) */}
+          {/* Full title (visible when not compact).
+              v2.2.14.1: whitespace-nowrap + sm/lg/2xl ramp so the
+              wide Bungee font doesn't wrap or clip on iPhone-class
+              widths (375px viewport, ~147px center column after the
+              back-button "Zurück" and language-picker chevron eat the
+              flex row). Measured: "Level auswählen" at text-base
+              Bungee = 159px → overflows the 147px slot by 12px.
+              text-sm (14px) ≈ 140px → fits with breathing room. */}
           <h1
-            className={`absolute inset-0 flex items-center justify-center text-xl sm:text-2xl md:text-3xl font-bungee text-white drop-shadow-lg transition-opacity duration-200 ${
+            className={`absolute inset-0 flex items-center justify-center text-sm sm:text-xl md:text-3xl font-bungee text-white drop-shadow-lg whitespace-nowrap truncate px-1 transition-opacity duration-200 ${
               isCompact ? 'opacity-0 pointer-events-none' : 'opacity-100'
             }`}
           >

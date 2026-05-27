@@ -1,9 +1,18 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.14';
+export const APP_VERSION = '2.2.15';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.15',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.15 — Level Select title no longer wraps to 2 lines on iPhone-class widths',
+      '- v2.2.14 set the mobile font size to text-xl, but the wide Bungee font measured 159px for "Level auswählen" — overflowing the 147px center column (375px viewport minus "Zurück" back-button and language-picker chevron). Measured directly via h1.scrollWidth in preview',
+      '- Dropped mobile size to text-sm (14px) — measured at 149px, fits cleanly with the truncate safety net absorbing the 2px without showing any ellipsis. Desktop ramp unchanged (sm:text-xl md:text-3xl)'
+    ]
+  },
   {
     version: '2.2.14',
     date: '2026-05-27',
