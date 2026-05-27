@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.7';
+export const APP_VERSION = '2.2.8';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.8',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.8 — symmetric hasPassword self-healing (both directions)',
+      '- v2.2.7 fixed Save Progress 409 → pivot to Change Password. Arthur immediately hit the OPPOSITE desync: after the pivot, Change Password returned 404 "No password to change" — meaning his Firebase auth user actually did NOT have credentials (the 409 was for a different uid earlier in the session)',
+      '- Change Password 404 now: client patches playerData.hasPassword=false locally + pivots into a friendly modal offering Save Progress directly. Server backfills game_progress.hasPassword=false so subsequent UI renders converge',
+      '- Same symmetric handler added to Regenerate Recovery Code (also depends on credentials existing)',
+      '- Net effect: whatever direction the desync occurred (credentials exist but flag is false, OR credentials are gone but flag is true), the user always lands on the action that matches reality. No dead-ends in either direction'
+    ]
+  },
   {
     version: '2.2.7',
     date: '2026-05-27',

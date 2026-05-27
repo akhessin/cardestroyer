@@ -416,7 +416,17 @@ exports.changePassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, asyn
 
     const db = getFirestore();
     const credSnap = await db.doc(pathCredentials(uid)).get();
-    if (!credSnap.exists) return sendError(res, 'not-found', 'No password to change.');
+    if (!credSnap.exists) {
+      // v2.2.8 — symmetric self-healing: clear the stale hasPassword flag
+      // in game_progress so the client's next onSnapshot stops offering
+      // Change Password and starts offering Save Progress instead.
+      try {
+        await db.doc(pathGameProgress(uid)).set({ hasPassword: false }, { merge: true });
+      } catch (e) {
+        console.warn('[changePassword] clear hasPassword failed:', e.message);
+      }
+      return sendError(res, 'not-found', 'No password to change.');
+    }
     const cred = credSnap.data();
 
     // Verify old password
@@ -486,7 +496,15 @@ exports.regenerateRecoveryCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS
 
     const db = getFirestore();
     const credSnap = await db.doc(pathCredentials(uid)).get();
-    if (!credSnap.exists) return sendError(res, 'not-found', 'No password set.');
+    if (!credSnap.exists) {
+      // v2.2.8 — same symmetric self-healing as changePassword.
+      try {
+        await db.doc(pathGameProgress(uid)).set({ hasPassword: false }, { merge: true });
+      } catch (e) {
+        console.warn('[regenerateRecoveryCode] clear hasPassword failed:', e.message);
+      }
+      return sendError(res, 'not-found', 'No password set.');
+    }
 
     let valid = false;
     try { valid = await argon2lib().verify(credSnap.data().hash, password); } catch {}

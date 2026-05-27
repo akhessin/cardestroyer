@@ -648,7 +648,9 @@
       "successDescription": "La tua password è stata cambiata.",
       "errorTitle": "Aggiornamento non riuscito",
       "errorWrong": "La password attuale è errata.",
-      "errorSame": "La nuova password deve essere diversa da quella attuale."
+      "errorSame": "La nuova password deve essere diversa da quella attuale.",
+      "errorNoPassword": "Questo account non ha ancora una password.",
+      "pivotSaveProgress": "Vuoi crearne una? Usa «Salva progressi» invece."
     },
     "regenCode": {
       "button": "Nuovo codice di recupero",

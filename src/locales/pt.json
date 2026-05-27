@@ -648,7 +648,9 @@
       "successDescription": "A tua palavra-passe foi alterada.",
       "errorTitle": "Não foi possível atualizar",
       "errorWrong": "A palavra-passe atual está errada.",
-      "errorSame": "A nova palavra-passe deve ser diferente da atual."
+      "errorSame": "A nova palavra-passe deve ser diferente da atual.",
+      "errorNoPassword": "Esta conta ainda não tem palavra-passe.",
+      "pivotSaveProgress": "Queres criar uma? Usa \"Guardar progresso\" em vez disso."
     },
     "regenCode": {
       "button": "Novo código de recuperação",

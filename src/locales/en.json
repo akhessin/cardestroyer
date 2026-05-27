@@ -573,7 +573,9 @@
       "successDescription": "Your password has been changed.",
       "errorTitle": "Couldn't Update",
       "errorWrong": "Current password is wrong.",
-      "errorSame": "New password must be different from the current one."
+      "errorSame": "New password must be different from the current one.",
+      "errorNoPassword": "This account doesn't have a password yet.",
+      "pivotSaveProgress": "Want to set one up? Use Save Progress instead."
     },
     "regenCode": {
       "button": "New Recovery Code",

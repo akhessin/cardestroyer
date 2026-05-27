@@ -648,7 +648,9 @@
       "successDescription": "Dein Passwort wurde geändert.",
       "errorTitle": "Aktualisierung fehlgeschlagen",
       "errorWrong": "Aktuelles Passwort ist falsch.",
-      "errorSame": "Neues Passwort muss sich vom aktuellen unterscheiden."
+      "errorSame": "Neues Passwort muss sich vom aktuellen unterscheiden.",
+      "errorNoPassword": "Dieses Konto hat noch kein Passwort.",
+      "pivotSaveProgress": "Möchtest du eines einrichten? Verwende stattdessen „Fortschritt speichern\"."
     },
     "regenCode": {
       "button": "Neuer Wiederherstellungscode",

@@ -648,7 +648,9 @@
       "successDescription": "パスワードを変更しました。",
       "errorTitle": "更新できませんでした",
       "errorWrong": "現在のパスワードが間違っています。",
-      "errorSame": "新しいパスワードは現在のものと異なる必要があります。"
+      "errorSame": "新しいパスワードは現在のものと異なる必要があります。",
+      "errorNoPassword": "このアカウントにはまだパスワードが設定されていません。",
+      "pivotSaveProgress": "設定するには「進行状況を保存」を使用してください。"
     },
     "regenCode": {
       "button": "新しい復旧コード",

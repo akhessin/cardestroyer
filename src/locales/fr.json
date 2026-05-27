@@ -648,7 +648,9 @@
       "successDescription": "Ton mot de passe a été changé.",
       "errorTitle": "Mise à jour impossible",
       "errorWrong": "Mot de passe actuel incorrect.",
-      "errorSame": "Le nouveau mot de passe doit être différent."
+      "errorSame": "Le nouveau mot de passe doit être différent.",
+      "errorNoPassword": "Ce compte n'a pas encore de mot de passe.",
+      "pivotSaveProgress": "Tu veux en créer un ? Utilise « Sauvegarder la progression » à la place."
     },
     "regenCode": {
       "button": "Nouveau code de récupération",

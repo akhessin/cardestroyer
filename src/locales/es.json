@@ -648,7 +648,9 @@
       "successDescription": "Tu contraseña ha sido cambiada.",
       "errorTitle": "No se pudo actualizar",
       "errorWrong": "La contraseña actual es incorrecta.",
-      "errorSame": "La nueva contraseña debe ser distinta de la actual."
+      "errorSame": "La nueva contraseña debe ser distinta de la actual.",
+      "errorNoPassword": "Esta cuenta aún no tiene contraseña.",
+      "pivotSaveProgress": "¿Quieres crear una? Usa \"Guardar progreso\" en su lugar."
     },
     "regenCode": {
       "button": "Nuevo código de recuperación",

@@ -19497,6 +19497,28 @@ const App = () => {
           closeModal();
           showToast(t('auth.changePassword.successDescription'));
         } catch (e) {
+          if (e?.code === 'not-found') {
+            // v2.2.8 — symmetric self-healing: server says this UID has
+            // no credentials. The Change Password CTA only showed because
+            // playerData.hasPassword was stale. Reflect the truth locally,
+            // close this form, pivot the user to Save Progress instead.
+            setPlayerData(prev => ({ ...prev, hasPassword: false }));
+            closeModal();
+            showModal(
+              t('auth.changePassword.errorTitle'),
+              <div className="space-y-3">
+                <p className="text-blue-200">{t('auth.changePassword.errorNoPassword')}</p>
+                <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
+              </div>,
+              [
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); handleShowSaveProgressModal(); } },
+                { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+              ],
+              0,
+              null,
+            );
+            return;
+          }
           if (e?.code === 'permission-denied') setError(t('auth.changePassword.errorWrong'));
           else if (e?.code === 'resource-exhausted') {
             const m = (e?.message || '').match(/(\d+)\s*seconds?/i);
@@ -19614,6 +19636,26 @@ const App = () => {
             null,
           );
         } catch (e) {
+          if (e?.code === 'not-found') {
+            // v2.2.8 — same symmetric self-healing as Change Password.
+            // No credentials → can't regen a code that doesn't exist.
+            setPlayerData(prev => ({ ...prev, hasPassword: false }));
+            closeModal();
+            showModal(
+              t('auth.regenCode.errorTitle'),
+              <div className="space-y-3">
+                <p className="text-blue-200">{t('auth.changePassword.errorNoPassword')}</p>
+                <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
+              </div>,
+              [
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); handleShowSaveProgressModal(); } },
+                { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+              ],
+              0,
+              null,
+            );
+            return;
+          }
           if (e?.code === 'permission-denied') setError(t('auth.regenCode.errorWrong'));
           else if (e?.code === 'resource-exhausted') {
             const m = (e?.message || '').match(/(\d+)\s*seconds?/i);

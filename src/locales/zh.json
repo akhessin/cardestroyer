@@ -648,7 +648,9 @@
       "successDescription": "你的密码已更改。",
       "errorTitle": "更新失败",
       "errorWrong": "当前密码错误。",
-      "errorSame": "新密码必须与当前密码不同。"
+      "errorSame": "新密码必须与当前密码不同。",
+      "errorNoPassword": "此账号尚未设置密码。",
+      "pivotSaveProgress": "想要设置?请改用「保存进度」。"
     },
     "regenCode": {
       "button": "生成新恢复码",
