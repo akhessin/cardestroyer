@@ -132,3 +132,18 @@ export async function mintMigrationCode(auth) {
 export async function exchangeMigrationCode(code) {
   return call('/exchangeMigrationCode', { code });
 }
+
+/**
+ * POST /api/whoAmI — requires auth. Returns the CURRENT auth user's actual
+ * credentials state on the server. Used as a preflight before opening
+ * Save Progress / Change Password / Regen Code modals so the UI routes to
+ * the right modal based on server truth, instead of stale local
+ * playerData.hasPassword. Also backfills game_progress.hasPassword to
+ * match reality every call (eventual UI convergence via onSnapshot).
+ *
+ * Returns: { ok, uid, hasCredentials, mustResetPassword, authTime }
+ */
+export async function whoAmI(auth) {
+  const idToken = await getIdToken(auth, false);
+  return call('/whoAmI', {}, { idToken });
+}

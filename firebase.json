@@ -19,6 +19,7 @@
       { "source": "/api/restoreFromDeviceToken",  "function": { "functionId": "restoreFromDeviceToken",  "region": "europe-west3" } },
       { "source": "/api/mintMigrationCode",       "function": { "functionId": "mintMigrationCode",       "region": "europe-west3" } },
       { "source": "/api/exchangeMigrationCode",   "function": { "functionId": "exchangeMigrationCode",   "region": "europe-west3" } },
+      { "source": "/api/whoAmI",                  "function": { "functionId": "whoAmI",                  "region": "europe-west3" } },
       {
         "source": "**",
         "destination": "/index.html"

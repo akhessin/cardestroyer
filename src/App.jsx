@@ -19046,7 +19046,101 @@ const App = () => {
   // pass through). Errors come back as AuthClientError with a `.code` field.
   // ============================================================================
 
-  const handleShowSaveProgressModal = () => {
+  // v2.2.9 — single dispatcher for the three credential-state-dependent
+  // modals. Calls /api/whoAmI first to learn the SERVER's actual view of
+  // the current auth user's credentials, updates playerData.hasPassword to
+  // match, then opens the modal that matches reality (not the user's stale
+  // local belief). Kills the pivot-loop class of bugs at the root.
+  //
+  // intent: 'save' | 'change' | 'regen' (what the user clicked)
+  const routePasswordAction = async (intent) => {
+    // Show a tiny inline loading modal so the click feels responsive while
+    // whoAmI runs (typically 100-300ms).
+    showModal(
+      t('auth.menuTitle'),
+      <div className="flex items-center justify-center gap-3 py-8">
+        <Loader2 className="w-6 h-6 text-blue-300 animate-spin" />
+        <span className="text-gray-300">{t('auth.common.working')}</span>
+      </div>,
+      [],
+      0,
+      null,
+    );
+
+    let state = null;
+    try {
+      const { whoAmI } = await import('./auth-client');
+      state = await whoAmI(auth);
+      // Reconcile local belief with server truth so the menu re-renders correctly.
+      setPlayerData(prev => ({ ...prev, hasPassword: !!state.hasCredentials }));
+    } catch (e) {
+      // Preflight failed (network blip, auth expired). Don't block — fall
+      // back to opening the modal the user asked for and let the inner
+      // form handle whatever error the real submit returns.
+      console.warn('[routePasswordAction] preflight failed:', e?.code, e?.message);
+      closeModal();
+      if (intent === 'save')   { _handleShowSaveProgressModalInner(); return; }
+      if (intent === 'change') { _handleShowChangePasswordModalInner(); return; }
+      if (intent === 'regen')  { _handleShowRegenerateCodeModalInner(); return; }
+      return;
+    }
+
+    closeModal();
+    const hasCreds = !!state.hasCredentials;
+
+    // Route based on (intent × actual server state). On a mismatch, open
+    // the modal that matches reality + show a brief explainer so the user
+    // knows why we routed them differently.
+    if (intent === 'save') {
+      if (!hasCreds) return _handleShowSaveProgressModalInner();
+      // intent=save but creds exist → user wanted to "set" but already has one.
+      showModal(
+        t('auth.saveProgress.errorTitle'),
+        <div className="space-y-3">
+          <p className="text-yellow-200">{t('auth.saveProgress.errorAlreadyExists')}</p>
+          <p className="text-gray-300 text-sm">{t('auth.saveProgress.pivotChangePassword')}</p>
+        </div>,
+        [
+          { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); _handleShowChangePasswordModalInner(); } },
+          { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+        ],
+        0,
+        null,
+      );
+      return;
+    }
+
+    if (intent === 'change' || intent === 'regen') {
+      if (hasCreds) {
+        if (intent === 'change') return _handleShowChangePasswordModalInner();
+        return _handleShowRegenerateCodeModalInner();
+      }
+      // intent=change/regen but no creds → pivot to Save Progress.
+      showModal(
+        t('auth.changePassword.errorTitle'),
+        <div className="space-y-3">
+          <p className="text-blue-200">{t('auth.changePassword.errorNoPassword')}</p>
+          <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
+        </div>,
+        [
+          { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
+          { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+        ],
+        0,
+        null,
+      );
+    }
+  };
+
+  // Public entry points that all auth-related buttons call. They dispatch
+  // through routePasswordAction so the destination is always correct.
+  const handleShowSaveProgressModal       = () => { routePasswordAction('save'); };
+  const handleShowChangePasswordModal     = () => { routePasswordAction('change'); };
+  const handleShowRegenerateCodeModal     = () => { routePasswordAction('regen'); };
+
+  // Internal modal-opener implementations (the actual forms). Suffixed
+  // `_Inner` so the public dispatcher can call them after preflight.
+  const _handleShowSaveProgressModalInner = () => {
     closeModal();
     const SaveProgressForm = () => {
       const [password, setPassword] = React.useState('');
@@ -19139,7 +19233,10 @@ const App = () => {
                 <p className="text-gray-300 text-sm">{t('auth.saveProgress.pivotChangePassword')}</p>
               </div>,
               [
-                { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); handleShowChangePasswordModal(); } },
+                // Use _Inner directly: the server already confirmed credentials
+                // exist (we just got 409), so re-running whoAmI here would be
+                // redundant and could trigger a loop if state flips again.
+                { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); _handleShowChangePasswordModalInner(); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,
@@ -19470,7 +19567,7 @@ const App = () => {
     showModal(t('auth.deleteAccount.title'), <DeleteForm />, [], 0, null);
   };
 
-  const handleShowChangePasswordModal = () => {
+  const _handleShowChangePasswordModalInner = () => {
     closeModal();
     const ChangePasswordForm = () => {
       const [oldPw, setOldPw] = React.useState('');
@@ -19511,7 +19608,7 @@ const App = () => {
                 <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
               </div>,
               [
-                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); handleShowSaveProgressModal(); } },
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,
@@ -19581,7 +19678,7 @@ const App = () => {
     showModal(t('auth.changePassword.title'), <ChangePasswordForm />, [], 0, null);
   };
 
-  const handleShowRegenerateCodeModal = () => {
+  const _handleShowRegenerateCodeModalInner = () => {
     closeModal();
     const RegenForm = () => {
       const [password, setPassword] = React.useState('');
@@ -19648,7 +19745,7 @@ const App = () => {
                 <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
               </div>,
               [
-                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); handleShowSaveProgressModal(); } },
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,

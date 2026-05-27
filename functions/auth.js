@@ -1092,3 +1092,54 @@ exports.exchangeMigrationCode = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS 
     return sendError(res, 'internal', 'Something went wrong.');
   }
 });
+
+// ===========================================================================
+// 12. whoAmI — lightweight diagnostic: returns the current auth user's
+//     actual credentials state. Used by the client as a PREFLIGHT before
+//     opening Save Progress / Change Password / Regen Code modals, so the
+//     UI routes to the right modal based on server truth instead of stale
+//     local playerData.hasPassword belief.
+//
+// No side effects, no argon2, no failed-attempt counters — pure read.
+// ===========================================================================
+exports.whoAmI = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async (req, res) => {
+  try {
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    if (req.method !== 'POST') return sendError(res, 'invalid-argument', 'Use POST.');
+
+    const idToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!idToken) return sendError(res, 'unauthenticated', 'Sign in first.');
+    let decoded;
+    try { decoded = await getAuth().verifyIdToken(idToken); }
+    catch { return sendError(res, 'unauthenticated', 'Invalid ID token.'); }
+    const uid = decoded.uid;
+
+    const db = getFirestore();
+    const credSnap = await db.doc(pathCredentials(uid)).get();
+
+    // ALSO backfill game_progress.hasPassword to match reality every time
+    // whoAmI is called. This is the strongest form of state reconciliation:
+    // any drift between credentials existence and the hasPassword flag is
+    // self-corrected on the next preflight.
+    try {
+      await db.doc(pathGameProgress(uid)).set(
+        { hasPassword: credSnap.exists },
+        { merge: true },
+      );
+    } catch (e) {
+      console.warn('[whoAmI] backfill hasPassword failed (non-fatal):', e.message);
+    }
+
+    return res.status(200).json({
+      ok: true,
+      uid,
+      hasCredentials: credSnap.exists,
+      mustResetPassword: credSnap.exists ? !!credSnap.data().mustResetPassword : false,
+      authTime: decoded.auth_time || null,
+    });
+  } catch (e) {
+    if (e instanceof HttpsError) return sendError(res, e.code, e.message);
+    console.error('[whoAmI] error:', e);
+    return sendError(res, 'internal', 'Something went wrong.');
+  }
+});

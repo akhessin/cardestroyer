@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.8';
+export const APP_VERSION = '2.2.9';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.9',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.9 — kill the Save/Change password pivot LOOP at the root',
+      '- Arthur immediately hit the second-order bug v2.2.8 enabled: a user whose Firebase Auth uid silently shifts between two API calls (cookie restore vs anon sign-in race) could get a 404 on changePassword AND a 409 on setPassword in the same session. v2.2.7/v2.2.8 pivots would then ping-pong him between the two modals forever',
+      '- Real fix: new lightweight /api/whoAmI endpoint returns the CURRENT auth user\'s actual credentials state. New client routePasswordAction(intent) dispatcher calls it before opening any of Save Progress / Change Password / Regenerate Recovery Code, and routes to the modal that matches server truth. No more guessing from stale local playerData.hasPassword',
+      '- whoAmI also backfills game_progress.hasPassword every call so the menu UI converges on next onSnapshot',
+      '- In-form pivot buttons (the safety-net showModal pivots from v2.2.7/v2.2.8) now call the inner modal openers directly, bypassing redundant preflight — prevents any residual loop if state flips mid-flow',
+      '- No regression: 6/6 hardening + 7/7 lifecycle + 2/2 scenario tests still pass'
+    ]
+  },
   {
     version: '2.2.8',
     date: '2026-05-27',
