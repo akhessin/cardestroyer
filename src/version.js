@@ -1,9 +1,23 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.3';
+export const APP_VERSION = '2.2.4';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.4',
+    date: '2026-05-27',
+    changes: [
+      '- security: v2.2.4 — second hardening pass after multi-LLM cross-review (Opus 4.7 1M + Gemini 3.1 Pro Preview + Gemini 3.5 Flash)',
+      '- Removed lockedUntil dead-code branch in restoreByPassword — it never fired in practice (no code path sets it), but its fast-return-without-argon2 created a perfect enumeration oracle (locked-real-account ~50ms vs unknown-user ~300ms)',
+      '- Enforced mustResetPassword: after a recoverByCode flow flags the account, the OLD password is rejected via /api/restoreByPassword until the user completes a changePassword. Defeats the attack where a leaked password remains valid after legitimate recovery. The recovery code remains re-usable as an escape hatch so the user is never permanently locked out',
+      '- Wrapped every auditLog/recordFailedAttempt inside the Promise.all triplets in .catch(() => {}) — a single Firestore failure can no longer reject the whole and turn into a 500 (which would itself be a new oracle distinguishable from 403)',
+      '- Expanded deleteAccount cascade to also nuke migration_codes (orphan codes could mint a token for a recycled UID via exchangeMigrationCode) and the sharded login_throttle counters for both username:NAME and recovery:NAME prefixes (orphan throttle = DoS for the next person to register the freed username)',
+      '- Cascade now chunks into 450-op batches so accounts with extreme device_token or migration_code counts remain deletable',
+      '- Capped device_tokens at 10 per user via auto-prune in issueDeviceToken — closes the DoS where an attacker could spam token issuance until the cascade batch hits Firestore\'s 500-op limit and the account becomes undeletable',
+      '- All hardening (6/6) + scenario (2/2 + 9 field checks) + lifecycle (7/7) tests pass against production'
+    ]
+  },
   {
     version: '2.2.3',
     date: '2026-05-27',

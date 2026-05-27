@@ -214,13 +214,15 @@ async function testRecoveryCodeOneTime() {
 }
 
 // ============================================================================
-// TEST 3: mustResetPassword abandonment — user recovers via code, server
-//         flags mustResetPassword=true. If user abandons (closes browser
-//         without setting a new password), the account stays usable: the
-//         original password still works, recoverByCode can be re-initiated.
+// TEST 3: mustResetPassword enforcement (v2.2.4 strict semantics).
+//         After recoverByCode flags the account, the OLD password must no
+//         longer work via /restoreByPassword. The user MUST set a new
+//         password (via the customToken returned by recoverByCode) before
+//         password login resumes. Recovery code itself is still re-usable
+//         so the user isn't permanently locked out.
 // ============================================================================
 async function testRecoveryAbandonment() {
-  step('T3', 'Abandoned mustResetPassword: original password STILL works');
+  step('T3', 'mustResetPassword strict enforcement: old password rejected until reset');
   const { D, name, password, recoveryCode } = await provisionUser('aban');
   try {
     // Step 1: use recovery code (sets mustResetPassword=true server-side)
@@ -231,22 +233,47 @@ async function testRecoveryAbandonment() {
     assert(r1.data?.mustResetPassword === true, `expected mustResetPassword=true`);
     ok(`recoverByCode succeeded, mustResetPassword=true`);
 
-    // Step 2: ABANDON — don't call setPassword/changePassword. Just close the session.
+    // Step 2: ABANDON — don't call changePassword. Just close the session.
 
-    // Step 3: original password should STILL work
+    // Step 3: original password should now be REJECTED (security: a stolen
+    // password becomes useless the moment the legitimate user recovers).
     const D_orig = newDevice('orig-pw');
     const r2 = await api(D_orig, '/restoreByPassword', { username: name, password });
-    assert(r2.status === 200 && r2.data?.customToken, `original password should still work, got status=${r2.status}`);
-    ok(`original password still works after abandoned recovery`);
+    assert(r2.status === 403, `mustResetPassword must block old password, got status=${r2.status}`);
+    ok(`original password rejected (HTTP 403) after recoverByCode`);
 
-    // Step 4: recoverByCode with SAME code — should still work too
-    //   (the recovery hash isn't rotated by recoverByCode; only regen does that)
+    // Step 4: same generic message (enumeration-blind)
+    assert(r2.data?.error?.message === 'Invalid player name or password.',
+      `expected generic error, got "${r2.data?.error?.message}"`);
+    ok(`error message is generic (enumeration-blind)`);
+
+    // Step 5: recovery code is still re-usable (user not permanently locked
+    // out — they can re-run recoverByCode and follow through with reset)
     const D_rec2 = newDevice('recover2');
     const r3 = await api(D_rec2, '/recoverByCode', { username: name, recoveryCode: stripped });
-    assert(r3.status === 200 && r3.data?.customToken, `recoverByCode should still work after abandonment`);
-    ok(`recovery code re-usable after abandonment (no lockout)`);
-  } finally {
+    assert(r3.status === 200 && r3.data?.customToken, `recovery code must still work as escape hatch`);
+    ok(`recovery code re-usable (escape hatch from mustResetPassword limbo)`);
+
+    // Step 6: complete the reset via changePassword (the customToken from
+    // recoverByCode has fresh auth_time)
+    await signInWithCustomToken(D_rec2, r3.data.customToken);
+    const r4 = await api(D_rec2, '/changePassword', { oldPassword: password, newPassword: 'BrandNewPass8!' }, { idToken: D_rec2.auth.idToken });
+    assert(r4.status === 200, `changePassword after recovery should succeed, got status=${r4.status}: ${JSON.stringify(r4.data)}`);
+    ok(`changePassword cleared mustResetPassword`);
+
+    // Step 7: NEW password works via restoreByPassword
+    const D_new = newDevice('new-pw');
+    const r5 = await api(D_new, '/restoreByPassword', { username: name, password: 'BrandNewPass8!' });
+    assert(r5.status === 200, `new password should work after reset`);
+    ok(`new password works (mustResetPassword cleared)`);
+
+    // Clean up the renamed account
+    await deleteUser(name, 'BrandNewPass8!');
+    return;
+  } catch (e) {
     await deleteUser(name, password);
+    await deleteUser(name, 'BrandNewPass8!');
+    throw e;
   }
 }
 

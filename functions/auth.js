@@ -245,13 +245,15 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
     if (!regSnap.exists) {
       // v2.2.3: timing equalization — also do the extra credentials.get()
       // round-trip that the success path does, plus parallel-write the
-      // failure bookkeeping.
+      // failure bookkeeping. v2.2.4: each write is .catch()-wrapped so a
+      // single Firestore failure can't reject Promise.all and produce a
+      // 500 oracle.
       await db.doc(pathCredentials('___nonexistent___' + Date.now())).get().catch(() => {});
       await dummyVerify();
       await Promise.all([
-        recordFailedAttempt(db, throttleKey),
-        recordFailedAttempt(db, ipKey),
-        auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'username-not-found' }),
+        recordFailedAttempt(db, throttleKey).catch(() => {}),
+        recordFailedAttempt(db, ipKey).catch(() => {}),
+        auditLog(db, req, 'login_fail', { username: normalized, result: 'failure', reason: 'username-not-found' }).catch(() => {}),
       ]);
       return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
@@ -262,18 +264,21 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
     if (!credSnap.exists) {
       await dummyVerify();
       await Promise.all([
-        recordFailedAttempt(db, throttleKey),
-        recordFailedAttempt(db, ipKey),
-        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'no-credentials' }),
+        recordFailedAttempt(db, throttleKey).catch(() => {}),
+        recordFailedAttempt(db, ipKey).catch(() => {}),
+        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'no-credentials' }).catch(() => {}),
       ]);
       return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
     const cred = credSnap.data();
-    if (cred.lockedUntil && cred.lockedUntil.toMillis() > now) {
-      // Account lock is communicated via the rate-limit error message instead
-      // of a distinct one, to keep enumeration-blind.
-      return sendError(res, 'resource-exhausted', 'Too many attempts. Try again later.');
-    }
+    // v2.2.4 — the previous `lockedUntil` fast-path was a perfect enumeration
+    // oracle (no dummyVerify, no Firestore writes, returned in ~50ms vs
+    // ~300ms for unknown user). The lockedUntil field is also dead code:
+    // nothing in this codebase ever WRITES it to a future timestamp. The
+    // sharded `username:` throttle is what actually blocks the attacker.
+    // Removed entirely to close the oracle. If we ever bring back hard
+    // lockouts, route them through the same generic resource-exhausted
+    // message used by the rate-limit branch above, with matching timing.
 
     // Argon2 verify
     let valid = false;
@@ -284,21 +289,31 @@ exports.restoreByPassword = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, a
       valid = false;
     }
     if (!valid) {
-      // v2.2.3: timing equalization — these three writes are kept in parallel
-      // and the credentials-counter write is fire-and-forget so the wrong-
-      // password path completes in the same wall-clock time as the missing-
-      // user path (both ≈ argon2 cost + 1 shard write). The credentials
-      // counter is informational only (the sharded `username:` throttle is
-      // what actually blocks the attacker).
+      // v2.2.3 (kept): timing equalization. Each item is wrapped so a single
+      // Firestore failure can't reject the Promise.all and turn into a 500
+      // — which would itself be a new oracle (500 vs 403).
       await Promise.all([
-        recordFailedAttempt(db, throttleKey),
-        recordFailedAttempt(db, ipKey),
-        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'wrong-password' }),
+        recordFailedAttempt(db, throttleKey).catch(() => {}),
+        recordFailedAttempt(db, ipKey).catch(() => {}),
+        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'wrong-password' }).catch(() => {}),
       ]);
       db.doc(pathCredentials(uid)).update({
         failedAttempts: FieldValue.increment(1),
         lastFailedAt: FieldValue.serverTimestamp(),
-      }).catch(() => {}); // fire-and-forget
+      }).catch(() => {}); // fire-and-forget (counter is informational only)
+      return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
+    }
+
+    // v2.2.4 — enforce mustResetPassword. If the user logged in via
+    // recoverByCode, the credentials.mustResetPassword flag is true. We
+    // must NOT let them keep using the old password until they reset.
+    // Returning the same generic error keeps this enumeration-blind.
+    if (cred.mustResetPassword === true) {
+      await Promise.all([
+        recordFailedAttempt(db, throttleKey).catch(() => {}),
+        recordFailedAttempt(db, ipKey).catch(() => {}),
+        auditLog(db, req, 'login_fail', { uid, username: normalized, result: 'failure', reason: 'must-reset-password' }).catch(() => {}),
+      ]);
       return sendError(res, 'permission-denied', GENERIC_AUTH_FAIL);
     }
 
@@ -593,22 +608,52 @@ exports.deleteAccount = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, async
     }
     const normalized = normalizeUsername(realName);
 
-    // v2.2.3 hardening — atomic single-batch cascade so a partial failure
-    // between two batches can no longer leave orphan device_tokens (which
-    // would still be valid for /api/restoreFromDeviceToken). Firestore batch
-    // limit is 500 writes; one user has at most ~5 device tokens in practice,
-    // so all paths fit in a single batch.
-    const dtSnap = await db.collection('device_tokens').where('uid', '==', uid).get();
-    const batch = db.batch();
-    batch.delete(db.doc(pathCredentials(uid)));
-    if (normalized) batch.delete(db.doc(pathNameRegistry(normalized)));
-    batch.delete(db.doc(pathGameProgress(uid)));
-    batch.delete(db.doc(pathPlayerTrophies(uid)));
-    dtSnap.forEach(d => batch.delete(d.ref));
-    await batch.commit();
+    // v2.2.4 hardening — also nuke migration_codes (orphan code → attacker
+    // could exchange post-delete and claim a recycled UID) and the
+    // sharded login_throttle entries keyed by this username (orphan throttle
+    // → next person to register the freed name inherits a lock/cooldown).
+    //
+    // The dummy-shard helper enumerates the 10 known shard suffixes
+    // (matches checkRateLimit's shard layout in auth-shared.js).
+    const SHARD_COUNT = 10;
+    const [dtSnap, migSnap] = await Promise.all([
+      db.collection('device_tokens').where('uid', '==', uid).get(),
+      db.collection('migration_codes').where('uid', '==', uid).get(),
+    ]);
+
+    // Firestore batches cap at 500 ops. credentials + registry + gp + trophy
+    // + device_tokens + migration_codes + 2*10 throttle shards = small.
+    // If a user is somehow above the cap (DoS attempt to make their account
+    // undeletable), we chunk into multiple batches and accept partial
+    // atomicity for that pathological case.
+    const ops = [];
+    ops.push({ type: 'delete', ref: db.doc(pathCredentials(uid)) });
+    if (normalized) ops.push({ type: 'delete', ref: db.doc(pathNameRegistry(normalized)) });
+    ops.push({ type: 'delete', ref: db.doc(pathGameProgress(uid)) });
+    ops.push({ type: 'delete', ref: db.doc(pathPlayerTrophies(uid)) });
+    dtSnap.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
+    migSnap.forEach(d => ops.push({ type: 'delete', ref: d.ref }));
+    if (normalized) {
+      for (let i = 0; i < SHARD_COUNT; i++) {
+        ops.push({ type: 'delete', ref: db.doc(pathLoginThrottleShard(`username:${normalized}`, i)) });
+      }
+      // Recovery throttle key (different prefix than login)
+      for (let i = 0; i < SHARD_COUNT; i++) {
+        ops.push({ type: 'delete', ref: db.doc(pathLoginThrottleShard(`recovery:${normalized}`, i)) });
+      }
+    }
+
+    // Commit in 500-op chunks
+    for (let i = 0; i < ops.length; i += 450) {
+      const chunk = ops.slice(i, i + 450);
+      const batch = db.batch();
+      for (const op of chunk) batch.delete(op.ref);
+      await batch.commit();
+    }
     // Leaderboard entries are world-readable but per-week; deleting current
     // week is enough for visibility (older weeks phase out naturally on
-    // weekly reset).
+    // weekly reset). Audit log is intentionally retained for the 90-day TTL
+    // window for forensic / abuse-investigation purposes.
 
     // Revoke + delete Firebase Auth user. Order matters: revoke first so any
     // in-flight ID tokens stop validating before the user record disappears.
@@ -743,6 +788,29 @@ exports.issueDeviceToken = onRequest({ ...COMMON_CF_OPTS, secrets: SECRETS }, as
     const uid = decoded.uid;
 
     const db = getFirestore();
+
+    // v2.2.4 — cap device_tokens per uid at MAX_TOKENS. Without this an
+    // attacker (or buggy client retry loop) could accumulate hundreds of
+    // tokens. That would (a) bloat the delete-cascade batch past Firestore's
+    // 500-op limit and make the account undeletable in one transaction,
+    // and (b) bloat per-uid query scans for cleanup jobs.
+    // We sort in memory (no composite index needed) — N ≤ MAX_TOKENS by
+    // construction, so this is cheap.
+    const MAX_TOKENS = 10;
+    const existing = await db.collection('device_tokens').where('uid', '==', uid).get();
+    if (existing.size >= MAX_TOKENS) {
+      const sorted = existing.docs.slice().sort((a, b) => {
+        const ta = a.data().createdAt?.toMillis?.() || 0;
+        const tb = b.data().createdAt?.toMillis?.() || 0;
+        return ta - tb;
+      });
+      // Prune oldest down to MAX_TOKENS - 1 so we have headroom for the new one.
+      const prune = sorted.slice(0, sorted.length - (MAX_TOKENS - 1));
+      const pruneBatch = db.batch();
+      for (const d of prune) pruneBatch.delete(d.ref);
+      await pruneBatch.commit().catch((e) => console.warn('[issueDeviceToken] prune failed:', e.message));
+    }
+
     const token = generateDeviceToken();
     const tokenHash = hashToken(token);
 
