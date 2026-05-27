@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.15';
+export const APP_VERSION = '2.2.16';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.16',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.16 — "Car Destroyer" wordmark is now visually identical across intro, onboarding, and main menu',
+      '- Real user complaint (Arthur, 2026-05-27): "when you open the game there name Car Destroyer appears with a red border around it, after a few seconds another version and then another in the game menu it again looks different. can you align on a consistent design"',
+      '- Audit found FOUR independent renderings of the same wordmark, each with a different treatment: (1) intro animation phase used chunky red-offset shadow layers (the "red border" Arthur saw), (2) intro final frame used white text with red glow, (3) onboarding screen used red textShadow, (4) main menu used the v1.9.0+ premium chrome-and-gold gradient (the design we want everywhere)',
+      '- Fix: extracted a shared <Wordmark size="sm|md|lg" /> component in UIComponents.jsx as the single source of truth — vertical chrome gradient on CAR (white→silver→graphite), vertical gold gradient on DESTROYER (cream→amber→dark gold), soft amber drop-shadow. Replaces all DOM-side red-shadow renderings',
+      '- Intro canvas (both animation phase and final frame) now draws the same chrome+gold treatment via ctx.createLinearGradient() with identical colour stops, replacing the red shadow layers with a soft amber glow',
+      '- Main menu keeps its own inline kinetic-3D version (rotateX perspective + titleKinetic animation) because the static Wordmark doesn\'t animate; visual identity is identical, only the motion differs'
+    ]
+  },
   {
     version: '2.2.15',
     date: '2026-05-27',

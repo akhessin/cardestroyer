@@ -571,16 +571,44 @@ const IntroAnimation = ({ onComplete }) => {
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, cssWidth, cssHeight);
           
-          // Draw final title state
+          // v2.2.16 — final frame uses the same chrome+gold treatment as
+          // the animation phase and the main menu wordmark. See animation
+          // phase block above for the rationale.
           ctx.save();
           ctx.translate(cssWidth / 2, cssHeight / 2.5);
-          ctx.font = `700 ${Math.min(120, cssWidth / 8)}px Bungee, cursive`;
+          const finalTitleSize = Math.min(120, cssWidth / 8);
+          ctx.font = `700 ${finalTitleSize}px Bungee, cursive`;
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#FFFFFF';
-          ctx.shadowColor = "#FF4757";
-          ctx.shadowBlur = isSafari ? 5 : 20;
-          ctx.fillText('CAR', 0, -cssHeight * 0.05);
-          ctx.fillText('DESTROYER', 0, cssHeight * 0.05);
+          ctx.textBaseline = 'middle';
+
+          const fCarY = -cssHeight * 0.05;
+          const fCarHalf = finalTitleSize * 0.5;
+          const fChrome = ctx.createLinearGradient(0, fCarY - fCarHalf, 0, fCarY + fCarHalf);
+          fChrome.addColorStop(0.00, '#ffffff');
+          fChrome.addColorStop(0.20, '#f5f5f5');
+          fChrome.addColorStop(0.50, '#e8e8e8');
+          fChrome.addColorStop(0.80, '#c8c8c8');
+          fChrome.addColorStop(1.00, '#a8a8a8');
+
+          const fDestSize = finalTitleSize * 0.85;
+          const fDestY = cssHeight * 0.05;
+          const fDestHalf = fDestSize * 0.5;
+          const fGold = ctx.createLinearGradient(0, fDestY - fDestHalf, 0, fDestY + fDestHalf);
+          fGold.addColorStop(0.00, '#fff6c2');
+          fGold.addColorStop(0.25, '#ffd86b');
+          fGold.addColorStop(0.55, '#f0b234');
+          fGold.addColorStop(0.80, '#c98a16');
+          fGold.addColorStop(1.00, '#8a5d0e');
+
+          ctx.shadowColor = 'rgba(255, 196, 80, 0.35)';
+          ctx.shadowBlur = isSafari ? 6 : 22;
+
+          ctx.fillStyle = fChrome;
+          ctx.fillText('CAR', 0, fCarY);
+
+          ctx.font = `700 ${fDestSize}px Bungee, cursive`;
+          ctx.fillStyle = fGold;
+          ctx.fillText('DESTROYER', 0, fDestY);
           ctx.restore();
           
           // Add fade-out overlay for smooth transition
@@ -659,45 +687,76 @@ const IntroAnimation = ({ onComplete }) => {
           gTitS = 1; 
         }
         
-        if (gTitO > 0) { 
-          ctx.save(); 
-          ctx.translate(cssWidth / 2, cssHeight / 2.5); 
-          ctx.scale(gTitS, gTitS); 
-          
-          // Create title with layered shadow effect
-          // Use system-ui font as per production site
-          ctx.font = `700 ${Math.min(120, cssWidth / 8)}px Bungee, cursive`; 
-          ctx.textAlign = 'center'; 
-          
-          // Draw shadow layers (reduced on Safari)
+        if (gTitO > 0) {
+          ctx.save();
+          ctx.translate(cssWidth / 2, cssHeight / 2.5);
+          ctx.scale(gTitS, gTitS);
+
+          // v2.2.16 — visual consistency with the main menu wordmark.
+          // Previously this drew CAR/DESTROYER in white with chunky red
+          // shadow layers (#FF6B6B + #FF4757 offsets), then the menu
+          // showed a totally different chrome+gold treatment, then the
+          // final intro frame switched again. Three styles in one boot
+          // sequence. Real user (Arthur, 2026-05-27): "appears with a red
+          // border around it, after a few seconds another version and then
+          // another in the game menu it again looks different. can you
+          // align on a consistent design."
+          //
+          // Now mirrors the menu treatment:
+          //   CAR       — vertical chrome gradient (white → silver → graphite)
+          //   DESTROYER — vertical gold gradient (cream → amber → dark gold)
+          // No more red shadow layers. Soft amber glow replaces the harsh
+          // red drop-shadow to match the menu's ambient glow.
+          const titleFontSize = Math.min(120, cssWidth / 8);
+          ctx.font = `700 ${titleFontSize}px Bungee, cursive`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          // Chrome gradient for CAR (vertical, top-to-bottom)
+          // Matches: linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)
+          const carY = -cssHeight * 0.05;
+          const carHalf = titleFontSize * 0.5;
+          const chromeGrad = ctx.createLinearGradient(0, carY - carHalf, 0, carY + carHalf);
+          chromeGrad.addColorStop(0.00, '#ffffff');
+          chromeGrad.addColorStop(0.20, '#f5f5f5');
+          chromeGrad.addColorStop(0.50, '#e8e8e8');
+          chromeGrad.addColorStop(0.80, '#c8c8c8');
+          chromeGrad.addColorStop(1.00, '#a8a8a8');
+
+          // Gold gradient for DESTROYER (slightly smaller, tucked under CAR)
+          // Matches: linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)
+          const destFontSize = titleFontSize * 0.85;
+          const destY = cssHeight * 0.05;
+          const destHalf = destFontSize * 0.5;
+          const goldGrad = ctx.createLinearGradient(0, destY - destHalf, 0, destY + destHalf);
+          goldGrad.addColorStop(0.00, '#fff6c2');
+          goldGrad.addColorStop(0.25, '#ffd86b');
+          goldGrad.addColorStop(0.55, '#f0b234');
+          goldGrad.addColorStop(0.80, '#c98a16');
+          goldGrad.addColorStop(1.00, '#8a5d0e');
+
+          // Soft amber glow (replaces the old red shadow). Disabled in
+          // Safari/reduceEffects mode to preserve frame budget.
           if (!disableAllEffects && !reduceEffects) {
-            ctx.fillStyle = '#FF6B6B';
-            ctx.fillText('CAR', 6, -cssHeight * 0.05 + 6); 
-            ctx.fillText('DESTROYER', 6, cssHeight * 0.05 + 6);
-            
-            ctx.fillStyle = '#FF4757';
-            ctx.fillText('CAR', 3, -cssHeight * 0.05 + 3); 
-            ctx.fillText('DESTROYER', 3, cssHeight * 0.05 + 3);
-          }
-          
-          // Main text in white
-          ctx.fillStyle = '#FFFFFF';
-          if (disableAllEffects) {
-            // No shadow at all
-          } else if (!reduceEffects) {
-            ctx.shadowColor = "#FF4757"; 
-            ctx.shadowBlur = 20; 
-            ctx.shadowOffsetX = 0; 
+            ctx.shadowColor = 'rgba(255, 196, 80, 0.35)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 0;
-          } else {
-            // Minimal shadow for Safari
-            ctx.shadowColor = "#FF4757"; 
-            ctx.shadowBlur = 5;
+          } else if (!disableAllEffects) {
+            ctx.shadowColor = 'rgba(255, 196, 80, 0.25)';
+            ctx.shadowBlur = 6;
           }
-          
-          ctx.fillText('CAR', 0, -cssHeight * 0.05); 
-          ctx.fillText('DESTROYER', 0, cssHeight * 0.05); 
-          ctx.restore(); 
+
+          // CAR — chrome
+          ctx.fillStyle = chromeGrad;
+          ctx.fillText('CAR', 0, carY);
+
+          // DESTROYER — gold, slightly smaller, drawn at its own baseline
+          ctx.font = `700 ${destFontSize}px Bungee, cursive`;
+          ctx.fillStyle = goldGrad;
+          ctx.fillText('DESTROYER', 0, destY);
+
+          ctx.restore();
         }
         
         // Press to start with pulsing effect - show after 2 seconds

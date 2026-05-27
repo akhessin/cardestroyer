@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Pla
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
-import { Button3D, GlassCard, AnimatedModal, ProgressBar, Badge, FloatingButton, Tooltip, Tabs, Skeleton, Toast, Confetti, ResponsiveGrid, Container, ResponsiveText, DeviceAdaptive, AdvancedParticles, SparkleField, AuroraBackground, PremiumButton, HolographicCard, FloatingOrb, EnergyTrail, LoadingShimmer, PremiumScreenWrapper } from './components/UIComponents';
+import { Button3D, GlassCard, AnimatedModal, ProgressBar, Badge, FloatingButton, Tooltip, Tabs, Skeleton, Toast, Confetti, ResponsiveGrid, Container, ResponsiveText, DeviceAdaptive, AdvancedParticles, SparkleField, AuroraBackground, PremiumButton, HolographicCard, FloatingOrb, EnergyTrail, LoadingShimmer, PremiumScreenWrapper, Wordmark } from './components/UIComponents';
 import performanceMonitor, { memoryManager, OptimizationUtils } from './utils/performance';
 import { LazyWrapper, VirtualizedList, ProgressiveImage, OptimizedParticles } from './components/LazyComponents';
 import { gameAnalytics, qualityAssurance } from './utils/finalPolish';
@@ -20309,13 +20309,13 @@ const App = () => {
           <div className="min-h-screen bg-gradient-dark flex items-center justify-center p-4">
             <div className="w-full max-w-lg">
               <div className="text-center mb-8">
-                <h1 className="text-4xl md:text-5xl font-bungee font-bold text-white mb-4 tracking-wider animate-float"
-                    style={{ 
-                      textShadow: '3px 3px 0px #FF4757, 6px 6px 0px #FF6B6B, 9px 9px 0px rgba(255, 71, 87, 0.4)',
-                      filter: 'drop-shadow(0 0 20px rgba(255, 71, 87, 0.6))'
-                    }}>
-                  {t('game.title')}
-                </h1>
+                {/* v2.2.16 — use shared Wordmark for consistent CAR DESTROYER
+                    visual identity across intro, onboarding, and menu.
+                    Previously this h1 had a chunky red textShadow that
+                    didn't match the menu's chrome+gold treatment. */}
+                <div className="mb-4 animate-float">
+                  <Wordmark size="md" />
+                </div>
                 <div className="absolute top-4 right-4 z-50">
                   <LanguageSelector onManualChange={setIsManualLanguageChange} />
                 </div>

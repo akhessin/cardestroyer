@@ -1133,7 +1133,81 @@ export const PremiumScreenWrapper = ({
   );
 };
 
+// ===========================================================================
+// Wordmark — the single source of truth for the "CAR DESTROYER" brand mark.
+// v2.2.16. Before this, the wordmark was hand-coded in at least 4 places
+// (intro animation phase, intro final frame, main menu, onboarding screen),
+// each with a different visual treatment. Real user complaint (Arthur,
+// 2026-05-27): "when you open the game there name 'Car Destroyer' appears
+// with a red border around it, after a few seconds another version and
+// then another in the game menu it again looks different. can you align
+// on a consistent design."
+//
+// Visual identity (v1.9.0+ Bugatti luxury direction):
+//   CAR        chrome gradient (white → silver → graphite)
+//   DESTROYER  gold gradient (cream → amber → dark gold), 85% scale
+// Soft amber drop-shadow replaces the old red shadow.
+//
+// Sizes — controls the responsive font ramp:
+//   "sm"  → text-2xl sm:text-3xl   (modal-header scale)
+//   "md"  → text-4xl sm:text-5xl   (onboarding scale)
+//   "lg"  → text-5xl sm:text-6xl md:text-7xl lg:text-8xl  (main menu scale)
+//
+// The main menu (App.jsx) still has its own kinetic-3D version because it
+// also runs the rotateX(-10deg) titleKinetic animation; Wordmark is the
+// static-but-identical-color version for screens that don't need motion.
+// ===========================================================================
+export const Wordmark = ({ size = 'md', className = '' }) => {
+  const ramps = {
+    sm: { car: 'text-2xl sm:text-3xl', dest: 'text-xl sm:text-2xl', gap: '-mt-1' },
+    md: { car: 'text-4xl sm:text-5xl', dest: 'text-3xl sm:text-4xl', gap: '-mt-1.5' },
+    lg: { car: 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl', dest: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl', gap: '-mt-2 md:-mt-3' },
+  };
+  const ramp = ramps[size] || ramps.md;
+  const baseStyle = {
+    fontFamily: "'Bungee', system-ui, sans-serif",
+    fontWeight: 700,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+  };
+  return (
+    <div className={`relative inline-block text-center leading-none ${className}`}>
+      {/* Soft amber ambient glow */}
+      <div className="absolute inset-0 -inset-x-8 -inset-y-4 pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-yellow-500/15 rounded-full blur-3xl opacity-40"></div>
+      </div>
+
+      {/* CAR — chrome */}
+      <span
+        className={`relative block ${ramp.car} font-bold leading-none`}
+        style={{
+          ...baseStyle,
+          background: 'linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)',
+          filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(255,196,80,0.20))',
+        }}
+      >
+        CAR
+      </span>
+
+      {/* DESTROYER — gold */}
+      <span
+        className={`relative block ${ramp.dest} ${ramp.gap} font-bold tracking-wide leading-none`}
+        style={{
+          ...baseStyle,
+          background: 'linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)',
+          letterSpacing: '0.02em',
+          filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(255,196,80,0.30))',
+        }}
+      >
+        DESTROYER
+      </span>
+    </div>
+  );
+};
+
 export default {
+  Wordmark,
   Button3D,
   GlassCard,
   AnimatedModal,
