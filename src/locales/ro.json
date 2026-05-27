@@ -662,6 +662,10 @@
       "successDescription": "Salvează acest cod nou — cel vechi nu mai funcționează.",
       "errorTitle": "Nu s-a putut genera",
       "errorWrong": "Parolă greșită."
+    },
+    "loopEscape": {
+      "title": "Se pare că starea contului tău e încurcată",
+      "body": "Conectarea ta tot oscilează între două conturi. Folosește una din aceste opțiuni ca să revii pe linia bună:"
     }
   }
 }

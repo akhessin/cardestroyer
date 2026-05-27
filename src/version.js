@@ -1,9 +1,23 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.9';
+export const APP_VERSION = '2.2.10';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.10',
+    date: '2026-05-27',
+    changes: [
+      '- fix: v2.2.10 — ROOT CAUSE of Arthur\'s pivot loop: stale HTML cache on the CDN',
+      '- Walked through Arthur\'s exact flow in the local preview and the v2.2.9 routePasswordAction + whoAmI dispatcher worked perfectly. So why did Arthur still loop? Checked the Cloudflare/Fastly cache headers Firebase Hosting was serving: index.html had cache-control: max-age=3600 (1 hour). A user who first hit the site while v2.2.7 was current got HTML pinned to the v2.2.7 bundle hash, then kept loading v2.2.7 JS for the next 60 minutes even after we deployed v2.2.8 and v2.2.9. The pre-v2.2.9 client code has the direct _Inner pivot calls that DO loop',
+      '- firebase.json now sets cache-control: no-cache, no-store, must-revalidate on **/*.html and /. Bundled JS still gets the long immutable cache (its filename includes a content hash, so the URL changes when content changes)',
+      '- index.html adds meta http-equiv Cache-Control + Pragma + Expires (belt-and-braces for browser HTTP cache when CDN headers are bypassed)',
+      '- Defensive: unregister any stale service workers on every boot (we don\'t use one but if a previous deploy ever registered one, it could still be active in returning users\' browsers)',
+      '- ALSO added comprehensive [auth] console logging at every step of the password flow (modal opens, whoAmI request/response, form submit, response handling, UID before/after) so future bugs are debuggable from the user\'s console alone',
+      '- ALSO added hard loop counter: if routePasswordAction fires 4+ times in 10s, show an escape modal offering Restore / Recover instead of looping',
+      '- The previous "pivot button calls _Inner directly" (skipping preflight) was technically correct but couldn\'t save users on stale JS. Pivots now go through routePasswordAction unconditionally — preflighted'
+    ]
+  },
   {
     version: '2.2.9',
     date: '2026-05-27',

@@ -662,6 +662,10 @@
       "successDescription": "Sauvegarde ce nouveau code — l'ancien ne fonctionne plus.",
       "errorTitle": "Génération impossible",
       "errorWrong": "Mot de passe incorrect."
+    },
+    "loopEscape": {
+      "title": "Ton état de compte semble mélangé",
+      "body": "Ta connexion bascule entre deux comptes. Utilise une de ces options pour repartir sur de bonnes bases :"
     }
   }
 }

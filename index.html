@@ -45,6 +45,34 @@
       })();
     </script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- v2.2.10: Prevent stale HTML caching. Previously Cloudflare/Fastly was
+         caching index.html for 1 hour (Firebase Hosting default), which
+         pinned users to whichever bundle hash was in the cached HTML at
+         that time. Result: a user who saw the page at minute 0 with the
+         v2.2.7 bundle kept loading v2.2.7 JS for the next 60 minutes even
+         after we deployed v2.2.9 — and hit the v2.2.7 pivot loop.
+         These meta tags + firebase.json's no-cache header on .html files
+         force fresh HTML on every visit. Bundled JS stays cached (filenames
+         are hash-versioned, so the URL changes when the content changes). -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <!-- v2.2.10: Defensive — if a previous deploy ever registered a service
+         worker that's still active in a returning user's browser, it could
+         keep serving stale bundles. Unregister on every boot. We never want
+         a SW for this app right now (vite-plugin-pwa is configured with
+         `injectRegister: false`). -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          for (const r of regs) {
+            r.unregister().then(ok => {
+              if (ok) console.log('[boot] unregistered stale service worker:', r.scope);
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    </script>
     <!-- Suppress harmless Firebase CORS errors in Safari - load as early as possible -->
     <script src="/safari-cors-fix.js"></script>
     <meta charset="UTF-8" />

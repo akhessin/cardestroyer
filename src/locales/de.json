@@ -662,6 +662,10 @@
       "successDescription": "Speichere diesen neuen Code — der alte funktioniert nicht mehr.",
       "errorTitle": "Erstellung fehlgeschlagen",
       "errorWrong": "Falsches Passwort."
+    },
+    "loopEscape": {
+      "title": "Anscheinend ist dein Kontostatus durcheinander",
+      "body": "Deine Anmeldung wechselt ständig zwischen zwei Konten. Verwende eine dieser Optionen, um wieder auf Kurs zu kommen:"
     }
   }
 }

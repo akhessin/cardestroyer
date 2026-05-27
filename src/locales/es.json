@@ -662,6 +662,10 @@
       "successDescription": "Guarda este nuevo código — el antiguo ya no funciona.",
       "errorTitle": "No se pudo generar",
       "errorWrong": "Contraseña incorrecta."
+    },
+    "loopEscape": {
+      "title": "Parece que tu estado de cuenta está mezclado",
+      "body": "Tu inicio de sesión alterna entre dos cuentas. Usa una de estas opciones para recuperar el control:"
     }
   }
 }

@@ -662,6 +662,10 @@
       "successDescription": "请保存这个新恢复码 —— 旧的已失效。",
       "errorTitle": "生成失败",
       "errorWrong": "密码错误。"
+    },
+    "loopEscape": {
+      "title": "看起来你的账号状态有些混乱",
+      "body": "你的登录在两个账号之间反复切换。请使用以下任一选项来恢复正常:"
     }
   }
 }

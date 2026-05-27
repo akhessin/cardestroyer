@@ -17542,6 +17542,7 @@ const App = () => {
       });
     }
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    console.log(`[auth] 🔔 onAuthStateChanged — user=${user ? user.uid : 'null'} isAnonymous=${user?.isAnonymous}`);
     // v2.1.8: Skip data loading for the stale session while migration is in
     // flight. The observer will fire again momentarily with the migrated UID.
     if (user && typeof window !== 'undefined' && window.__cd_migration_in_flight) {
@@ -19052,8 +19053,45 @@ const App = () => {
   // match, then opens the modal that matches reality (not the user's stale
   // local belief). Kills the pivot-loop class of bugs at the root.
   //
+  // v2.2.10 — hard loop counter. If routePasswordAction is called 3+ times
+  // within 10 seconds, the user is in a degenerate state (e.g., their uid
+  // is genuinely flipping between calls). Show an escape modal instead of
+  // pivoting again.
+  const routerCallsRef = useRef([]);
+
   // intent: 'save' | 'change' | 'regen' (what the user clicked)
   const routePasswordAction = async (intent) => {
+    const currentUid = auth.currentUser?.uid || '(no user)';
+    const now = Date.now();
+    // Track recent calls (drop anything older than 10s)
+    routerCallsRef.current = routerCallsRef.current.filter(t => now - t < 10000);
+    routerCallsRef.current.push(now);
+    const callCount = routerCallsRef.current.length;
+    console.log(`[auth] 🟦 routePasswordAction(${intent}) call#${callCount} — currentUser.uid=${currentUid}`);
+
+    if (callCount >= 4) {
+      // We've routed 4+ times in 10s. State is degenerate. Reset the counter
+      // and show an escape modal so the user isn't stuck.
+      routerCallsRef.current = [];
+      console.warn(`[auth] 🛑 LOOP DETECTED — showing escape modal`);
+      closeModal();
+      showModal(
+        t('auth.menuTitle'),
+        <div className="space-y-3">
+          <p className="text-orange-300 font-semibold">{t('auth.loopEscape.title')}</p>
+          <p className="text-gray-300 text-sm">{t('auth.loopEscape.body')}</p>
+        </div>,
+        [
+          { label: t('auth.restore.button'), color: 'blue', icon: <LogIn />, onClick: () => { closeModal(); handleShowRestoreModal(); } },
+          { label: t('auth.recover.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); handleShowRecoverByCodeModal(); } },
+          { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
+        ],
+        0,
+        null,
+      );
+      return;
+    }
+
     // Show a tiny inline loading modal so the click feels responsive while
     // whoAmI runs (typically 100-300ms).
     showModal(
@@ -19071,13 +19109,14 @@ const App = () => {
     try {
       const { whoAmI } = await import('./auth-client');
       state = await whoAmI(auth);
+      console.log(`[auth] ✅ whoAmI → uid=${state.uid} hasCredentials=${state.hasCredentials} mustResetPassword=${state.mustResetPassword}`);
       // Reconcile local belief with server truth so the menu re-renders correctly.
       setPlayerData(prev => ({ ...prev, hasPassword: !!state.hasCredentials }));
     } catch (e) {
       // Preflight failed (network blip, auth expired). Don't block — fall
       // back to opening the modal the user asked for and let the inner
       // form handle whatever error the real submit returns.
-      console.warn('[routePasswordAction] preflight failed:', e?.code, e?.message);
+      console.warn(`[auth] ❌ whoAmI preflight failed: code=${e?.code} message=${e?.message}`);
       closeModal();
       if (intent === 'save')   { _handleShowSaveProgressModalInner(); return; }
       if (intent === 'change') { _handleShowChangePasswordModalInner(); return; }
@@ -19092,8 +19131,12 @@ const App = () => {
     // the modal that matches reality + show a brief explainer so the user
     // knows why we routed them differently.
     if (intent === 'save') {
-      if (!hasCreds) return _handleShowSaveProgressModalInner();
+      if (!hasCreds) {
+        console.log(`[auth] → open SaveProgress form (intent=save, hasCreds=false)`);
+        return _handleShowSaveProgressModalInner();
+      }
       // intent=save but creds exist → user wanted to "set" but already has one.
+      console.log(`[auth] → pivot to ChangePassword (intent=save, hasCreds=true)`);
       showModal(
         t('auth.saveProgress.errorTitle'),
         <div className="space-y-3">
@@ -19101,7 +19144,11 @@ const App = () => {
           <p className="text-gray-300 text-sm">{t('auth.saveProgress.pivotChangePassword')}</p>
         </div>,
         [
-          { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); _handleShowChangePasswordModalInner(); } },
+          // v2.2.10: pivot buttons NOW preflight (call public dispatcher).
+          // Bypassing preflight here was Arthur's bug — between this click
+          // and the form submit, the user's auth.currentUser can shift back
+          // to a UID without credentials, causing 404.
+          { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); routePasswordAction('change'); } },
           { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
         ],
         0,
@@ -19112,10 +19159,15 @@ const App = () => {
 
     if (intent === 'change' || intent === 'regen') {
       if (hasCreds) {
-        if (intent === 'change') return _handleShowChangePasswordModalInner();
+        if (intent === 'change') {
+          console.log(`[auth] → open ChangePassword form (intent=change, hasCreds=true)`);
+          return _handleShowChangePasswordModalInner();
+        }
+        console.log(`[auth] → open RegenCode form (intent=regen, hasCreds=true)`);
         return _handleShowRegenerateCodeModalInner();
       }
       // intent=change/regen but no creds → pivot to Save Progress.
+      console.log(`[auth] → pivot to SaveProgress (intent=${intent}, hasCreds=false)`);
       showModal(
         t('auth.changePassword.errorTitle'),
         <div className="space-y-3">
@@ -19123,7 +19175,8 @@ const App = () => {
           <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
         </div>,
         [
-          { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
+          // v2.2.10: pivot button NOW preflights too.
+          { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); routePasswordAction('save'); } },
           { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
         ],
         0,
@@ -19159,9 +19212,12 @@ const App = () => {
           return;
         }
         setBusy(true);
+        const uidBefore = auth.currentUser?.uid || '(none)';
+        console.log(`[auth] 🟨 SaveProgress.submit() → POST /api/setPassword (currentUser.uid=${uidBefore})`);
         try {
           const { setPassword: setPasswordApi } = await import('./auth-client');
           const result = await setPasswordApi(auth, password);
+          console.log(`[auth] ✅ setPassword OK — recoveryCode=${result.recoveryCode} bonusCoins=${result.bonusCoins}`);
           // Optimistically reflect the bonus + flag locally; Firestore will
           // sync the canonical value on next read.
           setPlayerData(prev => ({
@@ -19217,6 +19273,8 @@ const App = () => {
             null,
           );
         } catch (e) {
+          const uidAfter = auth.currentUser?.uid || '(none)';
+          console.log(`[auth] ❌ setPassword failed — code=${e?.code} uid_before=${uidBefore} uid_after=${uidAfter}`);
           if (e?.code === 'already-exists') {
             // v2.2.7 — server says credentials already exist for this user.
             // The promo only showed because playerData.hasPassword was stale
@@ -19236,7 +19294,7 @@ const App = () => {
                 // Use _Inner directly: the server already confirmed credentials
                 // exist (we just got 409), so re-running whoAmI here would be
                 // redundant and could trigger a loop if state flips again.
-                { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); _handleShowChangePasswordModalInner(); } },
+                { label: t('auth.changePassword.button'), color: 'yellow', icon: <Key />, onClick: () => { closeModal(); routePasswordAction('change'); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,
@@ -19583,9 +19641,12 @@ const App = () => {
         if (newPw !== confirmPw) { setError(t('auth.common.passwordMismatch')); return; }
         if (newPw === oldPw) { setError(t('auth.changePassword.errorSame')); return; }
         setBusy(true);
+        const uidBefore = auth.currentUser?.uid || '(none)';
+        console.log(`[auth] 🟨 ChangePassword.submit() → POST /api/changePassword (currentUser.uid=${uidBefore})`);
         try {
           const { changePassword } = await import('./auth-client');
           const result = await changePassword(auth, oldPw, newPw);
+          console.log(`[auth] ✅ changePassword OK — recoveryCode=${result.recoveryCode}`);
           // Re-auth with the rotated customToken so subsequent reads pass tokenFresh.
           if (result?.customToken) {
             try { await signInWithCustomToken(auth, result.customToken); }
@@ -19594,6 +19655,8 @@ const App = () => {
           closeModal();
           showToast(t('auth.changePassword.successDescription'));
         } catch (e) {
+          const uidAfter = auth.currentUser?.uid || '(none)';
+          console.log(`[auth] ❌ changePassword failed — code=${e?.code} uid_before=${uidBefore} uid_after=${uidAfter}`);
           if (e?.code === 'not-found') {
             // v2.2.8 — symmetric self-healing: server says this UID has
             // no credentials. The Change Password CTA only showed because
@@ -19608,7 +19671,7 @@ const App = () => {
                 <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
               </div>,
               [
-                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); routePasswordAction('save'); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,
@@ -19745,7 +19808,7 @@ const App = () => {
                 <p className="text-gray-300 text-sm">{t('auth.changePassword.pivotSaveProgress')}</p>
               </div>,
               [
-                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); _handleShowSaveProgressModalInner(); } },
+                { label: t('auth.saveProgress.button'), color: 'yellow', icon: <Save />, onClick: () => { closeModal(); routePasswordAction('save'); } },
                 { label: t('buttons.close'), color: 'gray', icon: <XCircle />, onClick: closeModal },
               ],
               0,

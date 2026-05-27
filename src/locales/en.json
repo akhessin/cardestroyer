@@ -650,6 +650,10 @@
       "successTitle": "Account Deleted",
       "successDescription": "Your account has been permanently removed."
     },
+    "loopEscape": {
+      "title": "Looks like your account state is mixed up",
+      "body": "Your sign-in keeps switching between two accounts. Use one of these to get back on track:"
+    },
     "common": {
       "passwordTooShort": "Password must be at least 8 characters.",
       "passwordMismatch": "Passwords don't match.",

@@ -662,6 +662,10 @@
       "successDescription": "Salva il nuovo codice — il vecchio non funziona più.",
       "errorTitle": "Generazione non riuscita",
       "errorWrong": "Password errata."
+    },
+    "loopEscape": {
+      "title": "Lo stato del tuo account sembra confuso",
+      "body": "L'accesso continua a passare tra due account. Usa una di queste opzioni per ripristinare la situazione:"
     }
   }
 }

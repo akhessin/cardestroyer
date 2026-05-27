@@ -662,6 +662,10 @@
       "successDescription": "Guarda este novo código — o antigo já não funciona.",
       "errorTitle": "Não foi possível gerar",
       "errorWrong": "Palavra-passe errada."
+    },
+    "loopEscape": {
+      "title": "Parece que o estado da tua conta está confuso",
+      "body": "A tua sessão fica a alternar entre duas contas. Usa uma destas opções para voltar ao normal:"
     }
   }
 }
