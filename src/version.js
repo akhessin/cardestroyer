@@ -1,9 +1,23 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.13';
+export const APP_VERSION = '2.2.14';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.14',
+    date: '2026-05-27',
+    changes: [
+      '- feat: v2.2.14 — Level Select UX: collapsing sticky header',
+      '- Real user complaint (Arthur, 2026-05-27): "on the level auswählen screen, both on desktop and mobile, the actual levels have far too little space while the Dein Fortschritt is huge. one possible solution, when i start scrolling to select a level, may be the upper part can compact somehow"',
+      '- Audit confirmed: header + Progress card + Destroyer card consumed ~53% of mobile viewport before the first level card was visible. Only ~1 level row visible on mobile, ~1.5 on desktop',
+      '- Cross-validated approach with Gemini 2.5 Pro: converged on collapsing-sticky-header pattern. IntersectionObserver-driven (off-main-thread, no 60fps risk), transform-based slide (GPU-accelerated, no layout reflow → level grid doesn\'t jump)',
+      '- Implementation: sentinel <div> after the Destroyer card → when it scrolls off, the Progress + Destroyer cards translate-y-full out of view and the sticky top bar cross-fades from full title to a compact "1/50 ▰▰▱▱" chip. Cards re-appear on scroll-up. Premium first-impression preserved, but the moment the user expresses intent (scrolling toward levels), the chrome gets out of the way',
+      '- Quick wins independent of scroll: tightened existing card padding (p-6 → p-4/p-5), smaller destroyer sprite (96×64 → 80×56 desktop, 64×48 mobile), font ramp tuned per breakpoint',
+      '- Result: mobile compact mode shows all 5 levels of a zone + next zone header simultaneously (was 1 level). Desktop shows ~3× more level cards',
+      '- Why this beats alternatives: scroll-event listeners are 60fps traps; static shrinking sacrifices brand polish on first view; hide-on-scroll loses progress context (user scrolls back up). Sticky compact chip preserves context with zero cost'
+    ]
+  },
   {
     version: '2.2.13',
     date: '2026-05-27',

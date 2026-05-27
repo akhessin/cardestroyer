@@ -16521,7 +16521,29 @@ const MarkCarGraphic = React.memo(() => {
 
 // Enhanced Kid-Friendly Level Select Component
 const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer, t, onNavigateToShop, onManualLanguageChange }) => {
-  
+  // v2.2.14 — Collapsing sticky header.
+  // Real user (Arthur, 2026-05-27): Level Select wastes ~53% of mobile
+  // viewport on header chrome before the first level card is visible.
+  // Solution: keep the premium full header for the first impression, but
+  // collapse the Progress + Destroyer cards out of view on scroll and
+  // surface essential progress (counter + mini bar) into the sticky
+  // header bar. Uses IntersectionObserver (off-main-thread, doesn't risk
+  // the 60fps gameplay budget) on a sentinel div placed after the
+  // destroyer card. Transform-based slide (GPU-accelerated, no reflow,
+  // so the level grid below doesn't jump).
+  const [isCompact, setIsCompact] = React.useState(false);
+  const sentinelRef = React.useRef(null);
+  React.useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsCompact(!entry.isIntersecting),
+      { rootMargin: '0px', threshold: 0 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   // Define level themes with accurate gameplay environments.
   // v1.9.0 consistency: emoji icons → lucide for unified visual language.
   const LEVEL_THEMES = [
@@ -16621,92 +16643,136 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
     return LEVEL_THEMES.find(theme => theme.levels.includes(levelNumber)) || LEVEL_THEMES[0];
   };
 
+  const progressPct = (playerData.unlockedLevels.length / 50) * 100;
+
   return (
     <div className="flex flex-col h-screen bg-gradient-dark relative overflow-hidden">
       {/* Premium ambient background — same primitives as the main menu */}
       <AuroraBackground intensity="medium" className="z-0" />
       <SparkleField density="low" color="rgba(255, 217, 61, 0.6)" />
 
-      {/* Header */}
-      <div className="flex-shrink-0 flex items-center justify-between p-4 bg-black/30 backdrop-blur-md border-b border-white/5 relative z-10">
+      {/* Sticky header — always visible. Cross-fades between full title (top)
+          and compact progress chip (scrolled). Z-index above the sliding
+          progress/destroyer cards so it always wins on overlap. */}
+      <div className="flex-shrink-0 flex items-center justify-between gap-3 p-3 sm:p-4 bg-black/40 backdrop-blur-md border-b border-white/5 relative z-30">
         <Button3D onClick={onBack} variant="gray" size="sm" icon={<ArrowLeft />}>
           {t('common.back')}
         </Button3D>
-        <h1 className="text-2xl md:text-3xl font-bungee text-white text-center flex-1 drop-shadow-lg">
-          {t('levelSelect.title')}
-        </h1>
+
+        {/* Center: full title OR compact progress chip */}
+        <div className="flex-1 min-w-0 relative h-10 sm:h-12">
+          {/* Full title (visible when not compact) */}
+          <h1
+            className={`absolute inset-0 flex items-center justify-center text-xl sm:text-2xl md:text-3xl font-bungee text-white drop-shadow-lg transition-opacity duration-200 ${
+              isCompact ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
+            {t('levelSelect.title')}
+          </h1>
+
+          {/* Compact chip (visible when scrolled) */}
+          <div
+            className={`absolute inset-0 flex items-center justify-center gap-3 transition-opacity duration-200 ${
+              isCompact ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
+          >
+            <span className="text-base sm:text-lg font-bold text-white tabular-nums whitespace-nowrap">
+              {playerData.unlockedLevels.length}<span className="text-slate-400">/50</span>
+            </span>
+            <div className="w-24 sm:w-40 bg-slate-700/60 rounded-full h-1.5 overflow-hidden">
+              <div
+                className="bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-500 h-1.5 rounded-full transition-all duration-700 ease-out"
+                style={{ width: progressPct + '%' }}
+              />
+            </div>
+          </div>
+        </div>
+
         <LanguageSelector onManualChange={onManualLanguageChange} />
       </div>
 
-      {/* Progress at Top */}
-      <div className="flex-shrink-0 p-4 relative z-10">
-        <div className="glass-morphism rounded-[28px] p-6 shadow-xl max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-2xl font-bold text-white mb-1">{t('levelSelect.yourProgress')}</h2>
-              <p className="text-slate-300">{t('levelSelect.progressDesc')}</p>
-            </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-white">
-                {playerData.unlockedLevels.length}<span className="text-slate-400">/50</span>
-              </div>
-              <div className="text-slate-300 text-sm">{t('levelSelect.levelsCompleted')}</div>
-            </div>
-          </div>
-          <div className="w-full bg-slate-700/50 rounded-full h-4 overflow-hidden">
-            <div 
-              className="bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-500 h-4 rounded-full transition-all duration-1000 ease-out shadow-lg"
-              style={{ width: (playerData.unlockedLevels.length / 50) * 100 + '%' }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Your Destroyer card — v1.9.0 clarity pass:
-          User feedback: "rocket icon + 'Standard' is unclear — what's Standard?".
-          Now we show the actual destroyer sprite as the hero element + an
-          explicit label "Your destroyer:" so the meaning is obvious. */}
-      <div className="flex-shrink-0 p-4 relative z-10">
-        <div className="glass-morphism rounded-[20px] p-3 max-w-4xl mx-auto">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              {/* Hero sprite of the selected destroyer */}
-              <div className="relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl bg-gradient-to-br from-gray-700/40 to-gray-900/60 ring-1 ring-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-                <img
-                  src={`/destroyers/${playerData.selectedDestroyer || 'standard'}.png`}
-                  alt={selectedDestroyer?.name || 'Standard'}
-                  className="w-full h-full object-contain p-1"
-                  style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-slate-400 text-xs uppercase tracking-wide">{t('levelSelect.currentlyUsing')}</p>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-white font-bold text-lg truncate">{selectedDestroyer?.name || 'Standard'}</p>
-                  {playerData.ownedSuperSkills?.includes(playerData.selectedDestroyer) && (
-                    <div className="flex items-center gap-1 bg-purple-600/20 border border-purple-400/50 rounded-full px-2 py-0.5">
-                      <Sparkles className="w-3 h-3 text-purple-400" />
-                      <span className="text-xs font-semibold text-purple-300">
-                        {SUPER_SKILLS[playerData.selectedDestroyer] ? t(SUPER_SKILLS[playerData.selectedDestroyer].name) : t('shop.superSkill')}
-                      </span>
-                    </div>
-                  )}
+      {/* Scrollable region — Progress + Destroyer + Themes all live in here.
+          The Progress + Destroyer cards slide up out of view as the user
+          scrolls (via transform on the wrapper), revealing more level cards. */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar relative z-10">
+        {/* Sliding header content — translates up when compact.
+            Transform is GPU-accelerated, no layout reflow → level grid below doesn't jump. */}
+        <div
+          className={`will-change-transform transition-transform duration-300 ease-out ${
+            isCompact ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+          }`}
+        >
+          {/* Progress card — tightened padding (p-4 instead of p-6) */}
+          <div className="p-3 sm:p-4">
+            <div className="glass-morphism rounded-[24px] p-4 sm:p-5 shadow-xl max-w-4xl mx-auto">
+              <div className="flex items-center justify-between mb-3">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-white">{t('levelSelect.yourProgress')}</h2>
+                  <p className="text-slate-300 text-xs sm:text-sm">{t('levelSelect.progressDesc')}</p>
+                </div>
+                <div className="text-right flex-shrink-0 ml-3">
+                  <div className="text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                    {playerData.unlockedLevels.length}<span className="text-slate-400">/50</span>
+                  </div>
+                  <div className="text-slate-300 text-xs">{t('levelSelect.levelsCompleted')}</div>
                 </div>
               </div>
+              <div className="w-full bg-slate-700/50 rounded-full h-3 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-500 h-3 rounded-full transition-all duration-1000 ease-out shadow-lg"
+                  style={{ width: progressPct + '%' }}
+                />
+              </div>
             </div>
-            <button
-              onClick={onNavigateToShop}
-              className="text-slate-300 hover:text-white transition-colors text-sm px-3 py-1.5 rounded-full bg-white/5 ring-1 ring-white/15 hover:bg-white/10 hover:ring-white/25 flex-shrink-0"
-            >
-              {t('levelSelect.changeDestroyer')}
-            </button>
+          </div>
+
+          {/* Your Destroyer card — slightly smaller sprite to free vertical space */}
+          <div className="px-3 sm:px-4 pb-2">
+            <div className="glass-morphism rounded-[18px] p-2.5 max-w-4xl mx-auto">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl bg-gradient-to-br from-gray-700/40 to-gray-900/60 ring-1 ring-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <img
+                      src={`/destroyers/${playerData.selectedDestroyer || 'standard'}.png`}
+                      alt={selectedDestroyer?.name || 'Standard'}
+                      className="w-full h-full object-contain p-1"
+                      style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wide">{t('levelSelect.currentlyUsing')}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-white font-bold text-base sm:text-lg truncate">{selectedDestroyer?.name || 'Standard'}</p>
+                      {playerData.ownedSuperSkills?.includes(playerData.selectedDestroyer) && (
+                        <div className="flex items-center gap-1 bg-purple-600/20 border border-purple-400/50 rounded-full px-2 py-0.5">
+                          <Sparkles className="w-3 h-3 text-purple-400" />
+                          <span className="text-xs font-semibold text-purple-300">
+                            {SUPER_SKILLS[playerData.selectedDestroyer] ? t(SUPER_SKILLS[playerData.selectedDestroyer].name) : t('shop.superSkill')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={onNavigateToShop}
+                  className="text-slate-300 hover:text-white transition-colors text-xs sm:text-sm px-3 py-1.5 rounded-full bg-white/5 ring-1 ring-white/15 hover:bg-white/10 hover:ring-white/25 flex-shrink-0"
+                >
+                  {t('levelSelect.changeDestroyer')}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Themed Level Groups */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-6 relative z-10">
+        {/* Sentinel — when this scrolls off-screen, the header collapses.
+            Placed AFTER the Destroyer card (inside the scroll container) so
+            scrolling the level grid into view triggers compact mode. */}
+        <div ref={sentinelRef} aria-hidden="true" className="h-0 w-full" />
+
+        {/* Themed Level Groups */}
+        <div className="p-4 sm:p-6">
         <div className="w-full space-y-10">
           {LEVEL_THEMES.map((theme) => {
             const themeLevels = theme.levels.filter(level => level <= TOTAL_LEVELS);
@@ -16819,6 +16885,8 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
             );
           })}
         </div>
+      </div>
+      {/* /v2.2.14 scrollable region — closes the flex-1 overflow-y-auto wrapper */}
       </div>
     </div>
   );
