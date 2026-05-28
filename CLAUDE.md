@@ -92,6 +92,25 @@ pt.json, el.json, ro.json, zh.json, ja.json
 
 ## Deployment Checklist
 
+### 🛑 GIT PUSH != DEPLOY (changed 2026-05-28 after an incident)
+
+**Pushing commits to `main` does NOT deploy.** As of v2.2.16+, the GitHub Actions workflow (`.github/workflows/firebase-deploy.yml`) only deploys on:
+- A version tag push matching `v*.*.*` (e.g. `git tag v2.2.17 && git push origin v2.2.17`)
+- A manual run from the GitHub Actions UI ("Run workflow" button)
+
+**Why this policy exists**: under the previous "push to main = auto-deploy" rule, two WIP commits (v2.2.17 SVG car, v2.2.18 photoreal PNG) made it to production within ~90 seconds despite the user explicitly saying "DO NOT DEPLOY". Code on main no longer implies code on prod.
+
+**To deploy**:
+```bash
+# After committing AND user explicitly says ship it:
+git tag v2.2.17
+git push origin v2.2.17       # CI auto-deploys this tag
+```
+
+Or click "Run workflow" → main → Run on the GitHub Actions page for an ad-hoc / rollback deploy.
+
+**Never deploy without explicit user approval, no matter how confident the change is.** Commit + push freely; deploy is gated.
+
 ### Pre-Deployment MUST DO:
 1. ✓ **Bump version** — every prod deploy gets a new SemVer in `src/version.js` AND `package.json`, with a `VERSION_HISTORY` entry summarizing the change (USER POLICY: "i need you to bump every deployed update to a new version!" — 2026-05-25). Patch bump for fixes, minor for new features, major for breaking changes.
 2. ✓ Run `npm run i18n:check` - All languages complete?
