@@ -1157,68 +1157,47 @@ export const PremiumScreenWrapper = ({
 // also runs the rotateX(-10deg) titleKinetic animation; Wordmark is the
 // static-but-identical-color version for screens that don't need motion.
 // ===========================================================================
-export const Wordmark = ({ size = 'md', className = '', layoutId, kinetic = false }) => {
+export const Wordmark = ({ size = 'md', className = '' }) => {
   const ramps = {
     sm: { car: 'text-2xl sm:text-3xl', dest: 'text-xl sm:text-2xl', gap: '-mt-1' },
     md: { car: 'text-4xl sm:text-5xl', dest: 'text-3xl sm:text-4xl', gap: '-mt-1.5' },
     lg: { car: 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl', dest: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl', gap: '-mt-2 md:-mt-3' },
   };
   const ramp = ramps[size] || ramps.md;
-  // v2.2.17 — when used as a shared element across the intro→menu transition,
-  // pass layoutId. Framer Motion morphs position/scale between mounts.
-  // Optional kinetic prop adds the menu's signature rotateX(-10deg) perspective
-  // and titleKinetic CSS animation (defined in index.css/Tailwind).
-  const carTransform = kinetic ? 'perspective(800px) rotateX(-10deg)' : undefined;
-  const destTransform = kinetic ? 'perspective(800px) rotateX(-10deg) scaleY(1.05)' : undefined;
-  const carAnimation = kinetic ? 'titleKinetic 6s ease-in-out infinite' : undefined;
-  const destAnimation = kinetic ? 'titleKineticFire 6s ease-in-out infinite' : undefined;
+  const baseStyle = {
+    fontFamily: "'Bungee', system-ui, sans-serif",
+    fontWeight: 700,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+  };
   return (
-    <div
-      className={`relative inline-block text-center leading-none ${className}`}
-      style={kinetic ? { transformStyle: 'preserve-3d' } : undefined}
-    >
+    <div className={`relative inline-block text-center leading-none ${className}`}>
       {/* Soft amber ambient glow */}
       <div className="absolute inset-0 -inset-x-8 -inset-y-4 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-yellow-500/15 rounded-full blur-3xl opacity-40"></div>
       </div>
 
-      {/* CAR — chrome.
-          IMPORTANT property order: the `background:` shorthand MUST come
-          BEFORE backgroundClip/WebkitBackgroundClip, otherwise the shorthand
-          resets clip back to its default `border-box`, and the gradient
-          fills the whole span box instead of being clipped to the text
-          glyphs. (Caught in preview, v2.2.17.) */}
+      {/* CAR — chrome */}
       <span
         className={`relative block ${ramp.car} font-bold leading-none`}
         style={{
-          fontFamily: "'Bungee', system-ui, sans-serif",
-          fontWeight: 700,
+          ...baseStyle,
           background: 'linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)',
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
           filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(255,196,80,0.20))',
-          ...(carTransform ? { transform: carTransform, transformStyle: 'preserve-3d' } : {}),
-          ...(carAnimation ? { animation: carAnimation } : {}),
         }}
       >
         CAR
       </span>
 
-      {/* DESTROYER — gold (same property-order discipline) */}
+      {/* DESTROYER — gold */}
       <span
         className={`relative block ${ramp.dest} ${ramp.gap} font-bold tracking-wide leading-none`}
         style={{
-          fontFamily: "'Bungee', system-ui, sans-serif",
-          fontWeight: 700,
+          ...baseStyle,
           background: 'linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)',
-          WebkitBackgroundClip: 'text',
-          backgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
           letterSpacing: '0.02em',
           filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(255,196,80,0.30))',
-          ...(destTransform ? { transform: destTransform, transformStyle: 'preserve-3d' } : {}),
-          ...(destAnimation ? { animation: destAnimation } : {}),
         }}
       >
         DESTROYER

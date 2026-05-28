@@ -9,12 +9,7 @@ import performanceMonitor, { memoryManager, OptimizationUtils } from './utils/pe
 import { LazyWrapper, VirtualizedList, ProgressiveImage, OptimizedParticles } from './components/LazyComponents';
 import { gameAnalytics, qualityAssurance } from './utils/finalPolish';
 import { EnhancedTooltip, HelpSystem } from './components/PolishComponents';
-import IntroAnimationV2 from './components/IntroAnimationV2';
-// v2.2.17 — DOM-based intro with split-asset Bugatti (body PNG + two
-// rotating wheel PNGs), drives in from right with expo.out easing,
-// directional motion blur ramp, suspension settle bounce, screen-blend
-// light glint. Based on 2026 web car-animation research (Awwwards/GSAP
-// best practices). Replaces the canvas IntroAnimation.
+import IntroAnimation from './components/IntroAnimation';
 import InstallPromptIOS from './components/InstallPromptIOS';
 import LevelCompleteCelebration from './components/LevelCompleteCelebration';
 import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
@@ -20305,7 +20300,8 @@ const App = () => {
     }
     switch (currentScreen) {
       case 'intro': {
-        return <IntroAnimationV2 onComplete={handleIntroComplete} />;
+        // Translations already checked above - start intro immediately
+        return <IntroAnimation onComplete={handleIntroComplete} />;
       }
       case 'onboarding': {
         // Translations already checked above - show onboarding immediately
@@ -20443,20 +20439,64 @@ const App = () => {
                 <div className="fixed top-4 right-4 z-50">
                 <LanguageSelector onManualChange={setIsManualLanguageChange} />
               </div>
-                {/* v2.2.17 — wordmark and car each slide into place on menu
-                    mount. Two keyframe animations defined in index.css
-                    (.menu-mount-wordmark / .menu-mount-hero-car) play once
-                    per mount. Trades the abrupt intro→menu cut for a
-                    "fluid arrival" feel without needing a shared-element
-                    transition. */}
-                <div className="mt-8 md:mt-12 mb-6 px-4 w-full flex justify-center menu-mount-wordmark">
-                  <Wordmark size="lg" kinetic />
+                <div className="mt-8 md:mt-12 mb-6 px-4">
+                  <h1
+                    className="relative inline-block w-full text-center"
+                  >
+                    {/* v1.9.0 premium title redesign — 4-of-5 judges (2 Opus agents,
+                        Gemini 3.1 Pro Preview, Gemini Flash partial) flagged the previous
+                        red-fire "DESTROYER" treatment as gritty/early-2000s. Replaced with
+                        a premium chrome→gold treatment matching the Bugatti Chiron brand. */}
+
+                    {/* Soft luxury ambient glow (was hard red explosion) */}
+                    <div className="absolute inset-0 -inset-x-8 -inset-y-4 pointer-events-none">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 md:w-64 md:h-64 bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-yellow-500/15 rounded-full blur-3xl opacity-40"></div>
+                    </div>
+
+                    {/* CAR — clean chrome (white→silver→graphite) */}
+                    <span
+                      className="relative block text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-none"
+                      style={{
+                        fontFamily: "'Bungee', system-ui, sans-serif",
+                        fontWeight: 700,
+                        background: 'linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        backgroundClip: 'text',
+                        textShadow: 'none',
+                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(120,170,255,0.25))',
+                        transform: 'perspective(800px) rotateX(-10deg)',
+                        transformStyle: 'preserve-3d',
+                        animation: 'titleKinetic 6s ease-in-out infinite',
+                      }}
+                    >
+                      CAR
+                    </span>
+
+                    {/* DESTROYER — premium gold (subtle metallic gradient, no fire/red) */}
+                    <span
+                      className="relative block text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-wide leading-none -mt-2 md:-mt-3"
+                      style={{
+                        fontFamily: "'Bungee', system-ui, sans-serif",
+                        fontWeight: 700,
+                        background: 'linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        backgroundClip: 'text',
+                        filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(255,196,80,0.30))',
+                        transform: 'perspective(800px) rotateX(-10deg) scaleY(1.05)',
+                        transformStyle: 'preserve-3d',
+                        letterSpacing: '0.02em',
+                        animation: 'titleKineticFire 6s ease-in-out infinite',
+                      }}
+                    >
+                      DESTROYER
+                    </span>
+                  </h1>
                 </div>
             </div>
-
-            <div className="menu-mount-hero-car w-full">
-              <MarkCarGraphic />
-            </div>
+              
+            <MarkCarGraphic />
               
               {/* Player Info Card - Compact with less whitespace */}
               <HolographicCard 
