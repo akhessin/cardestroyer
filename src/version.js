@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.16';
+export const APP_VERSION = '2.2.19';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.19',
+    date: '2026-05-28',
+    changes: [
+      '- fix: v2.2.19 — players with a SPACE (or apostrophe/punctuation) in their name can finally Save Progress',
+      '- Real user "Apple Neo" hit a hard wall: the Save-Progress (set-password) modal rejected him with "Username must be 3-24 letters, numbers, hyphens, or underscores." even though he only entered a password. Root cause: the username is derived server-side from the display name, and normalizeUsername() used a strict regex /^[a-zA-Z0-9_-]{3,24}$/ that rejects spaces. But onboarding lets you pick ANY display name (only checks length ≤ 15), so "Apple Neo" was a valid display name that could never become a valid username → permanently unable to save progress. Bug present since v2.2.0',
+      '- Fix: normalizeUsername() now slugifies instead of rejecting. Names already matching the strict regex are untouched (zero behavior change for existing accounts — same registry keys, same login lookups). Names with spaces/punctuation get converted: "Apple Neo" → "apple-neo", "O\'Brien 42" → "o-brien-42". Applied identically on create (setPassword/renamePlayer) AND login (restoreByPassword/recoverByCode) so the canonical username is consistent across devices',
+      '- Error message reworded to "Your name needs 3–24 letters or numbers (spaces and dashes are okay) to save progress." — only fires now if the slug is empty (e.g. a name with no Latin letters/digits at all) or too long',
+      '- This is a Cloud Functions change (auth-shared.js) — requires `firebase deploy --only functions`, not just hosting'
+    ]
+  },
   {
     version: '2.2.16',
     date: '2026-05-27',
