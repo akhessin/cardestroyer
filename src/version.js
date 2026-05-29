@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.19';
+export const APP_VERSION = '2.2.20';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.20',
+    date: '2026-05-28',
+    changes: [
+      '- fix: v2.2.20 — refreshing during the "Lost"/"Level Failed" dialog no longer refunds the lost life',
+      '- Bug: lose a level (fewer cars than required) → "Lost" dialog appears → hit browser Refresh → the deducted life came back. Players could farm infinite retries',
+      '- Root cause: the life IS deducted in React state the moment the level ends, but persistence was unreliable. (1) The debounced Firestore save bails with `if (currentScreen === "game") return;` and the loss dialog is an overlay shown WHILE still on the game screen, so it never ran until a modal button was clicked. (2) The beforeunload "emergency flush" is a fire-and-forget setDoc with no keepalive, so a hard refresh kills the in-flight write. (3) The guest localStorage auto-save is gated on isGuestAccount, so password-protected players had no synchronous fallback either',
+      '- Fix: handleGameEnd now persists the level-end result IMMEDIATELY and durably — synchronous localStorage write + awaited Firestore setDoc — at level end (game loop already stopped, so no 60fps impact), BEFORE the dialog is shown. By the time the player can see the dialog and refresh, the deducted life is already saved. On reload, the load path keeps the deducted value (it only resets to 5 once nextLivesResetTime / midnight has passed)',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.19',
     date: '2026-05-28',

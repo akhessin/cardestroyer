@@ -18413,6 +18413,37 @@ const App = () => {
     setPlayerData(updatedPlayerData);
     setCurrentSessionScore(newCurrentSessionScore);
 
+    // v2.2.20 — IMMEDIATE durable persistence of the level-end result
+    // (esp. the life deduction). Root cause of the "refresh during the
+    // Lost dialog keeps the life" bug:
+    //   • The debounced Firestore save (the main useEffect) bails out with
+    //     `if (currentScreen === 'game') return;` — and the loss/failed
+    //     modal is an overlay shown WHILE still on the 'game' screen, so
+    //     that save never ran until the player clicked a modal button.
+    //   • The beforeunload "emergency flush" is a fire-and-forget setDoc
+    //     with no keepalive, so a hard refresh kills the in-flight write.
+    //   • The guest localStorage auto-save effect is gated on
+    //     isGuestAccount, so password-protected players didn't get it either.
+    // Result: refreshing while the dialog was up reloaded the pre-loss
+    // state and the life came back. We now persist synchronously here, at
+    // level-end (game loop already stopped → no 60fps concern), BEFORE the
+    // modal is shown.
+    try {
+      // Always write the local snapshot (synchronous; survives instant refresh).
+      saveGuestDataLocally(updatedPlayerData);
+    } catch (e) { console.warn('[handleGameEnd] local persist failed:', e?.message); }
+    if (userId) {
+      try {
+        await setDoc(
+          doc(db, getPlayerGameProgressDocPath(userId)),
+          { ...updatedPlayerData, lastUpdated: serverTimestamp() },
+          { merge: true }
+        );
+      } catch (e) {
+        console.error('[handleGameEnd] Firestore persist of level-end result failed:', e?.message);
+      }
+    }
+
     // Use guestUUID for guest accounts or userId for authenticated accounts
     const effectiveUserId = userId || updatedPlayerData.guestUUID;
     console.log('Score submission check:', {
