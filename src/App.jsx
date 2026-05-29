@@ -17500,11 +17500,22 @@ const App = () => {
         }
       }
       
-      // If no snapshot, load from main progress document
+      // If no snapshot, load from main progress document.
+      // v2.2.22 — one quick retry. On iOS Safari cold start the very first
+      // Firestore read frequently fails (slow TLS handshake to a fresh
+      // origin, ITP, or the ID token not yet attached). A single 700ms-
+      // delayed retry succeeds in the overwhelming majority of those cases,
+      // so the data loads without ever surfacing an error.
       let progressDocRef;
       if (!dataToLoad) {
         progressDocRef = doc(db, getPlayerGameProgressDocPath(uid));
-        const docSnap = await getDoc(progressDocRef);
+        let docSnap;
+        try {
+          docSnap = await getDoc(progressDocRef);
+        } catch (firstReadErr) {
+          await new Promise((r) => setTimeout(r, 700));
+          docSnap = await getDoc(progressDocRef); // if this throws too, outer catch handles it
+        }
         if (docSnap.exists()) {
           dataToLoad = docSnap.data();
         }
@@ -17595,9 +17606,27 @@ const App = () => {
         await setDoc(progressDocRef, { ...validatedNewData, createdAt: serverTimestamp() });
       }
     } catch (error) {
-      console.error("Error loading player data from Firestore:", error);
-      setPlayerData({...initialPlayerData, currentWeekId: actualCurrentWeekId});
-      showModal(t('errors.loadingFailed'), t('errors.loadingFailed'), [{label: t('buttons.ok'), onClick: closeModal}], 3000);
+      // v2.2.22 — suppress the transient cold-start false alarm. iOS Safari's
+      // first read after a fresh load often fails with a transient/network/
+      // auth-not-ready error EVEN AFTER the retry above; the real-time
+      // onSnapshot listener (set up separately) recovers the data a moment
+      // later, which is why "it disappears and everything works". Showing a
+      // scary "Loading failed" modal in that window is a false alarm. So:
+      //   - transient errors  → log only, DON'T wipe data, DON'T show modal
+      //     (onSnapshot will populate playerData)
+      //   - genuine errors (e.g. permission-denied) → keep the modal
+      const code = error?.code || '';
+      const msg = error?.message || '';
+      const transient =
+        /unavailable|deadline-exceeded|cancelled|internal|resource-exhausted|aborted|unauthenticated|failed-precondition/i.test(code) ||
+        /offline|network|timeout|transport|connection/i.test(msg);
+      console.warn(`[loadPlayerData] initial read failed (code=${code || 'none'}, transient=${transient}); onSnapshot will recover. ${msg}`);
+      if (!transient) {
+        setPlayerData({ ...initialPlayerData, currentWeekId: actualCurrentWeekId });
+        showModal(t('errors.loadingFailed'), t('errors.loadingFailed'), [{ label: t('buttons.ok'), onClick: closeModal }], 3000);
+      }
+      // On a transient failure we intentionally leave playerData as-is so the
+      // listener can merge real data in without a flash of empty state.
     } finally {
       setIsLoadingData(false);
     }

@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.21';
+export const APP_VERSION = '2.2.22';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.22',
+    date: '2026-05-28',
+    changes: [
+      '- fix: v2.2.22 — no more "Loading failed" flash on first load (iOS Safari cold start)',
+      '- Bug: opening cardestroyer.de for the first time on iPhone Safari briefly showed a "Loading failed" dialog, which then vanished and everything worked. False alarm',
+      '- Cause: the initial Firestore getDoc in loadPlayerDataFromFirestore throws on iOS cold start (slow TLS handshake to a fresh origin, ITP, or the ID token not yet attached). The catch block showed a scary modal and wiped to empty state — but the real-time onSnapshot listener recovers the data a moment later, hence "it disappears and works"',
+      '- Fix part 1: retry the initial read once after a 700ms delay — succeeds in the vast majority of cold-start cases, so data loads cleanly with no error shown',
+      '- Fix part 2: make the catch transient-aware. For network/offline/auth-not-ready/transient Firestore error codes it now logs only and leaves playerData untouched (the onSnapshot listener fills it in) instead of flashing the modal + wiping state. Genuine errors (e.g. permission-denied) still surface the modal',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.21',
     date: '2026-05-28',
