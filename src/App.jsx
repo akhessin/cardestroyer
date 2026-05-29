@@ -636,6 +636,30 @@ const getPlayerGameProgressDocPath = (userId) => `artifacts/${appId}/users/${use
 const getAppVersionDocPath = () => `artifacts/${appId}/public/data/app_config/version`;
 const getGlobalNameRegistryCollectionPath = () => `artifacts/${appId}/public/data/global_name_registry`;
 
+// v2.2.19 — canonical username slug, MUST mirror the server's
+// normalizeUsername() in functions/auth-shared.js exactly. The global name
+// registry is shared between client writes (registerNameGlobally /
+// updateNameActivity) and server writes (setPassword / renamePlayer). If the
+// two sides key registry docs differently, a display name with a space like
+// "Apple Neo" lands in two different docs ("apple neo" vs "apple-neo") and
+// name-availability checks miss the collision. This helper keeps both sides
+// on the same key: names already strict-valid pass through lowercased
+// unchanged (backward-compatible), others get slugified.
+const USERNAME_SLUG_REGEX = /^[a-zA-Z0-9_-]{3,24}$/;
+const slugifyUsername = (input) => {
+  if (typeof input !== 'string') return '';
+  const trimmed = input.trim();
+  if (USERNAME_SLUG_REGEX.test(trimmed)) {
+    return trimmed.normalize('NFKC').toLocaleLowerCase('en');
+  }
+  return trimmed
+    .normalize('NFKC')
+    .toLocaleLowerCase('en')
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+};
+
 // Generate unique guest UUID
 const generateGuestUUID = () => {
   return 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -713,7 +737,10 @@ const generateNameSuggestions = async (baseName) => {
 // Register name in global registry to prevent cross-session conflicts
 const registerNameGlobally = async (name, userId) => {
   try {
-    const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), name.toLowerCase());
+    // v2.2.19 — key by slugifyUsername (matches server normalizeUsername),
+    // was name.toLowerCase() which left a space in the key for names like
+    // "Apple Neo" and diverged from the server's registry doc.
+    const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), slugifyUsername(name));
     await setDoc(registryRef, {
       name: name,
       userId: userId,
@@ -729,7 +756,7 @@ const registerNameGlobally = async (name, userId) => {
 // Update last active time for a name in the global registry
 const updateNameActivity = async (name, userId) => {
   try {
-    const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), name.toLowerCase());
+    const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), slugifyUsername(name));
     // Use setDoc with merge to create document if it doesn't exist
     await setDoc(registryRef, {
       name: name,
@@ -740,7 +767,7 @@ const updateNameActivity = async (name, userId) => {
   } catch (error) {
     // Silently fail - this is not critical
     console.warn(`Could not update activity for name "${name}":`, error);
-    console.warn(`Registry path: ${getGlobalNameRegistryCollectionPath()}/${name.toLowerCase()}`);
+    console.warn(`Registry path: ${getGlobalNameRegistryCollectionPath()}/${slugifyUsername(name)}`);
   }
 };
 
@@ -756,7 +783,8 @@ const checkNameAvailability = async (name) => {
     // 1) Global registry: definitive recent-activity record.
     let registryHit = false;
     try {
-      const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), name.toLowerCase());
+      // v2.2.19 — slugifyUsername key (matches server + registerNameGlobally)
+      const registryRef = doc(db, getGlobalNameRegistryCollectionPath(), slugifyUsername(name));
       const registrySnap = await getDoc(registryRef);
       if (registrySnap.exists()) {
         const registryData = registrySnap.data();
