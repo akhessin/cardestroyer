@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.20';
+export const APP_VERSION = '2.2.21';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.21',
+    date: '2026-05-28',
+    changes: [
+      '- fix: v2.2.21 — two iOS Safari issues reported from incognito',
+      '- (1) Logo broken on the onboarding "Enter your name" screen — the CAR DESTROYER wordmark rendered as two solid white/gold RECTANGLES instead of text. Cause: the shared Wordmark component built a style object that set background-clip:text FIRST, then spread the `background` gradient shorthand AFTER — and the shorthand resets background-clip back to border-box, so the gradient filled the whole box while the (transparent) text stayed invisible. The menu title has its own inline copy with the correct order, which is why only onboarding broke. Fixed the property order in Wordmark (background before clip props), matching the v2.2.17 fix that the later revert had undone',
+      '- (2) The iOS "Install Car Destroyer / Add to Home Screen" banner was always English regardless of selected language. Cause: InstallPromptIOS had hardcoded English strings and never used the i18n t(). Now it uses useTranslation() and a new installPrompt.{title,tapBefore,tapAfter,gotIt} key set translated to all 10 languages; it also re-renders live when the language changes',
+      '- Client-only change (UIComponents.jsx, InstallPromptIOS.jsx, 10 locale files) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.20',
     date: '2026-05-28',

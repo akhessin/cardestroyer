@@ -667,5 +667,11 @@
       "title": "Lo stato del tuo account sembra confuso",
       "body": "L'accesso continua a passare tra due account. Usa una di queste opzioni per ripristinare la situazione:"
     }
+  },
+  "installPrompt": {
+    "title": "Installa Car Destroyer",
+    "tapBefore": "Tocca",
+    "tapAfter": "poi «Aggiungi a Home» per giocare a schermo intero.",
+    "gotIt": "Ho capito"
   }
 }

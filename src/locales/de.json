@@ -667,5 +667,11 @@
       "title": "Anscheinend ist dein Kontostatus durcheinander",
       "body": "Deine Anmeldung wechselt ständig zwischen zwei Konten. Verwende eine dieser Optionen, um wieder auf Kurs zu kommen:"
     }
+  },
+  "installPrompt": {
+    "title": "Car Destroyer installieren",
+    "tapBefore": "Tippe auf",
+    "tapAfter": "und dann auf „Zum Home-Bildschirm“, um im Vollbild zu spielen.",
+    "gotIt": "Verstanden"
   }
 }

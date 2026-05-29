@@ -667,5 +667,11 @@
       "title": "Ton état de compte semble mélangé",
       "body": "Ta connexion bascule entre deux comptes. Utilise une de ces options pour repartir sur de bonnes bases :"
     }
+  },
+  "installPrompt": {
+    "title": "Installer Car Destroyer",
+    "tapBefore": "Appuie sur",
+    "tapAfter": "puis « Sur l’écran d’accueil » pour jouer en plein écran.",
+    "gotIt": "Compris"
   }
 }

@@ -667,5 +667,11 @@
       "title": "Parece que tu estado de cuenta está mezclado",
       "body": "Tu inicio de sesión alterna entre dos cuentas. Usa una de estas opciones para recuperar el control:"
     }
+  },
+  "installPrompt": {
+    "title": "Instala Car Destroyer",
+    "tapBefore": "Toca",
+    "tapAfter": "y luego «Añadir a pantalla de inicio» para jugar a pantalla completa.",
+    "gotIt": "Entendido"
   }
 }

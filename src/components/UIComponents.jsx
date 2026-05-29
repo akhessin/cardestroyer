@@ -1164,13 +1164,15 @@ export const Wordmark = ({ size = 'md', className = '' }) => {
     lg: { car: 'text-5xl sm:text-6xl md:text-7xl lg:text-8xl', dest: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl', gap: '-mt-2 md:-mt-3' },
   };
   const ramp = ramps[size] || ramps.md;
-  const baseStyle = {
-    fontFamily: "'Bungee', system-ui, sans-serif",
-    fontWeight: 700,
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-  };
+  // CRITICAL PROPERTY ORDER (v2.2.21): the `background` shorthand MUST be set
+  // BEFORE backgroundClip / WebkitBackgroundClip. In a React style object the
+  // `background` shorthand resets `background-clip` to its initial value
+  // (border-box). If clip is set first and then `background` is applied, the
+  // gradient fills the whole box and the transparent text becomes invisible →
+  // the wordmark renders as solid white/gold RECTANGLES (reported on iOS
+  // Safari incognito, 2026-05-28). The earlier shared-`baseStyle`-spread-then-
+  // `background` pattern hit exactly this; the menu's inline copy in App.jsx
+  // had the correct order, which is why only the onboarding screen broke.
   return (
     <div className={`relative inline-block text-center leading-none ${className}`}>
       {/* Soft amber ambient glow */}
@@ -1182,8 +1184,12 @@ export const Wordmark = ({ size = 'md', className = '' }) => {
       <span
         className={`relative block ${ramp.car} font-bold leading-none`}
         style={{
-          ...baseStyle,
+          fontFamily: "'Bungee', system-ui, sans-serif",
+          fontWeight: 700,
           background: 'linear-gradient(180deg, #ffffff 0%, #f5f5f5 20%, #e8e8e8 50%, #c8c8c8 80%, #a8a8a8 100%)',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(255,196,80,0.20))',
         }}
       >
@@ -1194,8 +1200,12 @@ export const Wordmark = ({ size = 'md', className = '' }) => {
       <span
         className={`relative block ${ramp.dest} ${ramp.gap} font-bold tracking-wide leading-none`}
         style={{
-          ...baseStyle,
+          fontFamily: "'Bungee', system-ui, sans-serif",
+          fontWeight: 700,
           background: 'linear-gradient(180deg, #fff6c2 0%, #ffd86b 25%, #f0b234 55%, #c98a16 80%, #8a5d0e 100%)',
+          WebkitBackgroundClip: 'text',
+          backgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
           letterSpacing: '0.02em',
           filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(255,196,80,0.30))',
         }}

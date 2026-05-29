@@ -667,5 +667,11 @@
       "title": "Parece que o estado da tua conta está confuso",
       "body": "A tua sessão fica a alternar entre duas contas. Usa uma destas opções para voltar ao normal:"
     }
+  },
+  "installPrompt": {
+    "title": "Instalar Car Destroyer",
+    "tapBefore": "Toca em",
+    "tapAfter": "e depois «Adicionar ao ecrã principal» para jogar em ecrã inteiro.",
+    "gotIt": "Entendi"
   }
 }

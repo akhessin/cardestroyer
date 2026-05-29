@@ -667,5 +667,11 @@
       "title": "Se pare că starea contului tău e încurcată",
       "body": "Conectarea ta tot oscilează între două conturi. Folosește una din aceste opțiuni ca să revii pe linia bună:"
     }
+  },
+  "installPrompt": {
+    "title": "Instalează Car Destroyer",
+    "tapBefore": "Apasă",
+    "tapAfter": "apoi „Adaugă la ecranul principal” pentru joc pe tot ecranul.",
+    "gotIt": "Am înțeles"
   }
 }

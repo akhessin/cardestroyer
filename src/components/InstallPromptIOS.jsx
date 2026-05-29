@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from '../i18n/TranslationContext';
 
 /**
  * iOS Add-to-Home-Screen hint.
@@ -28,6 +29,11 @@ const isIOSSafari = () => {
 };
 
 export default function InstallPromptIOS({ show }) {
+  // v2.2.21 — was hardcoded English; now localized via useTranslation so the
+  // banner follows the player's selected language (reported: banner stayed
+  // English while the rest of the UI was German). Subscribing to the context
+  // also re-renders it live when the language is switched.
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -118,17 +124,18 @@ export default function InstallPromptIOS({ show }) {
                 color: '#FFC857',
               }}
             >
-              Install Car Destroyer
+              {t('installPrompt.title')}
             </div>
             <div style={{ fontSize: 13.5, lineHeight: 1.35, color: 'rgba(255,255,255,0.85)' }}>
-              Tap{' '}
+              {t('installPrompt.tapBefore')}
+              {t('installPrompt.tapBefore') ? ' ' : ''}
               <span aria-label="Share button" role="img" style={{ display: 'inline-block', transform: 'translateY(2px)' }}>
                 <svg width="14" height="16" viewBox="0 0 14 16" fill="none" style={{ verticalAlign: 'middle' }}>
                   <path d="M7 1v9M3.5 4.5L7 1l3.5 3.5" stroke="#5BBFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
                   <rect x="2" y="7" width="10" height="8" rx="1.5" stroke="#5BBFFF" strokeWidth="1.6"/>
                 </svg>
               </span>{' '}
-              then <strong style={{ color: '#fff' }}>Add to Home Screen</strong> for fullscreen play.
+              {t('installPrompt.tapAfter')}
             </div>
           </div>
         </div>
@@ -150,7 +157,7 @@ export default function InstallPromptIOS({ show }) {
               cursor: 'pointer',
             }}
           >
-            Got it
+            {t('installPrompt.gotIt')}
           </button>
         </div>
       </div>

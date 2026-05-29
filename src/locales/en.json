@@ -667,5 +667,11 @@
       "savedItButton": "I saved it",
       "working": "Working…"
     }
+  },
+  "installPrompt": {
+    "title": "Install Car Destroyer",
+    "tapBefore": "Tap",
+    "tapAfter": "then Add to Home Screen for fullscreen play.",
+    "gotIt": "Got it"
   }
 }

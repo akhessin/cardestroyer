@@ -667,5 +667,11 @@
       "title": "看起来你的账号状态有些混乱",
       "body": "你的登录在两个账号之间反复切换。请使用以下任一选项来恢复正常:"
     }
+  },
+  "installPrompt": {
+    "title": "安装 Car Destroyer",
+    "tapBefore": "点按",
+    "tapAfter": "然后选择“添加到主屏幕”即可全屏游玩。",
+    "gotIt": "知道了"
   }
 }
