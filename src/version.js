@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.3';
+export const APP_VERSION = '2.3.4';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.4',
+    date: '2026-05-30',
+    changes: [
+      '- fix: v2.3.4 — settings cleanup + in-game coin counter relocation',
+      '- Settings: removed the Music toggle and SFX-volume slider — there is no audio engine yet, so they implied features that do not exist. Kept the single master Sound toggle (a sensible placeholder) plus the functional Language + Account rows',
+      '- Gameplay: the coin balance chip (fixed bottom-right) overlapped the right movement arrow. It is now hidden during gameplay and shown in the game header instead (coins do not change mid-game and cannot be spent there). Verified in-browser: header shows the coin count, both on-screen arrows are fully clear',
+      '- Note: the end-of-level splash titles ("Level Clear!" / "Time\'s Up!") were already localized in v2.3.1; if they still appear in English it is a stale cached bundle — a reload picks up the current build (de chunk ships "Level geschafft!" / "Zeit abgelaufen!")',
+      '- Client-only change (App.jsx, components/PremiumUI.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.3',
     date: '2026-05-30',

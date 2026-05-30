@@ -16218,7 +16218,8 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     hasSuperSkill, 
     selectedDestroyerId,
     playerLives,
-    targetCarsForLevel
+    targetCarsForLevel,
+    coins = 0
   }) => {
     // Local state for real-time updates
     const [displayValues, setDisplayValues] = useState({
@@ -16362,8 +16363,15 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
               </div>
             </div>
           )}
+
+          {/* Coins — relocated here from the bottom-right chip, which overlapped the
+              on-screen movement controls during play. Coins don't change mid-game. */}
+          <div className="flex items-center bg-gray-900/50 px-2 py-1 md:px-3 md:py-2 rounded-md md:rounded-lg border border-gray-700/50 backdrop-blur-sm">
+            <Coins className="w-4 h-4 md:w-5 md:h-5 text-yellow-400 mr-1 md:mr-2" />
+            <span className="font-bold tabular-nums text-yellow-400">{coins.toLocaleString()}</span>
+          </div>
         </div>
-        
+
         {/* Quit Button */}
         <button
           onClick={onQuit}
@@ -16414,6 +16422,7 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
       selectedDestroyerId={selectedDestroyerId}
       playerLives={playerLives}
       targetCarsForLevel={targetCarsForLevelRef.current}
+      coins={playerData?.coins ?? 0}
     />
     </div>
     <canvas ref={canvasRef} className="bg-gray-900 border-4 border-gray-700 rounded-b-lg shadow-2xl w-full flex-1 min-h-0" style={{ transform: 'translateZ(0)' }} ></canvas>
@@ -21688,10 +21697,12 @@ const App = () => {
       
       {/* Content moved to main wrapper above */}
       
-      {currentScreen !== 'intro' && !isLoadingAuth && (
+      {currentScreen !== 'intro' && currentScreen !== 'game' && !isLoadingAuth && (
         <>
           {/* Coin Display — v1.9.0 polish: bumped padding + size on mobile/tablet
-              after Gemini critique ("awkwardly small, lacks padding, too close to edge"). */}
+              after Gemini critique ("awkwardly small, lacks padding, too close to edge").
+              v2.3.4: hidden during gameplay ('game') — it overlapped the right movement
+              arrow; coins are shown in the game header instead (and can't be spent mid-game). */}
           <DeviceAdaptive
             mobile={
               <div

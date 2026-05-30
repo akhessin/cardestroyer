@@ -10,7 +10,7 @@
 */
 import React, { useEffect, useState } from 'react';
 import {
-  Volume2, Music, Activity, Globe, UserCircle, Check, ShoppingCart, Cloud,
+  Volume2, Activity, Globe, UserCircle, Check, ShoppingCart, Cloud,
   Coins, Trophy, Lock, Star, AlertTriangle, Share, X, Info, Heart, ArrowRight, RotateCcw, Play,
 } from 'lucide-react';
 import { Button3D } from './UIComponents';
@@ -162,14 +162,9 @@ export function SettingsPanel({ open = true, onClose, state = {}, onChange = () 
   return (
     <GlassModal open={open} onClose={onClose} title={tr('settings.title', 'Settings')}>
       <div className="-my-2">
+        {/* Music + SFX-volume rows removed — no audio engine yet, so only the master
+            Sound toggle (a sensible placeholder) plus the functional Language + Account. */}
         <SettingRow icon={<Volume2 size={20} />} label={tr('settings.sound', 'Sound')}><Toggle on={s.sound} onChange={v => onChange({ ...s, sound: v })} /></SettingRow>
-        <SettingRow icon={<Music size={20} />} label={tr('settings.music', 'Music')}><Toggle on={s.music} onChange={v => onChange({ ...s, music: v })} /></SettingRow>
-        <SettingRow icon={<Activity size={20} />} label={tr('settings.sfx', 'SFX volume')}>
-          <span className="relative" style={{ width: 120, height: 7, borderRadius: 999, background: 'rgba(255,255,255,.12)' }}>
-            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: s.sfx + '%', background: `linear-gradient(90deg,#c9a96a,#8a6a2a)` }} />
-            <span className="absolute rounded-full bg-white" style={{ top: '50%', left: s.sfx + '%', width: 17, height: 17, transform: 'translate(-50%,-50%)', boxShadow: '0 1px 3px rgba(0,0,0,.5)' }} />
-          </span>
-        </SettingRow>
         <SettingRow icon={<Globe size={20} />} label={tr('settings.language', 'Language')}><button onClick={onLanguage} className="text-xs text-gray-300 rounded-full px-3 py-1.5" style={{ border: '1px solid rgba(255,255,255,.18)' }}>{language} ▾</button></SettingRow>
         <SettingRow icon={<UserCircle size={20} />} label={tr('settings.account', 'Account')}>
           <button onClick={onAccount} className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full" style={{ background: synced ? 'rgba(74,222,128,.16)' : 'rgba(91,141,239,.16)', color: synced ? '#7ee6a0' : '#9ab8f5', border: `1px solid ${synced ? 'rgba(74,222,128,.3)' : 'rgba(91,141,239,.3)'}` }}>{synced ? <><Check size={11} />{tr('settings.synced', 'Synced')}</> : tr('settings.signIn', 'Sign in')}</button>
