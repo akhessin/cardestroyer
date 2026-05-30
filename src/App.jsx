@@ -18166,7 +18166,9 @@ const App = () => {
     // No cleanup needed for getDocs since it's not a listener
   }, [currentScreen, userId, playerData?.guestUUID, showModal, closeModal]);
 
-  // Fetch all-time leaderboard with automatic historical data aggregation
+  // Fetch all-time leaderboard (each player's own client populates its own
+  // entry via submitScoreToAllTimeLeaderboard; v2.2.24 removed the dead
+  // client-side historical aggregator).
   useEffect(() => {
     const effectiveUserId = userId || playerData?.guestUUID;
     if (currentScreen !== 'leaderboard' || selectedLeaderboardView !== 'allTime') { 
