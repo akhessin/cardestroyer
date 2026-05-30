@@ -18438,7 +18438,10 @@ const App = () => {
         // (statsContent / successActions above are now unused but left in place to
         // keep this surgical; the overlay derives everything from endState props.)
         void statsContent; void successActions;
-        setEndState({
+        // Guard: a late game-end (e.g. quitting just before the timer's deferred
+        // onGameEnd fires) must not pop the overlay onto the menu — only surface it
+        // while the player is still on the game screen.
+        if (currentScreenRef.current === 'game') setEndState({
           outcome: 'win',
           level: endedLevel,
           stars,
@@ -18450,14 +18453,14 @@ const App = () => {
         if (newLives <= 0) {
             // Batch 2: EndOfLevelOverlay 'gameover' outcome (out of lives). Session
             // score is reset by the overlay's onMenu/onLeaderboard handlers.
-            setEndState({
+            if (currentScreenRef.current === 'game') setEndState({
               outcome: 'gameover',
               weekScore: updatedPlayerData.currentWeekScore,
               livesResetIn: updatedPlayerData.nextLivesResetTime ? getTimeUntilReset(updatedPlayerData.nextLivesResetTime) : null,
             });
         } else {
             // Batch 2: EndOfLevelOverlay 'fail' outcome (missed target, lives remain).
-            setEndState({
+            if (currentScreenRef.current === 'game') setEndState({
               outcome: 'fail',
               level: endedLevel,
               destroyed: carsDestroyedThisLevel,
