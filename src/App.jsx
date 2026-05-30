@@ -1,6 +1,6 @@
 import './safari-polyfill';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees, Cloud, CloudOff, Key, Save, Trash2, Copy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees, Cloud, CloudOff, Key, Save, Trash2, Copy, Settings, Gift } from 'lucide-react';
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
@@ -14,7 +14,7 @@ import InstallPromptIOS from './components/InstallPromptIOS';
 import LevelCompleteCelebration from './components/LevelCompleteCelebration';
 import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
 import { EndOfLevelOverlay } from './components/EndOfLevelOverlay';
-import { NoLivesModal, ConfirmDialog, GlassToast } from './components/PremiumUI';
+import { GlassModal, NoLivesModal, ConfirmDialog, GlassToast, BrandedLoader, EmptyState, SettingsPanel, DailyReward, AccountSyncModal, NameChangeModal, ShopFilterBar, BuyConfirm, LevelTile } from './components/PremiumUI';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -626,7 +626,10 @@ const initialPlayerData = {
     isGuestAccount: true, // All accounts are guest accounts now
     guestUUID: null, // Unique identifier for guest accounts
     livesLastConsumedAt: null, // Track when lives were last used
-    nextLivesResetTime: null // Track when lives should reset next
+    nextLivesResetTime: null, // Track when lives should reset next
+    levelStars: {}, // Batch 2: best star rating (1-3) earned per level number
+    dailyRewardLastClaim: null, // Batch 2: YYYY-MM-DD of last daily-reward claim
+    dailyRewardStreak: 0 // Batch 2: consecutive-day claim streak
 };
 
 const getLeaderboardCollectionPath = (weekId) => `artifacts/${appId}/public/data/leaderboard_weekly/${weekId}/entries`;
@@ -870,6 +873,10 @@ const getTimeUntilReset = (resetTime) => {
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
   return { hours, minutes };
 };
+
+// Batch 2: daily-reward (login streak) — a repeating 7-day coin ladder.
+const DAILY_REWARD_DAYS = [{ amt: 50 }, { amt: 75 }, { amt: 100 }, { amt: 250 }, { amt: 300 }, { amt: 400 }, { amt: 1000 }];
+const ymdLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // v1.9.0 consistency fix: was hard-coded 'de-DE' → showed "25. Mai" in English UI.
 // Accept locale ('en', 'de', etc.) from caller; default to browser language.
 const getWeekDatesFromWeekId = (weekId, locale = (typeof navigator !== 'undefined' ? navigator.language : 'en')) => {
@@ -16747,82 +16754,22 @@ const EpicLevelSelect = ({ playerData, onLevelSelect, onBack, selectedDestroyer,
 
                 {/* Theme Levels Grid - Full Width */}
                 <div className="w-full">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                  <div className="flex flex-wrap justify-center gap-3">
                   {themeLevels.map((levelNumber) => {
-                    const target = getLevelTarget(levelNumber);
+                    // Batch 2: premium LevelTile (compact, clear locked/current/done + legible stars).
+                    const maxUnlocked = Math.max(...playerData.unlockedLevels);
                     const isUnlocked = playerData.unlockedLevels.includes(levelNumber);
-                    const isCompleted = isUnlocked && levelNumber < Math.max(...playerData.unlockedLevels);
-                    
+                    const tileState = !isUnlocked ? 'locked' : (levelNumber === maxUnlocked ? 'current' : 'unlocked');
+                    const earnedStars = (playerData.levelStars && playerData.levelStars[levelNumber]) || 0;
                     return (
-                      <button
+                      <LevelTile
                         key={levelNumber}
-                        onClick={() => isUnlocked && playerData.playerLives > 0 && onLevelSelect(levelNumber)}
-                        disabled={!isUnlocked || playerData.playerLives <= 0}
-                        className={`
-                          group relative rounded-[26px] p-6 transition-all duration-300 min-h-[200px] flex flex-col overflow-hidden backdrop-blur-sm transform hover:-translate-y-1
-                          ${isUnlocked && playerData.playerLives > 0
-                            ? `hover:scale-[1.02] cursor-pointer shadow-xl hover:shadow-2xl bg-gradient-to-br ${theme.bgClass} text-white border-2 ${theme.borderClass}` 
-                            : 'cursor-not-allowed opacity-50 bg-gradient-to-br from-gray-700/60 to-gray-800/60 text-gray-400 border-2 border-gray-600/30'
-                          }
-                        `}
-                      >
-                        {/* Decorative Background Pattern — subtle lucide accents */}
-                        <div className="absolute inset-0 opacity-[0.08] pointer-events-none">
-                          <div className="absolute top-2 right-2 transform rotate-12 text-white">
-                            {React.cloneElement(theme.icon, { className: "w-24 h-24" })}
-                          </div>
-                          <div className="absolute -bottom-3 -left-3 transform -rotate-12 text-white">
-                            {React.cloneElement(theme.icon, { className: "w-20 h-20" })}
-                          </div>
-                        </div>
-
-                        {/* Level Number - Large and Prominent */}
-                        <div className="text-center mb-4 relative z-10">
-                          <div className="text-5xl font-bold drop-shadow-2xl bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
-                            {levelNumber}
-                          </div>
-                        </div>
-                        
-                        {/* Level Info - Enhanced Visual */}
-                        <div className="flex-1 flex flex-col justify-center space-y-3 relative z-10">
-                          {isUnlocked ? (
-                            <>
-                              <div className="bg-black/35 backdrop-blur-sm rounded-2xl p-3 border border-white/15">
-                                <div className="flex items-center justify-center space-x-2">
-                                  <span className="text-sm font-medium opacity-90">{t('levelSelect.destroyTargets')}</span>
-                                </div>
-                                <div className="flex items-center justify-center gap-2 mt-1.5">
-                                  <Car className="w-7 h-7" strokeWidth={2.4} />
-                                  <span className="text-2xl font-bold tracking-tight">× {target}</span>
-                                </div>
-                              </div>
-                            </>
-                          ) : (
-                            <div className="flex flex-col items-center justify-center space-y-2">
-                              <Lock className="w-12 h-12 text-gray-400/60" />
-                              <span className="text-sm font-medium opacity-70">{t('levelSelect.locked')}</span>
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Completed Status */}
-                        {isCompleted && (
-                          <div className="absolute top-3 right-3 bg-green-500/90 rounded-full p-2 shadow-lg z-20">
-                            <CheckCircle className="w-5 h-5 text-white" />
-                          </div>
-                        )}
-                        
-                        {/* Hover overlay — v1.9.0 fix: z-30 so the Play button
-                            sits above the destroy-target chip (which has z-10).
-                            Previously the chip overlapped the Play icon. */}
-                        {isUnlocked && playerData.playerLives > 0 && (
-                          <div className="absolute inset-0 bg-black/65 rounded-[26px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-md z-30">
-                            <div className="bg-white/25 rounded-full p-6 backdrop-blur-xl ring-2 ring-white/45 transform scale-90 group-hover:scale-100 transition-transform duration-300 shadow-2xl">
-                              <Play className="w-12 h-12 text-white fill-white" />
-                            </div>
-                          </div>
-                        )}
-                      </button>
+                        number={levelNumber}
+                        state={tileState}
+                        stars={earnedStars}
+                        onClick={() => onLevelSelect(levelNumber)}
+                        t={t}
+                      />
                     );
                   })}
                   </div>
@@ -16879,7 +16826,7 @@ const App = () => {
   // Safari reports CORS errors for Firebase streaming connections. These are harmless
   // as Firebase automatically falls back to polling when streaming fails.
   
-  const { t, changeLanguage, currentLanguage, loading: translationLoading } = useTranslation();
+  const { t, changeLanguage, currentLanguage, languages: availableLanguages, loading: translationLoading } = useTranslation();
   
   // Debug re-renders
   const renderCountRef = useRef(0);
@@ -17004,6 +16951,25 @@ const App = () => {
   // Batch 2: ConfirmDialog gating the in-game red quit button. Holds the pending
   // quit callbacks {onConfirm} while the player confirms; null = closed.
   const [quitConfirm, setQuitConfirm] = useState(null);
+  // Batch 2 (deferred surfaces) — shop, settings, daily reward, account, name change.
+  const [shopFilter, setShopFilter] = useState('all'); // 'all' | 'affordable' | 'owned'
+  const [buyConfirm, setBuyConfirm] = useState(null);   // { kind, id, name, cost }
+  const [showSettings, setShowSettings] = useState(false);
+  const [showLangPicker, setShowLangPicker] = useState(false);
+  // Audio prefs are persisted but currently inert — the game ships no audio engine
+  // yet, so these store the player's preference for when sound is added later.
+  const [audioPrefs, setAudioPrefs] = useState(() => {
+    try {
+      const raw = localStorage.getItem('cd_audio_prefs_v1');
+      if (raw) return { sound: true, music: true, sfx: 70, ...JSON.parse(raw) };
+    } catch { /* private mode */ }
+    return { sound: true, music: true, sfx: 70 };
+  });
+  const [showDailyReward, setShowDailyReward] = useState(false);
+  const [dailyReward, setDailyReward] = useState(null); // { todayIndex, streak, days }
+  const [showAccountSync, setShowAccountSync] = useState(false);
+  // Live-availability name change (replaces the closure-workaround modal).
+  const [nameModal, setNameModal] = useState(null); // { input, available, checking, cost, changesLeft }
   // v1.9.0 E3: zone intro state. When set to a zone ID (e.g. 'cityLights'),
   // ZoneIntro renders as an overlay above the GameCanvas. Cleared on complete.
   const [activeZoneIntro, setActiveZoneIntro] = useState(null);
@@ -18339,6 +18305,13 @@ const App = () => {
         if (!playerStateBeforeThisLevelEnd.unlockedLevels.includes(endedLevel + 1) && (endedLevel + 1) <= TOTAL_LEVELS) {
             updatedPlayerData.unlockedLevels = [...new Set([...playerStateBeforeThisLevelEnd.unlockedLevels, endedLevel + 1])].sort((a,b) => a-b);
         }
+        // Batch 2: persist earned stars per level (keep the best rating ever) so the
+        // LevelTile star row reflects real progress. Same formula as the win overlay.
+        const _noBikes = (bikesHit || 0) === 0;
+        const _eff = levelScore >= targetForLevel * 12;
+        const _earnedStars = (_noBikes && _eff) ? 3 : (((bikesHit || 0) <= 1 || _eff) ? 2 : 1);
+        const _prevStars = (playerStateBeforeThisLevelEnd.levelStars && playerStateBeforeThisLevelEnd.levelStars[endedLevel]) || 0;
+        updatedPlayerData.levelStars = { ...(playerStateBeforeThisLevelEnd.levelStars || {}), [endedLevel]: Math.max(_prevStars, _earnedStars) };
     } else {
         newLives = Math.max(0, playerStateBeforeThisLevelEnd.playerLives - 1);
         updatedPlayerData.playerLives = newLives;
@@ -19940,228 +19913,121 @@ const App = () => {
     showModal(t('auth.regenCode.title'), <RegenForm />, [], 0, null);
   };
 
+  // Batch 2: open the premium NameChangeModal (live availability). Keeps the
+  // existing cost-escalation + 3-change-limit guards; the closure-workaround
+  // showModal form is replaced by App-level nameModal state below.
   const handleInitiateNameChange = () => {
     closeModal();
-
-    // Clear the input for fresh start
-    setNameChangeInput('');
-
-    const { nameChangeCount = 0, coins, playerName } = playerData;
+    const { nameChangeCount = 0, coins } = playerData;
+    const changesLeft = 3 - nameChangeCount;
     let cost = 0;
-    let changesLeft = 3 - nameChangeCount;
-
     if (nameChangeCount === 0) cost = 50;
     else if (nameChangeCount === 1) cost = 100;
     else if (nameChangeCount === 2) cost = 250;
-
     if (changesLeft <= 0) {
-        showModal(t('system.limitReached'), t('system.nameChangeLimitReached'), [{label: t('buttons.ok'), onClick: closeModal}], 4000);
-        return;
+      showModal(t('system.limitReached'), t('system.nameChangeLimitReached'), [{ label: t('buttons.ok'), onClick: closeModal }], 4000);
+      return;
     }
     if (coins < cost) {
-        showModal(t('system.notEnoughCoins'), t('system.nameChangeCoinsNeeded', { cost, coins, changes: changesLeft, plural: changesLeft > 1 || changesLeft === 0 ? 's' : '' }), [{label: t('buttons.ok'), onClick: closeModal}], 4000);
-        return;
+      showModal(t('system.notEnoughCoins'), t('system.nameChangeCoinsNeeded', { cost, coins, changes: changesLeft, plural: changesLeft > 1 || changesLeft === 0 ? 's' : '' }), [{ label: t('buttons.ok'), onClick: closeModal }], 4000);
+      return;
     }
-
-    const currentName = playerName || "";
-
-    const NameChangeContent = () => {
-        const [localInput, setLocalInput] = React.useState(nameChangeInput);
-        const [suggestions, setSuggestions] = React.useState([]);
-        const [isChecking, setIsChecking] = React.useState(false);
-        const [error, setError] = React.useState('');
-
-        const validateNameInput = (input) => {
-            if (!input || input.trim().length === 0) {
-                return '';
-            }
-            if (input.length > 15) {
-                return t('system.nameTooLongMessage');
-            }
-            if (!/^[a-zA-Z0-9\s]+$/.test(input)) {
-                return t('system.nameInvalidCharacters') || 'Only letters, numbers, and spaces allowed';
-            }
-            return '';
-        };
-
-        const handleInputChange = (e) => {
-            const value = e.target.value;
-            setLocalInput(value);
-            setNameChangeInput(value);
-            window._currentNameChangeInput = value; // Store current value globally
-            setSuggestions([]); // Clear suggestions when typing
-            setError(validateNameInput(value));
-        };
-        
-        const handleSuggestionClick = (suggestion) => {
-            setLocalInput(suggestion);
-            setNameChangeInput(suggestion);
-            window._currentNameChangeInput = suggestion; // Store current value globally
-            setSuggestions([]);
-            setError('');
-        };
-        
-        // Store setSuggestions and setError in refs so they can be accessed from outside
-        React.useEffect(() => {
-            window._nameChangeSuggestionsSetter = setSuggestions;
-            window._nameChangeErrorSetter = setError;
-            window._currentNameChangeInput = localInput; // Initialize with current value
-            return () => {
-                delete window._nameChangeSuggestionsSetter;
-                delete window._nameChangeErrorSetter;
-                delete window._currentNameChangeInput;
-            };
-        }, [localInput]);
-        
-        return (
-            <div>
-                <p className="mb-1">{t('system.currentName')} <span className="font-semibold">{currentName || t('system.noName')}</span></p>
-                <p className="mb-1">{t('system.costForChange', { cost })} <span className="font-semibold text-yellow-400">{cost} <Coins size={16} className="inline mb-1"/></span></p>
-                <p className="mb-3">{t('system.remainingChanges', { changes: changesLeft - 1, plural: (changesLeft - 1) !== 1 ? 's' : '' })}</p>
-                
-                <div className="relative">
-                    <input
-                        type="text"
-                        value={localInput}
-                        onChange={handleInputChange}
-                        className={`mt-2 p-2 pr-12 w-full rounded bg-gray-800 text-white border ${
-                            error ? 'border-red-500' : 'border-gray-600'
-                        } focus:border-yellow-500 outline-none`}
-                        maxLength={15}
-                        placeholder={t('system.newPlayerName')}
-                        autoFocus
-                    />
-                    <div className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 mt-1">
-                        {localInput.length}/15
-                    </div>
-                </div>
-                
-                {error && (
-                    <p className="text-red-400 text-sm mt-1">{error}</p>
-                )}
-                
-                {isChecking && (
-                    <p className="text-yellow-400 text-sm mt-2 animate-pulse">{t('system.loading')}</p>
-                )}
-                
-                {/* Name Suggestions */}
-                {suggestions.length > 0 && (
-                    <div className="mt-3 p-3 bg-gray-700/50 rounded-lg border border-gray-600">
-                        <p className="text-sm text-yellow-400 mb-2">{t('system.guest.nameTaken')}</p>
-                        <p className="text-xs text-gray-300 mb-2">{t('system.guest.nameTakenMessage', { name: localInput })}</p>
-                        <div className="space-y-2">
-                            {suggestions.map((suggestion, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => handleSuggestionClick(suggestion)}
-                                    className="w-full text-left p-2 bg-gray-600/50 hover:bg-gray-600 rounded transition-all duration-150 text-white text-sm hover:-translate-y-0.5"
-                                >
-                                    {t('system.guest.useSuggestion', { suggested: suggestion })}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
-    };
-
-    const content = <NameChangeContent />;
-
-    showModal(
-        t('system.changePlayerName'),
-        content,
-        [
-            {
-                label: t('system.confirmChange'),
-                color: "green",
-                icon: <CheckCircle />,
-                onClick: async () => {
-                    const newName = (window._currentNameChangeInput || nameChangeInput || '').trim();
-                    if (!newName || newName.length === 0) {
-                        if (window._nameChangeErrorSetter) {
-                            window._nameChangeErrorSetter(t('system.nameRequiredMessage'));
-                        }
-                        return;
-                    }
-                     if (newName.length > 15) {
-                        if (window._nameChangeErrorSetter) {
-                            window._nameChangeErrorSetter(t('system.nameTooLongMessage'));
-                        }
-                        return;
-                    }
-                    if (newName === currentName) {
-                         showModal(t('system.nameUnchanged'), t('system.nameUnchangedMessage'), [{label: t('buttons.ok'), onClick: closeModal}], 3000);
-                         return;
-                    }
-                    
-                    // Show loading state while checking
-                    setModal(prev => ({
-                        ...prev, 
-                        actions: prev.actions.map((action, idx) => 
-                            idx === 0 ? { ...action, isLoading: true, disabled: true } : action
-                        )
-                    }));
-                    
-                    // Check if the new name is available
-                    const isNameAvailable = await checkNameAvailability(newName);
-                    if (!isNameAvailable) {
-                        // Set error message explaining name is taken
-                        if (window._nameChangeErrorSetter) {
-                            window._nameChangeErrorSetter(t('system.guest.nameTaken'));
-                        }
-                        
-                        // Generate name suggestions
-                        const nameSuggestions = await generateNameSuggestions(newName);
-                        
-                        // Update suggestions in the component
-                        if (window._nameChangeSuggestionsSetter) {
-                            window._nameChangeSuggestionsSetter(nameSuggestions);
-                        }
-                        
-                        setModal(prev => ({
-                            ...prev, 
-                            actions: prev.actions.map((action, idx) => 
-                                idx === 0 ? { ...action, isLoading: false, disabled: false } : action
-                            )
-                        }));
-                        
-                        return;
-                    }
-
-                    setPlayerData(prevPData => ({
-                        ...prevPData,
-                        playerName: newName,
-                        coins: prevPData.coins - cost,
-                        nameChangeCount: (prevPData.nameChangeCount || 0) + 1,
-                    }));
-
-                    const effectiveUserId = userId || playerData.guestUUID;
-                    if (effectiveUserId) {
-                        try {
-                            const currentWeekId = getWeekId();
-                            const leaderboardEntryRef = doc(db, getLeaderboardCollectionPath(currentWeekId), effectiveUserId);
-                            const entrySnap = await getDoc(leaderboardEntryRef);
-                            if (entrySnap.exists()) {
-                                 await updateDoc(leaderboardEntryRef, { name: newName });
-                                 if (currentScreen === 'leaderboard') {
-                                    setOnlineLeaderboard(prevBoard => prevBoard.map(e => e.id === effectiveUserId ? {...e, name: newName} : e));
-                                 }
-                            }
-                        } catch (error) {
-                            console.error("Error updating name in current week's leaderboard:", error);
-                        }
-                    }
-                    closeModal();
-                    showModal(t('system.success'), t('system.nameChanged', { name: newName, cost }), [{label: t('buttons.ok'), onClick: closeModal}], 3000);
-                }
-            },
-            { label: t('buttons.cancel'), color: "gray", icon: <XCircle />, onClick: closeModal }
-        ],
-        0,
-        null
-    );
+    setNameModal({ input: '', available: false, checking: false, cost, changesLeft });
   };
+
+  // Live availability check for the NameChangeModal (debounced 500ms).
+  useEffect(() => {
+    if (!nameModal) return;
+    const name = (nameModal.input || '').trim();
+    const current = playerData.playerName || '';
+    if (name.length < 2 || name.length > 15 || name === current) {
+      setNameModal(m => (m && (m.available || m.checking)) ? { ...m, available: false, checking: false } : m);
+      return;
+    }
+    let cancelled = false;
+    setNameModal(m => m ? { ...m, checking: true } : m);
+    const h = setTimeout(async () => {
+      let ok = false;
+      try { ok = await checkNameAvailability(name); } catch { ok = false; }
+      if (!cancelled) setNameModal(m => (m && (m.input || '').trim() === name) ? { ...m, available: ok, checking: false } : m);
+    }, 500);
+    return () => { cancelled = true; clearTimeout(h); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameModal?.input, playerData.playerName]);
+
+  // Confirm + persist the name change (re-checks availability, deducts cost,
+  // updates the leaderboard entry). Mirrors the prior confirm logic.
+  const confirmNameChange = async () => {
+    if (!nameModal) return;
+    const newName = (nameModal.input || '').trim();
+    const cost = nameModal.cost || 0;
+    if (!newName || newName.length === 0 || newName.length > 15) return;
+    if (newName === (playerData.playerName || '')) { setNameModal(null); return; }
+    setNameModal(m => m ? { ...m, checking: true } : m);
+    let ok = false;
+    try { ok = await checkNameAvailability(newName); } catch { ok = false; }
+    if (!ok) { setNameModal(m => m ? { ...m, available: false, checking: false } : m); return; }
+    setPlayerData(prevPData => ({
+      ...prevPData,
+      playerName: newName,
+      coins: prevPData.coins - cost,
+      nameChangeCount: (prevPData.nameChangeCount || 0) + 1,
+    }));
+    const effectiveUserId = userId || playerData.guestUUID;
+    if (effectiveUserId) {
+      try {
+        const currentWeekId = getWeekId();
+        const leaderboardEntryRef = doc(db, getLeaderboardCollectionPath(currentWeekId), effectiveUserId);
+        const entrySnap = await getDoc(leaderboardEntryRef);
+        if (entrySnap.exists()) {
+          await updateDoc(leaderboardEntryRef, { name: newName });
+          if (currentScreen === 'leaderboard') {
+            setOnlineLeaderboard(prevBoard => prevBoard.map(e => e.id === effectiveUserId ? { ...e, name: newName } : e));
+          }
+        }
+      } catch (error) {
+        console.error("Error updating name in current week's leaderboard:", error);
+      }
+    }
+    setNameModal(null);
+    showToast(t('system.nameChanged', { name: newName, cost }), 'success');
+  };
+
+  // Batch 2: daily-reward (login streak) — compute today's claim state from the
+  // last-claim date. Streak continues if yesterday was claimed, else resets to 1.
+  const dailyRewardShownRef = useRef(false);
+  const computeDailyReward = useCallback(() => {
+    const today = ymdLocal(new Date());
+    const last = playerData.dailyRewardLastClaim;
+    const claimedToday = last === today;
+    const yesterday = ymdLocal(new Date(Date.now() - 864e5));
+    const prevStreak = playerData.dailyRewardStreak || 0;
+    const streak = claimedToday ? prevStreak : (last === yesterday ? prevStreak + 1 : 1);
+    const todayIndex = ((streak - 1) % 7 + 7) % 7;
+    return { todayIndex, streak, days: DAILY_REWARD_DAYS, claimedToday };
+  }, [playerData.dailyRewardLastClaim, playerData.dailyRewardStreak]);
+
+  const claimDailyReward = useCallback(() => {
+    const today = ymdLocal(new Date());
+    if (playerData.dailyRewardLastClaim === today) { setShowDailyReward(false); return; } // guard double-claim
+    const info = dailyReward || computeDailyReward();
+    const amt = (info.days[info.todayIndex] || {}).amt || 0;
+    setPlayerData(prev => ({ ...prev, coins: (prev.coins || 0) + amt, dailyRewardLastClaim: today, dailyRewardStreak: info.streak }));
+    setShowDailyReward(false);
+    setShowConfetti(true);
+    setTimeout(() => setShowConfetti(false), 2500);
+    showToast(t('dailyReward.claimed', { amount: amt }), 'success');
+  }, [playerData.dailyRewardLastClaim, dailyReward, computeDailyReward, setPlayerData, t]);
+
+  // Auto-surface the daily reward once per session when reaching the menu unclaimed.
+  useEffect(() => {
+    if (currentScreen !== 'menu' || !playerData.playerName || dailyRewardShownRef.current) return;
+    const info = computeDailyReward();
+    if (info.claimedToday) return;
+    dailyRewardShownRef.current = true;
+    setDailyReward(info);
+    setShowDailyReward(true);
+  }, [currentScreen, playerData.playerName, computeDailyReward]);
 
   const ScreenWrapper = ({ title, children, screenSpecificContent, contentClassName = "" }) => {
     const scrollContainerRef = useRef(null);
@@ -20276,13 +20142,7 @@ const App = () => {
     if ((translationLoading || isInitializing) && currentScreen !== 'intro') {
          return (
            <div className="flex items-center justify-center h-screen bg-gradient-dark">
-             <div className="flex flex-col items-center">
-               <div className="relative">
-                 <Loader2 className="h-20 w-20 text-primary-start animate-spin mb-4"/>
-                 <div className="absolute inset-0 h-20 w-20 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-               </div>
-                               <p className="text-2xl font-fredoka text-white animate-pulse">{t ? t('system.loading') : 'Loading...'}</p>
-             </div>
+             <BrandedLoader label={t ? t('system.loading') : 'Loading...'} />
            </div>
          );
     }
@@ -20295,13 +20155,7 @@ const App = () => {
         // Show loading for other screens
         return (
           <div className="flex items-center justify-center h-screen bg-gradient-dark">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
-                <div className="absolute inset-0 h-16 w-16 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-              </div>
-              <p className="text-xl font-fredoka text-white">{t('system.loading')}</p>
-            </div>
+            <BrandedLoader label={t('system.loading')} />
           </div>
         );
       }
@@ -20444,9 +20298,25 @@ const App = () => {
                     </div>
                   );
                 })()}
-                <div className="fixed top-4 right-4 z-50">
-                <LanguageSelector onManualChange={setIsManualLanguageChange} />
-              </div>
+                <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+                  {/* Batch 2: daily-reward gift opens the login-streak claim */}
+                  <button
+                    onClick={() => { const info = computeDailyReward(); if (info.claimedToday) { showToast(t('dailyReward.comeBack'), 'info'); } else { setDailyReward(info); setShowDailyReward(true); } }}
+                    aria-label={t('dailyReward.title')}
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-[#d8b878] bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 transition-colors"
+                  >
+                    <Gift className="w-5 h-5" />
+                  </button>
+                  {/* Batch 2: settings gear opens the unified SettingsPanel */}
+                  <button
+                    onClick={() => setShowSettings(true)}
+                    aria-label={t('settings.title')}
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 transition-colors"
+                  >
+                    <Settings className="w-5 h-5" />
+                  </button>
+                  <LanguageSelector onManualChange={setIsManualLanguageChange} />
+                </div>
                 <div className="mt-8 md:mt-12 mb-6 px-4">
                   <h1
                     className="relative inline-block w-full text-center"
@@ -20868,13 +20738,7 @@ const App = () => {
         if (DESTROYERS_DATA.length === 0) {
           return (
             <div className="flex items-center justify-center h-screen bg-gradient-dark">
-              <div className="flex flex-col items-center">
-                <div className="relative">
-                  <Loader2 className="h-20 w-20 text-primary-start animate-spin mb-4"/>
-                  <div className="absolute inset-0 h-20 w-20 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-                </div>
-                <p className="text-2xl font-fredoka text-white animate-pulse">{t('system.loading')}</p>
-              </div>
+              <BrandedLoader label={t('system.loading')} />
             </div>
           );
         }
@@ -20973,12 +20837,19 @@ const App = () => {
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 custom-scrollbar">
               <div className="max-w-7xl mx-auto space-y-8">
+                {/* Batch 2: filter chips — affordable / all / owned */}
+                <ShopFilterBar value={shopFilter} onChange={setShopFilter} t={t} />
                 {/* Category Sections */}
                 {DESTROYER_CATEGORIES.map((category) => {
-                  const categoryDestroyers = DESTROYERS_DATA.filter(d => category.destroyers.includes(d.id));
-                  const ownedInCategory = categoryDestroyers.filter(d => playerData.ownedDestroyers.includes(d.id));
-                  const availableInCategory = categoryDestroyers.filter(d => !playerData.ownedDestroyers.includes(d.id));
-                  
+                  const allCategoryDestroyers = DESTROYERS_DATA.filter(d => category.destroyers.includes(d.id));
+                  // Batch 2: ShopFilterBar — affordable = buyable now, owned = yours, all = everything.
+                  const categoryDestroyers = allCategoryDestroyers.filter(d => {
+                    if (shopFilter === 'owned') return playerData.ownedDestroyers.includes(d.id);
+                    if (shopFilter === 'affordable') return !playerData.ownedDestroyers.includes(d.id) && playerData.coins >= d.cost;
+                    return true;
+                  });
+                  const ownedInCategory = allCategoryDestroyers.filter(d => playerData.ownedDestroyers.includes(d.id));
+
                   if (categoryDestroyers.length === 0) return null;
                   
                   return (
@@ -20992,7 +20863,7 @@ const App = () => {
                           <h2 className="text-2xl font-fredoka font-bold text-white">{category.name}</h2>
                           <div className={`px-3 py-1 rounded-full bg-gradient-to-r ${category.gradient} bg-opacity-30`}>
                             <span className="text-sm font-bold text-white">
-                              {ownedInCategory.length}/{categoryDestroyers.length}
+                              {ownedInCategory.length}/{allCategoryDestroyers.length}
                             </span>
                           </div>
                         </div>
@@ -21108,7 +20979,7 @@ const App = () => {
                                   )
                                 ) : (
                                   <Button3D
-                                    onClick={() => handleBuyDestroyer(destroyer.id)}
+                                    onClick={() => setBuyConfirm({ kind: 'destroyer', id: destroyer.id, name: destroyer.name, cost: destroyer.cost })}
                                     disabled={!canAfford}
                                     variant={canAfford ? 'success' : 'secondary'}
                                     size="sm"
@@ -21150,7 +21021,7 @@ const App = () => {
                                     </div>
                                     {!hasSkill && (
                                       <Button3D
-                                        onClick={() => handleBuySuperSkill(destroyer.id)}
+                                        onClick={() => setBuyConfirm({ kind: 'skill', id: destroyer.id, name: t(skillData.name), cost: skillData.cost })}
                                         disabled={playerData.coins < skillData.cost}
                                         variant={playerData.coins >= skillData.cost ? 'accent' : 'secondary'}
                                         size="sm"
@@ -21290,17 +21161,11 @@ const App = () => {
                     <>
                       {isLoading && displayLeaderboard.length === 0 ? ( 
                   <div className="flex flex-col items-center justify-center my-20">
-                    <div className="relative">
-                      <Loader2 className="h-16 w-16 text-primary-start animate-spin"/>
-                      <div className="absolute inset-0 h-16 w-16 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-                    </div>
-                    <p className="mt-4 text-xl font-fredoka text-white animate-pulse">{t('leaderboard.loading')}</p>
+                    <BrandedLoader label={t('leaderboard.loading')} />
                   </div>
                       ) : displayLeaderboard.length === 0 && !isLoading ? (
-                  <div className="glass-morphism rounded-2xl p-12 text-center">
-                    <Trophy className="w-20 h-20 mx-auto text-gray-400 mb-6" />
-                    <p className="text-2xl font-fredoka text-white mb-2">{t('leaderboard.noEntries')}</p>
-                    <p className="text-lg text-gray-300">{t('leaderboard.beTheFirst')}</p>
+                  <div className="flex justify-center my-12">
+                    <EmptyState icon={<Trophy className="w-12 h-12" />} title={t('leaderboard.noEntries')} body={t('leaderboard.beTheFirst')} />
                   </div>
                 ) : (
                   <div className="space-y-8">
@@ -21674,13 +21539,7 @@ const App = () => {
   if ((translationLoading || isInitializing) && currentScreen !== 'intro') {
     return (
       <div className="App bg-gradient-dark w-screen h-screen flex items-center justify-center fixed inset-0">
-        <div className="flex flex-col items-center">
-          <div className="relative">
-            <Loader2 className="h-20 w-20 text-primary-start animate-spin mb-4"/>
-            <div className="absolute inset-0 h-20 w-20 bg-gradient-primary rounded-full blur-xl opacity-50 animate-pulse"></div>
-          </div>
-          <p className="text-2xl font-fredoka text-white animate-pulse">Loading Car Destroyer...</p>
-        </div>
+        <BrandedLoader label="CAR DESTROYER" />
       </div>
     );
   }
@@ -21728,6 +21587,90 @@ const App = () => {
           confirmVariant="danger"
           onConfirm={quitConfirm.onConfirm}
           onClose={() => { const u = quitConfirm.unpause; setQuitConfirm(null); if (u) u(); }}
+        />
+      )}
+
+      {/* Batch 2: shop BuyConfirm — confirm-before-spend for destroyers & super skills. */}
+      {buyConfirm && (
+        <BuyConfirm
+          t={t}
+          name={buyConfirm.name}
+          cost={buyConfirm.cost}
+          balance={playerData.coins}
+          onConfirm={() => {
+            if (buyConfirm.kind === 'destroyer') handleBuyDestroyer(buyConfirm.id);
+            else handleBuySuperSkill(buyConfirm.id);
+            setBuyConfirm(null);
+          }}
+          onClose={() => setBuyConfirm(null)}
+        />
+      )}
+
+      {/* Batch 2: unified SettingsPanel (audio prefs persisted; language + account live). */}
+      {showSettings && (
+        <SettingsPanel
+          t={t}
+          state={audioPrefs}
+          onChange={(next) => { setAudioPrefs(next); try { localStorage.setItem('cd_audio_prefs_v1', JSON.stringify(next)); } catch { /* private mode */ } }}
+          onLanguage={() => setShowLangPicker(true)}
+          onAccount={() => { setShowSettings(false); if (playerData.hasPassword) { handleRequestResetOptions(); } else { setShowAccountSync(true); } }}
+          language={availableLanguages?.[currentLanguage]?.name || currentLanguage}
+          synced={!!playerData.hasPassword}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
+
+      {/* Batch 2: language picker (opened from SettingsPanel's Language row). */}
+      {showLangPicker && (
+        <GlassModal open onClose={() => setShowLangPicker(false)} title={t('settings.language')} maxW="max-w-xs">
+          <div className="grid grid-cols-2 gap-2">
+            {Object.values(availableLanguages || {}).map(l => (
+              <button
+                key={l.code}
+                onClick={() => { changeLanguage(l.code); setIsManualLanguageChange(true); setShowLangPicker(false); }}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition ${l.code === currentLanguage ? 'bg-white/15 text-white ring-1 ring-white/30' : 'text-gray-300 bg-white/5 hover:bg-white/10'}`}
+              >
+                <span className="text-lg">{l.flag}</span>{l.name}
+              </button>
+            ))}
+          </div>
+        </GlassModal>
+      )}
+
+      {/* Batch 2: AccountSyncModal — focused save prompt for unsynced players; the
+          two actions open the existing (credential-entry) save / restore forms. */}
+      {showAccountSync && (
+        <AccountSyncModal
+          t={t}
+          code={playerData.playerName || ''}
+          onSave={() => { setShowAccountSync(false); handleShowSaveProgressModal(); }}
+          onRestore={() => { setShowAccountSync(false); handleShowRestoreModal(); }}
+          onClose={() => setShowAccountSync(false)}
+        />
+      )}
+
+      {/* Batch 2: NameChangeModal — live availability; guards/cost in handleInitiateNameChange. */}
+      {nameModal && (
+        <NameChangeModal
+          t={t}
+          value={nameModal.input}
+          onChange={(v) => setNameModal(m => m ? { ...m, input: v } : m)}
+          available={nameModal.available}
+          checking={nameModal.checking}
+          onSave={confirmNameChange}
+          onClose={() => setNameModal(null)}
+        />
+      )}
+
+      {/* Batch 2: DailyReward — login-streak coin ladder (auto-shows once/session). */}
+      {showDailyReward && dailyReward && (
+        <DailyReward
+          t={t}
+          days={dailyReward.days}
+          todayIndex={dailyReward.todayIndex}
+          streak={dailyReward.streak}
+          onClaim={claimDailyReward}
+          onClose={() => setShowDailyReward(false)}
         />
       )}
 

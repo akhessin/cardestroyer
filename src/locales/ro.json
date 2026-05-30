@@ -75,7 +75,8 @@
     "cityDesc": "Navighează prin străzile aglomerate ale orașului și distruge vehiculele inamice!",
     "highwayDesc": "Alergă pe autostrăzi rapide și depășește obstacole periculoase!",
     "mountainDesc": "Stăpânește trecătorile montane dificile cu curbe abrupte și stânci!",
-    "spaceDesc": "Explorează stații spațiale futuriste cu amenințări extraterestre!"
+    "spaceDesc": "Explorează stații spațiale futuriste cu amenințări extraterestre!",
+    "playNow": "Joacă acum"
   },
   "shop": {
     "title": "Magazin",
@@ -122,7 +123,13 @@
       "legendary": "Legendar"
     },
     "yourBalance": "Soldul Tău",
-    "collection": "Colecție"
+    "collection": "Colecție",
+    "filterAffordable": "Accesibile",
+    "filterAll": "Toate",
+    "filterOwned": "Deținute",
+    "buyConfirmTitle": "Cumpără",
+    "balanceLeft": "rămase",
+    "buyConfirmAction": "Confirmă"
   },
   "leaderboard": {
     "title": "Clasament",
@@ -640,7 +647,9 @@
       "copyButton": "Copiază",
       "copiedConfirmation": "Copiat!",
       "savedItButton": "L-am salvat",
-      "working": "Se procesează…"
+      "working": "Se procesează…",
+      "yourName": "Numele tău",
+      "haveAccount": "Am deja un cont"
     },
     "moreOptions": "Mai multe opțiuni",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Apasă",
     "tapAfter": "apoi „Adaugă la ecranul principal” pentru joc pe tot ecranul.",
     "gotIt": "Am înțeles"
+  },
+  "settings": {
+    "title": "Setări",
+    "sound": "Sunet",
+    "music": "Muzică",
+    "sfx": "Volum SFX",
+    "language": "Limbă",
+    "account": "Cont",
+    "synced": "Sincronizat",
+    "signIn": "Conectează-te"
+  },
+  "nameChange": {
+    "placeholder": "Nume pilot…",
+    "checking": "Se verifică…",
+    "available": "Disponibil"
+  },
+  "dailyReward": {
+    "title": "Recompensă zilnică",
+    "streak": "Serie de {streak} zile",
+    "today": "Azi",
+    "day": "Ziua {n}",
+    "claim": "Revendică ziua {n} · +{amt}",
+    "claimed": "+{amount} monede!",
+    "comeBack": "Deja revendicat — revino mâine!"
   }
 }

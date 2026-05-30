@@ -75,7 +75,8 @@
     "cityDesc": "Navigate through busy city streets and destroy enemy vehicles!",
     "highwayDesc": "Race on fast highways and overcome dangerous obstacles!",
     "mountainDesc": "Master difficult mountain passes with steep curves and rocks!",
-    "spaceDesc": "Explore futuristic space stations with alien threats!"
+    "spaceDesc": "Explore futuristic space stations with alien threats!",
+    "playNow": "Play now"
   },
   "shop": {
     "title": "Destroyers",
@@ -122,7 +123,13 @@
       "legendary": "Legendary"
     },
     "yourBalance": "Your Balance",
-    "collection": "Collection"
+    "collection": "Collection",
+    "filterAffordable": "Affordable",
+    "filterAll": "All",
+    "filterOwned": "Owned",
+    "buyConfirmTitle": "Buy",
+    "balanceLeft": "left",
+    "buyConfirmAction": "Confirm"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -672,7 +679,9 @@
       "copyButton": "Copy",
       "copiedConfirmation": "Copied!",
       "savedItButton": "I saved it",
-      "working": "Working…"
+      "working": "Working…",
+      "yourName": "Your driver name",
+      "haveAccount": "I already have an account"
     }
   },
   "installPrompt": {
@@ -680,5 +689,29 @@
     "tapBefore": "Tap",
     "tapAfter": "then Add to Home Screen for fullscreen play.",
     "gotIt": "Got it"
+  },
+  "settings": {
+    "title": "Settings",
+    "sound": "Sound",
+    "music": "Music",
+    "sfx": "SFX volume",
+    "language": "Language",
+    "account": "Account",
+    "synced": "Synced",
+    "signIn": "Sign in"
+  },
+  "nameChange": {
+    "placeholder": "Driver name…",
+    "checking": "Checking…",
+    "available": "Available"
+  },
+  "dailyReward": {
+    "title": "Daily Reward",
+    "streak": "{streak}-day streak",
+    "today": "Today",
+    "day": "Day {n}",
+    "claim": "Claim Day {n} · +{amt}",
+    "claimed": "+{amount} coins claimed!",
+    "comeBack": "Already claimed — come back tomorrow!"
   }
 }

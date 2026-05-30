@@ -75,7 +75,8 @@
     "cityDesc": "Naviga tra le trafficate strade cittadine e distruggi i veicoli nemici!",
     "highwayDesc": "Corri su autostrade veloci e supera ostacoli pericolosi!",
     "mountainDesc": "Padroneggia difficili passi montani con curve ripide e rocce!",
-    "spaceDesc": "Esplora stazioni spaziali futuristiche con minacce aliene!"
+    "spaceDesc": "Esplora stazioni spaziali futuristiche con minacce aliene!",
+    "playNow": "Gioca ora"
   },
   "shop": {
     "title": "Negozio",
@@ -122,7 +123,13 @@
       "legendary": "Leggendario"
     },
     "yourBalance": "Il Tuo Saldo",
-    "collection": "Collezione"
+    "collection": "Collezione",
+    "filterAffordable": "Accessibili",
+    "filterAll": "Tutti",
+    "filterOwned": "Posseduti",
+    "buyConfirmTitle": "Comprare",
+    "balanceLeft": "rimasti",
+    "buyConfirmAction": "Conferma"
   },
   "leaderboard": {
     "title": "Classifica",
@@ -640,7 +647,9 @@
       "copyButton": "Copia",
       "copiedConfirmation": "Copiato!",
       "savedItButton": "L'ho salvato",
-      "working": "In corso…"
+      "working": "In corso…",
+      "yourName": "Il tuo nome",
+      "haveAccount": "Ho già un account"
     },
     "moreOptions": "Altre opzioni",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Tocca",
     "tapAfter": "poi «Aggiungi a Home» per giocare a schermo intero.",
     "gotIt": "Ho capito"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "sound": "Suono",
+    "music": "Musica",
+    "sfx": "Volume SFX",
+    "language": "Lingua",
+    "account": "Account",
+    "synced": "Sincronizzato",
+    "signIn": "Accedi"
+  },
+  "nameChange": {
+    "placeholder": "Nome pilota…",
+    "checking": "Verifica…",
+    "available": "Disponibile"
+  },
+  "dailyReward": {
+    "title": "Ricompensa giornaliera",
+    "streak": "Serie di {streak} giorni",
+    "today": "Oggi",
+    "day": "Giorno {n}",
+    "claim": "Riscatta giorno {n} · +{amt}",
+    "claimed": "+{amount} monete!",
+    "comeBack": "Già riscattato — torna domani!"
   }
 }

@@ -75,7 +75,8 @@
     "cityDesc": "Navigiere durch belebte Stadtstraßen und zerstöre feindliche Fahrzeuge!",
     "highwayDesc": "Rase auf schnellen Autobahnen und überwinde gefährliche Hindernisse!",
     "mountainDesc": "Meistere schwierige Bergpässe mit steilen Kurven und Felsen!",
-    "spaceDesc": "Erkunde futuristische Weltraumstationen mit außerirdischen Bedrohungen!"
+    "spaceDesc": "Erkunde futuristische Weltraumstationen mit außerirdischen Bedrohungen!",
+    "playNow": "Jetzt spielen"
   },
   "shop": {
     "title": "Zerstörer",
@@ -122,7 +123,13 @@
       "legendary": "Legendär"
     },
     "yourBalance": "Dein Guthaben",
-    "collection": "Sammlung"
+    "collection": "Sammlung",
+    "filterAffordable": "Leistbar",
+    "filterAll": "Alle",
+    "filterOwned": "Im Besitz",
+    "buyConfirmTitle": "Kaufen",
+    "balanceLeft": "übrig",
+    "buyConfirmAction": "Bestätigen"
   },
   "leaderboard": {
     "title": "Bestenliste",
@@ -640,7 +647,9 @@
       "copyButton": "Kopieren",
       "copiedConfirmation": "Kopiert!",
       "savedItButton": "Habe ich gespeichert",
-      "working": "Wird verarbeitet…"
+      "working": "Wird verarbeitet…",
+      "yourName": "Dein Fahrername",
+      "haveAccount": "Ich habe schon ein Konto"
     },
     "moreOptions": "Weitere Optionen",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Tippe auf",
     "tapAfter": "und dann auf „Zum Home-Bildschirm“, um im Vollbild zu spielen.",
     "gotIt": "Verstanden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sound": "Ton",
+    "music": "Musik",
+    "sfx": "SFX-Lautstärke",
+    "language": "Sprache",
+    "account": "Konto",
+    "synced": "Synchron",
+    "signIn": "Anmelden"
+  },
+  "nameChange": {
+    "placeholder": "Fahrername…",
+    "checking": "Prüfe…",
+    "available": "Verfügbar"
+  },
+  "dailyReward": {
+    "title": "Tägliche Belohnung",
+    "streak": "{streak}-Tage-Serie",
+    "today": "Heute",
+    "day": "Tag {n}",
+    "claim": "Tag {n} holen · +{amt}",
+    "claimed": "+{amount} Münzen erhalten!",
+    "comeBack": "Schon abgeholt — komm morgen wieder!"
   }
 }

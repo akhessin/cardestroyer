@@ -75,7 +75,8 @@
     "cityDesc": "賑やかな街中を進み、敵の車両を破壊しよう！",
     "highwayDesc": "高速道路でレースし、危険な障害物を乗り越えよう！",
     "mountainDesc": "急カーブと岩がある難しい山道をマスターしよう！",
-    "spaceDesc": "エイリアンの脅威がある未来的な宇宙ステーションを探索しよう！"
+    "spaceDesc": "エイリアンの脅威がある未来的な宇宙ステーションを探索しよう！",
+    "playNow": "今すぐプレイ"
   },
   "shop": {
     "title": "ショップ",
@@ -122,7 +123,13 @@
       "legendary": "レジェンド"
     },
     "yourBalance": "あなたの残高",
-    "collection": "コレクション"
+    "collection": "コレクション",
+    "filterAffordable": "買える",
+    "filterAll": "すべて",
+    "filterOwned": "所有済み",
+    "buyConfirmTitle": "購入",
+    "balanceLeft": "残り",
+    "buyConfirmAction": "確認"
   },
   "leaderboard": {
     "title": "ランキング",
@@ -640,7 +647,9 @@
       "copyButton": "コピー",
       "copiedConfirmation": "コピーしました!",
       "savedItButton": "保存しました",
-      "working": "処理中…"
+      "working": "処理中…",
+      "yourName": "あなたのドライバー名",
+      "haveAccount": "すでにアカウントがあります"
     },
     "moreOptions": "その他のオプション",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "",
     "tapAfter": "をタップし、「ホーム画面に追加」を選ぶと全画面でプレイできます。",
     "gotIt": "わかりました"
+  },
+  "settings": {
+    "title": "設定",
+    "sound": "サウンド",
+    "music": "音楽",
+    "sfx": "効果音の音量",
+    "language": "言語",
+    "account": "アカウント",
+    "synced": "同期済み",
+    "signIn": "サインイン"
+  },
+  "nameChange": {
+    "placeholder": "ドライバー名…",
+    "checking": "確認中…",
+    "available": "利用可能"
+  },
+  "dailyReward": {
+    "title": "デイリー報酬",
+    "streak": "{streak}日連続",
+    "today": "今日",
+    "day": "{n}日目",
+    "claim": "{n}日目を受取 · +{amt}",
+    "claimed": "+{amount}コイン獲得！",
+    "comeBack": "受取済み — また明日！"
   }
 }

@@ -75,7 +75,8 @@
     "cityDesc": "Naviguez dans les rues animées de la ville et détruisez les véhicules ennemis!",
     "highwayDesc": "Roulez sur des autoroutes rapides et surmontez des obstacles dangereux!",
     "mountainDesc": "Maîtrisez les cols de montagne difficiles avec des virages serrés et des rochers!",
-    "spaceDesc": "Explorez des stations spatiales futuristes avec des menaces extraterrestres!"
+    "spaceDesc": "Explorez des stations spatiales futuristes avec des menaces extraterrestres!",
+    "playNow": "Jouer"
   },
   "shop": {
     "title": "Destructeurs",
@@ -122,7 +123,13 @@
       "legendary": "Légendaire"
     },
     "yourBalance": "Votre Solde",
-    "collection": "Collection"
+    "collection": "Collection",
+    "filterAffordable": "Abordable",
+    "filterAll": "Tous",
+    "filterOwned": "Possédés",
+    "buyConfirmTitle": "Acheter",
+    "balanceLeft": "restants",
+    "buyConfirmAction": "Confirmer"
   },
   "leaderboard": {
     "title": "Classement",
@@ -640,7 +647,9 @@
       "copyButton": "Copier",
       "copiedConfirmation": "Copié !",
       "savedItButton": "Sauvegardé",
-      "working": "Traitement…"
+      "working": "Traitement…",
+      "yourName": "Ton nom de pilote",
+      "haveAccount": "J'ai déjà un compte"
     },
     "moreOptions": "Plus d'options",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Appuie sur",
     "tapAfter": "puis « Sur l’écran d’accueil » pour jouer en plein écran.",
     "gotIt": "Compris"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "sound": "Son",
+    "music": "Musique",
+    "sfx": "Volume SFX",
+    "language": "Langue",
+    "account": "Compte",
+    "synced": "Synchronisé",
+    "signIn": "Se connecter"
+  },
+  "nameChange": {
+    "placeholder": "Nom de pilote…",
+    "checking": "Vérification…",
+    "available": "Disponible"
+  },
+  "dailyReward": {
+    "title": "Récompense quotidienne",
+    "streak": "Série de {streak} jours",
+    "today": "Aujourd'hui",
+    "day": "Jour {n}",
+    "claim": "Jour {n} · +{amt}",
+    "claimed": "+{amount} pièces !",
+    "comeBack": "Déjà récupéré — reviens demain !"
   }
 }

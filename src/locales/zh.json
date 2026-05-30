@@ -75,7 +75,8 @@
     "cityDesc": "穿越繁忙的城市街道，摧毁敌方车辆！",
     "highwayDesc": "在高速公路上疾驰，克服危险的障碍！",
     "mountainDesc": "征服陡峭弯道和岩石的艰难山路！",
-    "spaceDesc": "探索充满外星威胁的未来空间站！"
+    "spaceDesc": "探索充满外星威胁的未来空间站！",
+    "playNow": "立即玩"
   },
   "shop": {
     "title": "商店",
@@ -122,7 +123,13 @@
       "legendary": "传奇"
     },
     "yourBalance": "你的余额",
-    "collection": "收藏"
+    "collection": "收藏",
+    "filterAffordable": "买得起",
+    "filterAll": "全部",
+    "filterOwned": "已拥有",
+    "buyConfirmTitle": "购买",
+    "balanceLeft": "剩余",
+    "buyConfirmAction": "确认"
   },
   "leaderboard": {
     "title": "排行榜",
@@ -640,7 +647,9 @@
       "copyButton": "复制",
       "copiedConfirmation": "已复制!",
       "savedItButton": "我已保存",
-      "working": "处理中…"
+      "working": "处理中…",
+      "yourName": "你的车手名",
+      "haveAccount": "我已有账户"
     },
     "moreOptions": "更多选项",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "点按",
     "tapAfter": "然后选择“添加到主屏幕”即可全屏游玩。",
     "gotIt": "知道了"
+  },
+  "settings": {
+    "title": "设置",
+    "sound": "音效",
+    "music": "音乐",
+    "sfx": "音效音量",
+    "language": "语言",
+    "account": "账户",
+    "synced": "已同步",
+    "signIn": "登录"
+  },
+  "nameChange": {
+    "placeholder": "车手名…",
+    "checking": "检查中…",
+    "available": "可用"
+  },
+  "dailyReward": {
+    "title": "每日奖励",
+    "streak": "{streak}天连续",
+    "today": "今天",
+    "day": "第{n}天",
+    "claim": "领取第{n}天 · +{amt}",
+    "claimed": "已领取 +{amount} 金币！",
+    "comeBack": "今日已领取，明天再来！"
   }
 }

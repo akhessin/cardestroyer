@@ -155,22 +155,23 @@ function SettingRow({ icon, label, children }) {
     </div>
   );
 }
-export function SettingsPanel({ open = true, onClose, state = {}, onChange = () => {}, onLanguage, onAccount, language = 'English', synced = true }) {
+export function SettingsPanel({ open = true, onClose, state = {}, onChange = () => {}, onLanguage, onAccount, language = 'English', synced = true, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
   const s = { sound: true, music: false, sfx: 70, ...state };
   return (
-    <GlassModal open={open} onClose={onClose} title="Settings">
+    <GlassModal open={open} onClose={onClose} title={tr('settings.title', 'Settings')}>
       <div className="-my-2">
-        <SettingRow icon={<Volume2 size={20} />} label="Sound"><Toggle on={s.sound} onChange={v => onChange({ ...s, sound: v })} /></SettingRow>
-        <SettingRow icon={<Music size={20} />} label="Music"><Toggle on={s.music} onChange={v => onChange({ ...s, music: v })} /></SettingRow>
-        <SettingRow icon={<Activity size={20} />} label="SFX volume">
+        <SettingRow icon={<Volume2 size={20} />} label={tr('settings.sound', 'Sound')}><Toggle on={s.sound} onChange={v => onChange({ ...s, sound: v })} /></SettingRow>
+        <SettingRow icon={<Music size={20} />} label={tr('settings.music', 'Music')}><Toggle on={s.music} onChange={v => onChange({ ...s, music: v })} /></SettingRow>
+        <SettingRow icon={<Activity size={20} />} label={tr('settings.sfx', 'SFX volume')}>
           <span className="relative" style={{ width: 120, height: 7, borderRadius: 999, background: 'rgba(255,255,255,.12)' }}>
             <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: s.sfx + '%', background: `linear-gradient(90deg,#c9a96a,#8a6a2a)` }} />
             <span className="absolute rounded-full bg-white" style={{ top: '50%', left: s.sfx + '%', width: 17, height: 17, transform: 'translate(-50%,-50%)', boxShadow: '0 1px 3px rgba(0,0,0,.5)' }} />
           </span>
         </SettingRow>
-        <SettingRow icon={<Globe size={20} />} label="Language"><button onClick={onLanguage} className="text-xs text-gray-300 rounded-full px-3 py-1.5" style={{ border: '1px solid rgba(255,255,255,.18)' }}>{language} ▾</button></SettingRow>
-        <SettingRow icon={<UserCircle size={20} />} label="Account">
-          <button onClick={onAccount} className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full" style={{ background: synced ? 'rgba(74,222,128,.16)' : 'rgba(91,141,239,.16)', color: synced ? '#7ee6a0' : '#9ab8f5', border: `1px solid ${synced ? 'rgba(74,222,128,.3)' : 'rgba(91,141,239,.3)'}` }}>{synced ? <><Check size={11} />Synced</> : 'Sign in'}</button>
+        <SettingRow icon={<Globe size={20} />} label={tr('settings.language', 'Language')}><button onClick={onLanguage} className="text-xs text-gray-300 rounded-full px-3 py-1.5" style={{ border: '1px solid rgba(255,255,255,.18)' }}>{language} ▾</button></SettingRow>
+        <SettingRow icon={<UserCircle size={20} />} label={tr('settings.account', 'Account')}>
+          <button onClick={onAccount} className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full" style={{ background: synced ? 'rgba(74,222,128,.16)' : 'rgba(91,141,239,.16)', color: synced ? '#7ee6a0' : '#9ab8f5', border: `1px solid ${synced ? 'rgba(74,222,128,.3)' : 'rgba(91,141,239,.3)'}` }}>{synced ? <><Check size={11} />{tr('settings.synced', 'Synced')}</> : tr('settings.signIn', 'Sign in')}</button>
         </SettingRow>
       </div>
     </GlassModal>
@@ -178,40 +179,45 @@ export function SettingsPanel({ open = true, onClose, state = {}, onChange = () 
 }
 
 /* ---------- daily reward ---------- */
-export function DailyReward({ open = true, onClose, days, todayIndex = 3, streak = 3, onClaim }) {
+export function DailyReward({ open = true, onClose, days, todayIndex = 3, streak = 3, onClaim, t }) {
+  const tr = (k, d, p) => (t ? t(k, p) : d);
   const D = days || [{ amt: 50 }, { amt: 75 }, { amt: 100 }, { amt: 250 }, { amt: 300 }, { amt: 400 }, { amt: 1000 }];
   return (
-    <GlassModal open={open} onClose={onClose} title="Daily Reward" maxW="max-w-md">
-      <div className="flex justify-center mb-4"><span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#ff9a3c' }}><Activity size={15} /> {streak}-day streak</span></div>
+    <GlassModal open={open} onClose={onClose} title={tr('dailyReward.title', 'Daily Reward')} maxW="max-w-md">
+      <div className="flex justify-center mb-4"><span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: '#ff9a3c' }}><Activity size={15} /> {tr('dailyReward.streak', `${streak}-day streak`, { streak })}</span></div>
       <div className="flex gap-2 flex-wrap justify-center">
         {D.map((d, i) => {
           const claimed = i < todayIndex, today = i === todayIndex;
           return (
             <div key={i} className="rounded-[14px] px-1 py-2.5 text-center relative" style={{ width: 58, background: 'linear-gradient(180deg,rgba(40,46,62,.6),rgba(18,22,32,.7))', border: today ? `1px solid ${CHAMP}` : '1px solid rgba(255,255,255,.1)', boxShadow: today ? `0 0 0 2px rgba(201,169,106,.3)` : 'none', opacity: claimed ? .65 : 1 }}>
-              <div className="text-[9px] uppercase tracking-wide" style={{ color: today ? '#ffd86b' : '#7b8499' }}>{today ? 'Today' : `Day ${i + 1}`}</div>
+              <div className="text-[9px] uppercase tracking-wide" style={{ color: today ? '#ffd86b' : '#7b8499' }}>{today ? tr('dailyReward.today', 'Today') : tr('dailyReward.day', `Day ${i + 1}`, { n: i + 1 })}</div>
               <div className="text-[13px] font-bold mt-1" style={{ color: claimed ? '#7b8499' : '#ffd86b' }}>{d.amt}</div>
               {claimed && <Check size={13} className="mx-auto mt-0.5" color="#7ee6a0" strokeWidth={3} />}
             </div>
           );
         })}
       </div>
-      <div className="mt-5"><Button3D onClick={onClaim} variant="accent" size="lg" fullWidth icon={<Coins />}>Claim Day {todayIndex + 1} · +{D[todayIndex].amt}</Button3D></div>
+      <div className="mt-5"><Button3D onClick={onClaim} variant="accent" size="lg" fullWidth icon={<Coins />}>{tr('dailyReward.claim', `Claim Day ${todayIndex + 1} · +${D[todayIndex].amt}`, { n: todayIndex + 1, amt: D[todayIndex].amt })}</Button3D></div>
     </GlassModal>
   );
 }
 
 /* ---------- account & sync ---------- */
-export function AccountSyncModal({ open = true, onClose, code = 'MARK · 7H2K · 99XB', onSave, onRestore }) {
+export function AccountSyncModal({ open = true, onClose, code, onSave, onRestore, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
   return (
     <GlassModal open={open} onClose={onClose} maxW="max-w-[300px]">
       <div className="text-center">
         <Cloud size={34} style={{ color: CHAMP }} className="mx-auto mb-1.5" strokeWidth={1.6} />
-        <div className="font-bungee text-base text-white">Save your progress</div>
-        <p className="text-[13px] text-gray-300 mt-2 leading-snug">Keep your garage &amp; rank if you switch device. Your recovery code:</p>
-        <div className="my-3 rounded-[10px] py-2.5 font-mono text-[15px] tracking-[3px]" style={{ color: '#ffe6a6', background: 'rgba(0,0,0,.35)', border: '1px dashed rgba(201,169,106,.45)' }}>{code}</div>
-        <div className="flex flex-col gap-2.5 mt-1">
-          <Button3D onClick={onSave} variant="primary" fullWidth icon={<Cloud />}>Save to Cloud</Button3D>
-          <Button3D onClick={onRestore} variant="gray" fullWidth>I already have a code</Button3D>
+        <div className="font-bungee text-base text-white">{tr('auth.saveProgress.title', 'Save your progress')}</div>
+        <p className="text-[13px] text-gray-300 mt-2 leading-snug">{tr('auth.saveProgress.subtitle', 'Keep your garage & rank if you switch device.')}</p>
+        {code && (<>
+          <div className="mt-3 text-[10px] uppercase tracking-wide text-gray-400">{tr('auth.common.yourName', 'Your driver name')}</div>
+          <div className="mb-1 mt-1 rounded-[10px] py-2.5 font-mono text-[15px] tracking-[2px]" style={{ color: '#ffe6a6', background: 'rgba(0,0,0,.35)', border: '1px dashed rgba(201,169,106,.45)' }}>{code}</div>
+        </>)}
+        <div className="flex flex-col gap-2.5 mt-3">
+          <Button3D onClick={onSave} variant="primary" fullWidth icon={<Cloud />}>{tr('auth.saveProgress.button', 'Save to Cloud')}</Button3D>
+          <Button3D onClick={onRestore} variant="gray" fullWidth>{tr('auth.common.haveAccount', 'I already have an account')}</Button3D>
         </div>
       </div>
     </GlassModal>
@@ -219,20 +225,22 @@ export function AccountSyncModal({ open = true, onClose, code = 'MARK · 7H2K ·
 }
 
 /* ---------- name change (live availability) ---------- */
-export function NameChangeModal({ open = true, onClose, value, onChange, available = true, checking = false, onSave }) {
+export function NameChangeModal({ open = true, onClose, value, onChange, available = true, checking = false, onSave, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
+  const showState = (value || '').trim().length >= 2;
   return (
     <GlassModal open={open} onClose={onClose} maxW="max-w-[300px]">
       <div className="text-center">
-        <div className="font-bungee text-base text-white">Change your name</div>
-        <input value={value} onChange={e => onChange && onChange(e.target.value)} maxLength={15} placeholder="Driver name…"
+        <div className="font-bungee text-base text-white">{tr('system.changePlayerName', 'Change your name')}</div>
+        <input value={value} onChange={e => onChange && onChange(e.target.value)} maxLength={15} placeholder={tr('nameChange.placeholder', 'Driver name…')}
           className="w-full mt-4 h-[42px] rounded-xl px-3 text-sm text-white bg-white/5 outline-none transition"
           style={{ border: `1px solid ${available ? 'rgba(201,169,106,.55)' : 'rgba(255,93,122,.5)'}`, boxShadow: available ? '0 0 0 3px rgba(201,169,106,.15)' : 'none' }} />
-        <div className="flex items-center gap-1.5 justify-center text-[11.5px] mt-2" style={{ color: available ? '#7ee6a0' : '#ff8aa0' }}>
-          {checking ? 'Checking…' : <>{available ? <Check size={13} strokeWidth={2.5} /> : <X size={13} />} {available ? 'Available · changes once per week' : 'Name taken'}</>}
+        <div className="flex items-center gap-1.5 justify-center text-[11.5px] mt-2" style={{ color: available ? '#7ee6a0' : '#ff8aa0', minHeight: 16 }}>
+          {!showState ? null : checking ? tr('nameChange.checking', 'Checking…') : <>{available ? <Check size={13} strokeWidth={2.5} /> : <X size={13} />} {available ? tr('nameChange.available', 'Available') : tr('system.guest.nameTaken', 'Name taken')}</>}
         </div>
         <div className="flex flex-col gap-2.5 mt-4">
-          <Button3D onClick={onSave} variant="primary" fullWidth disabled={!available || checking}>Save Name</Button3D>
-          <Button3D onClick={onClose} variant="gray" fullWidth>Cancel</Button3D>
+          <Button3D onClick={onSave} variant="primary" fullWidth disabled={!available || checking}>{tr('system.confirmChange', 'Save Name')}</Button3D>
+          <Button3D onClick={onClose} variant="gray" fullWidth>{tr('buttons.cancel', 'Cancel')}</Button3D>
         </div>
       </div>
     </GlassModal>
@@ -258,8 +266,9 @@ export function InstallSheet({ open = true, onClose, t }) {
 }
 
 /* ---------- shop: affordable filter + buy confirm ---------- */
-export function ShopFilterBar({ value = 'affordable', onChange }) {
-  const opts = [['affordable', 'Affordable'], ['all', 'All'], ['owned', 'Owned']];
+export function ShopFilterBar({ value = 'affordable', onChange, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
+  const opts = [['affordable', tr('shop.filterAffordable', 'Affordable')], ['all', tr('shop.filterAll', 'All')], ['owned', tr('shop.filterOwned', 'Owned')]];
   return (
     <div className="flex gap-2 justify-center">
       {opts.map(([k, lbl]) => {
@@ -269,17 +278,18 @@ export function ShopFilterBar({ value = 'affordable', onChange }) {
     </div>
   );
 }
-export function BuyConfirm({ open = true, onClose, name, cost, balance, onConfirm }) {
+export function BuyConfirm({ open = true, onClose, name, cost, balance, onConfirm, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
   return (
     <GlassModal open={open} onClose={onClose} maxW="max-w-[260px]">
       <div className="text-center">
-        <div className="font-bungee text-[15px] text-white">Buy {name}?</div>
+        <div className="font-bungee text-[15px] text-white">{tr('shop.buyConfirmTitle', 'Buy')} {name}?</div>
         <div className="flex items-center justify-center gap-1.5 my-3" style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 700, fontSize: 20, color: '#ffd86b' }}>
-          <Coins size={18} />{cost.toLocaleString()}<span className="text-xs text-gray-400 font-medium">→ {(balance - cost).toLocaleString()} left</span>
+          <Coins size={18} />{cost.toLocaleString()}<span className="text-xs text-gray-400 font-medium">→ {(balance - cost).toLocaleString()} {tr('shop.balanceLeft', 'left')}</span>
         </div>
         <div className="flex gap-2.5">
-          <Button3D onClick={onConfirm} variant="success" fullWidth icon={<ShoppingCart />}>Confirm</Button3D>
-          <Button3D onClick={onClose} variant="gray" fullWidth>Cancel</Button3D>
+          <Button3D onClick={onConfirm} variant="success" fullWidth icon={<ShoppingCart />}>{tr('shop.buyConfirmAction', 'Confirm')}</Button3D>
+          <Button3D onClick={onClose} variant="gray" fullWidth>{tr('buttons.cancel', 'Cancel')}</Button3D>
         </div>
       </div>
     </GlassModal>
@@ -287,7 +297,8 @@ export function BuyConfirm({ open = true, onClose, name, cost, balance, onConfir
 }
 
 /* ---------- level-select tile (clear locked/unlocked + legible stars) ---------- */
-export function LevelTile({ number, state = 'unlocked', stars = 0, requirement, onClick }) {
+export function LevelTile({ number, state = 'unlocked', stars = 0, requirement, onClick, t }) {
+  const tr = (k, d) => (t ? t(k) : d);
   const base = 'relative flex flex-col items-center justify-center gap-1 rounded-[18px] transition';
   if (state === 'locked') return (
     <div className={base} style={{ width: 80, height: 80, background: 'linear-gradient(180deg,#2a2a44,#191930)', border: '1px solid rgba(255,255,255,.1)' }}>
@@ -299,7 +310,7 @@ export function LevelTile({ number, state = 'unlocked', stars = 0, requirement, 
   return (
     <button onClick={onClick} className={base + ' hover:-translate-y-0.5'} style={{ width: 80, height: 80, background: current ? 'linear-gradient(180deg,#ffe24a,#dca21f)' : 'linear-gradient(180deg,#4a86d8,#1c4f8a)', boxShadow: current ? 'inset 0 1.5px 0 rgba(255,255,255,.5),0 0 0 3px rgba(201,169,106,.3)' : 'inset 0 1.5px 0 rgba(255,255,255,.4),0 8px 18px -8px rgba(0,0,0,.6)', animation: current ? 'cdSpinP 0s' : 'none' }}>
       <span style={{ fontFamily: "'Bungee',sans-serif", fontSize: 26, color: current ? '#3a2a08' : '#fff' }}>{number}</span>
-      {current ? <span className="text-[8.5px] uppercase tracking-wide" style={{ color: '#5a3e08' }}>Play now</span>
+      {current ? <span className="text-[8.5px] uppercase tracking-wide" style={{ color: '#5a3e08' }}>{tr('levelSelect.playNow', 'Play now')}</span>
         : <span className="flex gap-0.5">{[0, 1, 2].map(i => <Star key={i} size={11} fill={i < stars ? '#ffd86b' : 'rgba(0,0,0,.25)'} stroke="none" />)}</span>}
     </button>
   );

@@ -75,7 +75,8 @@
     "cityDesc": "¡Navega por las calles de la ciudad y destruye vehículos enemigos!",
     "highwayDesc": "¡Corre en autopistas rápidas y supera obstáculos peligrosos!",
     "mountainDesc": "¡Domina pasos de montaña difíciles con curvas empinadas y rocas!",
-    "spaceDesc": "¡Explora estaciones espaciales futuristas con amenazas alienígenas!"
+    "spaceDesc": "¡Explora estaciones espaciales futuristas con amenazas alienígenas!",
+    "playNow": "Jugar ahora"
   },
   "shop": {
     "title": "Destructores",
@@ -122,7 +123,13 @@
       "legendary": "Legendario"
     },
     "yourBalance": "Tu Saldo",
-    "collection": "Colección"
+    "collection": "Colección",
+    "filterAffordable": "Asequible",
+    "filterAll": "Todos",
+    "filterOwned": "Adquiridos",
+    "buyConfirmTitle": "Comprar",
+    "balanceLeft": "restantes",
+    "buyConfirmAction": "Confirmar"
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -640,7 +647,9 @@
       "copyButton": "Copiar",
       "copiedConfirmation": "¡Copiado!",
       "savedItButton": "Lo he guardado",
-      "working": "Procesando…"
+      "working": "Procesando…",
+      "yourName": "Tu nombre de piloto",
+      "haveAccount": "Ya tengo una cuenta"
     },
     "moreOptions": "Más opciones",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Toca",
     "tapAfter": "y luego «Añadir a pantalla de inicio» para jugar a pantalla completa.",
     "gotIt": "Entendido"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "sound": "Sonido",
+    "music": "Música",
+    "sfx": "Volumen SFX",
+    "language": "Idioma",
+    "account": "Cuenta",
+    "synced": "Sincronizado",
+    "signIn": "Iniciar sesión"
+  },
+  "nameChange": {
+    "placeholder": "Nombre de piloto…",
+    "checking": "Comprobando…",
+    "available": "Disponible"
+  },
+  "dailyReward": {
+    "title": "Recompensa diaria",
+    "streak": "Racha de {streak} días",
+    "today": "Hoy",
+    "day": "Día {n}",
+    "claim": "Reclamar día {n} · +{amt}",
+    "claimed": "¡+{amount} monedas!",
+    "comeBack": "Ya reclamado, ¡vuelve mañana!"
   }
 }

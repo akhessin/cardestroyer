@@ -75,7 +75,8 @@
     "cityDesc": "Navegue pelas ruas movimentadas da cidade e destrua veículos inimigos!",
     "highwayDesc": "Corra em estradas rápidas e supere obstáculos perigosos!",
     "mountainDesc": "Domine passagens difíceis de montanha com curvas acentuadas e rochas!",
-    "spaceDesc": "Explore estações espaciais futurísticas com ameaças alienígenas!"
+    "spaceDesc": "Explore estações espaciais futurísticas com ameaças alienígenas!",
+    "playNow": "Jogar agora"
   },
   "shop": {
     "title": "Loja",
@@ -122,7 +123,13 @@
       "legendary": "Lendário"
     },
     "yourBalance": "Seu Saldo",
-    "collection": "Coleção"
+    "collection": "Coleção",
+    "filterAffordable": "Acessível",
+    "filterAll": "Todos",
+    "filterOwned": "Adquiridos",
+    "buyConfirmTitle": "Comprar",
+    "balanceLeft": "restantes",
+    "buyConfirmAction": "Confirmar"
   },
   "leaderboard": {
     "title": "Classificação",
@@ -640,7 +647,9 @@
       "copyButton": "Copiar",
       "copiedConfirmation": "Copiado!",
       "savedItButton": "Guardei",
-      "working": "A processar…"
+      "working": "A processar…",
+      "yourName": "Seu nome de piloto",
+      "haveAccount": "Já tenho uma conta"
     },
     "moreOptions": "Mais opções",
     "changePassword": {
@@ -680,5 +689,29 @@
     "tapBefore": "Toca em",
     "tapAfter": "e depois «Adicionar ao ecrã principal» para jogar em ecrã inteiro.",
     "gotIt": "Entendi"
+  },
+  "settings": {
+    "title": "Configurações",
+    "sound": "Som",
+    "music": "Música",
+    "sfx": "Volume SFX",
+    "language": "Idioma",
+    "account": "Conta",
+    "synced": "Sincronizado",
+    "signIn": "Entrar"
+  },
+  "nameChange": {
+    "placeholder": "Nome de piloto…",
+    "checking": "Verificando…",
+    "available": "Disponível"
+  },
+  "dailyReward": {
+    "title": "Recompensa diária",
+    "streak": "Sequência de {streak} dias",
+    "today": "Hoje",
+    "day": "Dia {n}",
+    "claim": "Resgatar dia {n} · +{amt}",
+    "claimed": "+{amount} moedas!",
+    "comeBack": "Já resgatado — volte amanhã!"
   }
 }
