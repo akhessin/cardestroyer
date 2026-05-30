@@ -991,22 +991,31 @@ const getSuperSkillHitsRequired = (level) => {
 };
 
 // Automatic all-time leaderboard aggregator
+// v2.2.23 — bump AGG_VERSION to force a one-time recompute of every all-time
+// entry, bypassing the 6h throttle. Needed when the all-time SEMANTICS change
+// (here: lifetime-cumulative → best-single-weekly) so existing inflated
+// entries get rewritten to the correct best-weekly value on the next view.
+const AGG_VERSION = 2;
+
 const AllTimeLeaderboardAggregator = {
   isProcessing: false,
-  
+
   async aggregateHistoricalData() {
     if (this.isProcessing) return;
-    
+
     try {
       // Check if recently processed
       const statusDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'));
       const lastRun = statusDoc.exists() ? statusDoc.data().lastRunAt?.toMillis() || 0 : 0;
+      const ranVersion = statusDoc.exists() ? (statusDoc.data().aggVersion || 0) : 0;
       const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
-      
-      if (lastRun > sixHoursAgo) return;
-      
+
+      // Skip only if BOTH: ran recently AND already on the current version.
+      // A version bump forces exactly one recompute regardless of the throttle.
+      if (lastRun > sixHoursAgo && ranVersion >= AGG_VERSION) return;
+
       this.isProcessing = true;
-      
+
       const playerMap = new Map();
       const currentWeekId = getWeekId();
       let weekId = currentWeekId;
@@ -1062,10 +1071,11 @@ const AllTimeLeaderboardAggregator = {
         }
       }
       
-      // Mark completion
+      // Mark completion (record aggVersion so the forced recompute runs once)
       await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'), {
         lastRunAt: serverTimestamp(),
-        playersProcessed: playerMap.size
+        playersProcessed: playerMap.size,
+        aggVersion: AGG_VERSION
       });
       
     } catch (error) {
@@ -17568,11 +17578,13 @@ const App = () => {
         const validatedData = validateAndRepairPlayerData(loadedPlayerData, isExistingUser);
         setPlayerData(validatedData);
         
-        // Proactively submit to all-time leaderboard for existing players
-        if (validatedData.playerName && validatedData.totalScore > 0) {
+        // Proactively submit to all-time leaderboard for existing players.
+        // v2.2.23 — pass currentWeekScore (best-single-score metric), not the
+        // cumulative totalScore.
+        if (validatedData.playerName && (validatedData.currentWeekScore || 0) > 0) {
           const effectiveUserId = uid || validatedData.guestUUID;
           if (effectiveUserId) {
-            submitScoreToAllTimeLeaderboard(validatedData.playerName, validatedData.totalScore, effectiveUserId);
+            submitScoreToAllTimeLeaderboard(validatedData.playerName, validatedData.currentWeekScore, effectiveUserId);
           }
         }
         
@@ -18084,38 +18096,38 @@ const App = () => {
     }
   }, [showModal, closeModal]);
 
-  const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, totalScore, currentUserId) => {
-    console.log("submitScoreToAllTimeLeaderboard called with:", { playerName, totalScore, currentUserId });
-    
-    if (!currentUserId || !playerName || typeof totalScore !== 'number' || totalScore < 0) {
-      console.log("Skipping all-time leaderboard submission: Invalid data", { currentUserId, playerName, totalScore });
+  // v2.2.23 — the All-Time board ranks by BEST SINGLE SCORE (highest weekly
+  // score ever), NOT lifetime cumulative. Previously this submitted
+  // playerData.totalScore (which accumulates += levelScore forever), so an
+  // active player's all-time value was the SUM of every week they ever
+  // played — e.g. "Apple Neo" showed 201860 (sum of his weekly scores) while
+  // his best single week was 110238. That also clashed with the
+  // AllTimeLeaderboardAggregator, which correctly computes best-weekly. Now
+  // every caller passes the player's WEEKLY score (currentWeekScore); the
+  // entry keeps the max, so the stored value converges to the player's
+  // highest-ever single weekly score — consistent with the aggregator.
+  // (The Firestore field stays named `totalScore` because the board reads /
+  // orders by it; only the VALUE meaning changed.)
+  const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, bestSingleScore, currentUserId) => {
+    if (!currentUserId || !playerName || typeof bestSingleScore !== 'number' || bestSingleScore < 0) {
       return;
     }
-    
     const collectionPath = getAllTimeLeaderboardPath();
-    console.log(`All-time collection path: ${collectionPath}`);
     const allTimeEntryRef = doc(db, collectionPath, currentUserId);
-    console.log(`Attempting to submit total score: ${totalScore} for player ${playerName} (ID: ${currentUserId})`);
-    
     try {
       await runTransaction(db, async (transaction) => {
         const entrySnap = await transaction.get(allTimeEntryRef);
-        if (!entrySnap.exists() || entrySnap.data().totalScore < totalScore) {
-          console.log(`Setting/Updating total score for ${currentUserId} to ${totalScore}`);
-          transaction.set(allTimeEntryRef, { 
-            name: playerName, 
-            totalScore: totalScore, 
-            lastUpdated: serverTimestamp(), 
-            userId: currentUserId 
+        if (!entrySnap.exists() || (entrySnap.data().totalScore || 0) < bestSingleScore) {
+          transaction.set(allTimeEntryRef, {
+            name: playerName,
+            totalScore: bestSingleScore, // field name kept; value = best single weekly score
+            lastUpdated: serverTimestamp(),
+            userId: currentUserId
           });
-        } else {
-          console.log(`Total score for ${currentUserId} (${entrySnap.data().totalScore}) is already higher or equal, not updating to ${totalScore}`);
         }
       });
-      console.log("All-time score submission transaction completed successfully");
     } catch (error) {
       console.error("Error submitting all-time score:", error);
-      console.error("All-time score submission details:", { playerName, totalScore, currentUserId });
     }
   }, []);
 
@@ -18342,10 +18354,11 @@ const App = () => {
       setCurrentSessionScore(0);
       setPlayerData(currentPlayerData);
       
-      // Submit updated total score to all-time leaderboard if needed
+      // Submit best single (weekly) score to all-time leaderboard if needed.
+      // v2.2.23 — currentWeekScore, not cumulative totalScore.
       const effectiveUserId = userId || currentPlayerData.guestUUID;
-      if (effectiveUserId && currentPlayerData.playerName && currentPlayerData.totalScore >= 0) {
-        submitScoreToAllTimeLeaderboard(currentPlayerData.playerName, currentPlayerData.totalScore, effectiveUserId);
+      if (effectiveUserId && currentPlayerData.playerName && (currentPlayerData.currentWeekScore || 0) >= 0) {
+        submitScoreToAllTimeLeaderboard(currentPlayerData.playerName, currentPlayerData.currentWeekScore, effectiveUserId);
       }
       
       showModal(t('system.newGame'), t('system.newGameMessage', { fee, oldScore: oldTotalScoreForModal, newScore: newTotalScoreAfterFee }), [{label: t('buttons.ok'), onClick: closeModal}], 6000);
@@ -18487,9 +18500,10 @@ const App = () => {
         if (updatedPlayerData.currentWeekScore >= 0) {
             await submitScoreToOnlineLeaderboard(updatedPlayerData.playerName, updatedPlayerData.currentWeekScore, effectiveUserId);
         }
-        // Submit to all-time leaderboard
-        if (updatedPlayerData.totalScore >= 0) {
-            await submitScoreToAllTimeLeaderboard(updatedPlayerData.playerName, updatedPlayerData.totalScore, effectiveUserId);
+        // Submit to all-time leaderboard (best single weekly score).
+        // v2.2.23 — currentWeekScore, not cumulative totalScore.
+        if (updatedPlayerData.currentWeekScore >= 0) {
+            await submitScoreToAllTimeLeaderboard(updatedPlayerData.playerName, updatedPlayerData.currentWeekScore, effectiveUserId);
         }
     }
 

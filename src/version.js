@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.22';
+export const APP_VERSION = '2.2.23';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.23',
+    date: '2026-05-28',
+    changes: [
+      '- fix: v2.2.23 — All-Time leaderboard now ranks by BEST SINGLE SCORE, not lifetime cumulative',
+      '- Reported: "Apple Neo" appeared at #1 all-time with 201860 even though his best score was 110238. Investigation (public weekly-board data): 201860 was the SUM of all his weekly scores (110238+23727+43007+13109+11459+230+325 ≈ 202095) — i.e. his genuine LIFETIME cumulative total, not a corruption. The board was mixing metrics: submitScoreToAllTimeLeaderboard submitted the cumulative totalScore (which grows += levelScore forever) while the AllTimeLeaderboardAggregator correctly used best-weekly. The higher cumulative value won the max-keep, so active/recently-authenticated players showed lifetime sums while others showed best-weekly',
+      '- Per product decision: the All-Time board should show each player\'s BEST single (weekly) score. Fix: all three submit call sites now pass currentWeekScore instead of cumulative totalScore (max-kept → converges to highest-ever weekly score, matching the aggregator). The Firestore field stays named totalScore (the board orders by it); only the value meaning changed',
+      '- Data correction: bumped the aggregator\'s AGG_VERSION to force a one-time recompute (bypassing the 6h throttle) that rewrites every existing entry to its best-weekly value on the next All-Time view. Measured blast radius (60-week scan): only Apple Neo (201860→110238) and Arthur (67161→40703) were inflated; all other top players were already best-weekly so they\'re unchanged',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.22',
     date: '2026-05-28',
