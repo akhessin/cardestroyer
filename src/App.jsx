@@ -1,6 +1,6 @@
 import './safari-polyfill';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees, Cloud, CloudOff, Key, Save, Trash2, Copy, Settings, Gift } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Target, ShoppingCart, Trophy, CalendarClock, Play, Coins, CheckCircle, XCircle, Star, Shield, ShieldAlert, Zap, Snowflake, Bomb, Eye, Waves, Atom, GitBranchPlus, Rocket, VenetianMask, Glasses, Crown, Shirt, Redo, AlertTriangle, Sparkles, Loader2, Heart, UserPlus, Award, LogOut, LogIn, PauseCircle, Home, HelpCircle, Gamepad2, Keyboard, Move, Info, ChevronsDown, Flame, Lock, Car, Building2, Sun, Mountain, Cpu, Factory, Skull, Palmtree, Sparkle, Trees, Cloud, CloudOff, Key, Save, Trash2, Copy, Gift } from 'lucide-react';
 import { APP_VERSION, getCurrentVersion } from './version';
 import { useTranslation } from './i18n/TranslationContext';
 import LanguageSelector from './components/LanguageSelector';
@@ -14,7 +14,7 @@ import InstallPromptIOS from './components/InstallPromptIOS';
 import LevelCompleteCelebration from './components/LevelCompleteCelebration';
 import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
 import { EndOfLevelOverlay } from './components/EndOfLevelOverlay';
-import { GlassModal, NoLivesModal, ConfirmDialog, GlassToast, BrandedLoader, EmptyState, SettingsPanel, DailyReward, AccountSyncModal, NameChangeModal, ShopFilterBar, BuyConfirm, LevelTile } from './components/PremiumUI';
+import { NoLivesModal, ConfirmDialog, GlassToast, BrandedLoader, EmptyState, DailyReward, AccountSyncModal, NameChangeModal, ShopFilterBar, BuyConfirm, LevelTile } from './components/PremiumUI';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -16963,17 +16963,7 @@ const App = () => {
   // Batch 2 (deferred surfaces) — shop, settings, daily reward, account, name change.
   const [shopFilter, setShopFilter] = useState('all'); // 'all' | 'affordable' | 'owned'
   const [buyConfirm, setBuyConfirm] = useState(null);   // { kind, id, name, cost }
-  const [showSettings, setShowSettings] = useState(false);
-  const [showLangPicker, setShowLangPicker] = useState(false);
-  // Audio prefs are persisted but currently inert — the game ships no audio engine
-  // yet, so these store the player's preference for when sound is added later.
-  const [audioPrefs, setAudioPrefs] = useState(() => {
-    try {
-      const raw = localStorage.getItem('cd_audio_prefs_v1');
-      if (raw) return { sound: true, music: true, sfx: 70, ...JSON.parse(raw) };
-    } catch { /* private mode */ }
-    return { sound: true, music: true, sfx: 70 };
-  });
+  // (v2.3.5) showSettings / showLangPicker / audioPrefs removed with the SettingsPanel.
   const [showDailyReward, setShowDailyReward] = useState(false);
   const [dailyReward, setDailyReward] = useState(null); // { todayIndex, streak, days }
   const [showAccountSync, setShowAccountSync] = useState(false);
@@ -20310,8 +20300,10 @@ const App = () => {
                     </div>
                   );
                 })()}
-                {/* Batch 2: gift + settings live on the LEFT so they never overlap the
-                    centered CAR DESTROYER wordmark; the language picker stays on the right. */}
+                {/* Batch 2: the daily-reward gift lives on the LEFT so it never overlaps
+                    the centered CAR DESTROYER wordmark; the language picker stays on the right.
+                    (The settings gear was removed in v2.3.5 — its panel only duplicated the
+                    language picker + account button and a non-functional sound toggle.) */}
                 <div className="fixed top-4 left-4 z-50 flex items-center gap-2">
                   {/* daily-reward gift opens the login-streak claim */}
                   <button
@@ -20320,14 +20312,6 @@ const App = () => {
                     className="w-10 h-10 rounded-full flex items-center justify-center text-[#d8b878] bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 transition-colors"
                   >
                     <Gift className="w-5 h-5" />
-                  </button>
-                  {/* settings gear opens the unified SettingsPanel */}
-                  <button
-                    onClick={() => setShowSettings(true)}
-                    aria-label={t('settings.title')}
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-gray-200 bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 transition-colors"
-                  >
-                    <Settings className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="fixed top-4 right-4 z-50">
@@ -21622,36 +21606,10 @@ const App = () => {
         />
       )}
 
-      {/* Batch 2: unified SettingsPanel (audio prefs persisted; language + account live). */}
-      {showSettings && (
-        <SettingsPanel
-          t={t}
-          state={audioPrefs}
-          onChange={(next) => { setAudioPrefs(next); try { localStorage.setItem('cd_audio_prefs_v1', JSON.stringify(next)); } catch { /* private mode */ } }}
-          onLanguage={() => setShowLangPicker(true)}
-          onAccount={() => { setShowSettings(false); if (playerData.hasPassword) { handleRequestResetOptions(); } else { setShowAccountSync(true); } }}
-          language={availableLanguages?.[currentLanguage]?.name || currentLanguage}
-          synced={!!playerData.hasPassword}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
-
-      {/* Batch 2: language picker (opened from SettingsPanel's Language row). */}
-      {showLangPicker && (
-        <GlassModal open onClose={() => setShowLangPicker(false)} title={t('settings.language')} maxW="max-w-xs">
-          <div className="grid grid-cols-2 gap-2">
-            {Object.values(availableLanguages || {}).map(l => (
-              <button
-                key={l.code}
-                onClick={() => { changeLanguage(l.code); setIsManualLanguageChange(true); setShowLangPicker(false); }}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition ${l.code === currentLanguage ? 'bg-white/15 text-white ring-1 ring-white/30' : 'text-gray-300 bg-white/5 hover:bg-white/10'}`}
-              >
-                <span className="text-lg">{l.flag}</span>{l.name}
-              </button>
-            ))}
-          </div>
-        </GlassModal>
-      )}
+      {/* (v2.3.5) The unified SettingsPanel + its language picker were removed — the
+          panel only duplicated the top-right language selector and the Konto/Account
+          button, plus a non-functional sound toggle. Language stays on the dedicated
+          LanguageSelector; account stays on the menu's "Konto & Sync" button. */}
 
       {/* Batch 2: AccountSyncModal — focused save prompt for unsynced players; the
           two actions open the existing (credential-entry) save / restore forms. */}

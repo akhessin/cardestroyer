@@ -32,7 +32,8 @@
     "newBest": "新纪录！",
     "newLivesIn": "新生命于",
     "splashWin": "通关！",
-    "splashFail": "时间到！"
+    "splashFail": "时间到！",
+    "levelLabel": "关卡"
   },
   "intro": {
     "pressToStart": "按任意键开始"

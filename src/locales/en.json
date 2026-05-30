@@ -32,7 +32,8 @@
     "newBest": "New Best!",
     "newLivesIn": "New lives in",
     "splashWin": "Level Clear!",
-    "splashFail": "Time's Up!"
+    "splashFail": "Time's Up!",
+    "levelLabel": "Level"
   },
   "intro": {
     "pressToStart": "Press any key to start"

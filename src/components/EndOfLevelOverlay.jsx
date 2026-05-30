@@ -130,7 +130,7 @@ export function EndOfLevelOverlay({
           <div className="relative text-center leading-[.9]" style={{ fontFamily: "'Bungee',sans-serif", fontSize: 46, background: th.grad, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', filter: 'drop-shadow(0 3px 0 rgba(40,20,4,.5)) drop-shadow(0 6px 14px rgba(0,0,0,.6))' }}>
             {splashL1}{splashL2 ? <><br />{splashL2}</> : null}
           </div>
-          {(zone || level) && <div className="relative mt-3" style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: '2.5px', textTransform: 'uppercase', color: th.sub, textShadow: '0 2px 6px rgba(0,0,0,.6)' }}>{zone ? `${zone} · ` : ''}{tr('levelSelect.title', 'Level')} {level}</div>}
+          {(zone || level) && <div className="relative mt-3" style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: '2.5px', textTransform: 'uppercase', color: th.sub, textShadow: '0 2px 6px rgba(0,0,0,.6)' }}>{zone ? `${zone} · ` : ''}{tr('game.levelLabel', 'Level')} {level}</div>}
         </div>
       )}
 

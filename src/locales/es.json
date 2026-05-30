@@ -32,7 +32,8 @@
     "newBest": "¡Nuevo récord!",
     "newLivesIn": "Nuevas vidas en",
     "splashWin": "¡Nivel superado!",
-    "splashFail": "¡Se acabó el tiempo!"
+    "splashFail": "¡Se acabó el tiempo!",
+    "levelLabel": "Nivel"
   },
   "intro": {
     "pressToStart": "Presiona cualquier tecla para comenzar"

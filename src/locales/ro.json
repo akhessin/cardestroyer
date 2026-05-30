@@ -32,7 +32,8 @@
     "newBest": "Record nou!",
     "newLivesIn": "Vieți noi în",
     "splashWin": "Nivel terminat!",
-    "splashFail": "Timpul a expirat!"
+    "splashFail": "Timpul a expirat!",
+    "levelLabel": "Nivel"
   },
   "intro": {
     "pressToStart": "Apasă orice tastă pentru a începe"

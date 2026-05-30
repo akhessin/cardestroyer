@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.4';
+export const APP_VERSION = '2.3.5';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.5',
+    date: '2026-05-30',
+    changes: [
+      '- fix: v2.3.5 — removed the redundant Settings gear + fixed the end-of-level splash subtitle',
+      '- Settings: after the v2.3.4 cleanup the panel only duplicated the top-right language selector and the "Konto & Sync" account button (plus a non-functional Sound toggle), so the gear was pure redundancy. Removed the gear button and its now-dead SettingsPanel + language-picker code/state/imports. Language stays on the dedicated selector; account stays on the Konto & Sync button',
+      '- End-of-level splash subtitle: it read "Level auswählen 1" ("Select Level 1") because it reused the level-select SCREEN title key. Now uses a dedicated game.levelLabel ("Level", localized to all 10 locales) → it reads "Level 1", a clean reminder of which level was played/failed',
+      '- Client-only change (App.jsx, components/EndOfLevelOverlay.jsx, 10 locale files) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.4',
     date: '2026-05-30',

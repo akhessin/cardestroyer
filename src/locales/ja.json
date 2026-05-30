@@ -32,7 +32,8 @@
     "newBest": "新記録！",
     "newLivesIn": "新しいライフまで",
     "splashWin": "レベルクリア！",
-    "splashFail": "タイムアップ！"
+    "splashFail": "タイムアップ！",
+    "levelLabel": "レベル"
   },
   "intro": {
     "pressToStart": "任意のキーを押してスタート"
