@@ -1489,13 +1489,9 @@ const OnboardingNameEntry = ({ guestNameInput, setGuestNameInput, nameSuggestion
     <GlassCard variant="dark" className="max-w-md mx-auto p-6 space-y-6 animate-slide-up">
       <div className="text-center">
         <h2 className="text-3xl font-bungee mb-2 animate-bounce-in"
-            style={{ 
-              background: 'linear-gradient(135deg, #FF4757 0%, #FF6B6B 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              color: '#FF4757', // Fallback color
-              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
+            style={{
+              color: '#ffffff',
+              filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.55))'
             }}>
           {t('system.guest.enterName')}
         </h2>
@@ -20582,9 +20578,9 @@ const App = () => {
                   {/* Player Stats - Compact grid */}
                   <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                     <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
-                      <Trophy className="w-4 h-4 mx-auto mb-0.5 text-yellow-400" />
+                      <Trophy className="w-4 h-4 mx-auto mb-0.5 text-[#d8b878]" />
                       <div className="flex-1 flex flex-col justify-center px-1">
-                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-yellow-300 tracking-tight uppercase block leading-tight break-words">
+                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-[#d8b878] tracking-tight uppercase block leading-tight break-words">
                           {t('menu.weekScore')}
                         </ResponsiveText>
                         <ResponsiveText size="sm" family="fredoka" weight="bold" className="text-white font-black tracking-tight block">
@@ -20594,9 +20590,9 @@ const App = () => {
                     </div>
                     
                     <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
-                      <Target className="w-4 h-4 mx-auto mb-0.5 text-blue-400" />
+                      <Target className="w-4 h-4 mx-auto mb-0.5 text-[#d8b878]" />
                       <div className="flex-1 flex flex-col justify-center px-1">
-                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-blue-300 tracking-tight uppercase block leading-tight">
+                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-[#d8b878] tracking-tight uppercase block leading-tight">
                           {t('menu.levelsUnlocked').split(':')[0]}
                         </ResponsiveText>
                         <ResponsiveText size="sm" family="fredoka" weight="bold" className="text-white font-black tracking-tight block">
@@ -20606,9 +20602,9 @@ const App = () => {
                     </div>
                     
                     <div className="bg-gradient-to-br from-gray-800/55 to-gray-900/65 rounded-[20px] p-2.5 text-center backdrop-blur-md flex flex-col justify-between min-h-[80px] ring-1 ring-white/8 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition hover:-translate-y-0.5">
-                      <Rocket className="w-4 h-4 mx-auto mb-0.5 text-purple-400" />
+                      <Rocket className="w-4 h-4 mx-auto mb-0.5 text-[#d8b878]" />
                       <div className="flex-1 flex flex-col justify-center px-1">
-                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-purple-300 tracking-tight uppercase block leading-tight">
+                        <ResponsiveText size="xs" family="fredoka" weight="medium" className="text-[#d8b878] tracking-tight uppercase block leading-tight">
                           {t('menu.destroyers')}
                         </ResponsiveText>
                         <ResponsiveText size="sm" family="fredoka" weight="bold" className="text-white font-black tracking-tight block">
@@ -20914,7 +20910,7 @@ const App = () => {
         ];
         
         return (
-          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+          <div className="flex flex-col h-screen bg-gradient-dark">
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
@@ -21208,7 +21204,7 @@ const App = () => {
         ];
         
         return (
-          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+          <div className="flex flex-col h-screen bg-gradient-dark">
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">
@@ -21314,7 +21310,11 @@ const App = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           {displayLeaderboard.slice(0, 3).map((entry, index) => {
                             const trophies = playerTrophiesMap[entry.id] || 0;
-                            const medals = ['🥇', '🥈', '🥉'];
+                            const medalIcons = [
+                              <Crown className="w-10 h-10 mx-auto text-yellow-300" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))' }} />,
+                              <Award className="w-9 h-9 mx-auto text-gray-300"  style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))' }} />,
+                              <Award className="w-9 h-9 mx-auto text-orange-300" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))' }} />,
+                            ];
                             const gradients = [
                               'from-yellow-400 to-yellow-600',
                               'from-gray-300 to-gray-500',
@@ -21330,7 +21330,7 @@ const App = () => {
                               >
                                 {/* Medal */}
                                 <div className="text-center mb-4">
-                                  <span className="text-5xl">{medals[index]}</span>
+                                  <span className="inline-flex items-center justify-center h-12">{medalIcons[index]}</span>
                                 </div>
                                 
                                 {/* Rank Badge */}
@@ -21373,7 +21373,7 @@ const App = () => {
                         {/* Section Header */}
                         <div className="flex items-center justify-between mb-6 pb-4 border-b border-purple-400 border-opacity-30">
                           <div className="flex items-center gap-3">
-                            <span className="text-3xl">🏁</span>
+                            <Trophy className="w-7 h-7 text-purple-300" aria-hidden="true" />
                             <h2 className="text-2xl font-fredoka font-bold text-white">{t('leaderboard.allPlayers')}</h2>
                           </div>
                         </div>
@@ -21581,7 +21581,7 @@ const App = () => {
         ];
         
         return (
-          <div className="flex flex-col h-screen bg-gradient-to-br from-blue-900 via-purple-800 to-blue-900">
+          <div className="flex flex-col h-screen bg-gradient-dark">
             {/* Header - fixed height */}
             <div className="flex-shrink-0 p-4 md:p-6">
               <div className="max-w-7xl mx-auto">

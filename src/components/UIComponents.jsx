@@ -921,7 +921,7 @@ export const SparkleField = ({
 // Aurora Background Effect
 export const AuroraBackground = ({ 
   intensity = 'medium',
-  colors = ['#FF4757', '#4ECDC4', '#FFD93D', '#AF52DE'],
+  colors = ['#1c4f8a', '#3a5f78', '#c9a96a', '#173249'],
   className = ''
 }) => {
   const intensities = {
