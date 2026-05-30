@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.1';
+export const APP_VERSION = '2.3.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.2',
+    date: '2026-05-30',
+    changes: [
+      '- fix: v2.3.2 — move the new menu gift + settings icons to the top-LEFT (were overlapping the title)',
+      '- Reported: the v2.3.0 daily-reward (gift) and settings (gear) icons overlapped the centered CAR DESTROYER wordmark, especially on narrow screens. Cause: they were placed in the same top-right fixed container as the (wide) language picker, so they sat just left of it — right where the centered title renders',
+      '- Fix: split into two fixed containers — gift + gear now live at top-4 left-4, the LanguageSelector stays alone at top-4 right-4. Verified on desktop (1280) and mobile (375): icons clear of the wordmark on both',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.1',
     date: '2026-05-30',

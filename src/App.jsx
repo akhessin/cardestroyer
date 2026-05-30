@@ -20301,8 +20301,10 @@ const App = () => {
                     </div>
                   );
                 })()}
-                <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
-                  {/* Batch 2: daily-reward gift opens the login-streak claim */}
+                {/* Batch 2: gift + settings live on the LEFT so they never overlap the
+                    centered CAR DESTROYER wordmark; the language picker stays on the right. */}
+                <div className="fixed top-4 left-4 z-50 flex items-center gap-2">
+                  {/* daily-reward gift opens the login-streak claim */}
                   <button
                     onClick={() => { const info = computeDailyReward(); if (info.claimedToday) { showToast(t('dailyReward.comeBack'), 'info'); } else { setDailyReward(info); setShowDailyReward(true); } }}
                     aria-label={t('dailyReward.title')}
@@ -20310,7 +20312,7 @@ const App = () => {
                   >
                     <Gift className="w-5 h-5" />
                   </button>
-                  {/* Batch 2: settings gear opens the unified SettingsPanel */}
+                  {/* settings gear opens the unified SettingsPanel */}
                   <button
                     onClick={() => setShowSettings(true)}
                     aria-label={t('settings.title')}
@@ -20318,6 +20320,8 @@ const App = () => {
                   >
                     <Settings className="w-5 h-5" />
                   </button>
+                </div>
+                <div className="fixed top-4 right-4 z-50">
                   <LanguageSelector onManualChange={setIsManualLanguageChange} />
                 </div>
                 <div className="mt-8 md:mt-12 mb-6 px-4">
