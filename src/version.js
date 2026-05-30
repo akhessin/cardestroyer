@@ -1,9 +1,27 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.24';
+export const APP_VERSION = '2.3.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.0',
+    date: '2026-05-30',
+    changes: [
+      '- feat: v2.3.0 — premium UI redesign (HANDOFF) + new login-streak feature',
+      '- Two new self-contained components (EndOfLevelOverlay.jsx, PremiumUI.jsx) plus a palette/CSS sweep, applied from the UI-redesign handoff and wired end-to-end. All new components are i18n-aware (+34 new keys across the run, translated to all 10 locales)',
+      '- EndOfLevelOverlay: one component for win / time-up / game-over — a two-beat splash → glass results dialog (stars pop, bar fills, numbers count up, champagne confetti on win). Replaces the flat green/red WON/LOST text in GameCanvas AND the three end-of-level showModal() dialogs',
+      '- Premium surfaces wired: NoLivesModal (replaces the noLivesLeft text modal), ConfirmDialog gating the red in-game quit (v2.2.20 life-deduction logic preserved verbatim), InstallSheet bottom-sheet (InstallPromptIOS now renders it — iOS-Safari detection + sticky dismissal + live i18n preserved), GlassToast (replaces the candy-gradient toast), BrandedLoader (replaces the 5 full-screen Loader2 spinners), EmptyState (blank leaderboard)',
+      '- Shop: ShopFilterBar (affordable / all / owned chips) + BuyConfirm confirm-before-spend for destroyers & super skills',
+      '- Level select: compact LevelTile (clear locked / current / done) in a flex-wrap grid, backed by NEW per-level levelStars persistence (best 1-3 rating saved at win)',
+      '- SettingsPanel: a menu gear opens a unified panel — language (live 10-language picker) + account both functional; audio prefs persist to localStorage (inert until an audio engine ships)',
+      '- AccountSyncModal: focused save prompt for unsynced players (routes to the existing credential forms). NameChangeModal: live-availability name change (500ms debounced Firestore check) replacing the old closure-workaround modal — cost-escalation + 3-change-limit guards preserved',
+      '- NEW DailyReward login-streak feature: playerData.dailyRewardLastClaim / dailyRewardStreak; a repeating 7-day coin ladder that auto-shows once/session on the menu when unclaimed (gift button re-opens), idempotent claim',
+      '- fix: guard EndOfLevelOverlay against a late game-end (deferred onGameEnd firing after the player navigated away) popping the overlay onto another screen — all setEndState calls now gated on currentScreenRef==="game". Caught during end-to-end browser validation',
+      '- Validated live in-browser: end-of-level fail + game-over overlays, quit dialog, daily-reward claim (+coins persisted), settings + live language switch (EN↔DE), shop filter + buy-confirm (balance/collection update), level tiles, name-change live availability',
+      '- Client-only change (App.jsx, components/EndOfLevelOverlay.jsx, components/PremiumUI.jsx, components/InstallPromptIOS.jsx, index.css, UIComponents.jsx, 10 locale files) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.24',
     date: '2026-05-30',
