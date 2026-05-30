@@ -23,7 +23,14 @@
       "currentVersion": "Χρησιμοποιείτε την έκδοση {version}",
       "newFeatures": "Νέες λειτουργίες"
     },
-    "exitGame": "Έξοδος"
+    "exitGame": "Έξοδος",
+    "nextLevel": "Επόμενη πίστα",
+    "almost": "Παραλίγο!",
+    "soClose": "Πολύ κοντά",
+    "carsDestroyed": "Αυτοκίνητα που καταστράφηκαν",
+    "livesLeft": "Ζωές που απομένουν",
+    "newBest": "Νέο ρεκόρ!",
+    "newLivesIn": "Νέες ζωές σε"
   },
   "intro": {
     "pressToStart": "Πατήστε οποιοδήποτε πλήκτρο για να ξεκινήσετε"

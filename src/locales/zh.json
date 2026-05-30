@@ -23,7 +23,14 @@
     "playLevel": "玩第 {level} 关",
     "won": "胜利！",
     "lost": "失败！",
-    "exitGame": "退出"
+    "exitGame": "退出",
+    "nextLevel": "下一关",
+    "almost": "就差一点！",
+    "soClose": "差一点",
+    "carsDestroyed": "已摧毁车辆",
+    "livesLeft": "剩余生命",
+    "newBest": "新纪录！",
+    "newLivesIn": "新生命于"
   },
   "intro": {
     "pressToStart": "按任意键开始"

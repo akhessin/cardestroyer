@@ -23,7 +23,14 @@
     "playLevel": "レベル {level} をプレイ",
     "won": "勝利！",
     "lost": "敗北！",
-    "exitGame": "終了"
+    "exitGame": "終了",
+    "nextLevel": "次のレベル",
+    "almost": "あと一歩！",
+    "soClose": "おしい！",
+    "carsDestroyed": "破壊した車",
+    "livesLeft": "残りのライフ",
+    "newBest": "新記録！",
+    "newLivesIn": "新しいライフまで"
   },
   "intro": {
     "pressToStart": "任意のキーを押してスタート"

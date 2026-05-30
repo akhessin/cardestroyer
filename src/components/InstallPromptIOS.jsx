@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n/TranslationContext';
+import { InstallSheet } from './PremiumUI';
 
 /**
  * iOS Add-to-Home-Screen hint.
@@ -55,112 +56,10 @@ export default function InstallPromptIOS({ show }) {
 
   if (!visible) return null;
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cd-a2hs-title"
-      style={{
-        position: 'fixed',
-        left: 0,
-        right: 0,
-        bottom: 'env(safe-area-inset-bottom, 12px)',
-        zIndex: 9999,
-        display: 'flex',
-        justifyContent: 'center',
-        padding: '0 12px',
-        pointerEvents: 'none',
-      }}
-    >
-      <div
-        style={{
-          pointerEvents: 'auto',
-          maxWidth: 420,
-          width: '100%',
-          background: 'linear-gradient(135deg, rgba(20,20,28,0.92) 0%, rgba(35,15,15,0.92) 100%)',
-          border: '1px solid rgba(255,200,80,0.35)',
-          borderRadius: 18,
-          padding: '16px 16px 14px',
-          backdropFilter: 'blur(14px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
-          color: '#fff',
-          fontFamily: 'Fredoka, system-ui, sans-serif',
-          boxShadow: '0 12px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
-          animation: 'cdA2hsIn 360ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-      >
-        <style>{`
-          @keyframes cdA2hsIn {
-            from { transform: translateY(40px); opacity: 0; }
-            to   { transform: translateY(0); opacity: 1; }
-          }
-        `}</style>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <div
-            aria-hidden="true"
-            style={{
-              flex: '0 0 48px',
-              width: 48,
-              height: 48,
-              borderRadius: 12,
-              background: 'linear-gradient(135deg,#FF7A39 0%,#FFC857 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 28,
-              boxShadow: '0 4px 14px rgba(255,140,60,0.4)',
-            }}
-          >
-            🚗
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div
-              id="cd-a2hs-title"
-              style={{
-                fontFamily: 'Bungee, system-ui',
-                fontSize: 16,
-                letterSpacing: 0.5,
-                marginBottom: 4,
-                color: '#FFC857',
-              }}
-            >
-              {t('installPrompt.title')}
-            </div>
-            <div style={{ fontSize: 13.5, lineHeight: 1.35, color: 'rgba(255,255,255,0.85)' }}>
-              {t('installPrompt.tapBefore')}
-              {t('installPrompt.tapBefore') ? ' ' : ''}
-              <span aria-label="Share button" role="img" style={{ display: 'inline-block', transform: 'translateY(2px)' }}>
-                <svg width="14" height="16" viewBox="0 0 14 16" fill="none" style={{ verticalAlign: 'middle' }}>
-                  <path d="M7 1v9M3.5 4.5L7 1l3.5 3.5" stroke="#5BBFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-                  <rect x="2" y="7" width="10" height="8" rx="1.5" stroke="#5BBFFF" strokeWidth="1.6"/>
-                </svg>
-              </span>{' '}
-              {t('installPrompt.tapAfter')}
-            </div>
-          </div>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label="Dismiss install hint"
-            style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.18)',
-              color: 'rgba(255,255,255,0.85)',
-              padding: '8px 14px',
-              borderRadius: 10,
-              fontFamily: 'Fredoka, system-ui',
-              fontSize: 13.5,
-              minHeight: 36,
-              minWidth: 80,
-              cursor: 'pointer',
-            }}
-          >
-            {t('installPrompt.gotIt')}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  // Batch 2 (UI redesign): render the premium InstallSheet bottom-sheet instead of
+  // the legacy grey banner. All the gating logic above (iOS-Safari detection,
+  // 1.2s delay, sticky localStorage dismissal, live i18n) is preserved; only the
+  // visual is swapped. `dismiss` persists the sticky flag, so closing the sheet
+  // (button or backdrop tap) won't show it again.
+  return <InstallSheet open={visible} onClose={dismiss} t={t} />;
 }

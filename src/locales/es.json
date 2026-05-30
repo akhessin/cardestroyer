@@ -23,7 +23,14 @@
       "currentVersion": "Estás usando la versión {version}",
       "newFeatures": "Nuevas características"
     },
-    "exitGame": "Salir"
+    "exitGame": "Salir",
+    "nextLevel": "Siguiente nivel",
+    "almost": "¡Casi lo logras!",
+    "soClose": "Por poco",
+    "carsDestroyed": "Coches destruidos",
+    "livesLeft": "Vidas restantes",
+    "newBest": "¡Nuevo récord!",
+    "newLivesIn": "Nuevas vidas en"
   },
   "intro": {
     "pressToStart": "Presiona cualquier tecla para comenzar"

@@ -23,7 +23,14 @@
     "playLevel": "Joacă nivelul {level}",
     "won": "AI CÂȘTIGAT!",
     "lost": "AI PIERDUT!",
-    "exitGame": "Ieșire"
+    "exitGame": "Ieșire",
+    "nextLevel": "Nivelul următor",
+    "almost": "Aproape ai reușit!",
+    "soClose": "La limită",
+    "carsDestroyed": "Mașini distruse",
+    "livesLeft": "Vieți rămase",
+    "newBest": "Record nou!",
+    "newLivesIn": "Vieți noi în"
   },
   "intro": {
     "pressToStart": "Apasă orice tastă pentru a începe"

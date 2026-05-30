@@ -13,6 +13,8 @@ import IntroAnimation from './components/IntroAnimation';
 import InstallPromptIOS from './components/InstallPromptIOS';
 import LevelCompleteCelebration from './components/LevelCompleteCelebration';
 import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
+import { EndOfLevelOverlay } from './components/EndOfLevelOverlay';
+import { NoLivesModal, ConfirmDialog, GlassToast } from './components/PremiumUI';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -12103,9 +12105,11 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
             const currentTarget = targetCarsForLevelRef.current; const won = currentCarsDestroyed >= currentTarget;
             if (won && canvasRef.current) { createKonfetti(cssCanvasWidth, cssCanvasHeight); }
             setGameResult(won ? 'win' : 'lose');
+            // Batch 2: shorter hold — EndOfLevelOverlay runs its own splash, so we
+            // hand off to handleGameEnd promptly instead of waiting out a 2.5s text card.
             setTimeout(() => {
               onGameEnd(scoreRef.current, currentCarsDestroyed, currentTarget, bikesHitRef.current);
-            }, 2500);
+            }, 700);
           }
         }
       }
@@ -16408,13 +16412,10 @@ const GameCanvas = ({ level, selectedDestroyerId, onGameEnd, initialTarget, init
     <canvas ref={canvasRef} className="bg-gray-900 border-4 border-gray-700 rounded-b-lg shadow-2xl w-full flex-1 min-h-0" style={{ transform: 'translateZ(0)' }} ></canvas>
     <TouchControls />
     {gameResult && (
-      <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
-        <div className={`text-center animate-bounce ${gameResult === 'win' ? 'text-green-400' : 'text-red-400'}`}>
-          <div className="text-6xl md:text-8xl font-bold mb-4 drop-shadow-xl">
-            {gameResult === 'win' ? t('game.won') : t('game.lost')}
-          </div>
-        </div>
-      </div>
+      // Batch 2: the flat green/red WON/LOST text is replaced by the App-level
+      // EndOfLevelOverlay (two-beat splash → glass results dialog). This is just a
+      // brief dim covering the short async gap before that overlay mounts.
+      <div className="absolute inset-0 bg-black/50 z-50 pointer-events-none transition-opacity duration-300" />
     )}
   </div> );
 };
@@ -16995,6 +16996,14 @@ const App = () => {
   const [playerData, setPlayerData] = useState(initialPlayerData);
   const [currentLevel, setCurrentLevel] = useState(null);
   const [gameInstanceKey, setGameInstanceKey] = useState(0);
+  // Batch 2 (UI redesign): end-of-level overlay state. Holds {outcome:'win'|'fail'|
+  // 'gameover', ...} and replaces the old flat WON/LOST text + three end showModals.
+  const [endState, setEndState] = useState(null);
+  // Batch 2: premium NoLivesModal (replaces the game.noLivesLeft text modal).
+  const [showNoLives, setShowNoLives] = useState(false);
+  // Batch 2: ConfirmDialog gating the in-game red quit button. Holds the pending
+  // quit callbacks {onConfirm} while the player confirms; null = closed.
+  const [quitConfirm, setQuitConfirm] = useState(null);
   // v1.9.0 E3: zone intro state. When set to a zone ID (e.g. 'cityLights'),
   // ZoneIntro renders as an overlay above the GameCanvas. Cleared on complete.
   const [activeZoneIntro, setActiveZoneIntro] = useState(null);
@@ -18271,7 +18280,8 @@ const App = () => {
 
   const handleLevelSelect = useCallback((level, forceUnlock = false) => {
     if (playerData.playerLives <= 0) {
-      showModal(t('game.noLivesLeft'), t('system.noLivesMessage'), [{label: t('game.backToMenu'), onClick: () => { closeModal(); setCurrentScreen('menu'); }}], 0, null);
+      // Batch 2: premium NoLivesModal (controlled) replaces the flat text modal.
+      setShowNoLives(true);
       return;
     }
     if (forceUnlock || playerData.unlockedLevels.includes(level)) {
@@ -18449,23 +18459,38 @@ const App = () => {
           />
         );
 
-        // Fire confetti for the win — longer duration for the redesigned modal
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 4200);
-        showModal(t('game.levelComplete', { level: endedLevel }), statsContent, successActions, 0, null);
+        // Batch 2: premium EndOfLevelOverlay 'win' outcome replaces the old
+        // LevelCompleteCelebration modal. The overlay runs its own champagne
+        // confetti, so the global confetti burst is intentionally dropped here.
+        // (statsContent / successActions above are now unused but left in place to
+        // keep this surgical; the overlay derives everything from endState props.)
+        void statsContent; void successActions;
+        setEndState({
+          outcome: 'win',
+          level: endedLevel,
+          stars,
+          score: newCurrentSessionScore,
+          coins: reward,
+          isBest: false,
+        });
     } else {
         if (newLives <= 0) {
-            // --- MODIFIED: Game End Modal Text ---
-            showModal(t('game.gameOver'), t('system.gameOverMessage', { weekScore: updatedPlayerData.currentWeekScore, sessionScore: newCurrentSessionScore }), [
-                {label: t('menu.leaderboardButton'), icon: <Trophy/>, onClick: () => { closeModal(); setCurrentScreen('leaderboard'); }},
-                {label: t('game.backToMenu'), icon: <Home/>, onClick: () => {closeModal(); setCurrentSessionScore(0); setCurrentScreen('menu');}}
-            ], 0, null);
+            // Batch 2: EndOfLevelOverlay 'gameover' outcome (out of lives). Session
+            // score is reset by the overlay's onMenu/onLeaderboard handlers.
+            setEndState({
+              outcome: 'gameover',
+              weekScore: updatedPlayerData.currentWeekScore,
+              livesResetIn: updatedPlayerData.nextLivesResetTime ? getTimeUntilReset(updatedPlayerData.nextLivesResetTime) : null,
+            });
         } else {
-            // --- MODIFIED: Game End Modal Text ---
-            showModal(t('game.levelFailed'), t('system.levelFailedMessage', { target: targetForLevel, destroyed: carsDestroyedThisLevel, lives: newLives, weekScore: updatedPlayerData.currentWeekScore }), [
-                {label: t('game.retry'), color: "yellow", icon: <Redo/>, onClick: () => { closeModal(); setGameInstanceKey(k => k + 1); setCurrentScreen('game'); }},
-                {label: t('levelSelect.title'), icon: <Target/>, onClick: () => { closeModal(); setCurrentScreen('levelSelect');}}
-            ], 0, null);
+            // Batch 2: EndOfLevelOverlay 'fail' outcome (missed target, lives remain).
+            setEndState({
+              outcome: 'fail',
+              level: endedLevel,
+              destroyed: carsDestroyedThisLevel,
+              target: targetForLevel,
+              livesLeft: newLives,
+            });
         }
     }
   }, [currentLevel, playerData, userId, currentSessionScore, handleLevelSelect, showModal, closeModal, submitScoreToOnlineLeaderboard, setPlayerData, modal.isOpen, t]);
@@ -18473,15 +18498,13 @@ const App = () => {
   const handleAbortGameRequest = useCallback((unpauseCallback, elapsedTimeMs = 0) => { 
     const willLoseLife = elapsedTimeMs > 5000;
     
-    showModal(
-      t('modal.quitGame'),  
-      t(willLoseLife ? 'modal.quitGameMessageWithLife' : 'modal.quitGameMessageNoLife'),  
-      [ 
-        { 
-          label: t('modal.yesQuit'), 
-          color: "red", 
-          icon: <LogOut />, 
-          onClick: async () => { 
+    // Batch 2: gate the red quit behind the branded ConfirmDialog (controlled
+    // state). Title/body/labels are localized at render time; the life-deduction
+    // logic below is preserved intact (v2.2.20 persistence fix).
+    setQuitConfirm({
+      willLoseLife,
+      unpause: unpauseCallback,
+      onConfirm: async () => {
             if (willLoseLife && playerData.playerLives > 0) {
               // Deduct life
               const newLives = Math.max(0, playerData.playerLives - 1);
@@ -18520,23 +18543,11 @@ const App = () => {
                 }
               }
             }
-            closeModal(); 
-            setCurrentScreen('menu'); 
-          } 
-        }, 
-        { 
-          label: t('modal.noContine'), 
-          icon: <Play />, 
-          onClick: () => { 
-            closeModal(); 
-            if(unpauseCallback) unpauseCallback(); 
-          } 
-        } 
-      ], 
-      0, 
-      () => { if(unpauseCallback) unpauseCallback(); }
-    ); 
-  }, [showModal, closeModal, setCurrentScreen, t, playerData, setPlayerData, userId]);
+            setQuitConfirm(null);
+            setCurrentScreen('menu');
+          },
+    });
+  }, [setCurrentScreen, playerData, setPlayerData, userId]);
   
   const [showConfetti, setShowConfetti] = useState(false);
   
@@ -21680,7 +21691,46 @@ const App = () => {
   return (
     <div className="App bg-gradient-dark w-full h-screen overflow-hidden text-white selection:bg-red-500 selection:text-white">
       <Modal isOpen={modal.isOpen} title={modal.title} onClose={modal.onClose} actions={modal.actions}> {modal.content} </Modal>
-      
+
+      {/* Batch 2 (UI redesign): end-of-level overlay — one component for win / fail /
+          gameover. Replaces the flat WON/LOST text + the three end-of-level modals. */}
+      {endState && (
+        <EndOfLevelOverlay
+          {...endState}
+          t={t}
+          onNext={(currentLevel && currentLevel < TOTAL_LEVELS)
+            ? (() => { const next = currentLevel + 1; setEndState(null); handleLevelSelect(next, true); })
+            : undefined}
+          onRetry={() => { setEndState(null); setGameInstanceKey(k => k + 1); setCurrentScreen('game'); }}
+          onMenu={() => { if (endState.outcome === 'gameover') setCurrentSessionScore(0); setEndState(null); setCurrentScreen('menu'); }}
+          onLeaderboard={() => { if (endState.outcome === 'gameover') setCurrentSessionScore(0); setEndState(null); setCurrentScreen('leaderboard'); }}
+        />
+      )}
+
+      {/* Batch 2: premium NoLivesModal (replaces the game.noLivesLeft text modal). */}
+      {showNoLives && (
+        <NoLivesModal
+          t={t}
+          livesResetIn={playerData.nextLivesResetTime ? getTimeUntilReset(playerData.nextLivesResetTime) : null}
+          onClose={() => setShowNoLives(false)}
+          onLeaderboard={() => { setShowNoLives(false); setCurrentScreen('leaderboard'); }}
+        />
+      )}
+
+      {/* Batch 2: ConfirmDialog gating the in-game red quit (localized at render). */}
+      {quitConfirm && (
+        <ConfirmDialog
+          icon={<LogOut />}
+          title={t('modal.quitGame')}
+          body={t(quitConfirm.willLoseLife ? 'modal.quitGameMessageWithLife' : 'modal.quitGameMessageNoLife')}
+          confirmLabel={t('modal.yesQuit')}
+          cancelLabel={t('modal.noContine')}
+          confirmVariant="danger"
+          onConfirm={quitConfirm.onConfirm}
+          onClose={() => { const u = quitConfirm.unpause; setQuitConfirm(null); if (u) u(); }}
+        />
+      )}
+
       {/* Toast Notifications removed - rendered at the end of the component */}
       
       {/* Confetti Animation */}
@@ -21773,13 +21823,17 @@ const App = () => {
         {renderScreen()}
       </main>
       
-      {/* Toast Notifications */}
+      {/* Toast Notifications — Batch 2: premium GlassToast (champagne glass) in
+          place of the candy-gradient Toast. The stack manager (showToast) already
+          auto-removes after duration+300ms, so the toast's own timer is disabled
+          via duration={0} to avoid a double remove. */}
       <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[9999] space-y-2">
         {toasts.map(toast => (
-          <Toast
+          <GlassToast
             key={toast.id}
-            message={toast.message}
             type={toast.type}
+            title={toast.message}
+            duration={0}
             onClose={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
           />
         ))}

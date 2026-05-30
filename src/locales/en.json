@@ -23,7 +23,14 @@
       "currentVersion": "You are using version {version}",
       "newFeatures": "New Features"
     },
-    "exitGame": "Exit"
+    "exitGame": "Exit",
+    "nextLevel": "Next Level",
+    "almost": "Almost had it!",
+    "soClose": "So close",
+    "carsDestroyed": "Cars destroyed",
+    "livesLeft": "Lives left",
+    "newBest": "New Best!",
+    "newLivesIn": "New lives in"
   },
   "intro": {
     "pressToStart": "Press any key to start"
