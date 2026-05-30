@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.2';
+export const APP_VERSION = '2.3.3';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.3',
+    date: '2026-05-30',
+    changes: [
+      '- fix: v2.3.3 — toast messages no longer truncate (GlassToast now wraps long text)',
+      '- Reported: tapping the daily-reward gift when already claimed showed "Schon abgeholt — komm morgen wie…" cut off and unreadable. Cause: GlassToast rendered the message (passed as `title`) with Tailwind `truncate` (single-line + ellipsis) inside a max-w-xs box, but the app passes full-sentence messages as the title',
+      '- Fix: dropped `truncate` from the title/subtitle (now `break-words` + `leading-snug` so they wrap), widened max-w-xs → max-w-sm, and aligned the icon to the first line (items-start). Verified in-browser: the full "Schon abgeholt — komm morgen wieder!" now renders wrapped across two lines (58px tall, no ellipsis)',
+      '- Affects every toast (purchases, name change, etc.) — all now wrap instead of clipping',
+      '- Client-only change (components/PremiumUI.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.2',
     date: '2026-05-30',

@@ -60,9 +60,10 @@ export function GlassToast({ type = 'info', title, subtitle, onClose, duration =
   const { Icon, c, bg } = TOAST_CFG[type] || TOAST_CFG.info;
   useEffect(() => { if (!duration) return; const t = setTimeout(() => onClose && onClose(), duration); return () => clearTimeout(t); }, [duration, onClose]);
   return (
-    <div className="flex items-center gap-3 rounded-2xl px-4 py-3 max-w-xs" style={{ background: 'linear-gradient(135deg,rgba(32,36,50,.92),rgba(18,20,30,.95))', border: '1px solid rgba(255,255,255,.18)', boxShadow: '0 12px 26px -12px rgba(0,0,0,.6)', backdropFilter: 'blur(10px)' }}>
+    <div className="flex items-start gap-3 rounded-2xl px-4 py-3 max-w-sm" style={{ background: 'linear-gradient(135deg,rgba(32,36,50,.92),rgba(18,20,30,.95))', border: '1px solid rgba(255,255,255,.18)', boxShadow: '0 12px 26px -12px rgba(0,0,0,.6)', backdropFilter: 'blur(10px)' }}>
       <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: bg, color: c }}><Icon size={17} /></span>
-      <div className="min-w-0"><div className="text-sm font-fredoka font-semibold text-white truncate">{title}</div>{subtitle && <div className="text-[11.5px] text-gray-400 truncate">{subtitle}</div>}</div>
+      {/* full-sentence messages are passed as `title`, so wrap (no truncate) and keep it readable */}
+      <div className="min-w-0"><div className="text-sm font-fredoka font-semibold text-white leading-snug break-words">{title}</div>{subtitle && <div className="text-[11.5px] text-gray-400 leading-snug break-words mt-0.5">{subtitle}</div>}</div>
     </div>
   );
 }
