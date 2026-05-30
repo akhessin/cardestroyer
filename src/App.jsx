@@ -17,7 +17,7 @@ import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './componen
 // Firebase imports
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs, runTransaction, Timestamp, serverTimestamp, onSnapshot, startAfter, updateDoc, deleteDoc, enableNetwork, disableNetwork, writeBatch } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, query, where, orderBy, limit, getDocs, runTransaction, Timestamp, serverTimestamp, onSnapshot, startAfter, updateDoc, deleteDoc, enableNetwork, disableNetwork } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 
 // Firebase Configuration
@@ -988,102 +988,6 @@ const getSuperSkillHitsRequired = (level) => {
   if (level <= 15) return 8;   // was 10
   if (level <= 30) return 6;   // was 8
   return 4;                     // was 6 - more frequent epic moments!
-};
-
-// Automatic all-time leaderboard aggregator
-// v2.2.23 — bump AGG_VERSION to force a one-time recompute of every all-time
-// entry, bypassing the 6h throttle. Needed when the all-time SEMANTICS change
-// (here: lifetime-cumulative → best-single-weekly) so existing inflated
-// entries get rewritten to the correct best-weekly value on the next view.
-const AGG_VERSION = 2;
-
-const AllTimeLeaderboardAggregator = {
-  isProcessing: false,
-
-  async aggregateHistoricalData() {
-    if (this.isProcessing) return;
-
-    try {
-      // Check if recently processed
-      const statusDoc = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'));
-      const lastRun = statusDoc.exists() ? statusDoc.data().lastRunAt?.toMillis() || 0 : 0;
-      const ranVersion = statusDoc.exists() ? (statusDoc.data().aggVersion || 0) : 0;
-      const sixHoursAgo = Date.now() - (6 * 60 * 60 * 1000);
-
-      // Skip only if BOTH: ran recently AND already on the current version.
-      // A version bump forces exactly one recompute regardless of the throttle.
-      if (lastRun > sixHoursAgo && ranVersion >= AGG_VERSION) return;
-
-      this.isProcessing = true;
-
-      const playerMap = new Map();
-      const currentWeekId = getWeekId();
-      let weekId = currentWeekId;
-      
-      // Process last 52 weeks
-      for (let i = 0; i < 52; i++) {
-        try {
-          const snapshot = await getDocs(collection(db, getLeaderboardCollectionPath(weekId)));
-          
-          snapshot.docs.forEach(doc => {
-            const data = doc.data();
-            const userId = doc.id;
-            const score = data.totalScore || 0;
-            const name = data.name;
-            
-            if (score > 0 && name) {
-              const existing = playerMap.get(userId);
-              if (!existing || score > existing.bestScore) {
-                playerMap.set(userId, { name, bestScore: score });
-              }
-            }
-          });
-          
-          weekId = getPreviousWeekId(weekId);
-        } catch (error) {
-          console.error(`Failed week ${weekId}:`, error);
-        }
-      }
-      
-      // Submit in batches using Firestore batch writes
-      const entries = Array.from(playerMap.entries());
-      const collectionPath = getAllTimeLeaderboardPath();
-      
-      for (let i = 0; i < entries.length; i += 500) {
-        const batch = writeBatch(db);
-        const batchEntries = entries.slice(i, Math.min(i + 500, entries.length));
-        
-        for (const [userId, data] of batchEntries) {
-          const docRef = doc(db, collectionPath, userId);
-          batch.set(docRef, {
-            name: data.name,
-            totalScore: data.bestScore,
-            lastUpdated: serverTimestamp(),
-            userId: userId
-          }, { merge: true });
-        }
-        
-        await batch.commit();
-        
-        // Small delay between batches to avoid rate limits
-        if (i + 500 < entries.length) {
-          await new Promise(resolve => setTimeout(resolve, 100));
-        }
-      }
-      
-      // Mark completion (record aggVersion so the forced recompute runs once)
-      await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_state', 'alltime_aggregation'), {
-        lastRunAt: serverTimestamp(),
-        playersProcessed: playerMap.size,
-        aggVersion: AGG_VERSION
-      });
-      
-    } catch (error) {
-      console.error('Aggregation error:', error);
-    } finally {
-      this.isProcessing = false;
-    }
-  }
 };
 
 // Performance Optimization Classes
@@ -18101,11 +18005,9 @@ const App = () => {
   // playerData.totalScore (which accumulates += levelScore forever), so an
   // active player's all-time value was the SUM of every week they ever
   // played — e.g. "Apple Neo" showed 201860 (sum of his weekly scores) while
-  // his best single week was 110238. That also clashed with the
-  // AllTimeLeaderboardAggregator, which correctly computes best-weekly. Now
-  // every caller passes the player's WEEKLY score (currentWeekScore); the
-  // entry keeps the max, so the stored value converges to the player's
-  // highest-ever single weekly score — consistent with the aggregator.
+  // his best single week was 110238. Now every caller passes the player's
+  // WEEKLY score (currentWeekScore); the entry keeps the max, so the stored
+  // value converges to the player's highest-ever single weekly score.
   // (The Firestore field stays named `totalScore` because the board reads /
   // orders by it; only the VALUE meaning changed.)
   const submitScoreToAllTimeLeaderboard = useCallback(async (playerName, bestSingleScore, currentUserId) => {
@@ -18273,12 +18175,7 @@ const App = () => {
     setIsLoadingAllTimeLeaderboard(true);
     const collectionPath = getAllTimeLeaderboardPath();
     const q = query(collection(db, collectionPath), orderBy("totalScore", "desc"), limit(LEADERBOARD_PAGE_SIZE));
-    
-    // Trigger aggregation in the background (doesn't block leaderboard display)
-    AllTimeLeaderboardAggregator.aggregateHistoricalData().catch(error => {
-      console.error('Background aggregation error:', error);
-    });
-    
+
     getDocs(q).then(async (querySnapshot) => {
       if (querySnapshot.empty) {
         setAllTimeLeaderboard([]);

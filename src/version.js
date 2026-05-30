@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.2.23';
+export const APP_VERSION = '2.2.24';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.2.24',
+    date: '2026-05-30',
+    changes: [
+      '- perf: v2.2.24 — removed the dead client-side AllTimeLeaderboardAggregator',
+      '- The aggregator ran on every All-Time leaderboard view: it did a 52-week scan (~52 getDocs reads) to recompute best-weekly scores for ALL players, then tried a cross-player Firestore batch write. That batch write was ALWAYS permission-denied — the leaderboard_alltime rule only lets a client write its OWN entry (isOwner) — so the aggregator never actually persisted anything; it just burned ~52 reads per view for nothing',
+      '- Each player\'s own client already populates their own All-Time entry via submitScoreToAllTimeLeaderboard (max-kept best single weekly score), so the board is correctly maintained without the aggregator. Removing it changes nothing functionally — it only eliminates the wasted reads and the silent permission-denied write',
+      '- Also dropped the now-pointless AGG_VERSION forced-recompute constant (added in v2.2.23 to trigger a one-time recompute through the aggregator); with the aggregator gone it has no purpose. Trimmed the now-unused writeBatch import',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.2.23',
     date: '2026-05-28',
