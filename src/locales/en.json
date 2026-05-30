@@ -30,7 +30,9 @@
     "carsDestroyed": "Cars destroyed",
     "livesLeft": "Lives left",
     "newBest": "New Best!",
-    "newLivesIn": "New lives in"
+    "newLivesIn": "New lives in",
+    "splashWin": "Level Clear!",
+    "splashFail": "Time's Up!"
   },
   "intro": {
     "pressToStart": "Press any key to start"

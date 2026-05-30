@@ -30,7 +30,9 @@
     "carsDestroyed": "Mașini distruse",
     "livesLeft": "Vieți rămase",
     "newBest": "Record nou!",
-    "newLivesIn": "Vieți noi în"
+    "newLivesIn": "Vieți noi în",
+    "splashWin": "Nivel terminat!",
+    "splashFail": "Timpul a expirat!"
   },
   "intro": {
     "pressToStart": "Apasă orice tastă pentru a începe"

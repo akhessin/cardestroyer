@@ -30,7 +30,9 @@
     "carsDestroyed": "Auto distrutte",
     "livesLeft": "Vite rimaste",
     "newBest": "Nuovo record!",
-    "newLivesIn": "Nuove vite tra"
+    "newLivesIn": "Nuove vite tra",
+    "splashWin": "Livello superato!",
+    "splashFail": "Tempo scaduto!"
   },
   "intro": {
     "pressToStart": "Premi un tasto qualsiasi per iniziare"

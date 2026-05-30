@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.3.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.3.1',
+    date: '2026-05-30',
+    changes: [
+      '- fix: v2.3.1 — translate the end-of-level splash titles (were hardcoded English in v2.3.0)',
+      '- Reported: the big beat-1 splash title (e.g. "LEVEL CLEAR!") stayed English in every language. Root cause: EndOfLevelOverlay\'s THEME constant hardcoded the two-line titles (win ["LEVEL","CLEAR!"], fail ["TIME\'S","UP!"], gameover ["GAME","OVER"]) and rendered them directly, bypassing t(). The results DIALOG (beat 2) was already fully localized — only the splash was missed',
+      '- Fix: the splash now resolves via t() — new keys game.splashWin ("Level Clear!") + game.splashFail ("Time\'s Up!") translated to all 10 locales; the gameover splash reuses the existing game.gameOver. Rendered with a balanced word-split for the stacked two-line look (CJK has no spaces → one line)',
+      '- Verified live in-browser (German): fail dialog "FAST GESCHAFFT! / KNAPP DANEBEN / AUTOS ZERSTÖRT", gameover "SPIEL VORBEI! / NEUE LEBEN IN", LevelTile "Jetzt spielen" — the overlay\'s i18n renders correctly, and the splash now uses the same t() with verified locale keys',
+      '- Client-only change (components/EndOfLevelOverlay.jsx, 10 locale files) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.0',
     date: '2026-05-30',

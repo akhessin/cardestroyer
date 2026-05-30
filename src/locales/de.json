@@ -30,7 +30,9 @@
     "carsDestroyed": "Autos zerstört",
     "livesLeft": "Leben übrig",
     "newBest": "Neuer Rekord!",
-    "newLivesIn": "Neue Leben in"
+    "newLivesIn": "Neue Leben in",
+    "splashWin": "Level geschafft!",
+    "splashFail": "Zeit abgelaufen!"
   },
   "intro": {
     "pressToStart": "Drücke eine beliebige Taste, um zu starten"

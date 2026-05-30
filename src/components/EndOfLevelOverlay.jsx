@@ -74,6 +74,16 @@ export function EndOfLevelOverlay({
   const confettiRef = useRef(null);
   const tr = (k, d) => (t ? t(k) : d);
 
+  // i18n: the big beat-1 splash title was hardcoded English (LEVEL CLEAR! / TIME'S
+  // UP! / GAME OVER). Translate it; fall back to the THEME English. Split into ~2
+  // balanced lines on word boundaries for the stacked look (CJK has no spaces, so
+  // it renders as a single line).
+  const splashKey = outcome === 'fail' ? 'game.splashFail' : outcome === 'gameover' ? 'game.gameOver' : 'game.splashWin';
+  const splashWords = tr(splashKey, th.title.join(' ')).trim().split(/\s+/);
+  const splashMid = Math.ceil(splashWords.length / 2);
+  const splashL1 = splashWords.slice(0, splashMid).join(' ');
+  const splashL2 = splashWords.slice(splashMid).join(' ');
+
   // timeline
   useEffect(() => {
     const a = setTimeout(() => setPhase('out'), 1500);
@@ -118,7 +128,7 @@ export function EndOfLevelOverlay({
           <div className="absolute rounded-full" style={{ width: 300, height: 300, background: `radial-gradient(circle,${th.glow} 0%,transparent 65%)` }} />
           <div className="absolute rounded-full" style={{ width: 160, height: 160, border: `3px solid ${th.ring}`, animation: 'cdRing .9s ease-out forwards' }} />
           <div className="relative text-center leading-[.9]" style={{ fontFamily: "'Bungee',sans-serif", fontSize: 46, background: th.grad, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', filter: 'drop-shadow(0 3px 0 rgba(40,20,4,.5)) drop-shadow(0 6px 14px rgba(0,0,0,.6))' }}>
-            {th.title[0]}<br />{th.title[1]}
+            {splashL1}{splashL2 ? <><br />{splashL2}</> : null}
           </div>
           {(zone || level) && <div className="relative mt-3" style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 600, fontSize: 13, letterSpacing: '2.5px', textTransform: 'uppercase', color: th.sub, textShadow: '0 2px 6px rgba(0,0,0,.6)' }}>{zone ? `${zone} · ` : ''}{tr('levelSelect.title', 'Level')} {level}</div>}
         </div>

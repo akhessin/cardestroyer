@@ -30,7 +30,9 @@
     "carsDestroyed": "破壊した車",
     "livesLeft": "残りのライフ",
     "newBest": "新記録！",
-    "newLivesIn": "新しいライフまで"
+    "newLivesIn": "新しいライフまで",
+    "splashWin": "レベルクリア！",
+    "splashFail": "タイムアップ！"
   },
   "intro": {
     "pressToStart": "任意のキーを押してスタート"

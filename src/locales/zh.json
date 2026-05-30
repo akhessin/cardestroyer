@@ -30,7 +30,9 @@
     "carsDestroyed": "已摧毁车辆",
     "livesLeft": "剩余生命",
     "newBest": "新纪录！",
-    "newLivesIn": "新生命于"
+    "newLivesIn": "新生命于",
+    "splashWin": "通关！",
+    "splashFail": "时间到！"
   },
   "intro": {
     "pressToStart": "按任意键开始"
