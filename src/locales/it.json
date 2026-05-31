@@ -33,7 +33,17 @@
     "newLivesIn": "Nuove vite tra",
     "splashWin": "Livello superato!",
     "splashFail": "Tempo scaduto!",
-    "levelLabel": "Livello"
+    "levelLabel": "Livello",
+    "winPerfect": "PERFETTO!",
+    "winGreat": "GRANDE!",
+    "winOk": "FATTO!",
+    "perfectRun": "Giro perfetto!",
+    "hintBikes": "Non colpire le bici",
+    "hintScore": "Fai più punti",
+    "statCars": "Auto",
+    "statBikes": "Bici",
+    "statPoints": "Punti",
+    "recordLabel": "Record"
   },
   "intro": {
     "pressToStart": "Premi un tasto qualsiasi per iniziare"

@@ -1,9 +1,25 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.3.5';
+export const APP_VERSION = '2.4.0';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.0',
+    date: '2026-05-31',
+    changes: [
+      '- feat: v2.4.0 — richer, more engaging level-complete (win) screen with an animated stat reveal',
+      '- Reported: "when a level is successfully accomplished, the current information is very scarce." The win overlay previously showed only 3 stars, a generic "WON!" line, and a Score + Coins chip. It now tells the story of HOW you played and gives a reason to replay',
+      '- Reactive headline keyed to the star rating: 3★ "PERFEKT!" / 2★ "STARK!" / 1★ "GESCHAFFT!" (localized in all 10 locales)',
+      '- Hero number: big count-up of the POINTS earned this level (the satisfying payoff), with a scale-pop entrance',
+      '- Secondary stat row: cars destroyed / target · bikes hit (turns GREEN at zero to celebrate a clean run) · coins earned — each chip cascades in left→right while its value counts up',
+      '- "Chase the next star" nudge when below 3★: one concrete tip → 3 stars ("Keine Fahrräder treffen" if any bike was hit, otherwise "Mehr Punkte sammeln"). 3★ runs get a "Perfekter Lauf!" badge instead',
+      '- Personal record: NEW per-level best-SCORE persistence (playerData.levelBests, saved to Firestore + guest-local alongside the existing levelStars). Shows a "Neuer Rekord!" pill when beaten, otherwise the standing "Rekord: X" to chase. Running weekly total in the footer',
+      '- Entrance animation: the dialog springs in, the hero number scale-pops + counts up, the three stat chips cascade in (0.36/0.47/0.58s), and the record + week lines fade-rise last (~0.8s total). Respects prefers-reduced-motion (collapses to instant)',
+      '- +10 i18n keys × 10 locales (winPerfect/winGreat/winOk, perfectRun, hintBikes/hintScore, statCars/statBikes/statPoints, recordLabel); i18n validator 570/570 keys',
+      '- Client-only change (App.jsx, components/EndOfLevelOverlay.jsx, 10 locale files) — ships via hosting'
+    ]
+  },
   {
     version: '2.3.5',
     date: '2026-05-30',

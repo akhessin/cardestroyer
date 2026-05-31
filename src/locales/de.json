@@ -33,7 +33,17 @@
     "newLivesIn": "Neue Leben in",
     "splashWin": "Level geschafft!",
     "splashFail": "Zeit abgelaufen!",
-    "levelLabel": "Level"
+    "levelLabel": "Level",
+    "winPerfect": "PERFEKT!",
+    "winGreat": "STARK!",
+    "winOk": "GESCHAFFT!",
+    "perfectRun": "Perfekter Lauf!",
+    "hintBikes": "Keine Fahrräder treffen",
+    "hintScore": "Mehr Punkte sammeln",
+    "statCars": "Autos",
+    "statBikes": "Fahrräder",
+    "statPoints": "Punkte",
+    "recordLabel": "Rekord"
   },
   "intro": {
     "pressToStart": "Drücke eine beliebige Taste, um zu starten"

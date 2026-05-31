@@ -18311,6 +18311,9 @@ const App = () => {
         const _earnedStars = (_noBikes && _eff) ? 3 : (((bikesHit || 0) <= 1 || _eff) ? 2 : 1);
         const _prevStars = (playerStateBeforeThisLevelEnd.levelStars && playerStateBeforeThisLevelEnd.levelStars[endedLevel]) || 0;
         updatedPlayerData.levelStars = { ...(playerStateBeforeThisLevelEnd.levelStars || {}), [endedLevel]: Math.max(_prevStars, _earnedStars) };
+        // Engaging win screen: persist best SCORE per level (chase-your-record hook).
+        const _prevBestScore = (playerStateBeforeThisLevelEnd.levelBests && playerStateBeforeThisLevelEnd.levelBests[endedLevel]) || 0;
+        updatedPlayerData.levelBests = { ...(playerStateBeforeThisLevelEnd.levelBests || {}), [endedLevel]: Math.max(_prevBestScore, levelScore) };
     } else {
         newLives = Math.max(0, playerStateBeforeThisLevelEnd.playerLives - 1);
         updatedPlayerData.playerLives = newLives;
@@ -18440,13 +18443,19 @@ const App = () => {
         // Guard: a late game-end (e.g. quitting just before the timer's deferred
         // onGameEnd fires) must not pop the overlay onto the menu — only surface it
         // while the player is still on the game screen.
+        const _prevBest = (playerStateBeforeThisLevelEnd.levelBests && playerStateBeforeThisLevelEnd.levelBests[endedLevel]) || 0;
         if (currentScreenRef.current === 'game') setEndState({
           outcome: 'win',
           level: endedLevel,
           stars,
-          score: newCurrentSessionScore,
+          destroyed: carsDestroyedThisLevel,   // cars destroyed this level
+          target: targetForLevel,
+          bikesHit: bikesHit || 0,
+          levelScore,                           // points earned THIS level (record metric)
           coins: reward,
-          isBest: false,
+          weekScore: updatedPlayerData.currentWeekScore,
+          prevBest: _prevBest,
+          isNewBest: levelScore > _prevBest,
         });
     } else {
         if (newLives <= 0) {

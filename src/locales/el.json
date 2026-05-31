@@ -33,7 +33,17 @@
     "newLivesIn": "Νέες ζωές σε",
     "splashWin": "Πίστα ολοκληρώθηκε!",
     "splashFail": "Ο χρόνος τελείωσε!",
-    "levelLabel": "Επίπεδο"
+    "levelLabel": "Επίπεδο",
+    "winPerfect": "ΤΕΛΕΙΟ!",
+    "winGreat": "ΜΠΡΑΒΟ!",
+    "winOk": "ΠΕΡΑΣΕΣ!",
+    "perfectRun": "Τέλειος γύρος!",
+    "hintBikes": "Μη χτυπάς ποδήλατα",
+    "hintScore": "Μάζεψε πόντους",
+    "statCars": "Αμάξια",
+    "statBikes": "Ποδήλατα",
+    "statPoints": "Πόντοι",
+    "recordLabel": "Ρεκόρ"
   },
   "intro": {
     "pressToStart": "Πατήστε οποιοδήποτε πλήκτρο για να ξεκινήσετε"

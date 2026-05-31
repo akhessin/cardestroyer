@@ -33,7 +33,17 @@
     "newLivesIn": "新生命于",
     "splashWin": "通关！",
     "splashFail": "时间到！",
-    "levelLabel": "关卡"
+    "levelLabel": "关卡",
+    "winPerfect": "完美！",
+    "winGreat": "很棒！",
+    "winOk": "过关！",
+    "perfectRun": "完美通关！",
+    "hintBikes": "别撞自行车",
+    "hintScore": "多得分",
+    "statCars": "汽车",
+    "statBikes": "自行车",
+    "statPoints": "分数",
+    "recordLabel": "纪录"
   },
   "intro": {
     "pressToStart": "按任意键开始"

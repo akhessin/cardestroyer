@@ -33,7 +33,17 @@
     "newLivesIn": "新しいライフまで",
     "splashWin": "レベルクリア！",
     "splashFail": "タイムアップ！",
-    "levelLabel": "レベル"
+    "levelLabel": "レベル",
+    "winPerfect": "パーフェクト！",
+    "winGreat": "すごい！",
+    "winOk": "クリア！",
+    "perfectRun": "完璧なプレイ！",
+    "hintBikes": "自転車を避ける",
+    "hintScore": "もっと得点",
+    "statCars": "車",
+    "statBikes": "自転車",
+    "statPoints": "得点",
+    "recordLabel": "記録"
   },
   "intro": {
     "pressToStart": "任意のキーを押してスタート"

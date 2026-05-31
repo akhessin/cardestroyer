@@ -18,7 +18,7 @@
    Pass only the props relevant to the outcome. Buttons you don't pass are hidden. */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Star, Heart, Crown, RotateCcw, Play, Home, Target, Coins, Trophy } from 'lucide-react';
+import { Star, Heart, Crown, RotateCcw, Play, Home, Target, Coins, Trophy, Car, Bike, Sparkles } from 'lucide-react';
 import { Button3D } from './UIComponents';
 
 // one-time keyframes (cd- prefixed, won't collide with index.css)
@@ -34,12 +34,18 @@ function injectStyles() {
   @keyframes cdDialogIn{0%{transform:translateY(40px) scale(.92);opacity:0}60%{transform:translateY(-4px) scale(1.01)}100%{transform:translateY(0) scale(1);opacity:1}}
   @keyframes cdStarPop{0%{transform:scale(0) rotate(-20deg);opacity:0}70%{transform:scale(1.18) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
   @keyframes cdBar{from{width:0}}
+  @keyframes cdHeroIn{0%{transform:scale(.55);opacity:0}65%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes cdStatIn{0%{transform:translateY(13px) scale(.8);opacity:0}68%{transform:translateY(-3px) scale(1.06)}100%{transform:translateY(0) scale(1);opacity:1}}
+  @keyframes cdLineIn{0%{transform:translateY(6px);opacity:0}100%{transform:translateY(0);opacity:1}}
   .cd-splash{animation:cdSplashIn .52s cubic-bezier(.2,.9,.25,1.25) forwards}
   .cd-splash.out{animation:cdSplashOut .42s ease-in forwards}
   .cd-dialog{animation:cdDialogIn .54s cubic-bezier(.2,.9,.25,1.16) forwards}
   .cd-star{transform:scale(0);opacity:0}
   .cd-star.pop{animation:cdStarPop .46s cubic-bezier(.2,.9,.25,1.5) forwards}
-  @media (prefers-reduced-motion: reduce){.cd-splash,.cd-splash.out,.cd-dialog,.cd-star.pop{animation-duration:.001ms!important}}
+  .cd-hero{display:inline-block;opacity:0;animation:cdHeroIn .5s cubic-bezier(.2,.9,.25,1.5) forwards}
+  .cd-stat{opacity:0;animation:cdStatIn .44s cubic-bezier(.2,.9,.25,1.5) forwards}
+  .cd-line{opacity:0;animation:cdLineIn .4s ease-out forwards}
+  @media (prefers-reduced-motion: reduce){.cd-splash,.cd-splash.out,.cd-dialog,.cd-star.pop,.cd-hero,.cd-stat,.cd-line{animation-duration:.001ms!important}}
   `;
   document.head.appendChild(s);
 }
@@ -64,8 +70,9 @@ function useCountUp(target, ms, active) {
 }
 
 export function EndOfLevelOverlay({
-  outcome = 'win', level, zone, stars = 2, score = 0, coins = 0, isBest = false,
+  outcome = 'win', level, zone, stars = 2, coins = 0,
   destroyed = 0, target = 0, livesLeft = 0, weekScore = 0, livesResetIn,
+  bikesHit = 0, levelScore = 0, prevBest = 0, isNewBest = false,
   onNext, onRetry, onMenu, onLeaderboard, t,
 }) {
   injectStyles();
@@ -83,6 +90,11 @@ export function EndOfLevelOverlay({
   const splashMid = Math.ceil(splashWords.length / 2);
   const splashL1 = splashWords.slice(0, splashMid).join(' ');
   const splashL2 = splashWords.slice(splashMid).join(' ');
+
+  // win: reactive headline keyed to the star rating, plus the single most useful
+  // "how do I earn the next star" nudge (avoid bikes first, otherwise score more).
+  const winTitle = stars >= 3 ? tr('game.winPerfect', 'PERFECT!') : stars === 2 ? tr('game.winGreat', 'GREAT!') : tr('game.winOk', 'CLEARED!');
+  const hintText = bikesHit > 0 ? tr('game.hintBikes', 'Hit no bikes') : tr('game.hintScore', 'Score more points');
 
   // timeline
   useEffect(() => {
@@ -110,9 +122,9 @@ export function EndOfLevelOverlay({
   }, [th.confetti]);
 
   const showDialog = phase === 'dialog';
-  const sc = useCountUp(score, 850, showDialog && outcome === 'win');
   const cn = useCountUp(coins, 850, showDialog && outcome === 'win');
-  const dn = useCountUp(destroyed, 850, showDialog && outcome === 'fail');
+  const pn = useCountUp(levelScore, 950, showDialog && outcome === 'win');   // hero points
+  const dn = useCountUp(destroyed, 850, showDialog && (outcome === 'win' || outcome === 'fail'));
 
   const sunburst = `conic-gradient(from 0deg,${th.ray}0) 0deg,${th.ray}.16) 12deg,${th.ray}0) 24deg,${th.ray}0) 36deg,${th.ray}.16) 48deg,${th.ray}0) 60deg)`;
 
@@ -141,19 +153,49 @@ export function EndOfLevelOverlay({
           <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none" style={{ top: -34, width: '70%', height: 64, background: `radial-gradient(ellipse,${th.glow},transparent 70%)` }} />
 
           {outcome === 'win' && (<>
-            <div className="flex justify-center gap-2 mb-1.5 h-[54px] items-center">
+            <div className="flex justify-center gap-2 mb-1 h-[52px] items-center">
               {[0, 1, 2].map(i => (
                 <span key={i} className="cd-star pop" style={{ animationDelay: `${i * 160}ms` }}>
                   <Star size={i === 1 ? 42 : 34} style={{ marginTop: i === 1 ? -6 : 0 }} fill={i < stars ? (i === 1 ? '#ffe27a' : '#ffd86b') : 'none'} stroke={i < stars ? '#8a6a2a' : 'rgba(255,255,255,.32)'} strokeWidth={i < stars ? 1 : 1.6} />
                 </span>
               ))}
             </div>
-            <div style={{ fontFamily: "'Bungee',sans-serif", fontSize: 23, color: '#fff' }}>{tr('game.won', 'Nice Driving')}</div>
-            <div className="flex gap-2.5 justify-center my-4">
-              <Chip v={sc.toLocaleString()} l={tr('game.score', 'Score').split(':')[0]} />
-              <Chip v={'+' + cn.toLocaleString()} l={tr('shop.coins', 'Coins')} gold />
+            <div style={{ fontFamily: "'Bungee',sans-serif", fontSize: 22, color: '#fff' }}>{winTitle}</div>
+
+            {/* 3★ → celebrate; otherwise one concrete nudge toward the next star */}
+            {stars >= 3 ? (
+              <div className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full" style={{ background: 'linear-gradient(180deg,rgba(255,216,107,.22),rgba(255,216,107,.08))', border: '1px solid rgba(255,216,107,.4)' }}>
+                <Sparkles size={12} style={{ color: '#ffe6a6' }} />
+                <span style={{ fontSize: 11, fontWeight: 600, color: '#ffe6a6' }}>{tr('game.perfectRun', 'Perfect run!')}</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-1.5 mt-2" style={{ fontSize: 11, color: '#aeb6c6' }}>
+                <span>{hintText}</span>
+                <span className="inline-flex items-center" style={{ gap: 1 }}>{[0, 1, 2].map(i => <Star key={i} size={11} fill="#ffd86b" stroke="none" />)}</span>
+              </div>
+            )}
+
+            {/* hero — points earned this level (count-up + scale-pop) */}
+            <div className="mt-3.5">
+              <div className="cd-hero" style={{ animationDelay: '200ms', fontFamily: "'Fredoka',sans-serif", fontWeight: 700, fontSize: 38, color: '#fff', lineHeight: 1 }}>{pn.toLocaleString()}</div>
+              <div style={{ fontSize: 10, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#aeb6c6', marginTop: 3 }}>{tr('game.statPoints', 'Points')}</div>
             </div>
-            {isBest && <RecordPill t={tr} />}
+
+            {/* secondary stats: cars / bikes / coins — cascade in left→right */}
+            <div className="flex gap-2 justify-center mt-3.5 mb-1">
+              <Chip icon={<Car size={13} />} v={`${dn}/${target}`} l={tr('game.statCars', 'Cars')} delay={360} />
+              <Chip icon={<Bike size={13} />} v={bikesHit} l={tr('game.statBikes', 'Bikes')} clean={bikesHit === 0} delay={470} />
+              <Chip icon={<Coins size={13} />} v={'+' + cn.toLocaleString()} l={tr('shop.coins', 'Coins')} gold delay={580} />
+            </div>
+
+            {/* record line: new best pill, else the standing record to chase */}
+            <div className="cd-line mt-2.5 h-5 flex items-center justify-center" style={{ animationDelay: '700ms' }}>
+              {isNewBest ? <RecordPill t={tr} /> : prevBest > 0 ? (
+                <span style={{ fontSize: 11, color: '#8b93a6' }}>{tr('game.recordLabel', 'Record')}: <b style={{ color: '#c9a96a' }}>{prevBest.toLocaleString()}</b></span>
+              ) : null}
+            </div>
+
+            {weekScore > 0 && <div className="cd-line mt-0.5" style={{ animationDelay: '790ms', fontSize: 10.5, color: '#7f8698' }}>{tr('menu.weekScore', 'Week Score')}: <b style={{ color: '#aeb6c6' }}>{weekScore.toLocaleString()}</b></div>}
           </>)}
 
           {outcome === 'fail' && (<>
@@ -195,10 +237,14 @@ export function EndOfLevelOverlay({
   );
 }
 
-function Chip({ v, l, gold }) {
+function Chip({ v, l, gold, clean, icon, delay = 0 }) {
+  const color = gold ? '#ffd86b' : clean ? '#74e39b' : '#fff';
   return (
-    <div className="flex-1 rounded-[15px] py-2 px-1" style={{ background: 'linear-gradient(180deg,rgba(12,16,28,.6),rgba(8,11,20,.72))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.1),inset 0 -3px 6px rgba(0,0,0,.5)' }}>
-      <div style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 700, fontSize: 19, color: gold ? '#ffd86b' : '#fff', lineHeight: 1 }}>{v}</div>
+    <div className="cd-stat flex-1 rounded-[15px] py-2 px-1" style={{ animationDelay: `${delay}ms`, background: 'linear-gradient(180deg,rgba(12,16,28,.6),rgba(8,11,20,.72))', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.1),inset 0 -3px 6px rgba(0,0,0,.5)' }}>
+      <div className="flex items-center justify-center" style={{ fontFamily: "'Fredoka',sans-serif", fontWeight: 700, fontSize: 17, color, lineHeight: 1, gap: 3 }}>
+        {icon ? <span style={{ opacity: .8, display: 'inline-flex' }}>{icon}</span> : null}
+        <span>{v}</span>
+      </div>
       <div style={{ fontSize: 9, letterSpacing: '.7px', textTransform: 'uppercase', color: '#aeb6c6', marginTop: 5 }}>{l}</div>
     </div>
   );

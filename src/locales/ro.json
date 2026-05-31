@@ -33,7 +33,17 @@
     "newLivesIn": "Vieți noi în",
     "splashWin": "Nivel terminat!",
     "splashFail": "Timpul a expirat!",
-    "levelLabel": "Nivel"
+    "levelLabel": "Nivel",
+    "winPerfect": "PERFECT!",
+    "winGreat": "GROZAV!",
+    "winOk": "REUȘIT!",
+    "perfectRun": "Tură perfectă!",
+    "hintBikes": "Evită bicicletele",
+    "hintScore": "Strânge mai multe puncte",
+    "statCars": "Mașini",
+    "statBikes": "Biciclete",
+    "statPoints": "Puncte",
+    "recordLabel": "Record"
   },
   "intro": {
     "pressToStart": "Apasă orice tastă pentru a începe"

@@ -33,7 +33,17 @@
     "newLivesIn": "New lives in",
     "splashWin": "Level Clear!",
     "splashFail": "Time's Up!",
-    "levelLabel": "Level"
+    "levelLabel": "Level",
+    "winPerfect": "PERFECT!",
+    "winGreat": "GREAT!",
+    "winOk": "CLEARED!",
+    "perfectRun": "Perfect run!",
+    "hintBikes": "Hit no bikes",
+    "hintScore": "Score more points",
+    "statCars": "Cars",
+    "statBikes": "Bikes",
+    "statPoints": "Points",
+    "recordLabel": "Record"
   },
   "intro": {
     "pressToStart": "Press any key to start"
