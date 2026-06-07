@@ -15,6 +15,7 @@ import LevelCompleteCelebration from './components/LevelCompleteCelebration';
 import ZoneIntro, { zoneIdForLevel, hasSeenZone, markZoneSeen } from './components/ZoneIntro';
 import { EndOfLevelOverlay } from './components/EndOfLevelOverlay';
 import { NoLivesModal, ConfirmDialog, GlassToast, BrandedLoader, EmptyState, DailyReward, AccountSyncModal, NameChangeModal, ShopFilterBar, BuyConfirm, LevelTile } from './components/PremiumUI';
+import { reconcileWeeklyScore } from './weeklyScore';
 
 // Firebase imports
 import { initializeApp } from 'firebase/app';
@@ -17797,17 +17798,26 @@ const App = () => {
                 hasPassword: !!remoteData.hasPassword || !!prev.hasPassword,
               };
 
+              // v2.4.1 weekly-reset fix: reconcile the weekly score in a WEEK-AWARE
+              // way (see weeklyScore.js). Without this, a stale cloud doc from a
+              // previous week reverted the load-time rollover and last week's score
+              // bled into the new week's leaderboard. currentWeekId is realigned to
+              // the live week so the score/week fields can't describe different weeks.
+              const weekly = reconcileWeeklyScore(prev, remoteData, synced, getWeekId());
+              merged.currentWeekId = weekly.currentWeekId;
+              merged.currentWeekScore = weekly.currentWeekScore;
+
               if (synced) {
                 // Cross-device authoritative path: remote wins for spendables.
+                // (currentWeekScore handled above — week-aware.)
                 merged.coins = (typeof remoteData.coins === 'number') ? remoteData.coins : prev.coins;
-                merged.currentWeekScore = (typeof remoteData.currentWeekScore === 'number') ? remoteData.currentWeekScore : prev.currentWeekScore;
                 merged.totalScore = (typeof remoteData.totalScore === 'number') ? remoteData.totalScore : prev.totalScore;
                 merged.lastKnownTrophies = (typeof remoteData.lastKnownTrophies === 'number') ? remoteData.lastKnownTrophies : prev.lastKnownTrophies;
                 merged.nameChangeCount = (typeof remoteData.nameChangeCount === 'number') ? remoteData.nameChangeCount : prev.nameChangeCount;
               } else {
                 // Anonymous safety path: prefer the higher value.
+                // (currentWeekScore handled above — week-aware Math.max.)
                 merged.coins = Math.max(prev.coins || 0, remoteData.coins || 0);
-                merged.currentWeekScore = Math.max(prev.currentWeekScore || 0, remoteData.currentWeekScore || 0);
                 merged.totalScore = Math.max(prev.totalScore || 0, remoteData.totalScore || 0);
                 merged.lastKnownTrophies = Math.max(prev.lastKnownTrophies || 0, remoteData.lastKnownTrophies || 0);
               }

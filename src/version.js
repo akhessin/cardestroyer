@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.4.1';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.1',
+    date: '2026-05-31',
+    changes: [
+      '- fix: v2.4.1 — weekly leaderboard now actually resets at the calendar-week (ISO Monday 00:00 local) boundary',
+      '- Reported: weekly high-scores were not resetting at the end of a calendar week. The board kept showing last week\'s players/scores',
+      '- Root cause: the weekly reset is entirely client-driven (a new ISO week → a fresh, empty leaderboard_weekly/{weekId} collection; each player\'s currentWeekScore must drop to 0 at the boundary). The initial load DID zero the weekly score when the stored week was stale — but the very next real-time onSnapshot merge carried the still-stale cloud doc back and reverted it, because the merge reconciled currentWeekScore with WEEK-BLIND rules (password accounts → remote-wins; anonymous → Math.max) and never reconciled currentWeekId. The debounced autosave then persisted the carried-over score into the new week, so every returning player re-submitted last week\'s total to the new week\'s board → the board never appeared to reset',
+      '- Why it only bit returning players: the bug needs a fresh load in the new week with a cloud doc that has a lastUpdated (so the merge\'s timestamp guard passes) — i.e. any active player who played last week and reopens the game. A tab left open across the boundary reset correctly (the game-end guard saw a genuinely stale local weekId)',
+      '- Fix: extracted a pure, unit-tested reconcileWeeklyScore() helper (new src/weeklyScore.js) and used it in the onSnapshot merge. A weekly score now only counts toward the LIVE ISO week; a score tagged with any past week contributes 0, and currentWeekId is realigned to the live week so the score and week fields can never describe different weeks. Legitimate SAME-week cross-device sync semantics (v2.2.0 remote-wins / anonymous Math.max safety net) are fully preserved',
+      '- Validation: 13/13 assertions in test/weeklyScore.test.mjs (node) covering the bug paths, this-week-progress preservation, same-week sync, both-stale rollover, and missing-field robustness — plus an in-browser check against the bundled module. getWeekId() itself was verified correct (rolls over Sun→Mon and across year-end); it was never the bug',
+      '- Client-only change (App.jsx, new src/weeklyScore.js) — ships via hosting'
+    ]
+  },
   {
     version: '2.4.0',
     date: '2026-05-31',
