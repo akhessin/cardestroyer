@@ -1,9 +1,20 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.2';
+export const APP_VERSION = '2.4.3';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.3',
+    date: '2026-06-30',
+    changes: [
+      '- fix: v2.4.3 — account-switch session snapshots are now cleaned up after use',
+      '- loadPlayerDataFromFirestore assigned to an UNDECLARED variable (`dataSource = "snapshot"`) right after reading a switch-account snapshot. In this strict ESM module that throws "ReferenceError: dataSource is not defined", which the surrounding try/catch silently swallowed — skipping the very next line, `await deleteDoc(snapshotRef)`',
+      '- Effect: the snapshot data WAS applied (account switch worked), but the snapshot was never deleted, so a stale `switchAccountTriggered` doc lingered in Firestore and could be re-applied on later loads (reverting a player back to the switched-in state)',
+      '- Fix: removed the dead `dataSource` assignment (it was never read anywhere). The cleanup deleteDoc now runs as intended. Surfaced via an ESLint no-undef pass (file now reports 0 no-undef)',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.4.2',
     date: '2026-06-07',

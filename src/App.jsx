@@ -17376,8 +17376,10 @@ const App = () => {
           const snapshotDoc = await getDoc(snapshotRef);
           if (snapshotDoc.exists() && snapshotDoc.data().switchAccountTriggered) {
             dataToLoad = snapshotDoc.data();
-            dataSource = 'snapshot';
-            // Delete the snapshot after reading it
+            // Delete the snapshot after reading it. (Previously an assignment to an
+            // undeclared `dataSource` threw a ReferenceError here — swallowed by the
+            // catch below — which skipped this deleteDoc and left the consumed
+            // snapshot in Firestore to be re-applied on later loads.)
             await deleteDoc(snapshotRef);
           }
         } catch (e) {
