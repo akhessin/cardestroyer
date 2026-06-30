@@ -74,12 +74,49 @@ jobs:
           fi
 
       - name: Deploy to Firebase
+        id: hosting_deploy
+        # firebase-tools can exit non-zero even when the release actually went
+        # live. Two observed cases: (1) a network retry-race where a dropped
+        # success response makes it re-issue the release and Firebase rejects the
+        # retry with "supplied version is the current active version"
+        # (FAILED_PRECONDITION); (2) a non-fatal cloudfunctions.functions.list 403
+        # during its --debug retry (our hosting config has /api/* rewrites to
+        # functions, so it inspects backends). Neither means the release failed.
+        # So DON'T fail the job here — the "Verify hosting release is live" step
+        # below is the real success gate: it checks what the live site serves.
+        continue-on-error: true
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
           projectId: cardestroyer-a61d1
           channelId: live
+
+      - name: Verify hosting release is live
+        # Source of truth for "did we deploy?" — the live site must serve the
+        # version from package.json. This turns the flaky firebase-tools exit
+        # code into a non-event: if the release is live we pass (with a warning
+        # if the deploy step errored); if it's genuinely not live we fail.
+        shell: bash
+        run: |
+          set -uo pipefail
+          EXPECTED="$(node -p "require('./package.json').version")"
+          SITE="https://cardestroyer-a61d1.web.app"
+          echo "Verifying $SITE serves version $EXPECTED (deploy step outcome: ${{ steps.hosting_deploy.outcome }})..."
+          for attempt in $(seq 1 12); do
+            IDX="$(curl -fsSL --max-time 20 "$SITE/" 2>/dev/null | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)"
+            if [ -n "$IDX" ] && curl -fsSL --max-time 20 "$SITE/$IDX" 2>/dev/null | grep -q "\"$EXPECTED\""; then
+              echo "✓ Live site is serving version $EXPECTED (bundle: $IDX)"
+              if [ "${{ steps.hosting_deploy.outcome }}" = "failure" ]; then
+                echo "::warning title=Hosting deploy reported an error but the release is live::firebase-tools exited non-zero (commonly a network retry-race re-releasing an already-active version, or a non-fatal functions-list 403 in its --debug retry). The new version is confirmed live, so this run is a success."
+              fi
+              exit 0
+            fi
+            echo "Attempt $attempt/12: $EXPECTED not live yet (idx=${IDX:-none}); retrying in 10s..."
+            sleep 10
+          done
+          echo "::error title=Deploy verification failed::$SITE is not serving version $EXPECTED after ~2 minutes — the deploy genuinely did not go through."
+          exit 1
 
       # firebase-tools deprecated --token authentication; switch to
       # GOOGLE_APPLICATION_CREDENTIALS (same service-account JSON the hosting
