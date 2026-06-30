@@ -9383,8 +9383,8 @@ const drawDynamicBackground = (ctx, cssWidth, cssHeight, level, timestamp, parti
               ctx.lineWidth = 1;
               for (let c = 0; c < 3; c++) {
                 ctx.beginPath();
-                ctx.moveTo(((i * 8191 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y);
-                ctx.lineTo(((i * 8191 + 4099 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y + road.height);
+                ctx.moveTo(((c * 8191 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y);
+                ctx.lineTo(((c * 8191 + 4099 + Math.floor(timestamp/2000)) % 1000) / 1000 * width, road.y + road.height);
                 ctx.stroke();
               }
               // Patches of repair

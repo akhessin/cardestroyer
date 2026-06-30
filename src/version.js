@@ -1,9 +1,22 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.1';
+export const APP_VERSION = '2.4.2';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.2',
+    date: '2026-06-07',
+    changes: [
+      '- fix: v2.4.2 — level 28 was completely frozen ("nothing happens when you start it")',
+      '- Reproduced: on level 28 the timer stuck at ~30s and the game never progressed. Root cause: a ReferenceError thrown EVERY frame in drawDynamicBackground crashed the requestAnimationFrame game loop, freezing the timer, spawns, input — everything',
+      '- The bug: the wasteland road-crack decoration (App.jsx ~9384) ran `for (let c = 0; c < 3; c++)` but the loop body referenced `i` (`(i * 8191 + ...)`) instead of `c` — a copy-paste slip. `i` is undefined in that scope → "ReferenceError: i is not defined"',
+      '- Why ONLY level 28: that draw code is inside `switch (levelInZone)` `case 3`, and levelInZone = level − 25 for the wasteland zone (26-30). Only level 28 maps to case 3, so only level 28 hit the throwing line. Levels 26/27/29/30 use other cases and were fine',
+      '- Fix: `i` → `c` (the intended loop counter) on both crack-line coordinates. One-character-class change; no behavior change beyond drawing the cracks correctly',
+      '- Verified live: level 28 now counts down and plays normally (timer 28→25, vehicles spawn, no errors). Swept ALL 50 levels for the same crash class — none remain. ESLint no-undef confirms no other undeclared-variable bug in gameplay code',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.4.1',
     date: '2026-05-31',
