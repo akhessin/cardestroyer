@@ -17385,6 +17385,13 @@ const App = () => {
     // every later save and lose the session's progress.
     const hadRealDataBeforeLoad = hasLoadedPlayerDataRef.current;
     hasLoadedPlayerDataRef.current = false;
+    // A load for a DIFFERENT uid supersedes the old stamp entirely — without
+    // this, a stale in-flight load for the previous uid could still pass the
+    // uid check in its transient catch and re-arm the guard after an account
+    // switch, authorizing the old account's data to save into the new doc.
+    if (loadedUidRef.current !== uid) {
+      loadedUidRef.current = null;
+    }
     const actualCurrentWeekId = getWeekId();
 
     try {
@@ -17792,8 +17799,13 @@ const App = () => {
             console.error("Fallback Anonymous Auth Error:", e); 
           } 
         } 
-        showModal(t('errors.authError'), t('errors.authError'), [{label: t('buttons.ok'), onClick: closeModal}], 5000); 
-        setPlayerData({...initialPlayerData, currentWeekId: getWeekId()}); 
+        showModal(t('errors.authError'), t('errors.authError'), [{label: t('buttons.ok'), onClick: closeModal}], 5000);
+        // v2.4.5: state becomes the boot default, so the guard drops with it
+        // (mirrors the non-transient load catch) — otherwise the autosave
+        // would enqueue a boot-default write over the last real profile.
+        hasLoadedPlayerDataRef.current = false;
+        loadedUidRef.current = null;
+        setPlayerData({...initialPlayerData, currentWeekId: getWeekId()});
         setIsLoadingData(false);
         
         // Ensure minimum loading time even on error
@@ -18844,6 +18856,17 @@ const App = () => {
         return;
       }
       
+      // v2.4.5: bail if a real profile was adopted while the availability
+      // check awaited — the connectivity that let the check succeed also
+      // unblocks the pending boot-recovery snapshot, and overwriting the
+      // adopted profile with a fresh one would clobber a returning player
+      // (mirrors the auto-promote effect, which can't cancel this handler).
+      if (hasLoadedPlayerDataRef.current && latestPlayerDataRef.current?.playerName) {
+        setShowOnboarding(false);
+        setCurrentScreen('menu');
+        return;
+      }
+
       // Name is available, create guest account
       const guestUUID = generateGuestUUID();
       const guestData = {
@@ -18883,14 +18906,17 @@ const App = () => {
               setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
               saveGuestDataLocally(verified);
             } else if (hasLoadedPlayerDataRef.current && loadedUidRef.current === userId) {
-              // The doc exists AND this session's load created/applied it
-              // (guard armed for this uid) — that's the COMMON healthy
-              // onboarding flow, where the boot's new-player branch created
-              // the doc before name-confirm ran. Our own doc counts as
-              // verified; only the doc-exists-but-guard-unarmed case (a
-              // returning player mis-routed here) keeps the marker.
+              // The doc exists AND the guard is armed for this uid — either
+              // the boot's new-player branch created it (common healthy
+              // flow) or boot recovery adopted a real profile while this
+              // getDoc was in flight. Clear the marker against CURRENT
+              // state, never the closure's guestData: stamping the stale
+              // onboarding snapshot as verified would let a later
+              // localStorage restore overwrite an adopted real profile.
+              // Only the doc-exists-but-guard-unarmed case (a mis-routed
+              // returning player, no adoption yet) keeps the marker.
               setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
-              saveGuestDataLocally({ ...guestData, cloudUnverified: false });
+              saveGuestDataLocally({ ...latestPlayerDataRef.current, cloudUnverified: false });
             }
           } catch (_) { /* stay local-only; the next successful load heals */ }
         })();
@@ -18908,6 +18934,12 @@ const App = () => {
       
     } catch (error) {
       console.error('Error checking name availability:', error);
+      // v2.4.5: same adopted-profile bail as the success branch.
+      if (hasLoadedPlayerDataRef.current && latestPlayerDataRef.current?.playerName) {
+        setShowOnboarding(false);
+        setCurrentScreen('menu');
+        return;
+      }
       // If check fails, assume name is available
       const guestUUID = generateGuestUUID();
       const guestData = {
