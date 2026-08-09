@@ -17356,13 +17356,25 @@ const App = () => {
     return repaired;
   };
 
+  // v2.4.5: true once REAL profile data has been applied to playerData (loaded
+  // from Firestore, or created for a genuinely new player). While false,
+  // playerData is still the boot default (5 lives, 0 coins) and must never be
+  // persisted or treated as authoritative — on iOS Safari cold starts the
+  // initial read (and its retry) can fail transiently, and persisting the boot
+  // default silently refunded deducted lives.
+  const hasLoadedPlayerDataRef = useRef(false);
+
   const loadPlayerDataFromFirestore = useCallback(async (uid, preservedData = null) => {
     if (!uid) {
       setIsLoadingData(false);
+      hasLoadedPlayerDataRef.current = false;
       setPlayerData({...initialPlayerData, currentWeekId: getWeekId()});
       return;
     }
     setIsLoadingData(true);
+    // Re-arm the boot-default guard for this (re)load — a stale true from a
+    // previous account must not authorize saves before THIS uid's data loads.
+    hasLoadedPlayerDataRef.current = false;
     const actualCurrentWeekId = getWeekId();
 
     try {
@@ -17468,6 +17480,7 @@ const App = () => {
         const isExistingUser = !!(preservedData?.customUserId || loadedPlayerData.customUserId);
         const validatedData = validateAndRepairPlayerData(loadedPlayerData, isExistingUser);
         setPlayerData(validatedData);
+        hasLoadedPlayerDataRef.current = true;
         
         // Proactively submit to all-time leaderboard for existing players.
         // v2.2.23 — pass currentWeekScore (best-single-score metric), not the
@@ -17503,6 +17516,7 @@ const App = () => {
         // Validate new player data too
         const validatedNewData = validateAndRepairPlayerData(newPlayerData);
         setPlayerData(validatedNewData);
+        hasLoadedPlayerDataRef.current = true;
         if (!progressDocRef) {
           progressDocRef = doc(db, getPlayerGameProgressDocPath(uid));
         }
@@ -17797,6 +17811,51 @@ const App = () => {
               // Don't update if we're in the middle of a game
               if (currentScreen === 'game') return prev;
 
+              // v2.4.5: boot-recovery path. When the initial load failed
+              // transiently (iOS Safari cold start — see v2.2.22), prev is
+              // still the boot default (5 lives, timers null) and must NOT
+              // win the merge: keeping prev.playerLives here refunded
+              // deducted lives, because the debounced save then persisted
+              // the fake 5 back over the server's real value. Adopt the
+              // remote doc wholesale with the same lives reconciliation the
+              // load path applies (refill if a reset is due, clear a
+              // consumed/past timestamp).
+              if (!hasLoadedPlayerDataRef.current) {
+                let lives = (typeof remoteData.playerLives === 'number') ? remoteData.playerLives : 5;
+                let nextReset = remoteData.nextLivesResetTime || null;
+                let consumedAt = remoteData.livesLastConsumedAt || null;
+                let lastReset = remoteData.lastDailyReset || null;
+                if (nextReset && Date.now() >= nextReset) {
+                  if (lives < 5) { lives = 5; lastReset = getCurrentDateString(); }
+                  nextReset = null;
+                  consumedAt = null;
+                }
+                // Same week-rollover the load path applies (v2.4.1 class):
+                // a stale-week remote doc must not carry last week's score
+                // into the live week.
+                const liveWeekId = getWeekId();
+                let weekIdToSet = remoteData.currentWeekId || liveWeekId;
+                let weekScoreToSet = remoteData.currentWeekScore || 0;
+                if (weekIdToSet !== liveWeekId) {
+                  weekIdToSet = liveWeekId;
+                  weekScoreToSet = 0;
+                }
+                const recovered = validateAndRepairPlayerData({
+                  ...initialPlayerData,
+                  ...remoteData,
+                  playerLives: Math.min(lives, 5),
+                  nextLivesResetTime: nextReset,
+                  livesLastConsumedAt: consumedAt,
+                  lastDailyReset: lastReset,
+                  currentWeekId: weekIdToSet,
+                  currentWeekScore: weekScoreToSet,
+                  isGuestAccount: true,
+                  guestUUID: remoteData.guestUUID || prev.guestUUID || generateGuestUUID(),
+                }, true);
+                hasLoadedPlayerDataRef.current = true;
+                return recovered;
+              }
+
               const synced = !!(prev.hasPassword || remoteData.hasPassword);
               const merged = {
                 ...prev,
@@ -17863,6 +17922,10 @@ const App = () => {
   useEffect(() => {
     if (!userId || isLoadingData || isLoadingAuth) return;
     if (currentScreen === 'game') return; // never write mid-gameplay
+    // v2.4.5: never persist the boot default. If the initial load failed
+    // transiently, playerData is still initialPlayerData (5 lives, 0 coins)
+    // and saving it would overwrite the server's real profile.
+    if (!hasLoadedPlayerDataRef.current) return;
     const timer = setTimeout(async () => {
       setIsSyncing(true);
       const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
@@ -17888,6 +17951,8 @@ const App = () => {
     if (!userId || isLoadingData || isLoadingAuth) return;
     const flush = () => {
       try {
+        // v2.4.5: same boot-default guard as the debounced save.
+        if (!hasLoadedPlayerDataRef.current) return;
         const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
         // Fire-and-forget. We don't await; Firebase queues the write.
         setDoc(progressDocRef, { ...latestPlayerDataRef.current, lastUpdated: serverTimestamp() }, { merge: true })
@@ -18395,7 +18460,10 @@ const App = () => {
       // Always write the local snapshot (synchronous; survives instant refresh).
       saveGuestDataLocally(updatedPlayerData);
     } catch (e) { console.warn('[handleGameEnd] local persist failed:', e?.message); }
-    if (userId) {
+    // v2.4.5: only write to Firestore once real profile data was loaded —
+    // a boot-default session (failed cold-start load) must not overwrite
+    // the server's real profile with default-derived state.
+    if (userId && hasLoadedPlayerDataRef.current) {
       try {
         await setDoc(
           doc(db, getPlayerGameProgressDocPath(userId)),
@@ -18554,9 +18622,11 @@ const App = () => {
               }
               
               setPlayerData(updatedData);
-              
-              // Update Firebase if authenticated
-              if (userId) {
+
+              // Update Firebase if authenticated. v2.4.5: same boot-default
+              // guard as handleGameEnd — never write lives derived from a
+              // session whose real profile never loaded.
+              if (userId && hasLoadedPlayerDataRef.current) {
                 try {
                   const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
                   await runTransaction(db, async (transaction) => {
@@ -18677,6 +18747,7 @@ const App = () => {
     if (existingGuestData && existingGuestData.playerName) {
       // Restore guest session
       setPlayerData(validateAndRepairPlayerData(existingGuestData, true));
+      hasLoadedPlayerDataRef.current = true;
       setCurrentScreen('menu');
     } else {
       // Genuinely new user — show onboarding

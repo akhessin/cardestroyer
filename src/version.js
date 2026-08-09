@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.4';
+export const APP_VERSION = '2.4.5';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.5',
+    date: '2026-08-09',
+    changes: [
+      '- fix: v2.4.5 — closes the iOS Safari cold-start path that could still refund a deducted life (the residual edge documented in v2.4.4)',
+      '- Scenario: on a cold start where the initial Firestore read AND its 700ms retry both fail (v2.2.22 territory), playerData stayed at the boot default (5 lives). The real-time onSnapshot listener then recovered the profile but its merge kept LOCAL lives (playerLives: prev), i.e. the fake 5 — and the debounced save persisted that 5 back over the server\'s real value, refunding the life',
+      '- Fix: new hasLoadedPlayerDataRef guard — true only after real profile data was applied (Firestore load, new-player create, or localStorage guest restore; re-armed false at the start of every (re)load so an account switch can\'t leak authorization)',
+      '- While false: (1) the onSnapshot merge adopts the REMOTE doc wholesale as boot recovery, applying the same lives reconciliation as the load path (refill if reset due, clear consumed/past timestamp) plus the v2.4.1 week-rollover; (2) the debounced autosave, beforeunload/visibility emergency flush, handleGameEnd\'s immediate Firestore persist, and the quit-path lives transaction are all suppressed — boot-default state is never written over the server profile. Cross-device lives semantics after a successful load are unchanged (local wins, as before)',
+      '- CI: deploy verification gate hardened — the v2.4.4 release was confirmed live from multiple vantage points while the runner\'s CDN edge served stale content for the entire 2-minute window, failing the run twice. The gate now cache-busts both fetches (unique query -> forced origin fetch), uses --compressed, and waits up to 5 minutes',
+      '- Client change (App.jsx) + CI workflow — ships via hosting'
+    ]
+  },
   {
     version: '2.4.4',
     date: '2026-08-09',

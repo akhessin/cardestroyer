@@ -103,19 +103,25 @@ jobs:
           EXPECTED="$(node -p "require('./package.json').version")"
           SITE="https://cardestroyer-a61d1.web.app"
           echo "Verifying $SITE serves version $EXPECTED (deploy step outcome: ${{ steps.hosting_deploy.outcome }})..."
-          for attempt in $(seq 1 12); do
-            IDX="$(curl -fsSL --max-time 20 "$SITE/" 2>/dev/null | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)"
-            if [ -n "$IDX" ] && curl -fsSL --max-time 20 "$SITE/$IDX" 2>/dev/null | grep -q "\"$EXPECTED\""; then
+          # v2.4.5 hardening: the v2.4.4 deploy was confirmed live from other
+          # vantage points while this runner's CDN edge kept serving stale
+          # content for its whole window — failing the run twice. A unique
+          # cache-busting query changes the edge cache key, forcing an
+          # origin fetch on both requests, and the window is 5 min not 2.
+          for attempt in $(seq 1 30); do
+            CB="cb=$(date +%s%N)"
+            IDX="$(curl -fsSL --compressed --max-time 20 "$SITE/?$CB" 2>/dev/null | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)"
+            if [ -n "$IDX" ] && curl -fsSL --compressed --max-time 20 "$SITE/$IDX?$CB" 2>/dev/null | grep -q "\"$EXPECTED\""; then
               echo "✓ Live site is serving version $EXPECTED (bundle: $IDX)"
               if [ "${{ steps.hosting_deploy.outcome }}" = "failure" ]; then
                 echo "::warning title=Hosting deploy reported an error but the release is live::firebase-tools exited non-zero (commonly a network retry-race re-releasing an already-active version, or a non-fatal functions-list 403 in its --debug retry). The new version is confirmed live, so this run is a success."
               fi
               exit 0
             fi
-            echo "Attempt $attempt/12: $EXPECTED not live yet (idx=${IDX:-none}); retrying in 10s..."
+            echo "Attempt $attempt/30: $EXPECTED not live yet (idx=${IDX:-none}); retrying in 10s..."
             sleep 10
           done
-          echo "::error title=Deploy verification failed::$SITE is not serving version $EXPECTED after ~2 minutes — the deploy genuinely did not go through."
+          echo "::error title=Deploy verification failed::$SITE is not serving version $EXPECTED after ~5 minutes — the deploy genuinely did not go through."
           exit 1
 
       # firebase-tools deprecated --token authentication; switch to
