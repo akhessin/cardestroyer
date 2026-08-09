@@ -38,6 +38,22 @@ on:
           - hosting
           - firestore
 
+# v2.4.7: serialize deploys — a second trigger queues instead of racing the
+# release/verify of one already in flight (two dispatches ran ~concurrently
+# during the 2026-08-09 incident).
+concurrency:
+  group: firebase-deploy-production
+  cancel-in-progress: false
+
+# v2.4.7: explicit token scopes. contents:write lets the post-deploy step tag
+# the release (tag pushes with GITHUB_TOKEN do NOT re-trigger this workflow,
+# so no recursion); checks/statuses for the hosting action's check output.
+permissions:
+  contents: write
+  checks: write
+  statuses: write
+  pull-requests: write
+
 jobs:
   deploy:
     name: Deploy to Firebase
@@ -45,10 +61,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -92,32 +108,6 @@ jobs:
           projectId: cardestroyer-a61d1
           channelId: live
 
-      - name: Verify hosting release is live
-        # Source of truth for "did we deploy?" — the live site must serve the
-        # version from package.json. This turns the flaky firebase-tools exit
-        # code into a non-event: if the release is live we pass (with a warning
-        # if the deploy step errored); if it's genuinely not live we fail.
-        shell: bash
-        run: |
-          set -uo pipefail
-          EXPECTED="$(node -p "require('./package.json').version")"
-          SITE="https://cardestroyer-a61d1.web.app"
-          echo "Verifying $SITE serves version $EXPECTED (deploy step outcome: ${{ steps.hosting_deploy.outcome }})..."
-          for attempt in $(seq 1 12); do
-            IDX="$(curl -fsSL --max-time 20 "$SITE/" 2>/dev/null | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)"
-            if [ -n "$IDX" ] && curl -fsSL --max-time 20 "$SITE/$IDX" 2>/dev/null | grep -q "\"$EXPECTED\""; then
-              echo "✓ Live site is serving version $EXPECTED (bundle: $IDX)"
-              if [ "${{ steps.hosting_deploy.outcome }}" = "failure" ]; then
-                echo "::warning title=Hosting deploy reported an error but the release is live::firebase-tools exited non-zero (commonly a network retry-race re-releasing an already-active version, or a non-fatal functions-list 403 in its --debug retry). The new version is confirmed live, so this run is a success."
-              fi
-              exit 0
-            fi
-            echo "Attempt $attempt/12: $EXPECTED not live yet (idx=${IDX:-none}); retrying in 10s..."
-            sleep 10
-          done
-          echo "::error title=Deploy verification failed::$SITE is not serving version $EXPECTED after ~2 minutes — the deploy genuinely did not go through."
-          exit 1
-
       # firebase-tools deprecated --token authentication; switch to
       # GOOGLE_APPLICATION_CREDENTIALS (same service-account JSON the hosting
       # deploy step uses). The secret is piped through env, not interpolated
@@ -141,6 +131,69 @@ jobs:
         run: |
           npm install -g firebase-tools
           firebase deploy --only firestore:rules --project cardestroyer-a61d1 --non-interactive
+
+      - name: Verify hosting release is live
+        # Source of truth for "did we deploy?" — the live site must serve the
+        # version from package.json. This turns the flaky firebase-tools exit
+        # code into a non-event: if the release is live we pass (with a warning
+        # if the deploy step errored); if it's genuinely not live we fail.
+        shell: bash
+        run: |
+          set -uo pipefail
+          EXPECTED="$(node -p "require('./package.json').version")"
+          SITE="https://cardestroyer-a61d1.web.app"
+          echo "Verifying $SITE serves version $EXPECTED (deploy step outcome: ${{ steps.hosting_deploy.outcome }})..."
+          # v2.4.6: verify via the tiny /version.json the build now emits
+          # (scripts/write-version-json.cjs, npm postbuild). Grepping the
+          # ~800KB app bundle false-failed three deploys on 2026-08-09:
+          # the releases were verifiably live from outside while every
+          # bundle fetch from the runner (cache-busted, --compressed)
+          # returned content the grep couldn't match. Small fetches from
+          # the same runner worked every time — so the gate now uses one.
+          for attempt in $(seq 1 30); do
+            CB="cb=$(date +%s%N)"
+            LIVE="$(curl -fsS --max-time 20 "$SITE/version.json?$CB" 2>/dev/null | tr -d ' \r\n' || true)"
+            if [ -n "$LIVE" ] && printf '%s' "$LIVE" | grep -q "\"version\":\"$EXPECTED\""; then
+              echo "✓ Live site is serving version $EXPECTED (version.json: $LIVE)"
+              if [ "${{ steps.hosting_deploy.outcome }}" = "failure" ]; then
+                echo "::warning title=Hosting deploy reported an error but the release is live::firebase-tools exited non-zero (commonly a network retry-race re-releasing an already-active version, or a non-fatal functions-list 403 in its --debug retry). The new version is confirmed live, so this run is a success."
+              fi
+              exit 0
+            fi
+            echo "Attempt $attempt/30: $EXPECTED not live yet (version.json: ${LIVE:-empty}); retrying in 10s..."
+            sleep 10
+          done
+          echo "--- diagnostics: what does the runner actually receive? ---"
+          echo "--- /version.json response headers + body:"
+          curl -sS -D - --max-time 20 -o /tmp/diag-vjson "$SITE/version.json?diag=$(date +%s)" | sed -n '1,15p' || true
+          head -c 400 /tmp/diag-vjson || true; echo
+          IDX="$(curl -fsSL --max-time 20 "$SITE/?diag" 2>/dev/null | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1 || true)"
+          echo "--- HTML references bundle: ${IDX:-none}; bundle response headers + first bytes:"
+          if [ -n "$IDX" ]; then
+            curl -sS -D - --max-time 20 -o /tmp/diag-bundle "$SITE/$IDX" | sed -n '1,15p' || true
+            head -c 200 /tmp/diag-bundle || true; echo
+          fi
+          echo "::error title=Deploy verification failed::$SITE is not serving version $EXPECTED after ~5 minutes — see diagnostics above."
+          exit 1
+
+      - name: Tag release
+        # v2.4.7: a workflow_dispatch deploy tags its release vX.Y.Z once the
+        # release is verified live. Tag pushes from Claude Code remote
+        # sessions are blocked by branch-scoped credentials (2026-08-09:
+        # v2.4.4-v2.4.6 shipped untagged), so the workflow owns tagging.
+        # GITHUB_TOKEN-pushed tags do NOT re-trigger this workflow.
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists on origin - leaving it untouched."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$VERSION" -m "Release $VERSION (auto-tagged by deploy workflow)" "$GITHUB_SHA"
+            git push origin "$VERSION"
+            echo "Tagged $VERSION at $GITHUB_SHA"
+          fi
 
       - name: Cleanup Firebase service account credentials
         if: always()

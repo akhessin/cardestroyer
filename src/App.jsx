@@ -17356,13 +17356,42 @@ const App = () => {
     return repaired;
   };
 
+  // v2.4.5: true once REAL profile data has been applied to playerData (loaded
+  // from Firestore, or created for a genuinely new player). While false,
+  // playerData is still the boot default (5 lives, 0 coins) and must never be
+  // persisted or treated as authoritative — on iOS Safari cold starts the
+  // initial read (and its retry) can fail transiently, and persisting the boot
+  // default silently refunded deducted lives.
+  const hasLoadedPlayerDataRef = useRef(false);
+  // Which uid the in-state data belongs to. The transient-failure restore in
+  // loadPlayerDataFromFirestore may only re-arm the guard for the SAME uid —
+  // on an account switch (restore-by-password / recover-by-code) the old
+  // account's data must never be authorized to save into the new uid's doc.
+  const loadedUidRef = useRef(null);
+
   const loadPlayerDataFromFirestore = useCallback(async (uid, preservedData = null) => {
     if (!uid) {
       setIsLoadingData(false);
+      hasLoadedPlayerDataRef.current = false;
       setPlayerData({...initialPlayerData, currentWeekId: getWeekId()});
       return;
     }
     setIsLoadingData(true);
+    // Re-arm the boot-default guard for this (re)load — a stale true from a
+    // previous account must not authorize saves before THIS uid's data loads.
+    // Capture the prior value first: the transient-failure catch below
+    // restores it, because on a mid-session re-load the untouched playerData
+    // is last-known-good REAL data — leaving the guard off would suppress
+    // every later save and lose the session's progress.
+    const hadRealDataBeforeLoad = hasLoadedPlayerDataRef.current;
+    hasLoadedPlayerDataRef.current = false;
+    // A load for a DIFFERENT uid supersedes the old stamp entirely — without
+    // this, a stale in-flight load for the previous uid could still pass the
+    // uid check in its transient catch and re-arm the guard after an account
+    // switch, authorizing the old account's data to save into the new doc.
+    if (loadedUidRef.current !== uid) {
+      loadedUidRef.current = null;
+    }
     const actualCurrentWeekId = getWeekId();
 
     try {
@@ -17416,13 +17445,25 @@ const App = () => {
         const today = getCurrentDateString();
         let livesToSet = firestoreData.playerLives !== undefined ? firestoreData.playerLives : 5;
         let lastResetToSet = firestoreData.lastDailyReset || null;
+        let nextLivesResetToSet = firestoreData.nextLivesResetTime || null;
+        let livesConsumedToSet = firestoreData.livesLastConsumedAt || null;
 
         // Only reset if past the scheduled reset time
-        if (firestoreData.nextLivesResetTime && 
-            Date.now() >= firestoreData.nextLivesResetTime && 
+        if (nextLivesResetToSet &&
+            Date.now() >= nextLivesResetToSet &&
             livesToSet < 5) {
           livesToSet = 5;
           lastResetToSet = today;
+        }
+        // v2.4.4: a reset time in the past is consumed — clear it. Leaving it
+        // (as before) made every reload refill lives: the loss path keeps an
+        // existing timestamp (it only sets one when missing), and the sole
+        // other clear site (Play click) is gated on lives < 5, which the
+        // refill above just made unreachable. Net effect was infinite lives
+        // via tab reload once a player carried any past-midnight timestamp.
+        if (nextLivesResetToSet && Date.now() >= nextLivesResetToSet) {
+          nextLivesResetToSet = null;
+          livesConsumedToSet = null;
         }
         livesToSet = Math.min(livesToSet, 5);
 
@@ -17438,6 +17479,12 @@ const App = () => {
           ...firestoreData,
           playerLives: livesToSet,
           lastDailyReset: lastResetToSet,
+          nextLivesResetTime: nextLivesResetToSet,
+          livesLastConsumedAt: livesConsumedToSet,
+          // v2.4.5: a successful server load PROVES the cloud profile —
+          // clear the locally-born marker so later localStorage restores
+          // may arm cloud saves again.
+          cloudUnverified: false,
           playerName: firestoreData.playerName || preservedData?.playerName || playerData.playerName || null, // Fallback to current name if not in firestore
           guestUUID: firestoreData.guestUUID || preservedData?.guestUUID || playerData.guestUUID || generateGuestUUID(), // Generate UUID for guest accounts
           isGuestAccount: true, // All accounts are now guest accounts
@@ -17454,6 +17501,8 @@ const App = () => {
         const isExistingUser = !!(preservedData?.customUserId || loadedPlayerData.customUserId);
         const validatedData = validateAndRepairPlayerData(loadedPlayerData, isExistingUser);
         setPlayerData(validatedData);
+        hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = uid;
         
         // Proactively submit to all-time leaderboard for existing players.
         // v2.2.23 — pass currentWeekScore (best-single-score metric), not the
@@ -17489,10 +17538,14 @@ const App = () => {
         // Validate new player data too
         const validatedNewData = validateAndRepairPlayerData(newPlayerData);
         setPlayerData(validatedNewData);
+        hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = uid;
         if (!progressDocRef) {
           progressDocRef = doc(db, getPlayerGameProgressDocPath(uid));
         }
-        await setDoc(progressDocRef, { ...validatedNewData, createdAt: serverTimestamp() });
+        // v2.4.5: also stamp lastUpdated — a doc with only createdAt yields
+        // remoteTimestamp 0 in the sync listener's newer-than gate.
+        await setDoc(progressDocRef, { ...validatedNewData, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
       }
     } catch (error) {
       // v2.2.22 — suppress the transient cold-start false alarm. iOS Safari's
@@ -17511,11 +17564,30 @@ const App = () => {
         /offline|network|timeout|transport|connection/i.test(msg);
       console.warn(`[loadPlayerData] initial read failed (code=${code || 'none'}, transient=${transient}); onSnapshot will recover. ${msg}`);
       if (!transient) {
+        // v2.4.5: this branch replaces state with the boot default, so the
+        // guard must drop with it — a concurrent load's transient restore
+        // could otherwise leave the guard armed while boot-default state is
+        // in playerData, and the autosave would persist 5-lives/0-coins
+        // over the real profile.
+        hasLoadedPlayerDataRef.current = false;
+        loadedUidRef.current = null;
         setPlayerData({ ...initialPlayerData, currentWeekId: actualCurrentWeekId });
         showModal(t('errors.loadingFailed'), t('errors.loadingFailed'), [{ label: t('buttons.ok'), onClick: closeModal }], 3000);
       }
       // On a transient failure we intentionally leave playerData as-is so the
       // listener can merge real data in without a flash of empty state.
+      // v2.4.5: and restore the boot-default guard — but ONLY when the
+      // in-state data belongs to THIS uid (an account switch whose new-uid
+      // load failed must stay unarmed, or the old account's data would be
+      // saved over the new account's doc; boot recovery adopts the right
+      // profile instead), and NEVER downgrading true→false (a concurrent
+      // boot recovery may have armed the guard while this load was in
+      // flight — clobbering that would strand saves off with real data in
+      // state, the exact blocker this restore exists to prevent).
+      if (transient && !hasLoadedPlayerDataRef.current &&
+          hadRealDataBeforeLoad && loadedUidRef.current === uid) {
+        hasLoadedPlayerDataRef.current = true;
+      }
     } finally {
       setIsLoadingData(false);
     }
@@ -17727,8 +17799,13 @@ const App = () => {
             console.error("Fallback Anonymous Auth Error:", e); 
           } 
         } 
-        showModal(t('errors.authError'), t('errors.authError'), [{label: t('buttons.ok'), onClick: closeModal}], 5000); 
-        setPlayerData({...initialPlayerData, currentWeekId: getWeekId()}); 
+        showModal(t('errors.authError'), t('errors.authError'), [{label: t('buttons.ok'), onClick: closeModal}], 5000);
+        // v2.4.5: state becomes the boot default, so the guard drops with it
+        // (mirrors the non-transient load catch) — otherwise the autosave
+        // would enqueue a boot-default write over the last real profile.
+        hasLoadedPlayerDataRef.current = false;
+        loadedUidRef.current = null;
+        setPlayerData({...initialPlayerData, currentWeekId: getWeekId()});
         setIsLoadingData(false);
         
         // Ensure minimum loading time even on error
@@ -17765,6 +17842,65 @@ const App = () => {
           const remoteTimestamp = remoteData.lastUpdated?.toMillis() || 0;
           const localTimestamp = lastRemoteUpdate || 0;
 
+          // Never apply remote data mid-game — checked BEFORE the newer-than
+          // gate below so a skipped snapshot doesn't consume the gate and
+          // starve the next one (setLastRemoteUpdate used to run first).
+          if (currentScreen === 'game') return;
+
+          // v2.4.5: boot-recovery path. When the initial load failed
+          // transiently (iOS Safari cold start — see v2.2.22), local state is
+          // still the boot default (5 lives, timers null) and must NOT win
+          // the merge: keeping prev.playerLives here refunded deducted
+          // lives, because the debounced save then persisted the fake 5
+          // back over the server's real value. Adopt the remote doc
+          // wholesale with the same lives reconciliation the load path
+          // applies. This runs OUTSIDE the newer-than gate (a stale or
+          // timestampless doc must still rescue a boot-default session) and
+          // OUTSIDE the state updater (updaters must stay pure — StrictMode
+          // double-invokes them, and an in-updater ref flip inverts the
+          // branch on the second invocation).
+          if (!hasLoadedPlayerDataRef.current) {
+            let lives = (typeof remoteData.playerLives === 'number') ? remoteData.playerLives : 5;
+            let nextReset = remoteData.nextLivesResetTime || null;
+            let consumedAt = remoteData.livesLastConsumedAt || null;
+            let lastReset = remoteData.lastDailyReset || null;
+            if (nextReset && Date.now() >= nextReset) {
+              if (lives < 5) { lives = 5; lastReset = getCurrentDateString(); }
+              nextReset = null;
+              consumedAt = null;
+            }
+            // Same week-rollover the load path applies (v2.4.1 class): a
+            // stale-week remote doc must not carry last week's score into
+            // the live week.
+            const liveWeekId = getWeekId();
+            let weekIdToSet = remoteData.currentWeekId || liveWeekId;
+            let weekScoreToSet = remoteData.currentWeekScore || 0;
+            if (weekIdToSet !== liveWeekId) {
+              weekIdToSet = liveWeekId;
+              weekScoreToSet = 0;
+            }
+            const recovered = validateAndRepairPlayerData({
+              ...initialPlayerData,
+              ...remoteData,
+              playerLives: Math.min(lives, 5),
+              nextLivesResetTime: nextReset,
+              livesLastConsumedAt: consumedAt,
+              lastDailyReset: lastReset,
+              currentWeekId: weekIdToSet,
+              currentWeekScore: weekScoreToSet,
+              isGuestAccount: true,
+              guestUUID: remoteData.guestUUID || latestPlayerDataRef.current?.guestUUID || generateGuestUUID(),
+              // Adopting the server doc proves the cloud profile — clear
+              // the locally-born marker (same as the load success path).
+              cloudUnverified: false,
+            }, true);
+            hasLoadedPlayerDataRef.current = true;
+            loadedUidRef.current = userId;
+            if (remoteTimestamp) setLastRemoteUpdate(remoteTimestamp);
+            setPlayerData(recovered);
+            return;
+          }
+
           // Only update if remote data is newer
           if (remoteTimestamp > localTimestamp) {
             setLastRemoteUpdate(remoteTimestamp);
@@ -17780,9 +17916,6 @@ const App = () => {
             // Owned-item arrays always use union (additive — players don't
             // un-buy destroyers, so set-union is safe for both modes).
             setPlayerData(prev => {
-              // Don't update if we're in the middle of a game
-              if (currentScreen === 'game') return prev;
-
               const synced = !!(prev.hasPassword || remoteData.hasPassword);
               const merged = {
                 ...prev,
@@ -17849,6 +17982,10 @@ const App = () => {
   useEffect(() => {
     if (!userId || isLoadingData || isLoadingAuth) return;
     if (currentScreen === 'game') return; // never write mid-gameplay
+    // v2.4.5: never persist the boot default. If the initial load failed
+    // transiently, playerData is still initialPlayerData (5 lives, 0 coins)
+    // and saving it would overwrite the server's real profile.
+    if (!hasLoadedPlayerDataRef.current) return;
     const timer = setTimeout(async () => {
       setIsSyncing(true);
       const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
@@ -17874,6 +18011,8 @@ const App = () => {
     if (!userId || isLoadingData || isLoadingAuth) return;
     const flush = () => {
       try {
+        // v2.4.5: same boot-default guard as the debounced save.
+        if (!hasLoadedPlayerDataRef.current) return;
         const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
         // Fire-and-forget. We don't await; Firebase queues the write.
         setDoc(progressDocRef, { ...latestPlayerDataRef.current, lastUpdated: serverTimestamp() }, { merge: true })
@@ -18232,6 +18371,10 @@ const App = () => {
       currentPlayerData.totalScore = newTotalScoreAfterFee; // All-time score is affected
       currentPlayerData.lastDailyReset = today;
       currentPlayerData.lastSessionScoreForFee = 0;
+      // v2.4.4: refilling to 5 consumes any scheduled reset — clear it so a
+      // now-stale timestamp can't trigger the load-path refill on reload.
+      currentPlayerData.nextLivesResetTime = null;
+      currentPlayerData.livesLastConsumedAt = null;
       setCurrentSessionScore(0);
       setPlayerData(currentPlayerData);
       
@@ -18327,12 +18470,23 @@ const App = () => {
         const _prevBestScore = (playerStateBeforeThisLevelEnd.levelBests && playerStateBeforeThisLevelEnd.levelBests[endedLevel]) || 0;
         updatedPlayerData.levelBests = { ...(playerStateBeforeThisLevelEnd.levelBests || {}), [endedLevel]: Math.max(_prevBestScore, levelScore) };
     } else {
-        newLives = Math.max(0, playerStateBeforeThisLevelEnd.playerLives - 1);
+        // v2.4.4: a refill that came due mid-session (tab open across
+        // midnight, chaining levels via the overlay's Retry/Next which skip
+        // the menu refill check) is granted BEFORE deducting — otherwise the
+        // re-arm below would silently forfeit the refill the player was owed.
+        let livesBeforeLoss = playerStateBeforeThisLevelEnd.playerLives;
+        if (updatedPlayerData.nextLivesResetTime && updatedPlayerData.nextLivesResetTime <= Date.now() && livesBeforeLoss < 5) {
+            livesBeforeLoss = 5;
+        }
+        newLives = Math.max(0, livesBeforeLoss - 1);
         updatedPlayerData.playerLives = newLives;
         updatedPlayerData.livesLastConsumedAt = Date.now();
         
-        // Set next reset time to midnight of the next day
-        if (newLives < 5 && !updatedPlayerData.nextLivesResetTime) {
+        // Set next reset time to midnight of the next day. v2.4.4: also
+        // re-arm when the stored time is already in the past — a stale
+        // timestamp must not survive a loss, or the load path treats the
+        // next reload as "reset due" and refunds the life.
+        if (newLives < 5 && (!updatedPlayerData.nextLivesResetTime || updatedPlayerData.nextLivesResetTime <= Date.now())) {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             tomorrow.setHours(0, 0, 0, 0);
@@ -18366,7 +18520,10 @@ const App = () => {
       // Always write the local snapshot (synchronous; survives instant refresh).
       saveGuestDataLocally(updatedPlayerData);
     } catch (e) { console.warn('[handleGameEnd] local persist failed:', e?.message); }
-    if (userId) {
+    // v2.4.5: only write to Firestore once real profile data was loaded —
+    // a boot-default session (failed cold-start load) must not overwrite
+    // the server's real profile with default-derived state.
+    if (userId && hasLoadedPlayerDataRef.current) {
       try {
         await setDoc(
           doc(db, getPlayerGameProgressDocPath(userId)),
@@ -18502,16 +18659,22 @@ const App = () => {
       unpause: unpauseCallback,
       onConfirm: async () => {
             if (willLoseLife && playerData.playerLives > 0) {
-              // Deduct life
-              const newLives = Math.max(0, playerData.playerLives - 1);
+              // Deduct life. v2.4.4: grant a refill that came due mid-session
+              // before deducting (same rule as the level-loss path).
+              let livesBeforeLoss = playerData.playerLives;
+              if (playerData.nextLivesResetTime && playerData.nextLivesResetTime <= Date.now() && livesBeforeLoss < 5) {
+                livesBeforeLoss = 5;
+              }
+              const newLives = Math.max(0, livesBeforeLoss - 1);
               const updatedData = {
                 ...playerData,
                 playerLives: newLives,
                 livesLastConsumedAt: Date.now()
               };
               
-              // Set next reset time if needed
-              if (newLives < 5 && !updatedData.nextLivesResetTime) {
+              // Set next reset time if needed. v2.4.4: same stale-timestamp
+              // re-arm as the level-loss path — a past value must be replaced.
+              if (newLives < 5 && (!updatedData.nextLivesResetTime || updatedData.nextLivesResetTime <= Date.now())) {
                 const tomorrow = new Date();
                 tomorrow.setDate(tomorrow.getDate() + 1);
                 tomorrow.setHours(0, 0, 0, 0);
@@ -18519,9 +18682,11 @@ const App = () => {
               }
               
               setPlayerData(updatedData);
-              
-              // Update Firebase if authenticated
-              if (userId) {
+
+              // Update Firebase if authenticated. v2.4.5: same boot-default
+              // guard as handleGameEnd — never write lives derived from a
+              // session whose real profile never loaded.
+              if (userId && hasLoadedPlayerDataRef.current) {
                 try {
                   const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
                   await runTransaction(db, async (transaction) => {
@@ -18564,8 +18729,12 @@ const App = () => {
       };
       
       setPlayerData(updatedPlayerData);
-      
-      if (userId) {
+
+      // v2.4.5: boot-default guard — a session whose real profile never
+      // loaded must not blind-write coins/skills over the server's values.
+      // The purchase still applies locally; the gated autosave persists it
+      // once real data is loaded.
+      if (userId && hasLoadedPlayerDataRef.current) {
         try {
           const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
           await runTransaction(db, async (transaction) => {
@@ -18620,6 +18789,7 @@ const App = () => {
     } 
   }, [playerData.coins, playerData.ownedDestroyers, setPlayerData, t, DESTROYERS_DATA, showToast]);
   const handleSelectDestroyer = useCallback((destroyerId) => { if (playerData.ownedDestroyers.includes(destroyerId)) setPlayerData(prev => ({ ...prev, selectedDestroyer: destroyerId })); }, [playerData.ownedDestroyers, setPlayerData]);
+  const introCompleteRef = useRef(null);
   const handleIntroComplete = useCallback(() => {
     // v2.1.7 FIX: A migrating user (Firebase custom-token sign-in from old domain)
     // arrives on .de with empty localStorage but loads their profile from Firestore
@@ -18633,15 +18803,29 @@ const App = () => {
     }
     // If auth or data is still loading (e.g., migration in flight), wait briefly
     // and re-check rather than committing to onboarding prematurely.
+    // v2.4.5: retry through the latest-instance ref — the closure-captured
+    // self-call re-read its own stale isLoadingAuth/isLoadingData forever,
+    // which could loop the retry without ever observing the load finishing.
     if (isLoadingAuth || isLoadingData) {
-      setTimeout(() => handleIntroComplete(), 120);
+      setTimeout(() => introCompleteRef.current && introCompleteRef.current(), 120);
       return;
     }
     // Check for existing guest data (localStorage) — non-migrating returning user
     const existingGuestData = loadGuestDataLocally();
     if (existingGuestData && existingGuestData.playerName) {
       // Restore guest session
-      setPlayerData(validateAndRepairPlayerData(existingGuestData, true));
+      const restoredGuestData = validateAndRepairPlayerData(existingGuestData, true);
+      setPlayerData(restoredGuestData);
+      // v2.4.5: arm cloud saves only for snapshots that ever had a confirmed
+      // cloud profile. A snapshot born from an unarmed onboarding session
+      // (cloudUnverified) must not authorize saves — if a real server doc
+      // exists for this uid, the sync listener's boot recovery adopts it;
+      // if none exists, the session stays local-only and heals on the next
+      // healthy load.
+      if (!restoredGuestData.cloudUnverified) {
+        hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = userId || null;
+      }
       setCurrentScreen('menu');
     } else {
       // Genuinely new user — show onboarding
@@ -18649,7 +18833,11 @@ const App = () => {
       setOnboardingStep('nameEntry');
       setCurrentScreen('onboarding');
     }
-  }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData]);
+  }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData, userId]);
+  // Latest-instance ref for the self-retry above (same pattern as
+  // latestPlayerDataRef): the pending setTimeout must call the CURRENT
+  // callback, not the stale closure that scheduled it.
+  useEffect(() => { introCompleteRef.current = handleIntroComplete; }, [handleIntroComplete]);
   
   // Modern Onboarding Handlers - simplified for guest-only mode
   
@@ -18668,6 +18856,17 @@ const App = () => {
         return;
       }
       
+      // v2.4.5: bail if a real profile was adopted while the availability
+      // check awaited — the connectivity that let the check succeed also
+      // unblocks the pending boot-recovery snapshot, and overwriting the
+      // adopted profile with a fresh one would clobber a returning player
+      // (mirrors the auto-promote effect, which can't cancel this handler).
+      if (hasLoadedPlayerDataRef.current && latestPlayerDataRef.current?.playerName) {
+        setShowOnboarding(false);
+        setCurrentScreen('menu');
+        return;
+      }
+
       // Name is available, create guest account
       const guestUUID = generateGuestUUID();
       const guestData = {
@@ -18677,12 +18876,52 @@ const App = () => {
         isGuestAccount: true,
         guestUUID: guestUUID,
         currentWeekId: getWeekId(),
-        canUpgradeAccount: true
+        canUpgradeAccount: true,
+        // v2.4.5: born locally without a confirmed cloud profile — a later
+        // localStorage restore must not blindly arm cloud saves from this
+        // snapshot (it could overwrite a returning player's real doc).
+        // Cleared once the guarded create below confirms the doc.
+        cloudUnverified: true
       };
-      
+
       setPlayerData(guestData);
       saveGuestDataLocally(guestData);
-      
+
+      // v2.4.5: arm cloud saves only after confirming no server profile
+      // exists for this uid. If the initial load failed transiently, a
+      // RETURNING player can be mis-routed into onboarding — blindly arming
+      // the guard here would let the debounced save overwrite their real
+      // profile with this fresh one. If a doc exists we stay unarmed and
+      // the sync listener's boot recovery adopts the real profile instead.
+      if (userId) {
+        (async () => {
+          try {
+            const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
+            const snap = await getDoc(progressDocRef);
+            if (!snap.exists()) {
+              const verified = { ...guestData, cloudUnverified: false };
+              await setDoc(progressDocRef, { ...verified, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
+              hasLoadedPlayerDataRef.current = true;
+              loadedUidRef.current = userId;
+              setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
+              saveGuestDataLocally(verified);
+            } else if (hasLoadedPlayerDataRef.current && loadedUidRef.current === userId) {
+              // The doc exists AND the guard is armed for this uid — either
+              // the boot's new-player branch created it (common healthy
+              // flow) or boot recovery adopted a real profile while this
+              // getDoc was in flight. Clear the marker against CURRENT
+              // state, never the closure's guestData: stamping the stale
+              // onboarding snapshot as verified would let a later
+              // localStorage restore overwrite an adopted real profile.
+              // Only the doc-exists-but-guard-unarmed case (a mis-routed
+              // returning player, no adoption yet) keeps the marker.
+              setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
+              saveGuestDataLocally({ ...latestPlayerDataRef.current, cloudUnverified: false });
+            }
+          } catch (_) { /* stay local-only; the next successful load heals */ }
+        })();
+      }
+
       // Register name globally to prevent cross-session conflicts
       if (userId) {
         await registerNameGlobally(name, userId);
@@ -18695,6 +18934,12 @@ const App = () => {
       
     } catch (error) {
       console.error('Error checking name availability:', error);
+      // v2.4.5: same adopted-profile bail as the success branch.
+      if (hasLoadedPlayerDataRef.current && latestPlayerDataRef.current?.playerName) {
+        setShowOnboarding(false);
+        setCurrentScreen('menu');
+        return;
+      }
       // If check fails, assume name is available
       const guestUUID = generateGuestUUID();
       const guestData = {
@@ -18704,9 +18949,13 @@ const App = () => {
         isGuestAccount: true,
         guestUUID: guestUUID,
         currentWeekId: getWeekId(),
-        canUpgradeAccount: true
+        canUpgradeAccount: true,
+        // v2.4.5: same locally-born marker as the success branch (the name
+        // check just failed, so Firestore is unreachable — no guarded
+        // create is attempted; the next healthy boot heals).
+        cloudUnverified: true
       };
-      
+
       setPlayerData(guestData);
       saveGuestDataLocally(guestData);
       setShowOnboarding(false);
@@ -18714,7 +18963,7 @@ const App = () => {
     } finally {
       setIsCheckingName(false);
     }
-  }, [saveGuestDataLocally, showModal, closeModal, t]);
+  }, [saveGuestDataLocally, showModal, closeModal, t, userId]);
   
   const handleOnboardingBack = useCallback(() => {
     // Since we skip the welcome step, back button should exit onboarding

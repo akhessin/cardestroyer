@@ -1,9 +1,60 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.3';
+export const APP_VERSION = '2.4.7';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.7',
+    date: '2026-08-09',
+    changes: [
+      '- ci: v2.4.7 — deploy pipeline hardening after the 2026-08-09 friction (no gameplay changes)',
+      '- Auto-tagging: a workflow_dispatch deploy now creates the vX.Y.Z git tag automatically once the release is verified live. Claude Code remote sessions cannot push tags (branch-scoped credentials 403 — why v2.4.4–v2.4.6 shipped untagged); the workflow now owns tagging, and GITHUB_TOKEN tag pushes do not re-trigger the workflow',
+      '- Step order: Firestore-rules deploy moved BEFORE the verification gate — the three false-negative gate failures had silently skipped the rules step each time; the reorder also buys the CDN propagation time before the gate\'s first attempt',
+      '- Concurrency group serializes deploys (a second trigger queues instead of racing an in-flight release); explicit GITHUB_TOKEN permission scopes; actions/checkout+setup-node bumped v4→v5 (Node 20 deprecation warnings gone)',
+      '- /version.json now served with no-cache headers (firebase.json), matching the HTML policy, so the gate and any future client update-check read fresh values',
+      '- CLAUDE.md deploy docs rewritten to match reality: both deploy triggers, the remote-session tag limitation, the version.json gate, and a lessons-learned entry on never verifying releases by grepping large CDN assets from CI'
+    ]
+  },
+  {
+    version: '2.4.6',
+    date: '2026-08-09',
+    changes: [
+      '- ci: v2.4.6 — deploy verification via a dedicated /version.json endpoint (no gameplay changes)',
+      '- The CI gate false-failed three straight deploys (v2.4.4 ×2, v2.4.5) on 2026-08-09: each release was verifiably live from outside (bundle byte-identical to the local build, correct version string) while every fetch of the ~800KB app bundle FROM THE RUNNER — cache-busted, --compressed, 30×10s window — returned content the version-grep could not match. Small fetches (the site HTML) from the same runner succeeded every attempt, so the failure class is specific to reading the large asset from GitHub-hosted runners',
+      '- Fix: the build now emits dist/version.json ({version, builtAt}; scripts/write-version-json.cjs via npm postbuild), and the gate fetches that tiny file instead of grepping the bundle. On failure the gate now dumps response headers + first bytes of both version.json and the bundle, so any future failure is self-diagnosing instead of a mystery',
+      '- App version bumped per deploy policy (every prod deploy gets a new SemVer); client code is otherwise identical to v2.4.5'
+    ]
+  },
+  {
+    version: '2.4.5',
+    date: '2026-08-09',
+    changes: [
+      '- fix: v2.4.5 — closes the iOS Safari cold-start path that could still refund a deducted life (the residual edge documented in v2.4.4)',
+      '- Scenario: on a cold start where the initial Firestore read AND its 700ms retry both fail (v2.2.22 territory), playerData stayed at the boot default (5 lives). The real-time onSnapshot listener then recovered the profile but its merge kept LOCAL lives (playerLives: prev), i.e. the fake 5 — and the debounced save persisted that 5 back over the server\'s real value, refunding the life',
+      '- Fix: new hasLoadedPlayerDataRef guard — true only after real profile data was applied (Firestore load, new-player create, localStorage guest restore, or the sync listener\'s boot recovery; re-armed false at the start of every (re)load so an account switch can\'t leak authorization, and RESTORED after a transient re-load failure so a mid-session network blip can\'t strand saves off — that would have lost the session\'s progress, per adversarial review)',
+      '- While false: (1) the onSnapshot listener adopts the REMOTE doc wholesale as boot recovery, applying the same lives reconciliation as the load path (refill if reset due, clear consumed/past timestamp) plus the v2.4.1 week-rollover. The recovery decision lives OUTSIDE the newer-than timestamp gate (a stale or timestampless doc must still rescue a boot-default session) and OUTSIDE the setPlayerData updater (updaters must stay pure — StrictMode double-invokes them, and an in-updater ref flip inverted the branch in dev builds); (2) the debounced autosave, beforeunload/visibility emergency flush, handleGameEnd\'s immediate Firestore persist, the quit-path lives transaction, and the super-skill purchase transaction are all suppressed — boot-default state is never written over the server profile. Cross-device lives semantics after a successful load are unchanged (local wins, as before)',
+      '- Onboarding: name-confirm now creates the progress doc (and arms cloud saves) only after verifying no server profile exists for this uid — a returning player mis-routed into onboarding by a failed load keeps their real profile, which the boot recovery then adopts. Mid-game snapshots no longer consume the newer-than gate (they used to record the timestamp, then bail — starving the next sync). New-player docs now also stamp lastUpdated (createdAt-only docs read as timestamp 0 in the gate)',
+      '- Review round 2+3 hardening: the transient-failure guard restore is uid-scoped (loadedUidRef) and never downgrades — an account switch whose new-uid load blips can no longer authorize the OLD account\'s data to save over the new account\'s doc, and a concurrent boot recovery can\'t be clobbered back to unarmed. The non-transient wipe branch also drops the guard (a mixed transient/non-transient interleaving could otherwise persist boot-default state while armed). Profiles born from an unarmed onboarding are marked cloudUnverified so a later localStorage restore won\'t blindly arm saves from them; the marker clears wherever a cloud profile is PROVEN — load success, boot-recovery adoption, the guarded create, and the common healthy flow where the boot already created this uid\'s doc. Stale-closure fixes: userId added to name-confirm/intro-complete deps; the intro-complete 120ms self-retry now goes through a latest-instance ref (the captured closure could loop forever on stale isLoadingData)',
+      '- Accepted narrow races (documented, not fixed): a snapshot arriving during an in-flight mid-session RE-load takes the wholesale boot-recovery path instead of the local-wins merge (needs a concurrent cross-device write inside a sub-second window); an account switch whose new-uid load fails non-transiently behaves as pre-guard baseline',
+      '- CI: deploy verification gate hardened — the v2.4.4 release was confirmed live from multiple vantage points while the runner\'s CDN edge served stale content for the entire 2-minute window, failing the run twice. The gate now cache-busts both fetches (unique query -> forced origin fetch), uses --compressed, and waits up to 5 minutes',
+      '- Client change (App.jsx) + CI workflow — ships via hosting'
+    ]
+  },
+  {
+    version: '2.4.4',
+    date: '2026-08-09',
+    changes: [
+      '- fix: v2.4.4 — losing a level no longer refunds the life on tab close + reopen (infinite-lives glitch)',
+      '- Reported: "when I play a level and lose it, it deducts a life. but when I immediately close the tab and reopen cardestroyer.de — it shows all lives again." Reproduced 100% for any player carrying a past-midnight nextLivesResetTime',
+      '- Root cause (read side, NOT persistence): the v2.2.20 fix correctly persists the deduction before the fail overlay — verified. But the startup load path refilled lives to 5 whenever the stored nextLivesResetTime was in the past (App.jsx ~17421) WITHOUT clearing that timestamp. The loss path keeps an existing timestamp (guard: only set when missing), and the only clear site (Play click, ~18224) is gated on lives < 5 — unreachable once the load refill already restored 5. So one lost life on any previous day minted an immortal stale timestamp: every loss preserved it, every reload refilled lives. Same refill also fired in-app when clicking Play with lives < 5',
+      '- Fix (4 sites): (1) load path clears nextLivesResetTime + livesLastConsumedAt whenever the stored time is past — heals every affected account on next load; (2) level-loss deduction re-arms the timestamp when it is missing OR already past (was: only when missing); (3) quit-mid-level deduction gets the same re-arm; (4) the lives=0 fee reset clears both fields when refilling to 5 (it was minting same-day stale timestamps)',
+      '- Fairness guard (from adversarial review of the fix): both deduction sites GRANT a refill that came due mid-session (tab open across midnight, chaining levels via Retry/Next which skip the menu refill check) before deducting — otherwise the re-arm would silently forfeit the refill the player was owed',
+      '- Known residual edge (pre-existing, NOT closed here): on an iOS Safari cold start where the initial Firestore read and its retry both fail, the onSnapshot merge keeps the boot-default 5 lives (playerLives: prev) and the debounced save can persist it — a rare transient-network path that can still refund a life; candidate follow-up is lives reconciliation in the onSnapshot merge',
+      '- Verified by 3 independent adversarial review passes over the state machine: fresh accounts (no timestamp) were never affected; deduction persistence (localStorage + awaited Firestore setDoc with IndexedDB persistence) confirmed working; no other refill site exists (debug helper, new-player create, and repair clamp all checked)',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.4.3',
     date: '2026-06-30',

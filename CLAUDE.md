@@ -100,14 +100,17 @@ pt.json, el.json, ro.json, zh.json, ja.json
 
 **Why this policy exists**: under the previous "push to main = auto-deploy" rule, two WIP commits (v2.2.17 SVG car, v2.2.18 photoreal PNG) made it to production within ~90 seconds despite the user explicitly saying "DO NOT DEPLOY". Code on main no longer implies code on prod.
 
-**To deploy**:
+**To deploy** (after committing AND user explicitly says ship it) — two equivalent triggers:
 ```bash
-# After committing AND user explicitly says ship it:
-git tag v2.2.17
-git push origin v2.2.17       # CI auto-deploys this tag
+# From a machine with full git credentials:
+git tag v2.4.7
+git push origin v2.4.7        # CI auto-deploys this tag
 ```
+Or dispatch the workflow (Actions UI "Run workflow" button, or from a Claude session via the GitHub MCP `actions_run_trigger` on `firebase-deploy.yml` with the target branch/ref).
 
-Or click "Run workflow" → main → Run on the GitHub Actions page for an ad-hoc / rollback deploy.
+**Claude Code remote sessions CANNOT push tags** — the git credentials are scoped to the working branch only (tag pushes 403). Use workflow_dispatch from those sessions; a successful dispatch deploy auto-creates the vX.Y.Z tag from `package.json` (v2.4.7+ workflow), so releases stay tagged either way.
+
+**How CI verifies a deploy (v2.4.6+)**: the build emits `dist/version.json` (npm postbuild → `scripts/write-version-json.cjs`) and the workflow's gate polls `https://cardestroyer-a61d1.web.app/version.json` until it serves the `package.json` version (up to 5 min), dumping response diagnostics on failure. Do NOT "verify" a release by grepping the big JS bundle from CI — that false-failed three deploys on 2026-08-09 (runner-side fetches of the ~800KB asset returned wrong content while the release was verifiably live). Firestore rules deploy runs BEFORE the gate so a gate failure can't skip it; deploys are serialized via a concurrency group.
 
 **Never deploy without explicit user approval, no matter how confident the change is.** Commit + push freely; deploy is gated.
 
@@ -283,6 +286,8 @@ gameTimeMsRef.current = 0;
 When Claude makes an error, add it here to prevent recurrence:
 - [Date] - [Issue] - [Solution]
 - 2025-07-06 - Mirage effect using undefined cssHeight in game loop - Use cssCanvasHeight (defined in game loop) instead of cssHeight
+- 2026-08-09 - v2.2.20 fixed the WRITE side of life persistence but left the READ side: the load path refilled lives when nextLivesResetTime was past without clearing the timestamp, making the refill fire on every reload (infinite lives) - Whenever a scheduled reset/refill is consumed, clear its trigger timestamp in the SAME change; audit both load and save sides when fixing persistence bugs
+- 2026-08-09 - CI deploy gate grep'd the ~800KB bundle for the version string and false-failed 3 straight deploys (releases were live; the runner's fetches of the big asset returned wrong content) - Verify releases via a tiny dedicated endpoint (/version.json emitted at build), never by reading large CDN assets from CI; make failure paths dump the actual response so false negatives self-diagnose
 
 ---
 Last Updated: 2025-07-06
