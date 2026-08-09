@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.6';
+export const APP_VERSION = '2.4.7';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.7',
+    date: '2026-08-09',
+    changes: [
+      '- ci: v2.4.7 — deploy pipeline hardening after the 2026-08-09 friction (no gameplay changes)',
+      '- Auto-tagging: a workflow_dispatch deploy now creates the vX.Y.Z git tag automatically once the release is verified live. Claude Code remote sessions cannot push tags (branch-scoped credentials 403 — why v2.4.4–v2.4.6 shipped untagged); the workflow now owns tagging, and GITHUB_TOKEN tag pushes do not re-trigger the workflow',
+      '- Step order: Firestore-rules deploy moved BEFORE the verification gate — the three false-negative gate failures had silently skipped the rules step each time; the reorder also buys the CDN propagation time before the gate\'s first attempt',
+      '- Concurrency group serializes deploys (a second trigger queues instead of racing an in-flight release); explicit GITHUB_TOKEN permission scopes; actions/checkout+setup-node bumped v4→v5 (Node 20 deprecation warnings gone)',
+      '- /version.json now served with no-cache headers (firebase.json), matching the HTML policy, so the gate and any future client update-check read fresh values',
+      '- CLAUDE.md deploy docs rewritten to match reality: both deploy triggers, the remote-session tag limitation, the version.json gate, and a lessons-learned entry on never verifying releases by grepping large CDN assets from CI'
+    ]
+  },
   {
     version: '2.4.6',
     date: '2026-08-09',
