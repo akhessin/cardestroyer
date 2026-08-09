@@ -1,11 +1,12 @@
 {
   "name": "car-destroyer-hosting",
   "private": true,
-  "version": "2.4.5",
+  "version": "2.4.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "node scripts/write-version-json.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "serve": "npm run build && firebase emulators:start --only hosting --project cardestroyer-a61d1",

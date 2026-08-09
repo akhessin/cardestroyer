@@ -1,9 +1,19 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.5';
+export const APP_VERSION = '2.4.6';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.6',
+    date: '2026-08-09',
+    changes: [
+      '- ci: v2.4.6 — deploy verification via a dedicated /version.json endpoint (no gameplay changes)',
+      '- The CI gate false-failed three straight deploys (v2.4.4 ×2, v2.4.5) on 2026-08-09: each release was verifiably live from outside (bundle byte-identical to the local build, correct version string) while every fetch of the ~800KB app bundle FROM THE RUNNER — cache-busted, --compressed, 30×10s window — returned content the version-grep could not match. Small fetches (the site HTML) from the same runner succeeded every attempt, so the failure class is specific to reading the large asset from GitHub-hosted runners',
+      '- Fix: the build now emits dist/version.json ({version, builtAt}; scripts/write-version-json.cjs via npm postbuild), and the gate fetches that tiny file instead of grepping the bundle. On failure the gate now dumps response headers + first bytes of both version.json and the bundle, so any future failure is self-diagnosing instead of a mystery',
+      '- App version bumped per deploy policy (every prod deploy gets a new SemVer); client code is otherwise identical to v2.4.5'
+    ]
+  },
   {
     version: '2.4.5',
     date: '2026-08-09',
