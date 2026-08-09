@@ -17374,6 +17374,11 @@ const App = () => {
     setIsLoadingData(true);
     // Re-arm the boot-default guard for this (re)load — a stale true from a
     // previous account must not authorize saves before THIS uid's data loads.
+    // Capture the prior value first: the transient-failure catch below
+    // restores it, because on a mid-session re-load the untouched playerData
+    // is last-known-good REAL data — leaving the guard off would suppress
+    // every later save and lose the session's progress.
+    const hadRealDataBeforeLoad = hasLoadedPlayerDataRef.current;
     hasLoadedPlayerDataRef.current = false;
     const actualCurrentWeekId = getWeekId();
 
@@ -17520,7 +17525,9 @@ const App = () => {
         if (!progressDocRef) {
           progressDocRef = doc(db, getPlayerGameProgressDocPath(uid));
         }
-        await setDoc(progressDocRef, { ...validatedNewData, createdAt: serverTimestamp() });
+        // v2.4.5: also stamp lastUpdated — a doc with only createdAt yields
+        // remoteTimestamp 0 in the sync listener's newer-than gate.
+        await setDoc(progressDocRef, { ...validatedNewData, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
       }
     } catch (error) {
       // v2.2.22 — suppress the transient cold-start false alarm. iOS Safari's
@@ -17544,6 +17551,13 @@ const App = () => {
       }
       // On a transient failure we intentionally leave playerData as-is so the
       // listener can merge real data in without a flash of empty state.
+      // v2.4.5: and restore the boot-default guard to its pre-load value —
+      // if real data was already in state (mid-session re-load), saves must
+      // keep working; if this was the first load, it stays false and the
+      // sync listener's boot recovery arms it.
+      if (transient) {
+        hasLoadedPlayerDataRef.current = hadRealDataBeforeLoad;
+      }
     } finally {
       setIsLoadingData(false);
     }
@@ -17793,6 +17807,61 @@ const App = () => {
           const remoteTimestamp = remoteData.lastUpdated?.toMillis() || 0;
           const localTimestamp = lastRemoteUpdate || 0;
 
+          // Never apply remote data mid-game — checked BEFORE the newer-than
+          // gate below so a skipped snapshot doesn't consume the gate and
+          // starve the next one (setLastRemoteUpdate used to run first).
+          if (currentScreen === 'game') return;
+
+          // v2.4.5: boot-recovery path. When the initial load failed
+          // transiently (iOS Safari cold start — see v2.2.22), local state is
+          // still the boot default (5 lives, timers null) and must NOT win
+          // the merge: keeping prev.playerLives here refunded deducted
+          // lives, because the debounced save then persisted the fake 5
+          // back over the server's real value. Adopt the remote doc
+          // wholesale with the same lives reconciliation the load path
+          // applies. This runs OUTSIDE the newer-than gate (a stale or
+          // timestampless doc must still rescue a boot-default session) and
+          // OUTSIDE the state updater (updaters must stay pure — StrictMode
+          // double-invokes them, and an in-updater ref flip inverts the
+          // branch on the second invocation).
+          if (!hasLoadedPlayerDataRef.current) {
+            let lives = (typeof remoteData.playerLives === 'number') ? remoteData.playerLives : 5;
+            let nextReset = remoteData.nextLivesResetTime || null;
+            let consumedAt = remoteData.livesLastConsumedAt || null;
+            let lastReset = remoteData.lastDailyReset || null;
+            if (nextReset && Date.now() >= nextReset) {
+              if (lives < 5) { lives = 5; lastReset = getCurrentDateString(); }
+              nextReset = null;
+              consumedAt = null;
+            }
+            // Same week-rollover the load path applies (v2.4.1 class): a
+            // stale-week remote doc must not carry last week's score into
+            // the live week.
+            const liveWeekId = getWeekId();
+            let weekIdToSet = remoteData.currentWeekId || liveWeekId;
+            let weekScoreToSet = remoteData.currentWeekScore || 0;
+            if (weekIdToSet !== liveWeekId) {
+              weekIdToSet = liveWeekId;
+              weekScoreToSet = 0;
+            }
+            const recovered = validateAndRepairPlayerData({
+              ...initialPlayerData,
+              ...remoteData,
+              playerLives: Math.min(lives, 5),
+              nextLivesResetTime: nextReset,
+              livesLastConsumedAt: consumedAt,
+              lastDailyReset: lastReset,
+              currentWeekId: weekIdToSet,
+              currentWeekScore: weekScoreToSet,
+              isGuestAccount: true,
+              guestUUID: remoteData.guestUUID || latestPlayerDataRef.current?.guestUUID || generateGuestUUID(),
+            }, true);
+            hasLoadedPlayerDataRef.current = true;
+            if (remoteTimestamp) setLastRemoteUpdate(remoteTimestamp);
+            setPlayerData(recovered);
+            return;
+          }
+
           // Only update if remote data is newer
           if (remoteTimestamp > localTimestamp) {
             setLastRemoteUpdate(remoteTimestamp);
@@ -17808,54 +17877,6 @@ const App = () => {
             // Owned-item arrays always use union (additive — players don't
             // un-buy destroyers, so set-union is safe for both modes).
             setPlayerData(prev => {
-              // Don't update if we're in the middle of a game
-              if (currentScreen === 'game') return prev;
-
-              // v2.4.5: boot-recovery path. When the initial load failed
-              // transiently (iOS Safari cold start — see v2.2.22), prev is
-              // still the boot default (5 lives, timers null) and must NOT
-              // win the merge: keeping prev.playerLives here refunded
-              // deducted lives, because the debounced save then persisted
-              // the fake 5 back over the server's real value. Adopt the
-              // remote doc wholesale with the same lives reconciliation the
-              // load path applies (refill if a reset is due, clear a
-              // consumed/past timestamp).
-              if (!hasLoadedPlayerDataRef.current) {
-                let lives = (typeof remoteData.playerLives === 'number') ? remoteData.playerLives : 5;
-                let nextReset = remoteData.nextLivesResetTime || null;
-                let consumedAt = remoteData.livesLastConsumedAt || null;
-                let lastReset = remoteData.lastDailyReset || null;
-                if (nextReset && Date.now() >= nextReset) {
-                  if (lives < 5) { lives = 5; lastReset = getCurrentDateString(); }
-                  nextReset = null;
-                  consumedAt = null;
-                }
-                // Same week-rollover the load path applies (v2.4.1 class):
-                // a stale-week remote doc must not carry last week's score
-                // into the live week.
-                const liveWeekId = getWeekId();
-                let weekIdToSet = remoteData.currentWeekId || liveWeekId;
-                let weekScoreToSet = remoteData.currentWeekScore || 0;
-                if (weekIdToSet !== liveWeekId) {
-                  weekIdToSet = liveWeekId;
-                  weekScoreToSet = 0;
-                }
-                const recovered = validateAndRepairPlayerData({
-                  ...initialPlayerData,
-                  ...remoteData,
-                  playerLives: Math.min(lives, 5),
-                  nextLivesResetTime: nextReset,
-                  livesLastConsumedAt: consumedAt,
-                  lastDailyReset: lastReset,
-                  currentWeekId: weekIdToSet,
-                  currentWeekScore: weekScoreToSet,
-                  isGuestAccount: true,
-                  guestUUID: remoteData.guestUUID || prev.guestUUID || generateGuestUUID(),
-                }, true);
-                hasLoadedPlayerDataRef.current = true;
-                return recovered;
-              }
-
               const synced = !!(prev.hasPassword || remoteData.hasPassword);
               const merged = {
                 ...prev,
@@ -18669,8 +18690,12 @@ const App = () => {
       };
       
       setPlayerData(updatedPlayerData);
-      
-      if (userId) {
+
+      // v2.4.5: boot-default guard — a session whose real profile never
+      // loaded must not blind-write coins/skills over the server's values.
+      // The purchase still applies locally; the gated autosave persists it
+      // once real data is loaded.
+      if (userId && hasLoadedPlayerDataRef.current) {
         try {
           const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
           await runTransaction(db, async (transaction) => {
@@ -18788,7 +18813,26 @@ const App = () => {
       
       setPlayerData(guestData);
       saveGuestDataLocally(guestData);
-      
+
+      // v2.4.5: arm cloud saves only after confirming no server profile
+      // exists for this uid. If the initial load failed transiently, a
+      // RETURNING player can be mis-routed into onboarding — blindly arming
+      // the guard here would let the debounced save overwrite their real
+      // profile with this fresh one. If a doc exists we stay unarmed and
+      // the sync listener's boot recovery adopts the real profile instead.
+      if (userId) {
+        (async () => {
+          try {
+            const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
+            const snap = await getDoc(progressDocRef);
+            if (!snap.exists()) {
+              await setDoc(progressDocRef, { ...guestData, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
+              hasLoadedPlayerDataRef.current = true;
+            }
+          } catch (_) { /* stay local-only; the next successful load heals */ }
+        })();
+      }
+
       // Register name globally to prevent cross-session conflicts
       if (userId) {
         await registerNameGlobally(name, userId);
