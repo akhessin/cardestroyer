@@ -17363,6 +17363,11 @@ const App = () => {
   // initial read (and its retry) can fail transiently, and persisting the boot
   // default silently refunded deducted lives.
   const hasLoadedPlayerDataRef = useRef(false);
+  // Which uid the in-state data belongs to. The transient-failure restore in
+  // loadPlayerDataFromFirestore may only re-arm the guard for the SAME uid —
+  // on an account switch (restore-by-password / recover-by-code) the old
+  // account's data must never be authorized to save into the new uid's doc.
+  const loadedUidRef = useRef(null);
 
   const loadPlayerDataFromFirestore = useCallback(async (uid, preservedData = null) => {
     if (!uid) {
@@ -17486,6 +17491,7 @@ const App = () => {
         const validatedData = validateAndRepairPlayerData(loadedPlayerData, isExistingUser);
         setPlayerData(validatedData);
         hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = uid;
         
         // Proactively submit to all-time leaderboard for existing players.
         // v2.2.23 — pass currentWeekScore (best-single-score metric), not the
@@ -17522,6 +17528,7 @@ const App = () => {
         const validatedNewData = validateAndRepairPlayerData(newPlayerData);
         setPlayerData(validatedNewData);
         hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = uid;
         if (!progressDocRef) {
           progressDocRef = doc(db, getPlayerGameProgressDocPath(uid));
         }
@@ -17551,12 +17558,17 @@ const App = () => {
       }
       // On a transient failure we intentionally leave playerData as-is so the
       // listener can merge real data in without a flash of empty state.
-      // v2.4.5: and restore the boot-default guard to its pre-load value —
-      // if real data was already in state (mid-session re-load), saves must
-      // keep working; if this was the first load, it stays false and the
-      // sync listener's boot recovery arms it.
-      if (transient) {
-        hasLoadedPlayerDataRef.current = hadRealDataBeforeLoad;
+      // v2.4.5: and restore the boot-default guard — but ONLY when the
+      // in-state data belongs to THIS uid (an account switch whose new-uid
+      // load failed must stay unarmed, or the old account's data would be
+      // saved over the new account's doc; boot recovery adopts the right
+      // profile instead), and NEVER downgrading true→false (a concurrent
+      // boot recovery may have armed the guard while this load was in
+      // flight — clobbering that would strand saves off with real data in
+      // state, the exact blocker this restore exists to prevent).
+      if (transient && !hasLoadedPlayerDataRef.current &&
+          hadRealDataBeforeLoad && loadedUidRef.current === uid) {
+        hasLoadedPlayerDataRef.current = true;
       }
     } finally {
       setIsLoadingData(false);
@@ -17857,6 +17869,7 @@ const App = () => {
               guestUUID: remoteData.guestUUID || latestPlayerDataRef.current?.guestUUID || generateGuestUUID(),
             }, true);
             hasLoadedPlayerDataRef.current = true;
+            loadedUidRef.current = userId;
             if (remoteTimestamp) setLastRemoteUpdate(remoteTimestamp);
             setPlayerData(recovered);
             return;
@@ -18771,8 +18784,18 @@ const App = () => {
     const existingGuestData = loadGuestDataLocally();
     if (existingGuestData && existingGuestData.playerName) {
       // Restore guest session
-      setPlayerData(validateAndRepairPlayerData(existingGuestData, true));
-      hasLoadedPlayerDataRef.current = true;
+      const restoredGuestData = validateAndRepairPlayerData(existingGuestData, true);
+      setPlayerData(restoredGuestData);
+      // v2.4.5: arm cloud saves only for snapshots that ever had a confirmed
+      // cloud profile. A snapshot born from an unarmed onboarding session
+      // (cloudUnverified) must not authorize saves — if a real server doc
+      // exists for this uid, the sync listener's boot recovery adopts it;
+      // if none exists, the session stays local-only and heals on the next
+      // healthy load.
+      if (!restoredGuestData.cloudUnverified) {
+        hasLoadedPlayerDataRef.current = true;
+        loadedUidRef.current = userId || null;
+      }
       setCurrentScreen('menu');
     } else {
       // Genuinely new user — show onboarding
@@ -18780,7 +18803,7 @@ const App = () => {
       setOnboardingStep('nameEntry');
       setCurrentScreen('onboarding');
     }
-  }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData]);
+  }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData, userId]);
   
   // Modern Onboarding Handlers - simplified for guest-only mode
   
@@ -18808,9 +18831,14 @@ const App = () => {
         isGuestAccount: true,
         guestUUID: guestUUID,
         currentWeekId: getWeekId(),
-        canUpgradeAccount: true
+        canUpgradeAccount: true,
+        // v2.4.5: born locally without a confirmed cloud profile — a later
+        // localStorage restore must not blindly arm cloud saves from this
+        // snapshot (it could overwrite a returning player's real doc).
+        // Cleared once the guarded create below confirms the doc.
+        cloudUnverified: true
       };
-      
+
       setPlayerData(guestData);
       saveGuestDataLocally(guestData);
 
@@ -18826,8 +18854,12 @@ const App = () => {
             const progressDocRef = doc(db, getPlayerGameProgressDocPath(userId));
             const snap = await getDoc(progressDocRef);
             if (!snap.exists()) {
-              await setDoc(progressDocRef, { ...guestData, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
+              const verified = { ...guestData, cloudUnverified: false };
+              await setDoc(progressDocRef, { ...verified, createdAt: serverTimestamp(), lastUpdated: serverTimestamp() });
               hasLoadedPlayerDataRef.current = true;
+              loadedUidRef.current = userId;
+              setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
+              saveGuestDataLocally(verified);
             }
           } catch (_) { /* stay local-only; the next successful load heals */ }
         })();
@@ -18854,9 +18886,13 @@ const App = () => {
         isGuestAccount: true,
         guestUUID: guestUUID,
         currentWeekId: getWeekId(),
-        canUpgradeAccount: true
+        canUpgradeAccount: true,
+        // v2.4.5: same locally-born marker as the success branch (the name
+        // check just failed, so Firestore is unreachable — no guarded
+        // create is attempted; the next healthy boot heals).
+        cloudUnverified: true
       };
-      
+
       setPlayerData(guestData);
       saveGuestDataLocally(guestData);
       setShowOnboarding(false);
@@ -18864,7 +18900,7 @@ const App = () => {
     } finally {
       setIsCheckingName(false);
     }
-  }, [saveGuestDataLocally, showModal, closeModal, t]);
+  }, [saveGuestDataLocally, showModal, closeModal, t, userId]);
   
   const handleOnboardingBack = useCallback(() => {
     // Since we skip the welcome step, back button should exit onboarding
