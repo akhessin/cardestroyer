@@ -283,6 +283,7 @@ gameTimeMsRef.current = 0;
 When Claude makes an error, add it here to prevent recurrence:
 - [Date] - [Issue] - [Solution]
 - 2025-07-06 - Mirage effect using undefined cssHeight in game loop - Use cssCanvasHeight (defined in game loop) instead of cssHeight
+- 2026-08-09 - v2.2.20 fixed the WRITE side of life persistence but left the READ side: the load path refilled lives when nextLivesResetTime was past without clearing the timestamp, making the refill fire on every reload (infinite lives) - Whenever a scheduled reset/refill is consumed, clear its trigger timestamp in the SAME change; audit both load and save sides when fixing persistence bugs
 
 ---
 Last Updated: 2025-07-06

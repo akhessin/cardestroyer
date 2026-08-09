@@ -1,9 +1,21 @@
 // Version configuration for Car Destroyer
 // Update this version whenever you deploy a new version
-export const APP_VERSION = '2.4.3';
+export const APP_VERSION = '2.4.4';
 
 // Version history
 export const VERSION_HISTORY = [
+  {
+    version: '2.4.4',
+    date: '2026-08-09',
+    changes: [
+      '- fix: v2.4.4 — losing a level no longer refunds the life on tab close + reopen (infinite-lives glitch)',
+      '- Reported: "when I play a level and lose it, it deducts a life. but when I immediately close the tab and reopen cardestroyer.de — it shows all lives again." Reproduced 100% for any player carrying a past-midnight nextLivesResetTime',
+      '- Root cause (read side, NOT persistence): the v2.2.20 fix correctly persists the deduction before the fail overlay — verified. But the startup load path refilled lives to 5 whenever the stored nextLivesResetTime was in the past (App.jsx ~17421) WITHOUT clearing that timestamp. The loss path keeps an existing timestamp (guard: only set when missing), and the only clear site (Play click, ~18224) is gated on lives < 5 — unreachable once the load refill already restored 5. So one lost life on any previous day minted an immortal stale timestamp: every loss preserved it, every reload refilled lives. Same refill also fired in-app when clicking Play with lives < 5',
+      '- Fix (4 sites): (1) load path clears nextLivesResetTime + livesLastConsumedAt whenever the stored time is past — heals every affected account on next load; (2) level-loss deduction re-arms the timestamp when it is missing OR already past (was: only when missing); (3) quit-mid-level deduction gets the same re-arm; (4) the lives=0 fee reset clears both fields when refilling to 5 (it was minting same-day stale timestamps)',
+      '- Verified by 3 independent adversarial review passes over the state machine: fresh accounts (no timestamp) were never affected; deduction persistence (localStorage + awaited Firestore setDoc with IndexedDB persistence) confirmed working; no other refill site exists (debug helper, new-player create, and repair clamp all checked)',
+      '- Client-only change (App.jsx) — ships via hosting'
+    ]
+  },
   {
     version: '2.4.3',
     date: '2026-06-30',

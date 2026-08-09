@@ -17416,13 +17416,25 @@ const App = () => {
         const today = getCurrentDateString();
         let livesToSet = firestoreData.playerLives !== undefined ? firestoreData.playerLives : 5;
         let lastResetToSet = firestoreData.lastDailyReset || null;
+        let nextLivesResetToSet = firestoreData.nextLivesResetTime || null;
+        let livesConsumedToSet = firestoreData.livesLastConsumedAt || null;
 
         // Only reset if past the scheduled reset time
-        if (firestoreData.nextLivesResetTime && 
-            Date.now() >= firestoreData.nextLivesResetTime && 
+        if (nextLivesResetToSet &&
+            Date.now() >= nextLivesResetToSet &&
             livesToSet < 5) {
           livesToSet = 5;
           lastResetToSet = today;
+        }
+        // v2.4.4: a reset time in the past is consumed — clear it. Leaving it
+        // (as before) made every reload refill lives: the loss path keeps an
+        // existing timestamp (it only sets one when missing), and the sole
+        // other clear site (Play click) is gated on lives < 5, which the
+        // refill above just made unreachable. Net effect was infinite lives
+        // via tab reload once a player carried any past-midnight timestamp.
+        if (nextLivesResetToSet && Date.now() >= nextLivesResetToSet) {
+          nextLivesResetToSet = null;
+          livesConsumedToSet = null;
         }
         livesToSet = Math.min(livesToSet, 5);
 
@@ -17438,6 +17450,8 @@ const App = () => {
           ...firestoreData,
           playerLives: livesToSet,
           lastDailyReset: lastResetToSet,
+          nextLivesResetTime: nextLivesResetToSet,
+          livesLastConsumedAt: livesConsumedToSet,
           playerName: firestoreData.playerName || preservedData?.playerName || playerData.playerName || null, // Fallback to current name if not in firestore
           guestUUID: firestoreData.guestUUID || preservedData?.guestUUID || playerData.guestUUID || generateGuestUUID(), // Generate UUID for guest accounts
           isGuestAccount: true, // All accounts are now guest accounts
@@ -18232,6 +18246,10 @@ const App = () => {
       currentPlayerData.totalScore = newTotalScoreAfterFee; // All-time score is affected
       currentPlayerData.lastDailyReset = today;
       currentPlayerData.lastSessionScoreForFee = 0;
+      // v2.4.4: refilling to 5 consumes any scheduled reset — clear it so a
+      // now-stale timestamp can't trigger the load-path refill on reload.
+      currentPlayerData.nextLivesResetTime = null;
+      currentPlayerData.livesLastConsumedAt = null;
       setCurrentSessionScore(0);
       setPlayerData(currentPlayerData);
       
@@ -18331,8 +18349,11 @@ const App = () => {
         updatedPlayerData.playerLives = newLives;
         updatedPlayerData.livesLastConsumedAt = Date.now();
         
-        // Set next reset time to midnight of the next day
-        if (newLives < 5 && !updatedPlayerData.nextLivesResetTime) {
+        // Set next reset time to midnight of the next day. v2.4.4: also
+        // re-arm when the stored time is already in the past — a stale
+        // timestamp must not survive a loss, or the load path treats the
+        // next reload as "reset due" and refunds the life.
+        if (newLives < 5 && (!updatedPlayerData.nextLivesResetTime || updatedPlayerData.nextLivesResetTime <= Date.now())) {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             tomorrow.setHours(0, 0, 0, 0);
@@ -18510,8 +18531,9 @@ const App = () => {
                 livesLastConsumedAt: Date.now()
               };
               
-              // Set next reset time if needed
-              if (newLives < 5 && !updatedData.nextLivesResetTime) {
+              // Set next reset time if needed. v2.4.4: same stale-timestamp
+              // re-arm as the level-loss path — a past value must be replaced.
+              if (newLives < 5 && (!updatedData.nextLivesResetTime || updatedData.nextLivesResetTime <= Date.now())) {
                 const tomorrow = new Date();
                 tomorrow.setDate(tomorrow.getDate() + 1);
                 tomorrow.setHours(0, 0, 0, 0);
