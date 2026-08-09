@@ -1,0 +1,37 @@
+# TEMPORARY one-off utility — deleted after running once.
+# Backfills the git tags for the 2026-08-09 releases that shipped via
+# workflow_dispatch before the deploy workflow learned to auto-tag
+# (v2.4.7+). GITHUB_TOKEN tag pushes do NOT trigger firebase-deploy.yml.
+name: Backfill release tags
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Create missing release tags
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          backfill() {
+            TAG="$1"; SHA="$2"
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              echo "$TAG already exists - skipping"
+            else
+              git tag -a "$TAG" -m "Release $TAG (backfilled; deployed 2026-08-09 via workflow_dispatch before auto-tagging existed)" "$SHA"
+              git push origin "$TAG"
+              echo "tagged $TAG at $SHA"
+            fi
+          }
+          backfill v2.4.4 619fc91d86c1ac710edab07f9edfa726b5113190
+          backfill v2.4.5 26f197f15ce1c6ffd6a8a56c6d365a5815dd9507
+          backfill v2.4.6 6d083d51743854a48340d8317f6bc7a6d43778a0
