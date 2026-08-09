@@ -18345,7 +18345,15 @@ const App = () => {
         const _prevBestScore = (playerStateBeforeThisLevelEnd.levelBests && playerStateBeforeThisLevelEnd.levelBests[endedLevel]) || 0;
         updatedPlayerData.levelBests = { ...(playerStateBeforeThisLevelEnd.levelBests || {}), [endedLevel]: Math.max(_prevBestScore, levelScore) };
     } else {
-        newLives = Math.max(0, playerStateBeforeThisLevelEnd.playerLives - 1);
+        // v2.4.4: a refill that came due mid-session (tab open across
+        // midnight, chaining levels via the overlay's Retry/Next which skip
+        // the menu refill check) is granted BEFORE deducting — otherwise the
+        // re-arm below would silently forfeit the refill the player was owed.
+        let livesBeforeLoss = playerStateBeforeThisLevelEnd.playerLives;
+        if (updatedPlayerData.nextLivesResetTime && updatedPlayerData.nextLivesResetTime <= Date.now() && livesBeforeLoss < 5) {
+            livesBeforeLoss = 5;
+        }
+        newLives = Math.max(0, livesBeforeLoss - 1);
         updatedPlayerData.playerLives = newLives;
         updatedPlayerData.livesLastConsumedAt = Date.now();
         
@@ -18523,8 +18531,13 @@ const App = () => {
       unpause: unpauseCallback,
       onConfirm: async () => {
             if (willLoseLife && playerData.playerLives > 0) {
-              // Deduct life
-              const newLives = Math.max(0, playerData.playerLives - 1);
+              // Deduct life. v2.4.4: grant a refill that came due mid-session
+              // before deducting (same rule as the level-loss path).
+              let livesBeforeLoss = playerData.playerLives;
+              if (playerData.nextLivesResetTime && playerData.nextLivesResetTime <= Date.now() && livesBeforeLoss < 5) {
+                livesBeforeLoss = 5;
+              }
+              const newLives = Math.max(0, livesBeforeLoss - 1);
               const updatedData = {
                 ...playerData,
                 playerLives: newLives,
