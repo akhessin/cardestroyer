@@ -17474,6 +17474,10 @@ const App = () => {
           lastDailyReset: lastResetToSet,
           nextLivesResetTime: nextLivesResetToSet,
           livesLastConsumedAt: livesConsumedToSet,
+          // v2.4.5: a successful server load PROVES the cloud profile —
+          // clear the locally-born marker so later localStorage restores
+          // may arm cloud saves again.
+          cloudUnverified: false,
           playerName: firestoreData.playerName || preservedData?.playerName || playerData.playerName || null, // Fallback to current name if not in firestore
           guestUUID: firestoreData.guestUUID || preservedData?.guestUUID || playerData.guestUUID || generateGuestUUID(), // Generate UUID for guest accounts
           isGuestAccount: true, // All accounts are now guest accounts
@@ -17553,6 +17557,13 @@ const App = () => {
         /offline|network|timeout|transport|connection/i.test(msg);
       console.warn(`[loadPlayerData] initial read failed (code=${code || 'none'}, transient=${transient}); onSnapshot will recover. ${msg}`);
       if (!transient) {
+        // v2.4.5: this branch replaces state with the boot default, so the
+        // guard must drop with it — a concurrent load's transient restore
+        // could otherwise leave the guard armed while boot-default state is
+        // in playerData, and the autosave would persist 5-lives/0-coins
+        // over the real profile.
+        hasLoadedPlayerDataRef.current = false;
+        loadedUidRef.current = null;
         setPlayerData({ ...initialPlayerData, currentWeekId: actualCurrentWeekId });
         showModal(t('errors.loadingFailed'), t('errors.loadingFailed'), [{ label: t('buttons.ok'), onClick: closeModal }], 3000);
       }
@@ -17867,6 +17878,9 @@ const App = () => {
               currentWeekScore: weekScoreToSet,
               isGuestAccount: true,
               guestUUID: remoteData.guestUUID || latestPlayerDataRef.current?.guestUUID || generateGuestUUID(),
+              // Adopting the server doc proves the cloud profile — clear
+              // the locally-born marker (same as the load success path).
+              cloudUnverified: false,
             }, true);
             hasLoadedPlayerDataRef.current = true;
             loadedUidRef.current = userId;
@@ -18763,6 +18777,7 @@ const App = () => {
     } 
   }, [playerData.coins, playerData.ownedDestroyers, setPlayerData, t, DESTROYERS_DATA, showToast]);
   const handleSelectDestroyer = useCallback((destroyerId) => { if (playerData.ownedDestroyers.includes(destroyerId)) setPlayerData(prev => ({ ...prev, selectedDestroyer: destroyerId })); }, [playerData.ownedDestroyers, setPlayerData]);
+  const introCompleteRef = useRef(null);
   const handleIntroComplete = useCallback(() => {
     // v2.1.7 FIX: A migrating user (Firebase custom-token sign-in from old domain)
     // arrives on .de with empty localStorage but loads their profile from Firestore
@@ -18776,8 +18791,11 @@ const App = () => {
     }
     // If auth or data is still loading (e.g., migration in flight), wait briefly
     // and re-check rather than committing to onboarding prematurely.
+    // v2.4.5: retry through the latest-instance ref — the closure-captured
+    // self-call re-read its own stale isLoadingAuth/isLoadingData forever,
+    // which could loop the retry without ever observing the load finishing.
     if (isLoadingAuth || isLoadingData) {
-      setTimeout(() => handleIntroComplete(), 120);
+      setTimeout(() => introCompleteRef.current && introCompleteRef.current(), 120);
       return;
     }
     // Check for existing guest data (localStorage) — non-migrating returning user
@@ -18804,6 +18822,10 @@ const App = () => {
       setCurrentScreen('onboarding');
     }
   }, [playerData, isLoadingAuth, isLoadingData, loadGuestDataLocally, validateAndRepairPlayerData, userId]);
+  // Latest-instance ref for the self-retry above (same pattern as
+  // latestPlayerDataRef): the pending setTimeout must call the CURRENT
+  // callback, not the stale closure that scheduled it.
+  useEffect(() => { introCompleteRef.current = handleIntroComplete; }, [handleIntroComplete]);
   
   // Modern Onboarding Handlers - simplified for guest-only mode
   
@@ -18860,6 +18882,15 @@ const App = () => {
               loadedUidRef.current = userId;
               setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
               saveGuestDataLocally(verified);
+            } else if (hasLoadedPlayerDataRef.current && loadedUidRef.current === userId) {
+              // The doc exists AND this session's load created/applied it
+              // (guard armed for this uid) — that's the COMMON healthy
+              // onboarding flow, where the boot's new-player branch created
+              // the doc before name-confirm ran. Our own doc counts as
+              // verified; only the doc-exists-but-guard-unarmed case (a
+              // returning player mis-routed here) keeps the marker.
+              setPlayerData(prev => ({ ...prev, cloudUnverified: false }));
+              saveGuestDataLocally({ ...guestData, cloudUnverified: false });
             }
           } catch (_) { /* stay local-only; the next successful load heals */ }
         })();
